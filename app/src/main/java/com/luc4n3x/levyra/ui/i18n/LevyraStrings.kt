@@ -1360,6 +1360,8 @@ class LevyraStrings private constructor(
     val queueSpaceAddTo: String get() = value("queueSpaceAddTo")
     val queueSpaceEmpty: String get() = value("queueSpaceEmpty")
     val localOnDevice: String get() = value("localOnDevice")
+    val navDevice: String get() = value("navDevice")
+    val localScanTools: String get() = value("localScanTools")
     val localOnDeviceSubtitle: String get() = value("localOnDeviceSubtitle")
     val localFolders: String get() = value("localFolders")
     val localScanQuick: String get() = value("localScanQuick")

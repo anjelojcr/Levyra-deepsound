@@ -3,6 +3,7 @@ package com.luc4n3x.levyra.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -10,11 +11,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.luc4n3x.levyra.data.AppleArtistArtworkRepository
 import com.luc4n3x.levyra.data.SpotifyArtistArtworkRepository
+import com.luc4n3x.levyra.domain.HomeCoverMode
 import com.luc4n3x.levyra.domain.HomeSpotlightCandidate
 import com.luc4n3x.levyra.domain.LevyraPersonalOrbit
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
+import com.luc4n3x.levyra.viewmodel.LevyraUiState
+import com.luc4n3x.levyra.viewmodel.completedScanSongs
 import java.util.Locale
+import kotlin.random.Random
 
 private val homeSoundtrackArtistSeparators = listOf(",", " & ", " feat. ", " feat ", " featuring ", " x ")
 
@@ -129,37 +134,153 @@ internal fun highResolutionHomeArtistArtworkUrl(url: String): String {
         .replace("ab6761610000f178", "ab6761610000e5eb", ignoreCase = true)
 }
 
+internal data class HomeCoverState(
+    val hero: HomeSpotlightHero?,
+    val onRotate: (() -> Unit)?
+)
+
+internal fun trackArtworkCandidate(track: Track): String =
+    track.largeThumbnailUrl.trim().ifBlank { track.thumbnailUrl.trim() }
+
+internal fun buildHomeCoverMusicPool(
+    recentListens: List<Track>,
+    favorites: List<Track>,
+    localSongs: List<Track>?,
+    spotlightTracks: List<Track>
+): List<Track> = buildList {
+    addAll(recentListens)
+    addAll(favorites)
+    if (!localSongs.isNullOrEmpty()) addAll(localSongs)
+    addAll(spotlightTracks)
+}
+    .filter { trackArtworkCandidate(it).isNotBlank() }
+    .distinctBy { it.id.ifBlank { "${it.title}|${it.artist}" } }
+
+internal fun selectHomeCoverTrack(
+    currentTrack: Track?,
+    musicPool: List<Track>,
+    mode: HomeCoverMode,
+    rotationSeed: Int
+): Track? {
+    val withArtwork = buildList {
+        if (currentTrack != null && trackArtworkCandidate(currentTrack).isNotBlank()) add(currentTrack)
+        addAll(musicPool.filter { trackArtworkCandidate(it).isNotBlank() })
+    }.distinctBy { it.id.ifBlank { "${it.title}|${it.artist}" } }
+    if (withArtwork.isEmpty()) return null
+    return when (mode) {
+        HomeCoverMode.AutoRotate -> withArtwork[Math.floorMod(rotationSeed, withArtwork.size)]
+        else -> withArtwork.first()
+    }
+}
+
+@Composable
+internal fun rememberHomeCover(
+    hero: HomeSpotlightHero?,
+    state: LevyraUiState,
+    spotlightTracks: List<Track>,
+    searchSongs: suspend (String, Int) -> List<Track>
+): HomeCoverState {
+    val settings = state.interfaceSettings
+    val mode = settings.homeCoverMode
+    var rotationSeed by rememberSaveable { mutableIntStateOf(Random.nextInt(0, 100_000)) }
+    val localSongs = remember(state.localLibrary) { state.localLibrary.completedScanSongs() }
+    val musicPool = remember(state.recentListens, state.favorites, localSongs, spotlightTracks) {
+        buildHomeCoverMusicPool(state.recentListens, state.favorites, localSongs, spotlightTracks)
+    }
+    val customPhotoUri = remember(mode, settings.homeCoverPhotoPath, settings.homeCoverPhotoVersion) {
+        if (mode == HomeCoverMode.Custom) resolveCustomHomeCoverPhotoUri(settings.homeCoverPhotoPath) else null
+    }
+    val customArtist = remember(mode, customPhotoUri, settings.homeCoverCustomArtist) {
+        if (mode == HomeCoverMode.Custom && customPhotoUri == null) settings.homeCoverCustomArtist.trim() else ""
+    }
+    val needsRemoteArtistPortrait = mode == HomeCoverMode.Original || customArtist.isNotEmpty()
+    val remoteHero = rememberHomeHeroPortrait(
+        hero = hero,
+        searchSongs = searchSongs,
+        enabled = needsRemoteArtistPortrait,
+        overrideArtistName = customArtist.ifBlank { null }
+    )
+    val resolvedHero = remember(
+        hero,
+        remoteHero,
+        mode,
+        customPhotoUri,
+        customArtist,
+        state.currentTrack,
+        musicPool,
+        rotationSeed
+    ) {
+        when {
+            hero == null -> null
+            mode == HomeCoverMode.Original -> remoteHero
+            mode == HomeCoverMode.Custom && customPhotoUri != null -> hero.copy(artistArtworkUrl = customPhotoUri)
+            mode == HomeCoverMode.Custom && customArtist.isNotEmpty() -> remoteHero
+            else -> {
+                val chosen = selectHomeCoverTrack(state.currentTrack, musicPool, mode, rotationSeed)
+                if (chosen == null) {
+                    hero
+                } else {
+                    val artwork = highResolutionHomeArtistArtworkUrl(trackArtworkCandidate(chosen))
+                    val primaryArtist = homeSoundtrackPrimaryArtist(chosen.artist).takeIf { it.isNotBlank() }
+                    hero.copy(
+                        candidate = hero.candidate.copy(track = chosen),
+                        artistArtworkUrl = artwork,
+                        artists = listOfNotNull(primaryArtist).ifEmpty { hero.artists }
+                    )
+                }
+            }
+        }
+    }
+    val onRotate: (() -> Unit)? = if (mode == HomeCoverMode.AutoRotate && musicPool.size > 1) {
+        { rotationSeed += 1 }
+    } else {
+        null
+    }
+    return HomeCoverState(resolvedHero, onRotate)
+}
+
 @Composable
 internal fun rememberHomeHeroPortrait(
     hero: HomeSpotlightHero?,
-    searchSongs: suspend (String, Int) -> List<Track>
+    searchSongs: suspend (String, Int) -> List<Track>,
+    enabled: Boolean = true,
+    overrideArtistName: String? = null
 ): HomeSpotlightHero? {
     val context = LocalContext.current
     val spotifyRepository = remember(context) { SpotifyArtistArtworkRepository.get(context) }
     val appleRepository = remember(context) { AppleArtistArtworkRepository.get(context) }
     val languageCode = LocalLevyraStrings.current.code
-    val artistName = remember(languageCode) {
-        HomeSoundtrackPortraits.artistForDay(languageCode, java.time.LocalDate.now().toEpochDay())
+    val artistName = remember(enabled, languageCode, overrideArtistName) {
+        if (!enabled) {
+            ""
+        } else {
+            overrideArtistName?.trim()?.takeIf { it.isNotBlank() }
+                ?: HomeSoundtrackPortraits.artistForDay(languageCode, java.time.LocalDate.now().toEpochDay())
+        }
     }
     val qobuzPortraitPage = remember(artistName) { HomeSoundtrackPortraits.qobuzPortraitPage(artistName) }
     val tidalArtistId = remember(artistName) { HomeSoundtrackPortraits.tidalArtistId(artistName) }
     val fixedPortrait = remember(artistName) { HomeSoundtrackPortraits.fixedPortrait(artistName) }
     var externalPortraitUrl by rememberSaveable(artistName) {
         mutableStateOf(
-            fixedPortrait ?: appleRepository.cachedArtistPortrait(artistName)
-                .takeIf { it.isNotBlank() && tidalArtistId == null }
-                ?.let(::highResolutionHomeArtistArtworkUrl)
-                .orEmpty()
+            if (artistName.isBlank()) {
+                ""
+            } else {
+                fixedPortrait ?: appleRepository.cachedArtistPortrait(artistName)
+                    .takeIf { it.isNotBlank() && tidalArtistId == null }
+                    ?.let(::highResolutionHomeArtistArtworkUrl)
+                    .orEmpty()
+            }
         )
     }
     var portraitLookupComplete by rememberSaveable(artistName) {
         mutableStateOf(
-            artistName.isBlank() || fixedPortrait != null ||
+            !enabled || artistName.isBlank() || fixedPortrait != null ||
                 (externalPortraitUrl.isNotBlank() && qobuzPortraitPage == null && tidalArtistId == null)
         )
     }
-    LaunchedEffect(artistName, spotifyRepository, appleRepository) {
-        if (portraitLookupComplete) return@LaunchedEffect
+    LaunchedEffect(enabled, artistName, spotifyRepository, appleRepository) {
+        if (!enabled || artistName.isBlank() || portraitLookupComplete) return@LaunchedEffect
         val tidalPortrait = tidalArtistId
             ?.let { id -> com.luc4n3x.levyra.data.ArtistPortraitFallbackRepository.get(context).tidalArtistPortrait(artistName, id) }
             .orEmpty()
@@ -177,18 +298,19 @@ internal fun rememberHomeHeroPortrait(
         portraitLookupComplete = true
     }
     val leadArtist = remember(artistName) { homeSoundtrackPrimaryArtist(artistName) }
-    var leadTrack by remember(artistName) { mutableStateOf(homeSoundtrackLeadTracks[artistName]) }
-    var leadLookupComplete by remember(artistName) { mutableStateOf(artistName.isBlank() || leadTrack != null) }
-    LaunchedEffect(artistName) {
-        if (leadLookupComplete) return@LaunchedEffect
+    var leadTrack by remember(artistName) { mutableStateOf(if (artistName.isBlank()) null else homeSoundtrackLeadTracks[artistName]) }
+    var leadLookupComplete by remember(artistName, enabled) { mutableStateOf(!enabled || artistName.isBlank() || leadTrack != null) }
+    LaunchedEffect(enabled, artistName) {
+        if (!enabled || artistName.isBlank() || leadLookupComplete) return@LaunchedEffect
         leadTrack = searchSongs(artistName, HOME_SOUNDTRACK_LEAD_SEARCH_LIMIT)
             .firstOrNull { track -> homeSoundtrackMatchesArtist(track, leadArtist, "") }
             ?.also { track -> homeSoundtrackLeadTracks[artistName] = track }
         leadLookupComplete = true
     }
     val lead = leadTrack
-    return remember(hero, externalPortraitUrl, portraitLookupComplete, lead, leadLookupComplete) {
+    return remember(enabled, hero, externalPortraitUrl, portraitLookupComplete, lead, leadLookupComplete) {
         when {
+            !enabled -> hero
             hero == null -> null
             !portraitLookupComplete && externalPortraitUrl.isBlank() || !leadLookupComplete ->
                 hero.copy(artistArtworkUrl = "", artists = emptyList())

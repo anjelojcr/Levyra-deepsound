@@ -1463,6 +1463,22 @@
         <item quantity="one">1 canción guardada</item>
         <item quantity="other">%1$s canciones guardadas</item>
     </plurals>
+    <string name="core_nav_device">Dispositivo</string>
+    <string name="core_start_tab_title">Pestaña de inicio</string>
+    <string name="core_start_tab_subtitle">Elige qué pestaña se abre al iniciar Levyra</string>
+    <string name="core_home_cover_title">Portada de Inicio</string>
+    <string name="core_home_cover_subtitle">Elige cómo se muestra la portada destacada en Inicio</string>
+    <string name="core_home_cover_mode_your_music">Tu música</string>
+    <string name="core_home_cover_mode_auto_rotate">Rotación automática</string>
+    <string name="core_home_cover_mode_custom">Personalizada</string>
+    <string name="core_home_cover_mode_original">Original</string>
+    <string name="core_home_cover_pick_photo">Elegir foto</string>
+    <string name="core_home_cover_remove_photo">Quitar foto</string>
+    <string name="core_home_cover_custom_artist_label">Artista favorito</string>
+    <string name="core_home_cover_custom_artist_hint">Nombre del artista (si no hay foto elegida)</string>
+    <string name="core_home_cover_rotate_action">Cambiar portada</string>
+    <string name="core_home_cover_photo_failed">No se pudo cargar la foto seleccionada</string>
+    <string name="core_local_scan_tools">Opciones de escaneo</string>
     <plurals name="core_search_results">
         <item quantity="one">%1$s resultado</item>
         <item quantity="other">%1$s resultados</item>

@@ -16,7 +16,7 @@ internal fun deviceTabEntry(strings: LevyraStrings, nocturne: Boolean): LevyraTa
         LevyraTab.Device,
         if (nocturne) Icons.Outlined.PhoneAndroid else Icons.Rounded.PhoneAndroid,
         Icons.Outlined.PhoneAndroid,
-        strings.localOnDevice
+        strings.navDevice
     )
 
 @Composable

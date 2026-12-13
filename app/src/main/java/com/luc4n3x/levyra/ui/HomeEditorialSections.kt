@@ -147,6 +147,8 @@ import com.luc4n3x.levyra.ui.lyrics.lyricsOffsetIsolated
 import com.luc4n3x.levyra.ui.i18n.lyricsSyncCopy
 import com.luc4n3x.levyra.ui.lyrics.adaptiveLyricFontSizeSp
 import com.luc4n3x.levyra.ui.i18n.homeVideoShelfTitle
+import androidx.compose.material.icons.rounded.Refresh
+import com.luc4n3x.levyra.ui.i18n.homeCoverCopy
 import com.luc4n3x.levyra.ui.i18n.homeStudioCopy
 import com.luc4n3x.levyra.ui.lyrics.lyricLineScaleSafeWidthPx
 import com.luc4n3x.levyra.ui.lyrics.buildTimedLyricText
@@ -926,7 +928,8 @@ internal fun HomeEditorialSpotlight(
     header: (@Composable () -> Unit)? = null,
     backdropBleed: Dp = 0.dp,
     compactDefaultStage: Boolean = false,
-    greeting: Pair<String, String>? = null
+    greeting: Pair<String, String>? = null,
+    onRotateCover: (() -> Unit)? = null
 ) {
     val track = candidate.track
     val strings = LocalLevyraStrings.current
@@ -1078,7 +1081,9 @@ internal fun HomeEditorialSpotlight(
             playing = isCurrent && isPlaying,
             resolving = isResolving,
             playLabel = if (isCurrent && isPlaying) strings.pause else strings.playNow,
-            onOpen = onOpen
+            onOpen = onOpen,
+            rotateLabel = strings.homeCoverCopy().rotateAction,
+            onRotateCover = onRotateCover
         )
         return
     }
@@ -1245,6 +1250,25 @@ internal fun HomeEditorialSpotlight(
                     }
                 }
 
+                if (onRotateCover != null) {
+                    IconButton(
+                        onClick = onRotateCover,
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = canvasColor.copy(alpha = 0.72f),
+                            contentColor = heroInk
+                        ),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 8.dp, end = 16.dp)
+                            .size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = strings.homeCoverCopy().rotateAction,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
                 Surface(
                     color = if (LevyraIsDefaultSkin) defaultHeroTone.accent else playFill,
                     shape = if (LevyraIsDefaultSkin) {

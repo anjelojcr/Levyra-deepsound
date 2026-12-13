@@ -227,6 +227,19 @@ fun LevyraInterfaceSettings.effectiveDockScrollEffect(navigation: NavStyle = Nav
     else -> dockScrollEffect
 }
 
+enum class HomeCoverMode(val storageId: String) {
+    YourMusic("your_music"),
+    AutoRotate("auto_rotate"),
+    Custom("custom"),
+    Original("original");
+
+    companion object {
+        fun from(value: String?): HomeCoverMode =
+            entries.firstOrNull { it.storageId.equals(value?.trim(), ignoreCase = true) || it.name.equals(value?.trim(), ignoreCase = true) }
+                ?: YourMusic
+    }
+}
+
 fun LevyraInterfaceSettings.dockMorphActive(navigation: NavStyle = NavStyle.Original): Boolean =
     effectiveDockScrollEffect(navigation) == DockScrollEffect.Merge
 
@@ -283,7 +296,12 @@ data class LevyraInterfaceSettings(
     val skin: LevyraSkin = LevyraSkin.Default,
     val prism: PrismSettings = PrismSettings(),
     val torque: TorqueSettings = TorqueSettings(),
-    val ivory: IvorySettings = IvorySettings()
+    val ivory: IvorySettings = IvorySettings(),
+    val startTab: LevyraTab = LevyraTab.Home,
+    val homeCoverMode: HomeCoverMode = HomeCoverMode.YourMusic,
+    val homeCoverCustomArtist: String = "",
+    val homeCoverPhotoPath: String = "",
+    val homeCoverPhotoVersion: Long = 0L
 ) {
     fun normalized(): LevyraInterfaceSettings = copy(
         doubleTapSeekSeconds = doubleTapSeekSeconds.coerceIn(5, 30),
@@ -294,7 +312,11 @@ data class LevyraInterfaceSettings(
         glassLook = glassLook.coerceIn(0, 100),
         reactiveAuraIntensity = reactiveAuraIntensity.coerceIn(0, 100),
         playerColorAccent = playerColorAccent or 0xFF000000.toInt(),
-        floatingNav = floatingNav.normalized()
+        floatingNav = floatingNav.normalized(),
+        startTab = startTab.takeIf { it in NavDestinations.defaultOrder } ?: LevyraTab.Home,
+        homeCoverCustomArtist = homeCoverCustomArtist.trim().take(80),
+        homeCoverPhotoPath = homeCoverPhotoPath.trim(),
+        homeCoverPhotoVersion = homeCoverPhotoVersion.coerceAtLeast(0L)
     )
 
     companion object {

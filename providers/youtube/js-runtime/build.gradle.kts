@@ -5,6 +5,9 @@ plugins {
 val isFdroidBuild = providers.gradleProperty("levyraFdroidBuild")
     .map(String::toBoolean)
     .getOrElse(false)
+val isArm64Only = !isFdroidBuild && providers.gradleProperty("levyraArm64Only")
+    .map(String::toBoolean)
+    .getOrElse(true)
 
 android {
     namespace = "com.luc4n3x.levyra.js"
@@ -16,7 +19,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         if (!isFdroidBuild) {
             ndk {
-                abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+                abiFilters += if (isArm64Only) listOf("arm64-v8a") else listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
             }
         }
     }

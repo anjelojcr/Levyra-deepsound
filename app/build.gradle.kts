@@ -65,6 +65,9 @@ fun isReleaseTaskRequested(): Boolean =
 val isFdroidBuild = providers.gradleProperty("levyraFdroidBuild")
     .map(String::toBoolean)
     .getOrElse(false)
+val isArm64Only = !isFdroidBuild && providers.gradleProperty("levyraArm64Only")
+    .map(String::toBoolean)
+    .getOrElse(true)
 // Public InnerTube client identifier, not a private developer credential. Keep this
 // aligned with LevyraExtractor's Android client so F-Droid can rebuild from source.
 val publicYoutubeInnertubeApiKey = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w"
@@ -183,6 +186,11 @@ android {
         targetSdk = 37
         versionCode = levyraVersionCode
         versionName = levyraVersionName
+        if (isArm64Only) {
+            ndk {
+                abiFilters += "arm64-v8a"
+            }
+        }
         vectorDrawables.useSupportLibrary = true
         manifestPlaceholders["upstreamUpdatesEnabled"] = (!isFdroidBuild).toString()
         buildConfigField("String", "UPDATE_REPOSITORY", "\"anjelojcr/Levyra-deepsound\"")

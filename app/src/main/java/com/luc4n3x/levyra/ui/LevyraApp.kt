@@ -8889,7 +8889,8 @@ private fun HomeScreen(
         )
         HomeSpotlightHero(candidate, heroArtistArtworkUrl, soundtrackArtists, companions)
     }
-    val spotlightHeroData = rememberHomeHeroPortrait(spotlightHeroBase, viewModel::searchSongs)
+    val homeCover = rememberHomeCover(spotlightHeroBase, state, spotlightTracks, viewModel::searchSongs)
+    val spotlightHeroData = homeCover.hero
     val offlineContent = homeDerivedState.offlineContent
     val offlineHomeVisible = HomeOfflinePolicy.showOfflineHome(state.isDeviceOffline)
     val homeContent = homeDerivedState.contentAvailability
@@ -8977,7 +8978,8 @@ private fun HomeScreen(
                 header = header,
                 backdropBleed = bleed,
                 compactDefaultStage = LevyraIsDefaultSkin && header != null,
-                greeting = homeGreeting
+                greeting = homeGreeting,
+                onRotateCover = homeCover.onRotate
             )
         }
     }
@@ -9819,6 +9821,7 @@ private fun StudioHomeScreen(
         curatedShelves = rememberDefaultCuratedShelves(state.selectedChartId),
         homeCollectionAccents = spotlight.homeCollectionAccents,
         spotlightHeroData = spotlight.heroData,
+        onRotateHomeCover = spotlight.onRotateCover,
         homeRenderOrder = look.homeRenderOrder,
         spotlightTracks = spotlight.tracks,
         resonanceTracks = resonanceTracks,
@@ -10015,6 +10018,7 @@ private class StudioSpotlightState(
     val candidate: HomeSpotlightCandidate?,
     val tracks: List<Track>,
     val heroData: HomeSpotlightHero?,
+    val onRotateCover: (() -> Unit)?,
     val visibleEditorialCollections: List<HomeEditorialCollection>,
     val homeCollectionAccents: Map<String, Pair<Color, Color>>
 )
@@ -10071,8 +10075,8 @@ private fun rememberStudioSpotlight(
     ) {
         buildStudioSpotlightHero(spotlightCandidate, spotlightTracks, soundtrackArtistPool, spotlightDayKey, state.languageCode)
     }
-    val spotlightHeroData = rememberHomeHeroPortrait(spotlightHeroBase, searchSongs)
-    return StudioSpotlightState(spotlightCandidate, spotlightTracks, spotlightHeroData, visibleEditorialCollections, homeCollectionAccents)
+    val homeCover = rememberHomeCover(spotlightHeroBase, state, spotlightTracks, searchSongs)
+    return StudioSpotlightState(spotlightCandidate, spotlightTracks, homeCover.hero, homeCover.onRotate, visibleEditorialCollections, homeCollectionAccents)
 }
 
 private class StudioHomeLook(
@@ -10213,6 +10217,7 @@ private class StudioHomeContext(
     val curatedShelves: List<com.luc4n3x.levyra.domain.YoutubeMusicHomeShelf>,
     val homeCollectionAccents: Map<String, Pair<Color, Color>>,
     val spotlightHeroData: HomeSpotlightHero?,
+    val onRotateHomeCover: (() -> Unit)?,
     private val homeRenderOrder: List<HomeSectionId>,
     val spotlightTracks: List<Track>,
     val resonanceTracks: List<Track>,
@@ -10303,7 +10308,8 @@ private class StudioHomeContext(
                     }
                 },
                 header = header,
-                backdropBleed = bleed
+                backdropBleed = bleed,
+                onRotateCover = onRotateHomeCover
             )
         }
     }
@@ -19024,6 +19030,7 @@ private fun SettingsOverlay(
                                 )
                             }
                             floatingNavSettingsItems(interfaceSettings, strings, onInterfaceSettings)
+                            homeCoverAndStartupSettingsItems(interfaceSettings, strings, onInterfaceSettings)
                             if (interfaceSettings.skin.supportsDockMorph && interfaceSettings.skin != LevyraSkin.Default && interfaceSettings.skin != LevyraSkin.Mono) {
                                 item { DockScrollEffectSkinRow(interfaceSettings, onInterfaceSettings) }
                             }

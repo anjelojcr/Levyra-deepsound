@@ -1541,7 +1541,8 @@ private fun LevyraLibraryBrowseScreen(
                         reading = storyPostImportState is StoryPostImportState.Reading,
                         strings = storyPostStrings,
                         callbacks = storyPostCallbacks
-                    )
+                    ),
+                    compactHeader = deviceOnly
                 )
 
                 LibraryCategory.Offline -> {

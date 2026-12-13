@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -28,17 +29,26 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -128,10 +138,11 @@ internal fun LazyListScope.localLibrarySection(
     favoriteIds: Set<String>,
     unavailableUris: Set<String>,
     callbacks: LocalLibraryCallbacks,
-    storyPosts: StoryPostLibrarySection
+    storyPosts: StoryPostLibrarySection,
+    compactHeader: Boolean = false
 ) {
     item(key = "local-actions", contentType = "local-actions") {
-        LocalLibraryActions(library, callbacks)
+        LocalLibraryActions(library, callbacks, compactHeader)
     }
     item(key = "local-tabs", contentType = "local-tabs") {
         LocalLibraryTabs(
@@ -648,8 +659,15 @@ private const val LOCAL_ALPHABET_MIN_LETTERS = 5
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LocalLibraryActions(library: LocalLibraryUiState, callbacks: LocalLibraryCallbacks) {
+private fun LocalLibraryActions(
+    library: LocalLibraryUiState,
+    callbacks: LocalLibraryCallbacks,
+    compactHeader: Boolean
+) {
     val strings = LocalLevyraStrings.current
+    val songs = library.catalog.songs
+    val hasSongs = library.permissionGranted && songs.isNotEmpty()
+    var showScanTools by rememberSaveable { mutableStateOf(false) }
     Surface(
         color = LevyraGlass,
         shape = RoundedCornerShape(18.dp),
@@ -660,31 +678,106 @@ private fun LocalLibraryActions(library: LocalLibraryUiState, callbacks: LocalLi
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(strings.localOnDevice, color = LevyraText, fontSize = 15.sp, fontWeight = FontWeight.Black)
+            if (hasSongs) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilledTonalButton(
+                        onClick = { callbacks.onPlay(songs, songs.first()) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(strings.playAll, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val shuffled = songs.shuffled()
+                            callbacks.onPlay(shuffled, shuffled.first())
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                    ) {
+                        Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(strings.shuffle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (library.scanning) {
+                        CircularProgressIndicator(color = LevyraCyan, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                    } else {
+                        IconButton(onClick = callbacks.onQuickScan, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Rounded.Refresh, strings.localScanQuick, tint = LevyraCyan)
+                        }
+                    }
+                    IconButton(onClick = { showScanTools = !showScanTools }, modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            Icons.Rounded.Tune,
+                            strings.localScanTools,
+                            tint = if (showScanTools) LevyraCyan else LevyraMuted
+                        )
+                    }
+                }
+                if (library.scanning && library.message.isNotBlank()) {
                     Text(
-                        text = library.message.ifBlank { strings.localOnDeviceSubtitle },
+                        text = library.message,
                         color = LevyraMuted,
                         fontSize = 12.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (library.scanning) {
-                    CircularProgressIndicator(color = LevyraCyan, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-                } else {
-                    IconButton(onClick = callbacks.onQuickScan) {
-                        Icon(Icons.Rounded.Refresh, strings.localScanQuick, tint = LevyraCyan)
+                if (showScanTools) {
+                    if (library.message.isNotBlank() && !library.scanning) {
+                        Text(
+                            text = library.message,
+                            color = LevyraMuted,
+                            fontSize = 12.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        LibraryCategoryChip(strings.localScanFull, selected = false, onClick = callbacks.onFullScan)
+                        LibraryCategoryChip(strings.localRebuildLevyra, selected = false, onClick = callbacks.onRebuildLevyra)
                     }
                 }
-            }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                LibraryCategoryChip(strings.localScanFull, selected = false, onClick = callbacks.onFullScan)
-                LibraryCategoryChip(strings.localRebuildLevyra, selected = false, onClick = callbacks.onRebuildLevyra)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (!compactHeader) {
+                            Text(strings.localOnDevice, color = LevyraText, fontSize = 15.sp, fontWeight = FontWeight.Black)
+                        }
+                        Text(
+                            text = library.message.ifBlank { strings.localOnDeviceSubtitle },
+                            color = LevyraMuted,
+                            fontSize = 12.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (library.scanning) {
+                        CircularProgressIndicator(color = LevyraCyan, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                    } else {
+                        IconButton(onClick = callbacks.onQuickScan, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Rounded.Refresh, strings.localScanQuick, tint = LevyraCyan)
+                        }
+                    }
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LibraryCategoryChip(strings.localScanFull, selected = false, onClick = callbacks.onFullScan)
+                    LibraryCategoryChip(strings.localRebuildLevyra, selected = false, onClick = callbacks.onRebuildLevyra)
+                }
             }
         }
     }

@@ -38,8 +38,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,7 +91,9 @@ internal fun DefaultSoundtrackCard(
     playing: Boolean,
     resolving: Boolean,
     playLabel: String,
-    onOpen: () -> Unit
+    onOpen: () -> Unit,
+    rotateLabel: String? = null,
+    onRotateCover: (() -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
     val canvas = homeCanvasColor(LevyraIsLight)
@@ -221,6 +226,25 @@ internal fun DefaultSoundtrackCard(
                             bottom = (if (compactStage) 12.dp else 24.dp) + SoundtrackPlaySize * SoundtrackPlayOverhang
                         )
                 )
+                if (onRotateCover != null) {
+                    IconButton(
+                        onClick = onRotateCover,
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = colors.surfaceContainerHigh.copy(alpha = 0.78f),
+                            contentColor = colors.onSurface
+                        ),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 8.dp, end = inset)
+                            .size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = rotateLabel,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
                 SoundtrackPlayButton(
                     playing = playing,
                     resolving = resolving,

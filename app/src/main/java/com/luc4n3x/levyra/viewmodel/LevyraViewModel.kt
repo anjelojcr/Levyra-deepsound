@@ -730,6 +730,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             lyricsStudioSettings = startupSettings.lyricsStudioSettings,
             homeStudioSettings = startupSettings.homeStudioSettings,
             interfaceSettings = startupSettings.interfaceSettings,
+            selectedTab = startupSettings.interfaceSettings.startTab,
             downloadSettings = startupSettings.downloadSettings,
             smartOfflineSettings = startupSettings.smartOfflineSettings,
             backupSettings = startupSettings.backupSettings,
