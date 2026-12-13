@@ -71,6 +71,7 @@ import com.luc4n3x.levyra.ui.i18n.LevyraStoryPostStrings
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
 import com.luc4n3x.levyra.ui.i18n.localLibraryRecentFilterLabel
+import com.luc4n3x.levyra.ui.i18n.localM3uCopy
 import com.luc4n3x.levyra.ui.theme.LevyraCyan
 import com.luc4n3x.levyra.ui.theme.LevyraGlass
 import com.luc4n3x.levyra.ui.theme.LevyraMuted
@@ -120,7 +121,8 @@ internal data class LocalLibraryCallbacks(
     val onRebuildLevyra: () -> Unit,
     val onGrantPermission: () -> Unit,
     val onToggleFolderHidden: (String, Boolean) -> Unit,
-    val onEditTags: (Track) -> Unit
+    val onEditTags: (Track) -> Unit,
+    val onImportM3u: () -> Unit = {}
 )
 
 internal fun LazyListScope.localLibrarySection(
@@ -747,6 +749,7 @@ private fun LocalLibraryActions(
                     ) {
                         LibraryCategoryChip(strings.localScanFull, selected = false, onClick = callbacks.onFullScan)
                         LibraryCategoryChip(strings.localRebuildLevyra, selected = false, onClick = callbacks.onRebuildLevyra)
+                        LibraryCategoryChip(strings.localM3uCopy().actionLabel, selected = false, onClick = callbacks.onImportM3u)
                     }
                 }
             } else {
@@ -777,6 +780,7 @@ private fun LocalLibraryActions(
                 ) {
                     LibraryCategoryChip(strings.localScanFull, selected = false, onClick = callbacks.onFullScan)
                     LibraryCategoryChip(strings.localRebuildLevyra, selected = false, onClick = callbacks.onRebuildLevyra)
+                    LibraryCategoryChip(strings.localM3uCopy().actionLabel, selected = false, onClick = callbacks.onImportM3u)
                 }
             }
         }

@@ -25,6 +25,9 @@ interface LocalMediaDao {
     @Query("SELECT * FROM local_media WHERE identityKey = :identityKey LIMIT 1")
     suspend fun byIdentityKey(identityKey: String): LocalMediaEntity?
 
+    @Query("SELECT * FROM local_media WHERE contentUri = :contentUri LIMIT 1")
+    suspend fun byContentUri(contentUri: String): LocalMediaEntity?
+
     @Query(
         "SELECT id, contentUri, title, artist, album, albumArtist, durationMs, bitrate, levyraTrackId " +
             "FROM local_media WHERE available = 1"

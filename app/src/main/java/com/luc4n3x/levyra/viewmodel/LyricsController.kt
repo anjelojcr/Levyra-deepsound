@@ -4,6 +4,8 @@ import android.content.Context
 import com.luc4n3x.levyra.data.LyricsPhraseOutcome
 import com.luc4n3x.levyra.data.LyricsPhraseSearchRepository
 import com.luc4n3x.levyra.data.LyricsRepository
+import com.luc4n3x.levyra.data.locallibrary.isLocalPlaybackUri
+import com.luc4n3x.levyra.data.locallibrary.localMediaIdentityKey
 import com.luc4n3x.levyra.data.YoutubeMusicRepository
 import com.luc4n3x.levyra.domain.LevyraLocalIntelligence
 import com.luc4n3x.levyra.domain.LyricsPhraseMatcher
@@ -349,7 +351,9 @@ internal class LyricsController(
                     album = track.album,
                     videoId = youtubePlayableTrack(track)?.id.orEmpty(),
                     languageCode = uiState.value.languageCode,
-                    translate = uiState.value.lyricsTranslationEnabled
+                    translate = uiState.value.lyricsTranslationEnabled,
+                    localMediaUri = track.streamUrl.takeIf(::isLocalPlaybackUri).orEmpty(),
+                    localIdentityKey = localMediaIdentityKey(track).orEmpty()
                 ).collect { result ->
                     val currentIdentity = uiState.value.currentTrack?.let(::playbackIdentity)
                     if (!playbackGeneration.isCurrent(ticket) || !isCurrentLyricsRequest(requestGeneration, lyricsRequestGeneration, trackIdentity, currentIdentity)) {
@@ -431,7 +435,9 @@ internal class LyricsController(
                         album = track.album,
                         videoId = youtubePlayableTrack(track)?.id.orEmpty(),
                         languageCode = languageCode,
-                        translate = translate
+                        translate = translate,
+                        localMediaUri = track.streamUrl.takeIf(::isLocalPlaybackUri).orEmpty(),
+                        localIdentityKey = localMediaIdentityKey(track).orEmpty()
                     )
                 }.onFailure { error ->
                     if (error is CancellationException) throw error

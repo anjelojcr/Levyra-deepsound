@@ -1,5 +1,6 @@
 package com.luc4n3x.levyra.ui
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -48,6 +49,7 @@ import com.luc4n3x.levyra.domain.LevyraTab
 import com.luc4n3x.levyra.domain.NavDestinations
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.ui.i18n.homeCoverCopy
+import com.luc4n3x.levyra.ui.library.PlaylistCoverCropDialog
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -137,27 +139,37 @@ private fun HomeCoverCustomPanel(
         mutableStateOf(interfaceSettings.homeCoverCustomArtist)
     }
     var savingPhoto by remember { mutableStateOf(false) }
+    var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
     val photoUri = remember(interfaceSettings.homeCoverPhotoPath, interfaceSettings.homeCoverPhotoVersion) {
         resolveCustomHomeCoverPhotoUri(interfaceSettings.homeCoverPhotoPath)
     }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        savingPhoto = true
-        scope.launch {
-            val saved = withContext(Dispatchers.IO) { store.save(uri) }
-            savingPhoto = false
-            if (saved == null) {
-                Toast.makeText(context, copy.photoFailed, Toast.LENGTH_SHORT).show()
-                return@launch
+        if (uri != null) pendingCropUri = uri
+    }
+    pendingCropUri?.let { cropSource ->
+        PlaylistCoverCropDialog(
+            source = cropSource,
+            onDismiss = { pendingCropUri = null },
+            onConfirm = { crop ->
+                pendingCropUri = null
+                savingPhoto = true
+                scope.launch {
+                    val saved = store.saveCropped(cropSource, crop)
+                    savingPhoto = false
+                    if (saved == null) {
+                        Toast.makeText(context, copy.photoFailed, Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+                    onInterfaceSettings(
+                        interfaceSettings.copy(
+                            homeCoverMode = HomeCoverMode.Custom,
+                            homeCoverPhotoPath = saved.absolutePath,
+                            homeCoverPhotoVersion = System.currentTimeMillis()
+                        )
+                    )
+                }
             }
-            onInterfaceSettings(
-                interfaceSettings.copy(
-                    homeCoverMode = HomeCoverMode.Custom,
-                    homeCoverPhotoPath = saved.absolutePath,
-                    homeCoverPhotoVersion = System.currentTimeMillis()
-                )
-            )
-        }
+        )
     }
 
     Column(

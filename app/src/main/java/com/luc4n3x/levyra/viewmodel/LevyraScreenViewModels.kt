@@ -241,6 +241,9 @@ class HomeViewModel internal constructor(
 
     fun openDownloadsFolder() = root.openDownloadsFolder()
     fun openPlaylist(playlistId: String) = root.openPlaylist(playlistId)
+    fun playLocalTracks(tracks: List<Track>, track: Track) = root.playLocalTracks(tracks, track)
+    fun playDownloaded(download: DownloadedTrack, downloads: List<DownloadedTrack> = emptyList()) =
+        root.playDownloaded(download, downloads)
     fun openPlaylistHit(playlist: PlaylistHit) = root.openPlaylistHit(playlist)
     fun openSpeedDialPin(pin: com.luc4n3x.levyra.domain.SpeedDialPin) = root.openSpeedDialPin(pin)
     fun removeSpeedDialPin(key: String) = root.removeSpeedDialPin(key)
@@ -523,6 +526,10 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
     fun requestLocalLibraryScan(mode: com.luc4n3x.levyra.data.locallibrary.LocalScanMode) =
         root.requestLocalLibraryScan(mode, force = mode != com.luc4n3x.levyra.data.locallibrary.LocalScanMode.Quick)
     fun refreshLocalLibraryAccess() = root.refreshLocalLibraryAccess()
+    fun importLocalM3uPlaylist(
+        uri: android.net.Uri,
+        onResult: (com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome) -> Unit
+    ) = root.importLocalM3uPlaylist(uri, onResult)
     fun saveLocalAudioTags(
         identityKey: String,
         edits: com.luc4n3x.levyra.data.locallibrary.LocalTagEdits,

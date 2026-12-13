@@ -13,11 +13,14 @@ import androidx.compose.foundation.shape.CircleShape
 import android.Manifest
 import android.app.Activity
 import android.os.Build
+import android.widget.Toast
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.data.locallibrary.LocalScanMode
 import com.luc4n3x.levyra.data.locallibrary.LocalTagEdits
 import com.luc4n3x.levyra.data.locallibrary.LocalTagWriteResult
 import com.luc4n3x.levyra.data.locallibrary.toLocalTrack
+import com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome
+import com.luc4n3x.levyra.ui.i18n.localM3uCopy
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -669,6 +672,25 @@ private fun LevyraLibraryBrowseScreen(
             localTagEditorError = strings.localTagPermissionDenied
         }
     }
+    val localM3uContext = androidx.compose.ui.platform.LocalContext.current
+    val localM3uCopy = strings.localM3uCopy()
+    val localM3uImportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        viewModel.importLocalM3uPlaylist(uri) { outcome ->
+            val message = when (outcome) {
+                is LocalM3uImportOutcome.Imported ->
+                    localM3uCopy.formatSuccess(outcome.playlistName, outcome.matchedCount, outcome.totalCount)
+                is LocalM3uImportOutcome.NoMatches ->
+                    localM3uCopy.formatNoMatches(outcome.totalCount)
+                LocalM3uImportOutcome.EmptyOrInvalid -> localM3uCopy.emptyMessage
+                LocalM3uImportOutcome.TooLarge -> localM3uCopy.tooLargeMessage
+                LocalM3uImportOutcome.Failed -> localM3uCopy.failedMessage
+            }
+            Toast.makeText(localM3uContext, message, Toast.LENGTH_LONG).show()
+        }
+    }
     val localLibraryCallbacks = remember(viewModel, state.localLibrary.catalog.mediaByUri) {
         LocalLibraryCallbacks(
             onPlay = viewModel::playLocalTracks,
@@ -688,6 +710,18 @@ private fun LevyraLibraryBrowseScreen(
                         if (localTagEditorTarget?.identityKey == media.identityKey) localTagEditorLyrics = lyrics
                     }
                 }
+            },
+            onImportM3u = {
+                localM3uImportLauncher.launch(
+                    arrayOf(
+                        "audio/x-mpegurl",
+                        "application/vnd.apple.mpegurl",
+                        "audio/mpegurl",
+                        "application/x-mpegurl",
+                        "text/plain",
+                        "*/*"
+                    )
+                )
             }
         )
     }

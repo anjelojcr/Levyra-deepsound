@@ -1488,6 +1488,12 @@
     <string name="core_home_cover_interval_seconds">%1$d s</string>
     <string name="core_home_cover_photo_failed">Could not load the selected photo</string>
     <string name="core_local_scan_tools">Scan options</string>
+    <string name="core_local_import_m3u">Import .m3u / .m3u8</string>
+    <string name="core_local_import_m3u_success">Imported %1$s (%2$d/%3$d local songs)</string>
+    <string name="core_local_import_m3u_no_matches">No local songs matched (%1$d entries checked)</string>
+    <string name="core_local_import_m3u_empty">The selected playlist file has no entries</string>
+    <string name="core_local_import_m3u_too_large">The selected playlist file is too large</string>
+    <string name="core_local_import_m3u_failed">Could not import the playlist file</string>
     <plurals name="core_search_results">
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>

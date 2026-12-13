@@ -2207,6 +2207,10 @@ internal fun backupInterfaceSettingsToJson(value: LevyraInterfaceSettings): JSON
     .put("playerVolumeBar", value.playerVolumeBar)
     .put("playerColorMode", value.playerColorMode.name)
     .put("playerColorAccent", value.playerColorAccent)
+    .put("startTab", com.luc4n3x.levyra.domain.NavDestinations.storageId(value.startTab))
+    .put("homeCoverMode", value.homeCoverMode.storageId)
+    .put("homeCoverRotateSeconds", value.homeCoverRotateSeconds)
+    .put("homeCoverCustomArtist", value.homeCoverCustomArtist)
 
 internal fun backupInterfaceSettingsFromJson(
     json: JSONObject?,
@@ -2298,7 +2302,17 @@ internal fun backupInterfaceSettingsFromJson(
         ),
         playerVolumeBar = json.optBoolean("playerVolumeBar", true),
         playerColorMode = PlayerColorMode.from(json.optString("playerColorMode")),
-        playerColorAccent = json.optInt("playerColorAccent", PlayerColorMode.DEFAULT_ACCENT)
+        playerColorAccent = json.optInt("playerColorAccent", PlayerColorMode.DEFAULT_ACCENT),
+        startTab = com.luc4n3x.levyra.domain.NavDestinations.from(json.optString("startTab"))
+            ?: com.luc4n3x.levyra.domain.LevyraTab.Home,
+        homeCoverMode = com.luc4n3x.levyra.domain.HomeCoverMode.from(json.optString("homeCoverMode")),
+        homeCoverRotateSeconds = LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(
+            json.optInt(
+                "homeCoverRotateSeconds",
+                LevyraInterfaceSettings.DEFAULT_HOME_COVER_ROTATE_SECONDS
+            )
+        ),
+        homeCoverCustomArtist = json.optString("homeCoverCustomArtist", "").trim().take(80)
     ).normalized()
 }
 

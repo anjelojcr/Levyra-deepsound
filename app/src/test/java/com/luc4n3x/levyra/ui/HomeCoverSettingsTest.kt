@@ -1,5 +1,7 @@
 package com.luc4n3x.levyra.ui
 
+import com.luc4n3x.levyra.data.backupInterfaceSettingsFromJson
+import com.luc4n3x.levyra.data.backupInterfaceSettingsToJson
 import com.luc4n3x.levyra.data.homeCoverSampleSize
 import com.luc4n3x.levyra.data.locallibrary.LocalAlbumGroup
 import com.luc4n3x.levyra.domain.AlbumHit
@@ -9,7 +11,9 @@ import com.luc4n3x.levyra.domain.LevyraInterfaceSettings
 import com.luc4n3x.levyra.domain.LevyraTab
 import com.luc4n3x.levyra.domain.Playlist
 import com.luc4n3x.levyra.domain.Track
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -206,5 +210,116 @@ class HomeCoverSettingsTest {
         assertEquals(15, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(15))
         assertEquals(60, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(60))
         assertEquals(300, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(999))
+    }
+
+    @Test
+    fun failedCoverKeysResetOnlyWhenReconnectingFromOffline() {
+        val failed = setOf("ytm:a")
+        assertTrue(shouldResetFailedHomeCoverKeys(wasOffline = true, isOffline = false, failedKeys = failed))
+        assertFalse(shouldResetFailedHomeCoverKeys(wasOffline = false, isOffline = false, failedKeys = failed))
+        assertFalse(shouldResetFailedHomeCoverKeys(wasOffline = true, isOffline = true, failedKeys = failed))
+        assertFalse(shouldResetFailedHomeCoverKeys(wasOffline = true, isOffline = false, failedKeys = emptySet()))
+    }
+
+    @Test
+    fun collectionPoolPopulatesActionTargetsAndDispatchesOpenActions() {
+        val ytm = album("ytm-1")
+        val savedPl = Playlist(
+            id = "pl-42",
+            name = "Roadtrip",
+            coverUrl = "https://example.com/pl42.jpg",
+            tracks = emptyList(),
+            createdAt = 1L,
+            updatedAt = 2L
+        )
+        val homeAlb = album("home-1")
+        val dl = DownloadedTrack(
+            id = 7L,
+            trackId = "dl-7",
+            title = "Offline Song",
+            artist = "Artist DL",
+            album = "DL Album",
+            durationMs = 200_000L,
+            fileName = "song.m4a",
+            uri = "content://downloads/7",
+            mimeType = "audio/mp4",
+            embeddedMetadata = true,
+            savedAt = 1L,
+            artworkUrl = "https://example.com/dl7.jpg"
+        )
+        val fav = track("fav-1")
+        val localTrack = track("local:1", "levyra-local-art://1")
+        val localAlb = LocalAlbumGroup(
+            key = "local-alb-1",
+            title = "Local Album",
+            artist = "Local Artist",
+            year = "2025",
+            artworkModel = "levyra-local-art://1",
+            durationMs = 180_000L,
+            tracks = listOf(localTrack)
+        )
+
+        val pool = buildHomeCoverCollectionPool(
+            youtubeMusicAlbums = listOf(ytm),
+            playlists = listOf(savedPl),
+            homeAlbums = listOf(homeAlb),
+            downloads = listOf(dl),
+            favorites = listOf(fav),
+            localAlbums = listOf(localAlb),
+            spotlightTracks = emptyList()
+        )
+        val opened = ArrayList<String>()
+        pool.forEach { item ->
+            assertTrue(
+                openHomeCoverTarget(
+                    target = item.target,
+                    downloads = listOf(dl),
+                    onOpenYoutubeMusic = { opened += "ytm:${it.browseId}" },
+                    onOpenPlaylist = { opened += "pl:$it" },
+                    onOpenAlbum = { opened += "alb:${it.browseId}" },
+                    onPlayDownloaded = { chosen, _ -> opened += "dl:${chosen.trackId}" },
+                    onPlayLocalTracks = { tracks, first -> opened += "local:${tracks.size}:${first.id}" },
+                    onPlayTracks = { _, first -> opened += "track:${first.id}" }
+                )
+            )
+        }
+        assertEquals(
+            listOf("ytm:ytm-1", "pl:pl-42", "alb:home-1", "dl:dl-7", "track:fav-1", "local:1:local:1"),
+            opened
+        )
+        assertFalse(
+            openHomeCoverTarget(
+                target = null,
+                downloads = emptyList(),
+                onOpenYoutubeMusic = null,
+                onOpenPlaylist = {},
+                onOpenAlbum = {},
+                onPlayDownloaded = { _, _ -> },
+                onPlayLocalTracks = { _, _ -> },
+                onPlayTracks = { _, _ -> }
+            )
+        )
+    }
+
+    @Test
+    fun backupRoundTripsStartTabAndHomeCoverSettingsAndDefaultsLegacyBackups() {
+        val configured = LevyraInterfaceSettings(
+            startTab = LevyraTab.Device,
+            homeCoverMode = HomeCoverMode.AutoRotate,
+            homeCoverRotateSeconds = 30,
+            homeCoverCustomArtist = "Daft Punk"
+        )
+        val json = backupInterfaceSettingsToJson(configured)
+        val restored = backupInterfaceSettingsFromJson(json)
+        assertEquals(LevyraTab.Device, restored.startTab)
+        assertEquals(HomeCoverMode.AutoRotate, restored.homeCoverMode)
+        assertEquals(30, restored.homeCoverRotateSeconds)
+        assertEquals("Daft Punk", restored.homeCoverCustomArtist)
+
+        val legacy = backupInterfaceSettingsFromJson(JSONObject())
+        assertEquals(LevyraTab.Home, legacy.startTab)
+        assertEquals(HomeCoverMode.YourMusic, legacy.homeCoverMode)
+        assertEquals(LevyraInterfaceSettings.DEFAULT_HOME_COVER_ROTATE_SECONDS, legacy.homeCoverRotateSeconds)
+        assertEquals("", legacy.homeCoverCustomArtist)
     }
 }

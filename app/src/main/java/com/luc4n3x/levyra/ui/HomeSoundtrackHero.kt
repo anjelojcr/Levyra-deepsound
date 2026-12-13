@@ -155,20 +155,79 @@ internal fun highResolutionHomeArtistArtworkUrl(url: String): String {
 
 private const val MAX_FAILED_HOME_COVER_KEYS = 64
 
+internal sealed interface HomeCoverTarget {
+    data class YoutubeMusic(val album: AlbumHit) : HomeCoverTarget
+    data class SavedPlaylist(val playlistId: String) : HomeCoverTarget
+    data class Album(val album: AlbumHit) : HomeCoverTarget
+    data class Download(val download: DownloadedTrack) : HomeCoverTarget
+    data class LocalAlbum(val tracks: List<Track>) : HomeCoverTarget
+    data class SingleTrack(val track: Track) : HomeCoverTarget
+}
+
 internal data class HomeCoverArtworkItem(
     val key: String,
     val artworkUrl: String,
     val fallbackArtworkUrl: String,
     val label: String,
-    val track: Track? = null
+    val track: Track? = null,
+    val target: HomeCoverTarget? = null
 )
 
 internal data class HomeCoverState(
     val hero: HomeSpotlightHero?,
     val fallbackArtworkUrl: String,
     val onRotate: (() -> Unit)?,
-    val onArtworkFailed: (() -> Unit)?
+    val onArtworkFailed: (() -> Unit)?,
+    val selectedTarget: HomeCoverTarget? = null
 )
+
+internal fun shouldResetFailedHomeCoverKeys(
+    wasOffline: Boolean,
+    isOffline: Boolean,
+    failedKeys: Set<String>
+): Boolean = wasOffline && !isOffline && failedKeys.isNotEmpty()
+
+internal fun openHomeCoverTarget(
+    target: HomeCoverTarget?,
+    downloads: List<DownloadedTrack>,
+    onOpenYoutubeMusic: ((AlbumHit) -> Unit)?,
+    onOpenPlaylist: (String) -> Unit,
+    onOpenAlbum: (AlbumHit) -> Unit,
+    onPlayDownloaded: (DownloadedTrack, List<DownloadedTrack>) -> Unit,
+    onPlayLocalTracks: (List<Track>, Track) -> Unit,
+    onPlayTracks: (List<Track>, Track) -> Unit
+): Boolean = when (target) {
+    null -> false
+    is HomeCoverTarget.YoutubeMusic -> {
+        if (onOpenYoutubeMusic != null) onOpenYoutubeMusic(target.album) else onOpenAlbum(target.album)
+        true
+    }
+    is HomeCoverTarget.SavedPlaylist -> {
+        onOpenPlaylist(target.playlistId)
+        true
+    }
+    is HomeCoverTarget.Album -> {
+        onOpenAlbum(target.album)
+        true
+    }
+    is HomeCoverTarget.Download -> {
+        onPlayDownloaded(target.download, downloads)
+        true
+    }
+    is HomeCoverTarget.LocalAlbum -> {
+        val first = target.tracks.firstOrNull()
+        if (first != null) {
+            onPlayLocalTracks(target.tracks, first)
+            true
+        } else {
+            false
+        }
+    }
+    is HomeCoverTarget.SingleTrack -> {
+        onPlayTracks(listOf(target.track), target.track)
+        true
+    }
+}
 
 internal fun trackArtworkCandidate(track: Track): String =
     track.largeThumbnailUrl.trim().ifBlank { track.thumbnailUrl.trim() }
@@ -210,7 +269,8 @@ internal fun buildHomeCoverCollectionPool(
         rawPrimary: String,
         rawFallback: String,
         label: String,
-        track: Track? = null
+        track: Track? = null,
+        target: HomeCoverTarget? = null
     ) {
         val primary = rawPrimary.trim()
         val fallback = rawFallback.trim().ifBlank { primary }
@@ -222,7 +282,8 @@ internal fun buildHomeCoverCollectionPool(
             artworkUrl = highResolutionHomeArtistArtworkUrl(primary),
             fallbackArtworkUrl = fallback,
             label = label.trim(),
-            track = track
+            track = track,
+            target = target
         )
     }
 
@@ -234,7 +295,8 @@ internal fun buildHomeCoverCollectionPool(
                 key = "ytm:${album.browseId.ifBlank { album.title }}",
                 rawPrimary = art,
                 rawFallback = art,
-                label = label
+                label = label,
+                target = HomeCoverTarget.YoutubeMusic(album)
             )
         }
     }
@@ -246,7 +308,8 @@ internal fun buildHomeCoverCollectionPool(
                 key = "playlist:${playlist.id}",
                 rawPrimary = directCover,
                 rawFallback = directCover,
-                label = playlist.name
+                label = playlist.name,
+                target = HomeCoverTarget.SavedPlaylist(playlist.id)
             )
         }
         playlist.albums.forEach { entry ->
@@ -256,7 +319,8 @@ internal fun buildHomeCoverCollectionPool(
                     key = "pl-album:${playlist.id}:${entry.entryId.ifBlank { entry.album.title }}",
                     rawPrimary = art,
                     rawFallback = art,
-                    label = entry.album.artist.ifBlank { entry.album.title }
+                    label = entry.album.artist.ifBlank { entry.album.title },
+                    target = HomeCoverTarget.Album(entry.album)
                 )
             }
         }
@@ -266,7 +330,8 @@ internal fun buildHomeCoverCollectionPool(
                 rawPrimary = trackArtworkCandidate(track),
                 rawFallback = trackArtworkFallback(track),
                 label = playlist.name.ifBlank { homeSoundtrackPrimaryArtist(track.artist) },
-                track = track
+                track = track,
+                target = HomeCoverTarget.SavedPlaylist(playlist.id)
             )
         }
     }
@@ -278,7 +343,8 @@ internal fun buildHomeCoverCollectionPool(
                 key = "album:${album.browseId.ifBlank { album.title }}",
                 rawPrimary = art,
                 rawFallback = art,
-                label = album.artist.ifBlank { album.title }
+                label = album.artist.ifBlank { album.title },
+                target = HomeCoverTarget.Album(album)
             )
         }
     }
@@ -290,7 +356,8 @@ internal fun buildHomeCoverCollectionPool(
                 key = "dl:${download.trackId.ifBlank { download.id.toString() }}",
                 rawPrimary = art,
                 rawFallback = art,
-                label = homeSoundtrackPrimaryArtist(download.artist).ifBlank { download.title }
+                label = homeSoundtrackPrimaryArtist(download.artist).ifBlank { download.title },
+                target = HomeCoverTarget.Download(download)
             )
         }
     }
@@ -303,7 +370,8 @@ internal fun buildHomeCoverCollectionPool(
                 rawPrimary = primary,
                 rawFallback = trackArtworkFallback(track),
                 label = homeSoundtrackPrimaryArtist(track.artist).ifBlank { track.title },
-                track = track
+                track = track,
+                target = HomeCoverTarget.SingleTrack(track)
             )
         }
     }
@@ -316,7 +384,8 @@ internal fun buildHomeCoverCollectionPool(
                 rawPrimary = art,
                 rawFallback = art,
                 label = homeSoundtrackPrimaryArtist(album.artist).ifBlank { album.title },
-                track = album.tracks.firstOrNull()
+                track = album.tracks.firstOrNull(),
+                target = HomeCoverTarget.LocalAlbum(album.tracks)
             )
         }
     }
@@ -330,7 +399,8 @@ internal fun buildHomeCoverCollectionPool(
                     rawPrimary = primary,
                     rawFallback = trackArtworkFallback(track),
                     label = homeSoundtrackPrimaryArtist(track.artist).ifBlank { track.title },
-                    track = track
+                    track = track,
+                    target = HomeCoverTarget.SingleTrack(track)
                 )
             }
         }
@@ -456,6 +526,13 @@ internal fun rememberHomeCover(
     val mode = settings.homeCoverMode
     var rotationSeed by rememberSaveable { mutableIntStateOf(Random.nextInt(0, 100_000)) }
     var failedKeys by remember(mode) { mutableStateOf<Set<String>>(emptySet()) }
+    var wasOffline by remember { mutableStateOf(state.isDeviceOffline) }
+    LaunchedEffect(state.isDeviceOffline) {
+        if (shouldResetFailedHomeCoverKeys(wasOffline, state.isDeviceOffline, failedKeys)) {
+            failedKeys = emptySet()
+        }
+        wasOffline = state.isDeviceOffline
+    }
     val localAlbums = state.localLibrary.catalog.albums
     val collectionPool = remember(
         youtubeMusicAlbums,
@@ -581,7 +658,8 @@ internal fun rememberHomeCover(
         hero = resolvedHero,
         fallbackArtworkUrl = chosenItem?.fallbackArtworkUrl.orEmpty(),
         onRotate = onRotate,
-        onArtworkFailed = onArtworkFailed
+        onArtworkFailed = onArtworkFailed,
+        selectedTarget = if (mode == HomeCoverMode.AutoRotate) chosenItem?.target else null
     )
 }
 

@@ -1746,14 +1746,25 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         refreshListeningPulse(force = true)
         viewModelScope.launch {
             _state.first { !it.showOnboarding }
-            scheduleColdStartRefresh(initialTracks)
+            if (_state.value.selectedTab == LevyraTab.Home) {
+                homeStartupRefreshTriggered = true
+                scheduleColdStartRefresh(initialTracks)
+            } else {
+                deferredHomeStartupTracks = initialTracks
+                viewModelScope.launch {
+                    delay(3_200L)
+                    checkForUpdates(silent = true)
+                }
+            }
         }
         LevyraWidgetBridge.onToggle = { togglePlay() }
         LevyraWidgetBridge.onNext = { next() }
         LevyraWidgetBridge.onPrevious = { previous() }
         LevyraWidgetBridge.onTrackCompleted = { if (player.claimCompletion()) onTrackCompleted() }
         updateWidget()
-        refreshHomeResonanceComments(startupResonanceTracks)
+        if (_state.value.selectedTab == LevyraTab.Home) {
+            refreshHomeResonanceComments(startupResonanceTracks)
+        }
     }
 
     private fun applyFollowedArtists(artists: List<FollowedArtist>) {
@@ -1849,7 +1860,22 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun toggleFollowArtist(artist: ArtistHit) = artistProfiles.toggleFollowArtist(artist.browseId, artist.name, artist.thumbnailUrl)
 
-    private fun scheduleColdStartRefresh(initialTracks: List<Track>) {
+    private var deferredHomeStartupTracks: List<Track>? = null
+    private var homeStartupRefreshTriggered = false
+
+    private fun triggerDeferredHomeStartupIfNeeded() {
+        if (homeStartupRefreshTriggered || _state.value.showOnboarding) return
+        val pendingTracks = deferredHomeStartupTracks ?: return
+        homeStartupRefreshTriggered = true
+        deferredHomeStartupTracks = null
+        scheduleColdStartRefresh(pendingTracks, includeUpdateCheck = false)
+        refreshHomeResonanceComments(_state.value.homeResonanceTracks)
+    }
+
+    private fun scheduleColdStartRefresh(
+        initialTracks: List<Track>,
+        includeUpdateCheck: Boolean = true
+    ) {
         val appContext = getApplication<Application>().applicationContext
         val orbitSeed = _state.value.personalOrbitTracks.take(LevyraPersonalOrbit.DISPLAY_LIMIT)
         val playbackPlan = adaptivePlaybackPolicy.current(videoMode = false)
@@ -1913,7 +1939,9 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             delay(3_200L)
             awaitHomeUiIdle(startupPlan)
-            checkForUpdates(silent = true)
+            if (includeUpdateCheck) {
+                checkForUpdates(silent = true)
+            }
             loadReleaseRadar(deferUntilHomeIdle = true)
         }
     }
@@ -3644,7 +3672,14 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun retryHomeContent() = homeFeed.retryHomeContent()
+    fun retryHomeContent() {
+        homeStartupRefreshTriggered = true
+        deferredHomeStartupTracks = null
+        homeFeed.retryHomeContent()
+        if (_state.value.charts.isEmpty()) {
+            loadCharts(deferUntilHomeIdle = false)
+        }
+    }
 
     private fun albumRecommendationSeeds(state: LevyraUiState): List<AlbumRecommendationSeed> {
         val seeds = LinkedHashMap<String, AlbumRecommendationSeed>()
@@ -4342,6 +4377,8 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         refreshMissingOfficialOrbitArtwork(orbit)
         persistHomeSnapshot()
         if (refreshRemote) {
+            homeStartupRefreshTriggered = true
+            deferredHomeStartupTracks = null
             homeFeed.loadHomeFeed()
             loadCharts(selectedChartRegion.id)
             homeFeed.refreshAppleTrendingQuickPicks()
@@ -4473,6 +4510,70 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     fun loadLocalEmbeddedLyrics(identityKey: String, onResult: (String) -> Unit) {
         viewModelScope.launch {
             onResult(localLibrary.embeddedLyrics(identityKey))
+        }
+    }
+
+    fun importLocalM3uPlaylist(
+        uri: android.net.Uri,
+        onResult: (com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome) -> Unit
+    ) {
+        viewModelScope.launch {
+            val appContext = getApplication<Application>().applicationContext
+            val outcome = runCatchingPreservingCancellation {
+                val (fileName, bytes, tooLarge) = withContext(Dispatchers.IO) {
+                    val name = runCatching {
+                        appContext.contentResolver.query(
+                            uri,
+                            arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
+                            null,
+                            null,
+                            null
+                        )?.use { cursor ->
+                            if (cursor.moveToFirst()) cursor.getString(0) else null
+                        }
+                    }.getOrNull().orEmpty()
+                    val stream = appContext.contentResolver.openInputStream(uri)
+                        ?: return@withContext Triple(name, null as ByteArray?, false)
+                    stream.use { input ->
+                        val loaded = com.luc4n3x.levyra.data.locallibrary.readBoundedStreamBytes(
+                            input,
+                            com.luc4n3x.levyra.data.playlistimport.MAX_LOCAL_M3U_BYTES
+                        )
+                        if (loaded == null) Triple(name, null as ByteArray?, true) else Triple(name, loaded, false)
+                    }
+                }
+                if (tooLarge) return@runCatchingPreservingCancellation com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome.TooLarge
+                val rawText = bytes?.let { com.luc4n3x.levyra.data.playlistimport.decodeLocalM3uBytes(it) }
+                    ?: return@runCatchingPreservingCancellation com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome.EmptyOrInvalid
+                val catalog = _state.value.localLibrary.catalog
+                val match = withContext(Dispatchers.Default) {
+                    val draft = com.luc4n3x.levyra.data.playlistimport.parseLocalM3u(rawText, fileName)
+                    com.luc4n3x.levyra.data.playlistimport.matchLocalM3uEntries(
+                        draft = draft,
+                        mediaByUri = catalog.mediaByUri,
+                        songs = catalog.songs
+                    )
+                }
+                if (match.totalEntries == 0) {
+                    return@runCatchingPreservingCancellation com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome.EmptyOrInvalid
+                }
+                if (match.matchedTracks.isEmpty()) {
+                    return@runCatchingPreservingCancellation com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome.NoMatches(match.totalEntries)
+                }
+                playlistStore.createWithTracks(
+                    name = match.playlistName,
+                    tracks = match.matchedTracks.map { it.copy(streamUrl = "") }
+                )
+                loadPlaylists()
+                com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome.Imported(
+                    playlistName = match.playlistName,
+                    matchedCount = match.matchedTracks.size,
+                    totalCount = match.totalEntries
+                )
+            }.onFailure { error ->
+                Timber.w(error, "Local M3U playlist import failed")
+            }.getOrDefault(com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome.Failed)
+            onResult(outcome)
         }
     }
 
@@ -6365,6 +6466,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         if (current == tab) return
         if (rememberCurrent) tabBackStack.rememberTransition(current, tab)
         _state.update { it.copy(selectedTab = tab) }
+        if (tab == LevyraTab.Home) triggerDeferredHomeStartupIfNeeded()
         if (current == LevyraTab.Player) restorePlayerReturnDetail()
     }
 

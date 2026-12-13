@@ -2,10 +2,13 @@ package com.luc4n3x.levyra.data
 
 import android.content.Context
 import com.luc4n3x.levyra.data.local.LevyraDatabase
+import com.luc4n3x.levyra.data.local.LocalMediaDao
 import com.luc4n3x.levyra.data.local.LyricsCacheDao
 import com.luc4n3x.levyra.data.local.LyricsCacheEntity
 import com.luc4n3x.levyra.data.local.LyricsSelectionDao
 import com.luc4n3x.levyra.data.local.LyricsSelectionEntity
+import com.luc4n3x.levyra.data.locallibrary.LOCAL_SIDECAR_LRC_PROVIDER
+import com.luc4n3x.levyra.data.locallibrary.loadLocalSidecarLrc
 import com.luc4n3x.levyra.data.network.LevyraHttpClientFactory
 import com.luc4n3x.levyra.domain.LyricLine
 import com.luc4n3x.levyra.domain.LyricSection
@@ -56,6 +59,7 @@ class LyricsRepository(context: Context? = null) {
     private val preferences = appContext?.let(::LevyraPreferences)
     private val lyricsCacheDao: LyricsCacheDao? = appContext?.let { LevyraDatabase.get(it).lyricsCacheDao() }
     private val lyricsSelectionDao: LyricsSelectionDao? = appContext?.let { LevyraDatabase.get(it).lyricsSelectionDao() }
+    private val localMediaDao: LocalMediaDao? = appContext?.let { LevyraDatabase.get(it).localMediaDao() }
     private val legacyCacheDir = appContext?.cacheDir?.let { File(it, "lyrics_pro") }
     private val youtubeTranscript = appContext?.let(::YoutubeTranscriptLyricsProvider)
     private val youtubeMusic = YoutubeMusicWatchRepository(appContext)
@@ -122,7 +126,9 @@ class LyricsRepository(context: Context? = null) {
         val languageCode: String,
         val translate: Boolean,
         val key: String,
-        val online: Boolean = true
+        val online: Boolean = true,
+        val localMediaUri: String = "",
+        val localIdentityKey: String = ""
     )
 
     private data class MemoryEntry(
@@ -163,8 +169,21 @@ class LyricsRepository(context: Context? = null) {
         album: String = "",
         videoId: String = "",
         languageCode: String = "",
-        translate: Boolean = false
-    ): Flow<LyricsResult> = observeQuery(title, artist, durationSec, album, videoId, languageCode, translate, online = true)
+        translate: Boolean = false,
+        localMediaUri: String = "",
+        localIdentityKey: String = ""
+    ): Flow<LyricsResult> = observeQuery(
+        title = title,
+        artist = artist,
+        durationSec = durationSec,
+        album = album,
+        videoId = videoId,
+        languageCode = languageCode,
+        translate = translate,
+        online = true,
+        localMediaUri = localMediaUri,
+        localIdentityKey = localIdentityKey
+    )
 
     private fun observeQuery(
         title: String,
@@ -174,16 +193,25 @@ class LyricsRepository(context: Context? = null) {
         videoId: String,
         languageCode: String,
         translate: Boolean,
-        online: Boolean
+        online: Boolean,
+        localMediaUri: String = "",
+        localIdentityKey: String = ""
     ): Flow<LyricsResult> = channelFlow {
         val query = querySpec(title, artist, durationSec, album, videoId, languageCode, translate)
-            ?.copy(online = online)
+            ?.copy(
+                online = online,
+                localMediaUri = localMediaUri,
+                localIdentityKey = localIdentityKey
+            )
         if (query == null) {
-            customResult(lyricsCustomKey(title, artist, durationSec, videoId), durationSec, languageCode)?.let { send(it) }
+            val fallback = customResult(lyricsCustomKey(title, artist, durationSec, videoId), durationSec, languageCode)
+                ?: localSidecarResult(localMediaUri, localIdentityKey, durationSec, languageCode)
+            fallback?.let { send(it) }
             return@channelFlow
         }
         if (emitCustomResult(query) { send(it) }) return@channelFlow
         if (emitSelectedResult(query) { send(it) }) return@channelFlow
+        if (emitLocalSidecarResult(query) { send(it) }) return@channelFlow
         val (cached, restored) = restoreCachedResult(query) { send(it) }
         if (cached.negative) return@channelFlow
         if (!cached.refreshRequired) return@channelFlow
@@ -242,6 +270,47 @@ class LyricsRepository(context: Context? = null) {
         val enriched = applyTranslation(custom.copy(cached = false), query).copy(manualSelection = true)
         if (shouldUpgrade(custom, enriched)) emit(enriched)
         return true
+    }
+
+    private suspend fun emitLocalSidecarResult(
+        query: QuerySpec,
+        emit: suspend (LyricsResult) -> Unit
+    ): Boolean {
+        val base = localSidecarResult(
+            localMediaUri = query.localMediaUri,
+            localIdentityKey = query.localIdentityKey,
+            durationSec = query.durationSec,
+            languageCode = query.languageCode
+        ) ?: return false
+        val initial = markTranslationPending(base, query)
+        emit(initial)
+        if (!needsLyricsEnrichmentRetry(initial, query)) return true
+        val enriched = applyTranslation(initial.copy(cached = false), query)
+        if (shouldUpgrade(initial, enriched)) emit(enriched)
+        return true
+    }
+
+    private suspend fun localSidecarResult(
+        localMediaUri: String,
+        localIdentityKey: String,
+        durationSec: Long,
+        languageCode: String
+    ): LyricsResult? {
+        val ctx = appContext ?: return null
+        val dao = localMediaDao ?: return null
+        if (localMediaUri.isBlank() && localIdentityKey.isBlank()) return null
+        val raw = loadLocalSidecarLrc(ctx, dao, localMediaUri, localIdentityKey) ?: return null
+        val parsed = CustomLyricsParser.parse(raw) as? CustomLyricsParse.Valid ?: return null
+        val result = LyricsResult(
+            synced = parsed.synced,
+            lines = parsed.lines,
+            provider = LOCAL_SIDECAR_LRC_PROVIDER,
+            confidence = 100,
+            cached = true,
+            manualSelection = false
+        )
+        val enriched = cleanAndEnrich(normalizeTiming(result, durationSec), languageCode)
+        return enriched.takeIf { it.lines.isNotEmpty() }
     }
 
     private suspend fun readCustom(query: QuerySpec): LyricsResult? =
@@ -380,8 +449,20 @@ class LyricsRepository(context: Context? = null) {
         album: String = "",
         videoId: String = "",
         languageCode: String = "",
-        translate: Boolean = false
-    ): LyricsResult? = observe(title, artist, durationSec, album, videoId, languageCode, translate).lastOrNull()
+        translate: Boolean = false,
+        localMediaUri: String = "",
+        localIdentityKey: String = ""
+    ): LyricsResult? = observe(
+        title = title,
+        artist = artist,
+        durationSec = durationSec,
+        album = album,
+        videoId = videoId,
+        languageCode = languageCode,
+        translate = translate,
+        localMediaUri = localMediaUri,
+        localIdentityKey = localIdentityKey
+    ).lastOrNull()
 
     suspend fun versions(
         title: String,
@@ -471,9 +552,22 @@ class LyricsRepository(context: Context? = null) {
         album: String = "",
         videoId: String = "",
         languageCode: String = "",
-        translate: Boolean = false
+        translate: Boolean = false,
+        localMediaUri: String = "",
+        localIdentityKey: String = ""
     ) {
-        observeQuery(title, artist, durationSec, album, videoId, languageCode, translate, online = false).collect { }
+        observeQuery(
+            title = title,
+            artist = artist,
+            durationSec = durationSec,
+            album = album,
+            videoId = videoId,
+            languageCode = languageCode,
+            translate = translate,
+            online = false,
+            localMediaUri = localMediaUri,
+            localIdentityKey = localIdentityKey
+        ).collect { }
     }
 
     private inner class ProgressiveLyricsCollector(

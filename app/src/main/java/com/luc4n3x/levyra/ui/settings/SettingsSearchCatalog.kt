@@ -15,6 +15,7 @@ import com.luc4n3x.levyra.ui.i18n.deviceIntegrationCopy
 import com.luc4n3x.levyra.ui.i18n.iconStudioCopy
 import com.luc4n3x.levyra.ui.i18n.dockMorph
 import com.luc4n3x.levyra.ui.i18n.floatingNav
+import com.luc4n3x.levyra.ui.i18n.homeCoverCopy
 import com.luc4n3x.levyra.ui.i18n.musicRegionCopy
 import com.luc4n3x.levyra.ui.i18n.parametricEqCopy
 import com.luc4n3x.levyra.ui.i18n.preferLocalAudioCopy
@@ -97,7 +98,11 @@ private fun MutableList<SettingsSearchEntry>.appearanceEntries(strings: LevyraSt
     entry("design.visual_performance", strings.visualPerformance, strings.visualPerformanceFullSubtitle, "${strings.visualPerformanceAuto} ${strings.visualPerformanceSmooth} performance fps", categories.design)
     entry("design.liquid_glass", strings.liquidGlass, strings.liquidGlassSubtitle, "glass blur transparency", categories.design)
     entry("design.dock_morph", strings.dockMorph().title, strings.dockMorph().subtitle, "dock mini player navigation bar compact scroll merge", categories.design)
+    val homeCover = strings.homeCoverCopy()
     entry("design.floating_nav", strings.floatingNav().title, strings.floatingNav().subtitle, "sidebar floating navigation side edge left right drag rail hide bottom bar", categories.design)
+    entry("design.start_tab", homeCover.startTabTitle, homeCover.startTabSubtitle, "start tab startup screen launch home device library pestana inicio dispositivo", categories.design)
+    entry("design.home_cover", homeCover.title, homeCover.subtitle, "home cover portada artwork hero rotate custom artist photo imagen", categories.design)
+    entry("design.home_cover_interval", homeCover.intervalTitle, homeCover.intervalSubtitle, "interval timer auto rotate seconds portada tiempo cambio", categories.design)
     entry("design.motion_artwork", strings.motionArtwork, strings.motionArtworkSubtitle, "canvas animated artwork video cover", categories.design)
     entry("design.canvas_quality", strings.canvasQuality, strings.canvasQualitySubtitle, "canvas video quality resolution", categories.design)
     entry("design.canvas_source", strings.canvasSource, strings.canvasSourceSubtitle, "canvas provider source", categories.design)

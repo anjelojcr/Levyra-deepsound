@@ -8967,12 +8967,24 @@ private fun HomeScreen(
                 isResolving = state.isResolving && mixCurrent != null,
                 onPaletteChanged = { _, _ -> },
                 onOpen = {
-                    stableSpotlightId = heroTrack.id
-                    when {
-                        spotlightTracks.none { it.id == state.currentTrack?.id } ->
-                            viewModel.playFrom(homeSoundtrackQueue(spotlightTracks, heroTrack), heroTrack)
-                        state.isResolving -> Unit
-                        else -> viewModel.togglePlay()
+                    val opened = openHomeCoverTarget(
+                        target = homeCover.selectedTarget,
+                        downloads = state.downloads,
+                        onOpenYoutubeMusic = youtubeMusicHome?.onOpen,
+                        onOpenPlaylist = viewModel::openPlaylist,
+                        onOpenAlbum = viewModel::openAlbum,
+                        onPlayDownloaded = viewModel::playDownloaded,
+                        onPlayLocalTracks = viewModel::playLocalTracks,
+                        onPlayTracks = viewModel::playFrom
+                    )
+                    if (!opened) {
+                        stableSpotlightId = heroTrack.id
+                        when {
+                            spotlightTracks.none { it.id == state.currentTrack?.id } ->
+                                viewModel.playFrom(homeSoundtrackQueue(spotlightTracks, heroTrack), heroTrack)
+                            state.isResolving -> Unit
+                            else -> viewModel.togglePlay()
+                        }
                     }
                 },
                 header = header,
@@ -9826,6 +9838,8 @@ private fun StudioHomeScreen(
         fallbackHomeCoverUrl = spotlight.fallbackArtworkUrl,
         onRotateHomeCover = spotlight.onRotateCover,
         onHomeCoverFailed = spotlight.onArtworkFailed,
+        selectedHomeCoverTarget = spotlight.selectedTarget,
+        onOpenYoutubeMusicHomeAlbum = youtubeMusicHome?.onOpen,
         homeRenderOrder = look.homeRenderOrder,
         spotlightTracks = spotlight.tracks,
         resonanceTracks = resonanceTracks,
@@ -10025,6 +10039,7 @@ private class StudioSpotlightState(
     val fallbackArtworkUrl: String,
     val onRotateCover: (() -> Unit)?,
     val onArtworkFailed: (() -> Unit)?,
+    val selectedTarget: HomeCoverTarget?,
     val visibleEditorialCollections: List<HomeEditorialCollection>,
     val homeCollectionAccents: Map<String, Pair<Color, Color>>
 )
@@ -10083,7 +10098,7 @@ private fun rememberStudioSpotlight(
         buildStudioSpotlightHero(spotlightCandidate, spotlightTracks, soundtrackArtistPool, spotlightDayKey, state.languageCode)
     }
     val homeCover = rememberHomeCover(spotlightHeroBase, state, spotlightTracks, youtubeMusicAlbums, searchSongs)
-    return StudioSpotlightState(spotlightCandidate, spotlightTracks, homeCover.hero, homeCover.fallbackArtworkUrl, homeCover.onRotate, homeCover.onArtworkFailed, visibleEditorialCollections, homeCollectionAccents)
+    return StudioSpotlightState(spotlightCandidate, spotlightTracks, homeCover.hero, homeCover.fallbackArtworkUrl, homeCover.onRotate, homeCover.onArtworkFailed, homeCover.selectedTarget, visibleEditorialCollections, homeCollectionAccents)
 }
 
 private class StudioHomeLook(
@@ -10227,6 +10242,8 @@ private class StudioHomeContext(
     val fallbackHomeCoverUrl: String,
     val onRotateHomeCover: (() -> Unit)?,
     val onHomeCoverFailed: (() -> Unit)?,
+    val selectedHomeCoverTarget: HomeCoverTarget?,
+    val onOpenYoutubeMusicHomeAlbum: ((AlbumHit) -> Unit)?,
     private val homeRenderOrder: List<HomeSectionId>,
     val spotlightTracks: List<Track>,
     val resonanceTracks: List<Track>,
@@ -10278,11 +10295,23 @@ private class StudioHomeContext(
                 animationsEnabled = homeAnimationsEnabled,
                 playButtonAnimationsEnabled = false,
                 onOpen = {
-                    stableSpotlightId = heroTrack.id
-                    when {
-                        heroTrack.id != state.currentTrack?.id -> viewModel.playFrom(homeSoundtrackQueue(spotlightTracks, heroTrack), heroTrack)
-                        state.isResolving -> Unit
-                        else -> viewModel.togglePlay()
+                    val opened = openHomeCoverTarget(
+                        target = selectedHomeCoverTarget,
+                        downloads = state.downloads,
+                        onOpenYoutubeMusic = onOpenYoutubeMusicHomeAlbum,
+                        onOpenPlaylist = viewModel::openPlaylist,
+                        onOpenAlbum = viewModel::openAlbum,
+                        onPlayDownloaded = viewModel::playDownloaded,
+                        onPlayLocalTracks = viewModel::playLocalTracks,
+                        onPlayTracks = viewModel::playFrom
+                    )
+                    if (!opened) {
+                        stableSpotlightId = heroTrack.id
+                        when {
+                            heroTrack.id != state.currentTrack?.id -> viewModel.playFrom(homeSoundtrackQueue(spotlightTracks, heroTrack), heroTrack)
+                            state.isResolving -> Unit
+                            else -> viewModel.togglePlay()
+                        }
                     }
                 }
             )
@@ -10308,12 +10337,24 @@ private class StudioHomeContext(
                 isResolving = state.isResolving && mixCurrent != null,
                 onPaletteChanged = { _, _ -> },
                 onOpen = {
-                    stableSpotlightId = heroTrack.id
-                    when {
-                        spotlightTracks.none { it.id == state.currentTrack?.id } ->
-                            viewModel.playFrom(homeSoundtrackQueue(spotlightTracks, heroTrack), heroTrack)
-                        state.isResolving -> Unit
-                        else -> viewModel.togglePlay()
+                    val opened = openHomeCoverTarget(
+                        target = selectedHomeCoverTarget,
+                        downloads = state.downloads,
+                        onOpenYoutubeMusic = onOpenYoutubeMusicHomeAlbum,
+                        onOpenPlaylist = viewModel::openPlaylist,
+                        onOpenAlbum = viewModel::openAlbum,
+                        onPlayDownloaded = viewModel::playDownloaded,
+                        onPlayLocalTracks = viewModel::playLocalTracks,
+                        onPlayTracks = viewModel::playFrom
+                    )
+                    if (!opened) {
+                        stableSpotlightId = heroTrack.id
+                        when {
+                            spotlightTracks.none { it.id == state.currentTrack?.id } ->
+                                viewModel.playFrom(homeSoundtrackQueue(spotlightTracks, heroTrack), heroTrack)
+                            state.isResolving -> Unit
+                            else -> viewModel.togglePlay()
+                        }
                     }
                 },
                 header = header,
