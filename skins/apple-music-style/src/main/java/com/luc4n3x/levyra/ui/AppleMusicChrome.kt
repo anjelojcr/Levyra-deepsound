@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.luc4n3x.levyra.domain.LevyraTab
 import com.luc4n3x.levyra.ui.theme.AppleMusicDesign
 
-private val AppleMusicTabOrder = listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Radio, LevyraTab.Library, LevyraTab.Search)
+private val AppleMusicTabOrder = listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Radio, LevyraTab.Library, LevyraTab.Device, LevyraTab.Search)
 
 private fun appleMusicTabIcon(tab: LevyraTab, fallback: ImageVector): ImageVector = when (tab) {
     LevyraTab.Home -> Icons.Rounded.Home

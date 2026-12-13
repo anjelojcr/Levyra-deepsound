@@ -33,7 +33,7 @@ class LevyraNavigationStudioSettingsTest {
         )
         assertEquals(NavStyle.Original, decoded.style)
         val minimal = decoded.tuningFor(NavStyle.Minimal)
-        assertEquals(listOf(LevyraTab.Library, LevyraTab.Home, LevyraTab.Search, LevyraTab.Explore), minimal.order)
+        assertEquals(listOf(LevyraTab.Library, LevyraTab.Home, LevyraTab.Search, LevyraTab.Explore, LevyraTab.Device), minimal.order)
         assertEquals(setOf(LevyraTab.Explore), minimal.hidden)
         assertEquals(LevyraNavigationStudioSettings.spec(NavStyle.Minimal).defaults.labels, minimal.labels)
         assertEquals(LevyraNavigationStudioSettings.spec(NavStyle.Minimal).height.last, minimal.heightDp)
@@ -46,7 +46,7 @@ class LevyraNavigationStudioSettingsTest {
             .withVisibility(LevyraTab.Search, false)
             .withVisibility(LevyraTab.Library, false)
         assertEquals(setOf(LevyraTab.Library), tuning.hidden)
-        assertEquals(listOf(LevyraTab.Home, LevyraTab.Search, LevyraTab.Explore), tuning.visibleOrder())
+        assertEquals(listOf(LevyraTab.Home, LevyraTab.Search, LevyraTab.Explore, LevyraTab.Device), tuning.visibleOrder())
     }
 
     @Test
@@ -73,7 +73,7 @@ class LevyraNavigationStudioSettingsTest {
         val order = NavDestinations.defaultOrder
         val heights = order.associateWith { 100 }
         assertEquals(
-            listOf(LevyraTab.Search, LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library) to -40f,
+            listOf(LevyraTab.Search, LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Device) to -40f,
             navReorderStep(order, LevyraTab.Home, 60f, heights)
         )
         assertEquals(null, navReorderStep(order, LevyraTab.Home, 40f, heights))
@@ -185,5 +185,18 @@ class LevyraNavigationStudioSettingsTest {
         assertEquals(NavColorSource.Artwork, restored.activeTuning().colorSource)
         assertEquals(NavLabelMode.Always, restored.activeTuning().labels)
         assertEquals(settings, restored)
+    }
+
+    @Test
+    fun deviceDestinationCanBeHiddenAndReordered() {
+        val style = NavStyle.FloatingDock
+        val settings = LevyraNavigationStudioSettings()
+            .withStyle(style)
+            .updateTuning(style) { it.moved(4, 1).withVisibility(LevyraTab.Device, false) }
+        val restored = LevyraNavigationStudioSettings.decode(settings.encode())
+        val tuning = restored.activeTuning()
+        assertEquals(LevyraTab.Device, tuning.order[1])
+        assertTrue(LevyraTab.Device in tuning.hidden)
+        assertEquals(listOf(LevyraTab.Home, LevyraTab.Search, LevyraTab.Explore, LevyraTab.Library), tuning.visibleOrder())
     }
 }

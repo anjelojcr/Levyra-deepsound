@@ -313,15 +313,18 @@ internal fun LevyraLibraryScreen(
     youtubeMusicAccount: com.luc4n3x.levyra.data.youtubemusic.YoutubeMusicAccount? = null,
     onOpenYoutubeMusic: () -> Unit = {},
     backEnabled: Boolean = true,
+    deviceOnly: Boolean = false,
     atelierShelf: @Composable (onOpenCollection: () -> Unit) -> Unit = {}
 ) {
     val browse = viewModel.browse.collectAsStateWithLifecycle().value
 
     var qobuzTools by rememberSaveable { mutableStateOf(false) }
     var atelierOnShelf by rememberSaveable { mutableStateOf(true) }
-    val categoryNameState = rememberSaveable { mutableStateOf(LibraryCategory.Overview.name) }
+    val categoryNameState = rememberSaveable(deviceOnly) {
+        mutableStateOf(if (deviceOnly) LibraryCategory.Device.name else LibraryCategory.Overview.name)
+    }
     var categoryName by categoryNameState
-    if (com.luc4n3x.levyra.ui.theme.LevyraIsAtelier && !qobuzTools) {
+    if (!deviceOnly && com.luc4n3x.levyra.ui.theme.LevyraIsAtelier && !qobuzTools) {
         BackHandler(enabled = backEnabled && !atelierOnShelf) { atelierOnShelf = true }
         when {
             atelierOnShelf -> atelierShelf { atelierOnShelf = false }
@@ -330,7 +333,7 @@ internal fun LevyraLibraryScreen(
         }
         return
     }
-    if (com.luc4n3x.levyra.ui.theme.LevyraIsQobuz && !qobuzTools) {
+    if (!deviceOnly && com.luc4n3x.levyra.ui.theme.LevyraIsQobuz && !qobuzTools) {
         if (browse == null) {
             LibraryCatalogLoading()
         } else {
@@ -351,7 +354,7 @@ internal fun LevyraLibraryScreen(
         }
         return
     }
-    BackHandler(enabled = backEnabled && (com.luc4n3x.levyra.ui.theme.LevyraIsQobuz || com.luc4n3x.levyra.ui.theme.LevyraIsAtelier) && qobuzTools) { qobuzTools = false }
+    BackHandler(enabled = !deviceOnly && backEnabled && (com.luc4n3x.levyra.ui.theme.LevyraIsQobuz || com.luc4n3x.levyra.ui.theme.LevyraIsAtelier) && qobuzTools) { qobuzTools = false }
     if (browse == null) {
         LibraryCatalogLoading()
         return
@@ -363,7 +366,8 @@ internal fun LevyraLibraryScreen(
         categoryNameState = categoryNameState,
         youtubeMusicAccount = youtubeMusicAccount,
         onOpenYoutubeMusic = onOpenYoutubeMusic,
-        backEnabled = backEnabled
+        backEnabled = backEnabled,
+        deviceOnly = deviceOnly
     )
 }
 
@@ -382,7 +386,8 @@ private fun LevyraLibraryBrowseScreen(
     categoryNameState: MutableState<String>,
     youtubeMusicAccount: com.luc4n3x.levyra.data.youtubemusic.YoutubeMusicAccount?,
     onOpenYoutubeMusic: () -> Unit,
-    backEnabled: Boolean
+    backEnabled: Boolean,
+    deviceOnly: Boolean
 ) {
     val strings = LocalLevyraStrings.current
     val colors = MaterialTheme.colorScheme
@@ -394,7 +399,11 @@ private fun LevyraLibraryBrowseScreen(
     )
     val catalog = browse.catalog
     var categoryName by categoryNameState
-    val category = LibraryCategory.entries.firstOrNull { it.name == categoryName } ?: LibraryCategory.Overview
+    val category = if (deviceOnly) {
+        LibraryCategory.Device
+    } else {
+        LibraryCategory.entries.firstOrNull { it.name == categoryName } ?: LibraryCategory.Overview
+    }
     var layoutName by rememberSaveable { mutableStateOf(LibraryLayout.List.name) }
     val layout = LibraryLayout.entries.firstOrNull { it.name == layoutName } ?: LibraryLayout.List
     val sort = state.interfaceSettings.librarySort
@@ -549,8 +558,13 @@ private fun LevyraLibraryBrowseScreen(
                 direction == LibrarySortDirection.Ascending
         )
     }
-    val localContentStartIndex = remember(state.localLibrary, localFilterNowMs) {
-        DEVICE_LIBRARY_PARENT_LEADING_ITEMS +
+    val localParentLeadingItems = if (deviceOnly) {
+        DEVICE_LIBRARY_PARENT_LEADING_ITEMS - 1
+    } else {
+        DEVICE_LIBRARY_PARENT_LEADING_ITEMS
+    }
+    val localContentStartIndex = remember(state.localLibrary, localFilterNowMs, localParentLeadingItems) {
+        localParentLeadingItems +
             localLibraryLeadingItemCount(state.localLibrary, localFilterNowMs)
     }
     val localActiveAlphabetLetter by remember(localAlphabetIndex, localContentStartIndex) {
@@ -877,7 +891,7 @@ private fun LevyraLibraryBrowseScreen(
     }
 
     BackHandler(
-        enabled = backEnabled && !selectionActive && openSmartCollectionName == null && openCollection == null &&
+        enabled = !deviceOnly && backEnabled && !selectionActive && openSmartCollectionName == null && openCollection == null &&
             category != LibraryCategory.Overview
     ) {
         switchCategory(LibraryCategory.Overview)
@@ -892,7 +906,7 @@ private fun LevyraLibraryBrowseScreen(
     val libraryGlass = com.luc4n3x.levyra.ui.rememberGlassBackdropState(libraryFrost && com.luc4n3x.levyra.ui.rememberGlassBlurAllowed())
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val libraryBackground = if (com.luc4n3x.levyra.ui.theme.LevyraIsYouTubeMusic) com.luc4n3x.levyra.ui.theme.YouTubeMusicDesign.background else LevyraInk
-    val celesteHalo = libraryFrost && category == LibraryCategory.Overview && query.isBlank() && !LevyraIsPureBlack
+    val celesteHalo = libraryFrost && (category == LibraryCategory.Overview || deviceOnly) && query.isBlank() && !LevyraIsPureBlack
     Box(modifier = Modifier.fillMaxSize().background(libraryBackground)) {
         if (celesteHalo) {
             com.luc4n3x.levyra.ui.components.LevyraUtilityBackdrop(
@@ -917,8 +931,8 @@ private fun LevyraLibraryBrowseScreen(
                 SpotifyLibraryHeader(spotifyLabels, spotifyActions)
             } else item(key = "library-title") {
                 com.luc4n3x.levyra.ui.LevyraTopLevelSearchRow(
-                    onSearch = viewModel::openSearch.takeIf { !libraryFrost && libraryRadioSkin && category == LibraryCategory.Overview },
-                    onJam = viewModel::openJam.takeIf { libraryRadioSkin && category == LibraryCategory.Overview }
+                    onSearch = viewModel::openSearch.takeIf { !libraryFrost && libraryRadioSkin && (category == LibraryCategory.Overview || deviceOnly) },
+                    onJam = viewModel::openJam.takeIf { libraryRadioSkin && (category == LibraryCategory.Overview || deviceOnly) }
                 ) {
                     Box(Modifier.weight(1f)) {
                         LibraryHero(
@@ -928,7 +942,7 @@ private fun LevyraLibraryBrowseScreen(
                                 LibraryCategory.Playlists -> "${visiblePlaylists.size} ${strings.playlistsPlain}"
                                 else -> categorySummary(category)
                             },
-                            onBack = { switchCategory(LibraryCategory.Overview) }.takeIf { category != LibraryCategory.Overview }
+                            onBack = { switchCategory(LibraryCategory.Overview) }.takeIf { category != LibraryCategory.Overview && !deviceOnly }
                         )
                     }
                 }
@@ -998,7 +1012,7 @@ private fun LevyraLibraryBrowseScreen(
                 )
             }
 
-            if (category != LibraryCategory.Overview) item(key = "library-categories") {
+            if (category != LibraryCategory.Overview && !deviceOnly) item(key = "library-categories") {
                 val chipRowState = rememberLazyListState(
                     initialFirstVisibleItemIndex = LibraryBrowseCategories.indexOf(category).coerceAtLeast(0)
                 )

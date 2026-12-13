@@ -71,7 +71,7 @@ val publicYoutubeInnertubeApiKey = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w"
 val youtubeInnertubeApiKey = if (isFdroidBuild) {
     publicYoutubeInnertubeApiKey
 } else {
-    envOrProperty("YOUTUBE_INNERTUBE_API_KEY", "youtubeInnertubeApiKey")
+    envOrProperty("YOUTUBE_INNERTUBE_API_KEY", "youtubeInnertubeApiKey").ifBlank { publicYoutubeInnertubeApiKey }
 }
 val canvasResolverUrl = if (isFdroidBuild) {
     ""
@@ -185,8 +185,8 @@ android {
         versionName = levyraVersionName
         vectorDrawables.useSupportLibrary = true
         manifestPlaceholders["upstreamUpdatesEnabled"] = (!isFdroidBuild).toString()
-        buildConfigField("String", "UPDATE_REPOSITORY", "\"LUC4N3X/Levyra-deepsound\"")
-        buildConfigField("String", "UPDATE_LATEST_URL", "\"https://api.github.com/repos/LUC4N3X/Levyra-deepsound/releases/latest\"")
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"anjelojcr/Levyra-deepsound\"")
+        buildConfigField("String", "UPDATE_LATEST_URL", "\"https://api.github.com/repos/anjelojcr/Levyra-deepsound/releases/latest\"")
         buildConfigField("boolean", "UPSTREAM_UPDATES_ENABLED", (!isFdroidBuild).toString())
         buildConfigField("boolean", "REMOTE_ANNOUNCEMENTS_ENABLED", (!isFdroidBuild).toString())
         buildConfigField("String", "YOUTUBE_INNERTUBE_API_KEY", buildConfigString(youtubeInnertubeApiKey))

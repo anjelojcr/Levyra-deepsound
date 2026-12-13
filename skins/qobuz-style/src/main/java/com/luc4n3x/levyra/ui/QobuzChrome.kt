@@ -52,7 +52,7 @@ import com.luc4n3x.levyra.ui.components.levyraPressable
 import com.luc4n3x.levyra.ui.theme.LevyraHapticAction
 import com.luc4n3x.levyra.ui.theme.QobuzDesign
 
-private val QobuzTabOrder = listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Search)
+private val QobuzTabOrder = listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Device, LevyraTab.Search)
 
 private fun qobuzTabIcon(tab: LevyraTab, active: Boolean, entry: LevyraTabEntry): ImageVector = when (tab) {
     LevyraTab.Home -> if (active) Icons.Filled.Explore else Icons.Outlined.Explore

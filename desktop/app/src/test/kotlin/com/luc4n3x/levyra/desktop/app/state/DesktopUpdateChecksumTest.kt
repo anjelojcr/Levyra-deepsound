@@ -75,7 +75,7 @@ class DesktopUpdateChecksumTest {
         val tag = "${prefix}3.2.5"
         val name = target.assetName("3.2.5")
         val installer = "test installer".toByteArray()
-        val downloadUrl = "https://github.com/LUC4N3X/Levyra-deepsound/releases/download/$tag"
+        val downloadUrl = "https://github.com/anjelojcr/Levyra-deepsound/releases/download/$tag"
         val releases = buildJsonArray {
             add(buildJsonObject {
                 put("tag_name", tag)
@@ -164,12 +164,12 @@ class DesktopUpdateChecksumTest {
         notes = "",
         installer = DesktopReleaseAsset(
             name = "LEVYRA-Windows-1.0.1-x64.msi",
-            url = "https://github.com/LUC4N3X/Levyra-deepsound/releases/download/desktop-v1.0.1/LEVYRA-Windows-1.0.1-x64.msi",
+            url = "https://github.com/anjelojcr/Levyra-deepsound/releases/download/desktop-v1.0.1/LEVYRA-Windows-1.0.1-x64.msi",
             size = 0L
         ),
         checksum = DesktopReleaseAsset(
             name = "LEVYRA-Windows-1.0.1-x64.msi.sha256",
-            url = "https://github.com/LUC4N3X/Levyra-deepsound/releases/download/desktop-v1.0.1/LEVYRA-Windows-1.0.1-x64.msi.sha256",
+            url = "https://github.com/anjelojcr/Levyra-deepsound/releases/download/desktop-v1.0.1/LEVYRA-Windows-1.0.1-x64.msi.sha256",
             size = 0L
         )
     )

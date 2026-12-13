@@ -14,7 +14,7 @@ class RadioTabNavigationTest {
     @Test
     fun radioReplacesSearchAndSitsLast() {
         assertEquals(
-            listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Radio),
+            listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Device, LevyraTab.Radio),
             levyraBarTabs(NavDestinations.defaultOrder, radioReplacesSearch = true)
         )
     }
@@ -46,7 +46,8 @@ class RadioTabNavigationTest {
 
     @Test
     fun radioOrdinalFollowsLibraryForForwardTransitions() {
-        assertTrue(LevyraTab.Radio.ordinal > LevyraTab.Library.ordinal)
+        assertTrue(LevyraTab.Device.ordinal > LevyraTab.Library.ordinal)
+        assertTrue(LevyraTab.Radio.ordinal > LevyraTab.Device.ordinal)
         assertTrue(LevyraTab.Radio.ordinal < LevyraTab.Player.ordinal)
     }
 

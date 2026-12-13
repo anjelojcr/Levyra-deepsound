@@ -36,7 +36,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import com.luc4n3x.levyra.ui.theme.YouTubeMusicDesign
 
-private val YouTubeMusicTabOrder = listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Search)
+private val YouTubeMusicTabOrder = listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Device, LevyraTab.Search)
 
 private fun youTubeMusicTabIcon(tab: LevyraTab, active: Boolean, entry: LevyraTabEntry): ImageVector = when (tab) {
     LevyraTab.Home -> if (active) Icons.Filled.Home else Icons.Outlined.Home

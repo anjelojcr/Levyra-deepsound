@@ -70,7 +70,7 @@ import androidx.compose.ui.unit.dp
 import com.luc4n3x.levyra.domain.LevyraTab
 import com.luc4n3x.levyra.ui.theme.AtelierDesign
 
-private val AtelierTabOrder = listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Radio)
+private val AtelierTabOrder = listOf(LevyraTab.Home, LevyraTab.Explore, LevyraTab.Library, LevyraTab.Device, LevyraTab.Radio)
 
 private fun atelierTabIcon(tab: LevyraTab, entry: LevyraTabEntry): ImageVector = when (tab) {
     LevyraTab.Home -> Icons.Outlined.Home

@@ -324,7 +324,7 @@ private fun LevyraNowPlayingContent(
         fallback = fallbackPalette,
         retainPreviousUntilLoaded = true
     )
-    val motionEnabled = animated && !state.isVideoMode && !motionSuspended
+    val motionEnabled = animated && state.motionArtworkEnabled && !state.isVideoMode && !motionSuspended
     var canvasBackdropPalette by remember(track?.id, state.isVideoMode) {
         mutableStateOf<MotionBackdropPalette?>(null)
     }

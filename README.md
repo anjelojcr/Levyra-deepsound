@@ -33,6 +33,10 @@ Play streamed tracks and local files from one library, with offline downloads an
 
 ---
 
+> Personal fork of [LUC4N3X/Levyra-deepsound](https://github.com/LUC4N3X/Levyra-deepsound) maintained by `anjelojcr` under **GPL-3.0-only**, adding an On-device navigation tab, cover motion toggle fix, and fork release updates.
+
+---
+
 > [!IMPORTANT]
 > **Lawful use. No piracy.** This is an independent open-source music player. The project does not run a music-hosting service, has no affiliation with third-party providers, and does not support or promote piracy. Only stream, download or share content when you have the rights to do so, and follow each service's terms. Finding something online does not give you permission to use it. The full [Legal Notice](docs/legal/LEGAL.md) applies alongside this README.
 

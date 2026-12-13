@@ -278,6 +278,7 @@ enum class LevyraTab {
     Search,
     Explore,
     Library,
+    Device,
     Radio,
     Player
 }
