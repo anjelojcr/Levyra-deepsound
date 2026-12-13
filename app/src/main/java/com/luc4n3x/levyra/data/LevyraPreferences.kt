@@ -334,6 +334,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_UI_FLOATING_NAV_HIDE_BOTTOM_BAR] = normalizedInterface.floatingNav.hideBottomBar
             mutable[KEY_UI_START_TAB] = com.luc4n3x.levyra.domain.NavDestinations.storageId(normalizedInterface.startTab)
             mutable[KEY_UI_HOME_COVER_MODE] = normalizedInterface.homeCoverMode.storageId
+            mutable[KEY_UI_HOME_COVER_ROTATE_SECONDS] = normalizedInterface.homeCoverRotateSeconds
             mutable[KEY_UI_HOME_COVER_ARTIST] = normalizedInterface.homeCoverCustomArtist
             mutable[KEY_UI_HOME_COVER_PHOTO_PATH] = normalizedInterface.homeCoverPhotoPath
             mutable[KEY_UI_HOME_COVER_PHOTO_VERSION] = normalizedInterface.homeCoverPhotoVersion
@@ -586,6 +587,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_UI_FLOATING_NAV_HIDE_BOTTOM_BAR] = normalized.floatingNav.hideBottomBar
             it[KEY_UI_START_TAB] = com.luc4n3x.levyra.domain.NavDestinations.storageId(normalized.startTab)
             it[KEY_UI_HOME_COVER_MODE] = normalized.homeCoverMode.storageId
+            it[KEY_UI_HOME_COVER_ROTATE_SECONDS] = normalized.homeCoverRotateSeconds
             it[KEY_UI_HOME_COVER_ARTIST] = normalized.homeCoverCustomArtist
             it[KEY_UI_HOME_COVER_PHOTO_PATH] = normalized.homeCoverPhotoPath
             it[KEY_UI_HOME_COVER_PHOTO_VERSION] = normalized.homeCoverPhotoVersion
@@ -1165,6 +1167,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             ).normalized(),
             startTab = com.luc4n3x.levyra.domain.NavDestinations.from(preferences[KEY_UI_START_TAB]) ?: com.luc4n3x.levyra.domain.LevyraTab.Home,
             homeCoverMode = com.luc4n3x.levyra.domain.HomeCoverMode.from(preferences[KEY_UI_HOME_COVER_MODE]),
+            homeCoverRotateSeconds = preferences[KEY_UI_HOME_COVER_ROTATE_SECONDS]
+                ?: LevyraInterfaceSettings.DEFAULT_HOME_COVER_ROTATE_SECONDS,
             homeCoverCustomArtist = preferences[KEY_UI_HOME_COVER_ARTIST].orEmpty(),
             homeCoverPhotoPath = preferences[KEY_UI_HOME_COVER_PHOTO_PATH].orEmpty(),
             homeCoverPhotoVersion = preferences[KEY_UI_HOME_COVER_PHOTO_VERSION] ?: 0L,
@@ -1947,6 +1951,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_UI_FLOATING_NAV_HIDE_BOTTOM_BAR = booleanPreferencesKey("ui_floating_nav_hide_bottom_bar")
         val KEY_UI_START_TAB = stringPreferencesKey("ui_start_tab")
         val KEY_UI_HOME_COVER_MODE = stringPreferencesKey("ui_home_cover_mode")
+        val KEY_UI_HOME_COVER_ROTATE_SECONDS = intPreferencesKey("ui_home_cover_rotate_seconds")
         val KEY_UI_HOME_COVER_ARTIST = stringPreferencesKey("ui_home_cover_artist")
         val KEY_UI_HOME_COVER_PHOTO_PATH = stringPreferencesKey("ui_home_cover_photo_path")
         val KEY_UI_HOME_COVER_PHOTO_VERSION = longPreferencesKey("ui_home_cover_photo_version")

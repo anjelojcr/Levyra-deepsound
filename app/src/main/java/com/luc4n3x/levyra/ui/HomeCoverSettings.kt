@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -93,6 +94,23 @@ internal fun SettingsGroupCollector.homeCoverAndStartupSettingsItems(
                 onInterfaceSettings(interfaceSettings.copy(homeCoverMode = HomeCoverMode.from(value)))
             }
         )
+    }
+    if (interfaceSettings.homeCoverMode == HomeCoverMode.AutoRotate) {
+        item {
+            SettingsChoiceRow(
+                icon = Icons.Rounded.Timer,
+                title = copy.intervalTitle,
+                subtitle = copy.intervalSubtitle,
+                options = LevyraInterfaceSettings.HOME_COVER_ROTATE_OPTIONS.map { seconds ->
+                    seconds.toString() to copy.formatInterval(seconds)
+                },
+                selected = interfaceSettings.homeCoverRotateSeconds.toString(),
+                onSelect = { value ->
+                    val parsed = value.toIntOrNull() ?: LevyraInterfaceSettings.DEFAULT_HOME_COVER_ROTATE_SECONDS
+                    onInterfaceSettings(interfaceSettings.copy(homeCoverRotateSeconds = parsed))
+                }
+            )
+        }
     }
     if (interfaceSettings.homeCoverMode == HomeCoverMode.Custom) {
         item {

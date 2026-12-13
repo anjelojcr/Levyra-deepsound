@@ -1482,6 +1482,10 @@
     <string name="core_home_cover_custom_artist_label">Favorite artist</string>
     <string name="core_home_cover_custom_artist_hint">Artist name (used when no photo is set)</string>
     <string name="core_home_cover_rotate_action">Change cover</string>
+    <string name="core_home_cover_interval_title">Auto-rotate interval</string>
+    <string name="core_home_cover_interval_subtitle">How often the Home cover changes automatically</string>
+    <string name="core_home_cover_interval_manual">Manual only</string>
+    <string name="core_home_cover_interval_seconds">%1$d s</string>
     <string name="core_home_cover_photo_failed">Could not load the selected photo</string>
     <string name="core_local_scan_tools">Scan options</string>
     <plurals name="core_search_results">

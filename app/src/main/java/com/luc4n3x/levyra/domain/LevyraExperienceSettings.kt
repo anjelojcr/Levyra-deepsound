@@ -299,6 +299,7 @@ data class LevyraInterfaceSettings(
     val ivory: IvorySettings = IvorySettings(),
     val startTab: LevyraTab = LevyraTab.Home,
     val homeCoverMode: HomeCoverMode = HomeCoverMode.YourMusic,
+    val homeCoverRotateSeconds: Int = DEFAULT_HOME_COVER_ROTATE_SECONDS,
     val homeCoverCustomArtist: String = "",
     val homeCoverPhotoPath: String = "",
     val homeCoverPhotoVersion: Long = 0L
@@ -314,6 +315,7 @@ data class LevyraInterfaceSettings(
         playerColorAccent = playerColorAccent or 0xFF000000.toInt(),
         floatingNav = floatingNav.normalized(),
         startTab = startTab.takeIf { it in NavDestinations.defaultOrder } ?: LevyraTab.Home,
+        homeCoverRotateSeconds = normalizeHomeCoverRotateSeconds(homeCoverRotateSeconds),
         homeCoverCustomArtist = homeCoverCustomArtist.trim().take(80),
         homeCoverPhotoPath = homeCoverPhotoPath.trim(),
         homeCoverPhotoVersion = homeCoverPhotoVersion.coerceAtLeast(0L)
@@ -322,6 +324,14 @@ data class LevyraInterfaceSettings(
     companion object {
         const val DEFAULT_GLASS_LEVEL = 50
         const val DEFAULT_REACTIVE_AURA_INTENSITY = 50
+        const val DEFAULT_HOME_COVER_ROTATE_SECONDS = 10
+        val HOME_COVER_ROTATE_OPTIONS: List<Int> = listOf(5, 10, 15, 30, 60, 0)
+
+        fun normalizeHomeCoverRotateSeconds(value: Int): Int = when {
+            value <= 0 -> 0
+            value in HOME_COVER_ROTATE_OPTIONS -> value
+            else -> value.coerceIn(5, 300)
+        }
     }
 }
 

@@ -196,4 +196,15 @@ class HomeCoverSettingsTest {
         assertEquals(2, homeCoverSampleSize(3000, 2000, 1280))
         assertEquals(4, homeCoverSampleSize(6000, 4000, 1280))
     }
+
+    @Test
+    fun rotateIntervalNormalizesSafelyAndDefaultsToTenSeconds() {
+        assertEquals(10, LevyraInterfaceSettings().homeCoverRotateSeconds)
+        assertEquals(0, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(0))
+        assertEquals(0, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(-5))
+        assertEquals(5, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(2))
+        assertEquals(15, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(15))
+        assertEquals(60, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(60))
+        assertEquals(300, LevyraInterfaceSettings.normalizeHomeCoverRotateSeconds(999))
+    }
 }

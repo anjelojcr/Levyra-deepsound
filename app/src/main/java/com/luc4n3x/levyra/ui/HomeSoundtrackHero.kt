@@ -14,6 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
@@ -28,12 +31,14 @@ import com.luc4n3x.levyra.domain.DownloadedTrack
 import com.luc4n3x.levyra.domain.HomeCoverMode
 import com.luc4n3x.levyra.domain.HomeSpotlightCandidate
 import com.luc4n3x.levyra.domain.LevyraPersonalOrbit
+import com.luc4n3x.levyra.domain.LevyraTab
 import com.luc4n3x.levyra.domain.Playlist
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
 import com.luc4n3x.levyra.viewmodel.LevyraUiState
 import java.util.Locale
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 private val homeSoundtrackArtistSeparators = listOf(",", " & ", " feat. ", " feat ", " featuring ", " x ")
 
@@ -384,7 +389,8 @@ internal fun HomeHeroArtwork(
     var settledUrl by remember { mutableStateOf("") }
     var lastFailedCandidates by remember { mutableStateOf<List<String>?>(null) }
     val activeUrl = candidates.getOrNull(candidateIndex).orEmpty()
-    val request = remember(context, activeUrl) {
+    val animated = LocalAnimationsEnabled.current
+    val request = remember(context, activeUrl, animated) {
         if (activeUrl.isBlank()) {
             null
         } else {
@@ -393,7 +399,7 @@ internal fun HomeHeroArtwork(
                 .memoryCachePolicy(CachePolicy.ENABLED)
                 .diskCachePolicy(CachePolicy.ENABLED)
                 .networkCachePolicy(CachePolicy.ENABLED)
-                .crossfade(180)
+                .crossfade(if (animated) 350 else 0)
                 .build()
         }
     }
@@ -547,6 +553,17 @@ internal fun rememberHomeCover(
     }
     val availableCount = remember(collectionPool, failedKeys) {
         collectionPool.count { it.key !in failedKeys }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val rotateSeconds = settings.homeCoverRotateSeconds
+    LaunchedEffect(mode, rotateSeconds, availableCount, state.selectedTab, rotationSeed, lifecycleOwner) {
+        if (mode != HomeCoverMode.AutoRotate || rotateSeconds <= 0 || availableCount <= 1 || state.selectedTab != LevyraTab.Home) {
+            return@LaunchedEffect
+        }
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            delay(rotateSeconds * 1_000L)
+            rotationSeed += 1
+        }
     }
     val onRotate: (() -> Unit)? = if (mode == HomeCoverMode.AutoRotate && availableCount > 1) {
         { rotationSeed += 1 }

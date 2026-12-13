@@ -14,8 +14,15 @@ internal data class LevyraHomeCoverCopy(
     val customArtistLabel: String,
     val customArtistHint: String,
     val rotateAction: String,
+    val intervalTitle: String,
+    val intervalSubtitle: String,
+    val intervalManual: String,
+    val intervalSecondsTemplate: String,
     val photoFailed: String
-)
+) {
+    fun formatInterval(seconds: Int): String =
+        if (seconds <= 0) intervalManual else String.format(intervalSecondsTemplate, seconds)
+}
 
 internal fun LevyraStrings.homeCoverCopy(): LevyraHomeCoverCopy = LevyraHomeCoverCopy(
     startTabTitle = value("startTabTitle"),
@@ -31,5 +38,9 @@ internal fun LevyraStrings.homeCoverCopy(): LevyraHomeCoverCopy = LevyraHomeCove
     customArtistLabel = value("homeCoverCustomArtistLabel"),
     customArtistHint = value("homeCoverCustomArtistHint"),
     rotateAction = value("homeCoverRotateAction"),
+    intervalTitle = value("homeCoverIntervalTitle"),
+    intervalSubtitle = value("homeCoverIntervalSubtitle"),
+    intervalManual = value("homeCoverIntervalManual"),
+    intervalSecondsTemplate = value("homeCoverIntervalSeconds"),
     photoFailed = value("homeCoverPhotoFailed")
 )

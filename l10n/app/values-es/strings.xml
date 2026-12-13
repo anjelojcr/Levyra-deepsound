@@ -1477,6 +1477,10 @@
     <string name="core_home_cover_custom_artist_label">Artista favorito</string>
     <string name="core_home_cover_custom_artist_hint">Nombre del artista (si no hay foto elegida)</string>
     <string name="core_home_cover_rotate_action">Cambiar portada</string>
+    <string name="core_home_cover_interval_title">Intervalo de cambio</string>
+    <string name="core_home_cover_interval_subtitle">Cada cuántos segundos cambia sola la portada</string>
+    <string name="core_home_cover_interval_manual">Solo manual</string>
+    <string name="core_home_cover_interval_seconds">%1$d s</string>
     <string name="core_home_cover_photo_failed">No se pudo cargar la foto seleccionada</string>
     <string name="core_local_scan_tools">Opciones de escaneo</string>
     <plurals name="core_search_results">
