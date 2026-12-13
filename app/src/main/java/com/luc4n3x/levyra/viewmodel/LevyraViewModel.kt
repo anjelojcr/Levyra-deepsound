@@ -4493,6 +4493,18 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         localLibrary.requestScan(mode, force)
     }
 
+    fun togglePinnedLocalFolder(folderKey: String) {
+        val key = folderKey.trim()
+        if (key.isEmpty()) return
+        val current = _state.value.interfaceSettings
+        val updated = if (key in current.pinnedLocalFolders) {
+            current.pinnedLocalFolders - key
+        } else {
+            current.pinnedLocalFolders + key
+        }
+        setInterfaceSettings(current.copy(pinnedLocalFolders = updated))
+    }
+
     fun saveLocalAudioTags(
         identityKey: String,
         edits: com.luc4n3x.levyra.data.locallibrary.LocalTagEdits,

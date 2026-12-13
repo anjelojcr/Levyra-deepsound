@@ -526,6 +526,7 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
     fun requestLocalLibraryScan(mode: com.luc4n3x.levyra.data.locallibrary.LocalScanMode) =
         root.requestLocalLibraryScan(mode, force = mode != com.luc4n3x.levyra.data.locallibrary.LocalScanMode.Quick)
     fun refreshLocalLibraryAccess() = root.refreshLocalLibraryAccess()
+    fun togglePinnedLocalFolder(folderKey: String) = root.togglePinnedLocalFolder(folderKey)
     fun importLocalM3uPlaylist(
         uri: android.net.Uri,
         onResult: (com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome) -> Unit
@@ -1633,7 +1634,8 @@ internal data class LibraryProjection(
     val librarySort: LibrarySort,
     val librarySortDirection: LibrarySortDirection,
     val localLibrary: LocalLibraryUiState,
-    val queueUnavailableUris: Set<String>
+    val queueUnavailableUris: Set<String>,
+    val pinnedLocalFolders: Set<String> = emptySet()
 )
 
 internal fun libraryBrowseInput(state: LevyraUiState): LibraryBrowseInput = LibraryBrowseInput(
@@ -1673,7 +1675,8 @@ internal fun libraryProjection(state: LevyraUiState): LibraryProjection = Librar
     librarySort = state.interfaceSettings.librarySort,
     librarySortDirection = state.interfaceSettings.librarySortDirection,
     localLibrary = state.localLibrary,
-    queueUnavailableUris = state.queueUnavailableUris
+    queueUnavailableUris = state.queueUnavailableUris,
+    pinnedLocalFolders = state.interfaceSettings.pinnedLocalFolders
 )
 
 internal data class PlayerProjection(

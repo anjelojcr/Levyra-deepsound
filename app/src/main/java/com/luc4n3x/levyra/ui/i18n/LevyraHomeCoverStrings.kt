@@ -1,5 +1,7 @@
 package com.luc4n3x.levyra.ui.i18n
 
+import com.luc4n3x.levyra.domain.HomeCoverSource
+
 internal data class LevyraHomeCoverCopy(
     val startTabTitle: String,
     val startTabSubtitle: String,
@@ -18,10 +20,29 @@ internal data class LevyraHomeCoverCopy(
     val intervalSubtitle: String,
     val intervalManual: String,
     val intervalSecondsTemplate: String,
+    val showRotateButtonTitle: String,
+    val showRotateButtonSubtitle: String,
+    val sourcesTitle: String,
+    val sourcesSubtitle: String,
+    val sourceYoutubeMusic: String,
+    val sourcePlaylists: String,
+    val sourceAlbums: String,
+    val sourceDownloads: String,
+    val sourceFavorites: String,
+    val sourceLocal: String,
     val photoFailed: String
 ) {
     fun formatInterval(seconds: Int): String =
         if (seconds <= 0) intervalManual else String.format(intervalSecondsTemplate, seconds)
+
+    fun sourceLabel(source: HomeCoverSource): String = when (source) {
+        HomeCoverSource.YoutubeMusic -> sourceYoutubeMusic
+        HomeCoverSource.Playlists -> sourcePlaylists
+        HomeCoverSource.Albums -> sourceAlbums
+        HomeCoverSource.Downloads -> sourceDownloads
+        HomeCoverSource.Favorites -> sourceFavorites
+        HomeCoverSource.LocalAlbums -> sourceLocal
+    }
 }
 
 internal fun LevyraStrings.homeCoverCopy(): LevyraHomeCoverCopy = LevyraHomeCoverCopy(
@@ -42,5 +63,15 @@ internal fun LevyraStrings.homeCoverCopy(): LevyraHomeCoverCopy = LevyraHomeCove
     intervalSubtitle = value("homeCoverIntervalSubtitle"),
     intervalManual = value("homeCoverIntervalManual"),
     intervalSecondsTemplate = value("homeCoverIntervalSeconds"),
+    showRotateButtonTitle = value("homeCoverShowRotateTitle"),
+    showRotateButtonSubtitle = value("homeCoverShowRotateSubtitle"),
+    sourcesTitle = value("homeCoverSourcesTitle"),
+    sourcesSubtitle = value("homeCoverSourcesSubtitle"),
+    sourceYoutubeMusic = value("homeCoverSourceYtm"),
+    sourcePlaylists = value("homeCoverSourcePlaylists"),
+    sourceAlbums = value("homeCoverSourceAlbums"),
+    sourceDownloads = value("homeCoverSourceDownloads"),
+    sourceFavorites = value("homeCoverSourceFavorites"),
+    sourceLocal = value("homeCoverSourceLocal"),
     photoFailed = value("homeCoverPhotoFailed")
 )

@@ -52,3 +52,21 @@ internal fun LevyraStrings.localM3uCopy(): LevyraLocalM3uCopy = LevyraLocalM3uCo
     tooLargeMessage = value("localImportM3uTooLarge"),
     failedMessage = value("localImportM3uFailed")
 )
+
+internal data class LevyraLocalLrcSaveCopy(
+    val actionLabel: String,
+    val savedTemplate: String,
+    val failedMessage: String
+) {
+    fun formatSaved(fileName: String): String = String.format(savedTemplate, fileName)
+}
+
+internal fun LevyraStrings.localLrcSaveCopy(): LevyraLocalLrcSaveCopy = LevyraLocalLrcSaveCopy(
+    actionLabel = value("localLrcSaveAction"),
+    savedTemplate = value("localLrcSaved"),
+    failedMessage = value("localLrcSaveFailed")
+)
+
+internal fun LevyraStrings.localPinFolderLabel(): String = value("localPinFolder")
+
+internal fun LevyraStrings.localUnpinFolderLabel(): String = value("localUnpinFolder")

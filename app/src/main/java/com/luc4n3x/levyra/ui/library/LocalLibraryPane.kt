@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Tune
@@ -72,6 +73,8 @@ import com.luc4n3x.levyra.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
 import com.luc4n3x.levyra.ui.i18n.localLibraryRecentFilterLabel
 import com.luc4n3x.levyra.ui.i18n.localM3uCopy
+import com.luc4n3x.levyra.ui.i18n.localPinFolderLabel
+import com.luc4n3x.levyra.ui.i18n.localUnpinFolderLabel
 import com.luc4n3x.levyra.ui.theme.LevyraCyan
 import com.luc4n3x.levyra.ui.theme.LevyraGlass
 import com.luc4n3x.levyra.ui.theme.LevyraMuted
@@ -122,7 +125,8 @@ internal data class LocalLibraryCallbacks(
     val onGrantPermission: () -> Unit,
     val onToggleFolderHidden: (String, Boolean) -> Unit,
     val onEditTags: (Track) -> Unit,
-    val onImportM3u: () -> Unit = {}
+    val onImportM3u: () -> Unit = {},
+    val onToggleFolderPinned: (String) -> Unit = {}
 )
 
 internal fun LazyListScope.localLibrarySection(
@@ -141,7 +145,10 @@ internal fun LazyListScope.localLibrarySection(
     unavailableUris: Set<String>,
     callbacks: LocalLibraryCallbacks,
     storyPosts: StoryPostLibrarySection,
-    compactHeader: Boolean = false
+    compactHeader: Boolean = false,
+    pinnedFolderKeys: Set<String> = emptySet(),
+    selectedPinnedFolderKey: String? = null,
+    onSelectPinnedFolder: (String?) -> Unit = {}
 ) {
     item(key = "local-actions", contentType = "local-actions") {
         LocalLibraryActions(library, callbacks, compactHeader)
@@ -184,18 +191,33 @@ internal fun LazyListScope.localLibrarySection(
     )
     val effectiveQualityFilter = qualityFilter.takeIf { it in availableQualityFilters }
         ?: LocalLibraryQualityFilter.All
-    if (availableQualityFilters.size > 1) {
+    val pinnedFolders = library.catalog.folders.filter { it.key in pinnedFolderKeys }
+    val activePinnedFolder = selectedPinnedFolderKey?.let { key ->
+        pinnedFolders.firstOrNull { it.key == key }
+    }
+    if (availableQualityFilters.size > 1 || pinnedFolders.isNotEmpty()) {
         item(key = "local-quality-filters", contentType = "local-quality-filters") {
             LocalLibraryQualityFilters(
                 filters = availableQualityFilters,
                 selected = effectiveQualityFilter,
-                onSelect = onQualityFilter
+                onSelect = onQualityFilter,
+                pinnedFolders = pinnedFolders,
+                selectedPinnedFolderKey = activePinnedFolder?.key,
+                onSelectPinnedFolder = { folderKey ->
+                    val nextKey = if (folderKey == activePinnedFolder?.key) null else folderKey
+                    onSelectPinnedFolder(nextKey)
+                    if (nextKey != null && tab != LocalLibraryTab.Songs) {
+                        onExpandGroup(null)
+                        onTab(LocalLibraryTab.Songs)
+                    }
+                }
             )
         }
     }
     when (tab) {
         LocalLibraryTab.Songs -> {
-            val songs = library.catalog.songs
+            val baseSongs = activePinnedFolder?.tracks ?: library.catalog.songs
+            val songs = baseSongs
                 .filterLocalTracks(query, library.catalog.mediaByUri)
                 .filterByLocalQuality(effectiveQualityFilter, library.catalog.mediaByUri, nowMs)
             localTrackItems(
@@ -264,12 +286,16 @@ internal fun LazyListScope.localLibrarySection(
             )
         }
         LocalLibraryTab.Folders -> items(
-            library.catalog.folders
-                .filterLocalFolders(query, library.catalog.mediaByUri)
-                .mapNotNull { it.filteredByLocalQuality(effectiveQualityFilter, library.catalog.mediaByUri, nowMs) },
+            orderFoldersWithPinnedFirst(
+                library.catalog.folders
+                    .filterLocalFolders(query, library.catalog.mediaByUri)
+                    .mapNotNull { it.filteredByLocalQuality(effectiveQualityFilter, library.catalog.mediaByUri, nowMs) },
+                pinnedFolderKeys
+            ),
             key = { "local-folder-${it.key}" },
             contentType = { "local-group" }
         ) { folder ->
+            val pinned = folder.key in pinnedFolderKeys
             LocalGroupBlock(
                 title = folder.name.ifBlank { folder.volumeName },
                 subtitle = localGroupSubtitle(folder.path, folder.tracks.size, ""),
@@ -285,6 +311,8 @@ internal fun LazyListScope.localLibrarySection(
                 unavailableUris = unavailableUris,
                 mediaByUri = library.catalog.mediaByUri,
                 callbacks = callbacks,
+                pinned = pinned,
+                onTogglePin = { callbacks.onToggleFolderPinned(folder.key) },
                 onHide = { callbacks.onToggleFolderHidden(folder.key, true) }
             )
         }
@@ -384,7 +412,10 @@ private fun LocalLibraryTabs(
 private fun LocalLibraryQualityFilters(
     filters: List<LocalLibraryQualityFilter>,
     selected: LocalLibraryQualityFilter,
-    onSelect: (LocalLibraryQualityFilter) -> Unit
+    onSelect: (LocalLibraryQualityFilter) -> Unit,
+    pinnedFolders: List<LocalFolderGroup> = emptyList(),
+    selectedPinnedFolderKey: String? = null,
+    onSelectPinnedFolder: (String) -> Unit = {}
 ) {
     val strings = LocalLevyraStrings.current
     Row(
@@ -410,6 +441,37 @@ private fun LocalLibraryQualityFilters(
                         text = label,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold
+                    )
+                },
+                shapes = FilterChipDefaults.shapes(
+                    shape = MaterialTheme.shapes.small,
+                    selectedShape = MaterialTheme.shapes.extraLarge,
+                    pressedShape = MaterialTheme.shapes.medium
+                ),
+                colors = FilterChipDefaults.tonalFilterChipColors(),
+                modifier = Modifier.heightIn(min = 48.dp)
+            )
+        }
+        pinnedFolders.forEach { folder ->
+            val active = folder.key == selectedPinnedFolderKey
+            val folderLabel = folder.name.ifBlank { folder.volumeName }
+            FilterChip(
+                selected = active,
+                onClick = { onSelectPinnedFolder(folder.key) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.PushPin,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp)
+                    )
+                },
+                label = {
+                    Text(
+                        text = "$folderLabel (${folder.tracks.size})",
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 shapes = FilterChipDefaults.shapes(
@@ -455,13 +517,27 @@ private fun LocalMediaEntity.isLosslessLocalMedia(): Boolean {
         extension in LOCAL_LOSSLESS_EXTENSIONS
 }
 
+internal fun orderFoldersWithPinnedFirst(
+    folders: List<LocalFolderGroup>,
+    pinnedKeys: Set<String>
+): List<LocalFolderGroup> {
+    if (pinnedKeys.isEmpty() || folders.size <= 1) return folders
+    val (pinned, rest) = folders.partition { it.key in pinnedKeys }
+    return pinned + rest
+}
+
 private fun List<Track>.filterByLocalQuality(
     filter: LocalLibraryQualityFilter,
     mediaByUri: Map<String, LocalMediaEntity>,
     nowMs: Long
 ): List<Track> {
     if (filter == LocalLibraryQualityFilter.All) return this
-    return filter { track -> mediaByUri[track.streamUrl]?.matchesLocalQualityFilter(filter, nowMs) == true }
+    val filtered = filter { track -> mediaByUri[track.streamUrl]?.matchesLocalQualityFilter(filter, nowMs) == true }
+    return if (filter == LocalLibraryQualityFilter.Recent) {
+        filtered.sortedByDescending { track -> mediaByUri[track.streamUrl]?.dateAddedMs ?: 0L }
+    } else {
+        filtered
+    }
 }
 
 private fun LocalAlbumGroup.filteredByLocalQuality(
@@ -538,14 +614,17 @@ private val LOCAL_LOSSLESS_EXTENSIONS = setOf("flac", "alac", "wav", "wave", "ai
 
 internal fun localLibraryLeadingItemCount(
     library: LocalLibraryUiState,
-    nowMs: Long
+    nowMs: Long,
+    pinnedFolderKeys: Set<String> = emptySet()
 ): Int {
     if (!library.permissionGranted || library.catalog.totalCount == 0) return 0
     val qualityFilterCount = localLibraryQualityFilters(
         library.catalog.mediaByUri.values,
         nowMs
     ).size
-    return 2 + if (qualityFilterCount > 1) 1 else 0
+    val hasPinnedFolders = pinnedFolderKeys.isNotEmpty() &&
+        library.catalog.folders.any { it.key in pinnedFolderKeys }
+    return 2 + if (qualityFilterCount > 1 || hasPinnedFolders) 1 else 0
 }
 
 internal fun localLibraryAlphabetIndex(
@@ -554,14 +633,15 @@ internal fun localLibraryAlphabetIndex(
     qualityFilter: LocalLibraryQualityFilter,
     query: String,
     nowMs: Long,
-    songsAlphabetical: Boolean
+    songsAlphabetical: Boolean,
+    selectedPinnedFolderKey: String? = null
 ): LocalLibraryAlphabetIndex {
     if (
         !library.permissionGranted ||
         library.catalog.totalCount == 0 ||
         tab == LocalLibraryTab.Folders ||
         tab == LocalLibraryTab.Posts ||
-        tab == LocalLibraryTab.Songs && !songsAlphabetical
+        tab == LocalLibraryTab.Songs && (!songsAlphabetical || qualityFilter == LocalLibraryQualityFilter.Recent || selectedPinnedFolderKey != null)
     ) {
         return LocalLibraryAlphabetIndex()
     }
@@ -830,6 +910,8 @@ private fun LocalGroupBlock(
     unavailableUris: Set<String>,
     mediaByUri: Map<String, LocalMediaEntity>,
     callbacks: LocalLibraryCallbacks,
+    pinned: Boolean = false,
+    onTogglePin: (() -> Unit)? = null,
     onHide: (() -> Unit)? = null
 ) {
     val strings = LocalLevyraStrings.current
@@ -878,6 +960,16 @@ private fun LocalGroupBlock(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                }
+                if (onTogglePin != null) {
+                    IconButton(onClick = onTogglePin, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            Icons.Rounded.PushPin,
+                            if (pinned) strings.localUnpinFolderLabel() else strings.localPinFolderLabel(),
+                            tint = if (pinned) LevyraCyan else LevyraMuted,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
                 if (onHide != null) {
                     IconButton(onClick = onHide, modifier = Modifier.size(34.dp)) {

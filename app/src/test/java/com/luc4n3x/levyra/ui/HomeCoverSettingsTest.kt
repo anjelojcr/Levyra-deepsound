@@ -4,13 +4,16 @@ import com.luc4n3x.levyra.data.backupInterfaceSettingsFromJson
 import com.luc4n3x.levyra.data.backupInterfaceSettingsToJson
 import com.luc4n3x.levyra.data.homeCoverSampleSize
 import com.luc4n3x.levyra.data.locallibrary.LocalAlbumGroup
+import com.luc4n3x.levyra.data.locallibrary.LocalFolderGroup
 import com.luc4n3x.levyra.domain.AlbumHit
 import com.luc4n3x.levyra.domain.DownloadedTrack
 import com.luc4n3x.levyra.domain.HomeCoverMode
+import com.luc4n3x.levyra.domain.HomeCoverSource
 import com.luc4n3x.levyra.domain.LevyraInterfaceSettings
 import com.luc4n3x.levyra.domain.LevyraTab
 import com.luc4n3x.levyra.domain.Playlist
 import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.ui.library.orderFoldersWithPinnedFirst
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -307,19 +310,60 @@ class HomeCoverSettingsTest {
             startTab = LevyraTab.Device,
             homeCoverMode = HomeCoverMode.AutoRotate,
             homeCoverRotateSeconds = 30,
-            homeCoverCustomArtist = "Daft Punk"
+            homeCoverShowRotateButton = false,
+            homeCoverSources = setOf(HomeCoverSource.YoutubeMusic, HomeCoverSource.Playlists),
+            homeCoverCustomArtist = "Daft Punk",
+            pinnedLocalFolders = setOf("music/rock", "music/gym")
         )
         val json = backupInterfaceSettingsToJson(configured)
         val restored = backupInterfaceSettingsFromJson(json)
         assertEquals(LevyraTab.Device, restored.startTab)
         assertEquals(HomeCoverMode.AutoRotate, restored.homeCoverMode)
         assertEquals(30, restored.homeCoverRotateSeconds)
+        assertFalse(restored.homeCoverShowRotateButton)
+        assertEquals(setOf(HomeCoverSource.YoutubeMusic, HomeCoverSource.Playlists), restored.homeCoverSources)
         assertEquals("Daft Punk", restored.homeCoverCustomArtist)
+        assertEquals(setOf("music/rock", "music/gym"), restored.pinnedLocalFolders)
 
         val legacy = backupInterfaceSettingsFromJson(JSONObject())
         assertEquals(LevyraTab.Home, legacy.startTab)
         assertEquals(HomeCoverMode.YourMusic, legacy.homeCoverMode)
         assertEquals(LevyraInterfaceSettings.DEFAULT_HOME_COVER_ROTATE_SECONDS, legacy.homeCoverRotateSeconds)
+        assertTrue(legacy.homeCoverShowRotateButton)
+        assertEquals(HomeCoverSource.ALL, legacy.homeCoverSources)
         assertEquals("", legacy.homeCoverCustomArtist)
+        assertTrue(legacy.pinnedLocalFolders.isEmpty())
+    }
+
+    @Test
+    fun collectionPoolFiltersBySelectedHomeCoverSources() {
+        val pool = buildHomeCoverCollectionPool(
+            youtubeMusicAlbums = listOf(album("ytm-1")),
+            playlists = listOf(Playlist("pl-1", "Mix", "https://example.com/pl.jpg", emptyList(), 1L, 1L)),
+            homeAlbums = listOf(album("home-1")),
+            downloads = emptyList(),
+            favorites = listOf(track("fav-1")),
+            localAlbums = emptyList(),
+            spotlightTracks = emptyList(),
+            enabledSources = setOf(HomeCoverSource.Playlists)
+        )
+        assertEquals(listOf("playlist:pl-1"), pool.map { it.key })
+        assertEquals(HomeCoverSource.ALL, HomeCoverSource.parseStorage(""))
+        assertEquals(HomeCoverSource.ALL, HomeCoverSource.parseStorage("invalid"))
+        assertEquals(
+            setOf(HomeCoverSource.YoutubeMusic, HomeCoverSource.LocalAlbums),
+            HomeCoverSource.parseStorage(HomeCoverSource.encodeStorage(setOf(HomeCoverSource.YoutubeMusic, HomeCoverSource.LocalAlbums)))
+        )
+    }
+
+    @Test
+    fun pinnedFoldersSortAheadOfUnpinnedFoldersPreservingOrder() {
+        val folders = listOf(
+            LocalFolderGroup("f1", "Alpha", "/Alpha", "primary", 10L, emptyList()),
+            LocalFolderGroup("f2", "Beta", "/Beta", "primary", 10L, emptyList()),
+            LocalFolderGroup("f3", "Gamma", "/Gamma", "primary", 10L, emptyList())
+        )
+        val ordered = orderFoldersWithPinnedFirst(folders, setOf("f3", "f1"))
+        assertEquals(listOf("f1", "f3", "f2"), ordered.map { it.key })
     }
 }

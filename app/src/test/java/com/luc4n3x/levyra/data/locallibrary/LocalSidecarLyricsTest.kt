@@ -2,6 +2,7 @@ package com.luc4n3x.levyra.data.locallibrary
 
 import com.luc4n3x.levyra.data.CustomLyricsParse
 import com.luc4n3x.levyra.data.CustomLyricsParser
+import com.luc4n3x.levyra.domain.LyricLine
 import java.io.File
 import java.nio.charset.Charset
 import org.junit.Assert.assertEquals
@@ -64,5 +65,33 @@ class LocalSidecarLyricsTest {
         val hugeLrc = File(dir, "Track.lrc")
         hugeLrc.writeBytes(ByteArray(MAX_LOCAL_LRC_BYTES + 16) { 'x'.code.toByte() })
         assertNull(readSiblingLrcFromFile(audio))
+    }
+
+    @Test
+    fun formatAndWriteSiblingLrcRoundTripsCleanly() {
+        val dir = tempFolder.newFolder("write")
+        val audio = File(dir, "02 Aurora.flac").apply { writeBytes(byteArrayOf(1, 2)) }
+        val formatted = formatLyricsAsLrc(
+            lines = listOf(
+                LyricLine(startMs = 1_050L, endMs = 4_000L, text = "Line one"),
+                LyricLine(startMs = 65_200L, endMs = 70_000L, text = "Line two")
+            ),
+            synced = true,
+            title = "Aurora",
+            artist = "Artist"
+        )
+        assertTrue(formatted.contains("[ti:Aurora]"))
+        assertTrue(formatted.contains("[00:01.05]Line one"))
+        assertTrue(formatted.contains("[01:05.20]Line two"))
+
+        val savedName = writeSiblingLrcToFile(audio, formatted)
+        assertEquals("02 Aurora.lrc", savedName)
+        val restored = readSiblingLrcFromFile(audio)
+        assertNotNull(restored)
+        val parsed = CustomLyricsParser.parse(restored!!) as? CustomLyricsParse.Valid
+        assertNotNull(parsed)
+        assertTrue(parsed!!.synced)
+        assertEquals(2, parsed.lines.size)
+        assertEquals(65_200L, parsed.lines[1].startMs)
     }
 }

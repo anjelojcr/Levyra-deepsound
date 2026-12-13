@@ -24,8 +24,11 @@ internal fun lyricsProviderDisplayName(provider: String): String {
     return cleaned.trim().replace(MULTI_SPACE, " ")
 }
 
-internal fun lyricsSourceDisplayName(provider: String, customLabel: String): String =
-    if (provider == CUSTOM_LYRICS_PROVIDER) customLabel else lyricsProviderDisplayName(provider)
+internal fun lyricsSourceDisplayName(provider: String, customLabel: String): String = when (provider) {
+    CUSTOM_LYRICS_PROVIDER -> customLabel
+    com.luc4n3x.levyra.data.locallibrary.LOCAL_SIDECAR_LRC_PROVIDER -> "Local .lrc"
+    else -> lyricsProviderDisplayName(provider)
+}
 
 internal fun lyricsShouldFollowActiveLine(
     autoScrollEnabled: Boolean,

@@ -1,16 +1,20 @@
 package com.luc4n3x.levyra.data.locallibrary
 
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import com.luc4n3x.levyra.data.local.LocalMediaDao
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
+import com.luc4n3x.levyra.domain.LyricLine
+import com.luc4n3x.levyra.domain.Track
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.nio.charset.Charset
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -148,4 +152,166 @@ private fun queryMediaStoreSiblingLrc(context: Context, entity: LocalMediaEntity
     }.onFailure { error ->
         Timber.d(error, "MediaStore sibling LRC lookup failed")
     }.getOrNull()
+}
+
+internal sealed interface LocalSidecarLrcWriteResult {
+    data class Saved(val fileName: String) : LocalSidecarLrcWriteResult
+    data class NeedsPicker(val suggestedFileName: String, val content: String) : LocalSidecarLrcWriteResult
+    data object NotLocalTrack : LocalSidecarLrcWriteResult
+    data object EmptyLyrics : LocalSidecarLrcWriteResult
+    data object Failed : LocalSidecarLrcWriteResult
+}
+
+internal fun formatLyricsAsLrc(
+    lines: List<LyricLine>,
+    synced: Boolean,
+    title: String = "",
+    artist: String = "",
+    album: String = ""
+): String {
+    val cleanLines = lines.filter { it.text.isNotBlank() }
+    if (cleanLines.isEmpty()) return ""
+    return buildString {
+        sanitizeLrcTag(title).takeIf(String::isNotEmpty)?.let { append("[ti:").append(it).append("]\n") }
+        sanitizeLrcTag(artist).takeIf(String::isNotEmpty)?.let { append("[ar:").append(it).append("]\n") }
+        sanitizeLrcTag(album).takeIf(String::isNotEmpty)?.let { append("[al:").append(it).append("]\n") }
+        cleanLines.forEach { line ->
+            val text = line.text.replace('\r', ' ').replace('\n', ' ').trim()
+            if (text.isEmpty()) return@forEach
+            if (synced) {
+                val safeMs = line.startMs.coerceAtLeast(0L)
+                val minutes = safeMs / 60_000L
+                val seconds = (safeMs % 60_000L) / 1_000L
+                val centis = (safeMs % 1_000L) / 10L
+                append(String.format(Locale.ROOT, "[%02d:%02d.%02d]%s\n", minutes, seconds, centis, text))
+            } else {
+                append(text).append('\n')
+            }
+        }
+    }.trimEnd()
+}
+
+private fun sanitizeLrcTag(raw: String): String =
+    raw.replace('\r', ' ').replace('\n', ' ').replace('[', '(').replace(']', ')').trim().take(120)
+
+internal fun writeSiblingLrcToFile(audioFile: File, content: String): String? {
+    val parent = audioFile.parentFile ?: return null
+    val targetName = siblingLrcFileName(audioFile.name)
+    if (targetName.isBlank() || content.isBlank()) return null
+    val bytes = content.toByteArray(Charsets.UTF_8)
+    if (bytes.size > MAX_LOCAL_LRC_BYTES) return null
+    val target = File(parent, targetName)
+    val canonicalParent = runCatching { parent.canonicalFile }.getOrNull() ?: return null
+    val canonicalTarget = runCatching { target.canonicalFile }.getOrNull() ?: return null
+    if (canonicalTarget.parentFile != canonicalParent) return null
+    val temp = File(parent, ".${targetName}.tmp")
+    return runCatching {
+        temp.writeBytes(bytes)
+        if (!temp.renameTo(canonicalTarget)) {
+            canonicalTarget.writeBytes(bytes)
+            temp.delete()
+        }
+        targetName
+    }.onFailure {
+        runCatching { temp.delete() }
+    }.getOrNull()
+}
+
+internal suspend fun saveLocalSidecarLrc(
+    context: Context,
+    localMediaDao: LocalMediaDao,
+    track: Track,
+    lines: List<LyricLine>,
+    synced: Boolean
+): LocalSidecarLrcWriteResult = withContext(Dispatchers.IO) {
+    val mediaUri = track.streamUrl.takeIf(::isLocalPlaybackUri).orEmpty()
+    val identityKey = localMediaIdentityKey(track).orEmpty()
+    if (mediaUri.isBlank() && identityKey.isBlank()) return@withContext LocalSidecarLrcWriteResult.NotLocalTrack
+    val lrcText = formatLyricsAsLrc(lines, synced, track.title, track.artist, track.album)
+    if (lrcText.isBlank()) return@withContext LocalSidecarLrcWriteResult.EmptyLyrics
+
+    if (mediaUri.startsWith("file://", ignoreCase = true)) {
+        val path = Uri.parse(mediaUri).path ?: return@withContext LocalSidecarLrcWriteResult.Failed
+        val audioFile = File(path)
+        val savedName = writeSiblingLrcToFile(audioFile, lrcText)
+        if (savedName != null) return@withContext LocalSidecarLrcWriteResult.Saved(savedName)
+        val fallbackName = siblingLrcFileName(audioFile.name).ifBlank { "lyrics.lrc" }
+        return@withContext LocalSidecarLrcWriteResult.NeedsPicker(fallbackName, lrcText)
+    }
+
+    val entity = runCatching {
+        when {
+            mediaUri.isNotBlank() ->
+                localMediaDao.byContentUri(mediaUri)
+                    ?: identityKey.takeIf(String::isNotBlank)?.let { localMediaDao.byIdentityKey(it) }
+            else -> localMediaDao.byIdentityKey(identityKey)
+        }
+    }.onFailure { error ->
+        if (error is CancellationException) throw error
+        Timber.d(error, "Local media lookup failed while saving sidecar LRC")
+    }.getOrNull() ?: return@withContext LocalSidecarLrcWriteResult.NotLocalTrack
+
+    val targetName = siblingLrcFileName(entity.displayName.ifBlank { entity.filePath })
+        .ifBlank { "${sanitizeLrcTag(track.title).ifBlank { "lyrics" }}.lrc" }
+
+    if (entity.filePath.isNotBlank()) {
+        writeSiblingLrcToFile(File(entity.filePath), lrcText)?.let {
+            return@withContext LocalSidecarLrcWriteResult.Saved(it)
+        }
+    }
+
+    if (writeMediaStoreSiblingLrc(context, entity, targetName, lrcText)) {
+        return@withContext LocalSidecarLrcWriteResult.Saved(targetName)
+    }
+
+    LocalSidecarLrcWriteResult.NeedsPicker(targetName, lrcText)
+}
+
+internal suspend fun writeLocalLrcToUri(context: Context, uri: Uri, content: String): Boolean =
+    withContext(Dispatchers.IO) {
+        val bytes = content.toByteArray(Charsets.UTF_8)
+        if (bytes.isEmpty() || bytes.size > MAX_LOCAL_LRC_BYTES) return@withContext false
+        runCatching {
+            context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                output.write(bytes)
+                output.flush()
+            } != null
+        }.onFailure { error ->
+            Timber.d(error, "Failed writing sidecar LRC to selected document")
+        }.getOrDefault(false)
+    }
+
+private fun writeMediaStoreSiblingLrc(
+    context: Context,
+    entity: LocalMediaEntity,
+    targetName: String,
+    content: String
+): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    val relativePath = entity.relativePath.trim()
+    if (relativePath.isBlank()) return false
+    val bytes = content.toByteArray(Charsets.UTF_8)
+    if (bytes.isEmpty() || bytes.size > MAX_LOCAL_LRC_BYTES) return false
+    val volume = entity.volumeName.trim().ifBlank { MediaStore.VOLUME_EXTERNAL }
+    val collection = runCatching { MediaStore.Files.getContentUri(volume) }.getOrNull() ?: return false
+    val values = ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, targetName)
+        put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+        put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+        put(MediaStore.MediaColumns.IS_PENDING, 1)
+    }
+    val insertedUri = runCatching { context.contentResolver.insert(collection, values) }.getOrNull() ?: return false
+    val written = runCatching {
+        context.contentResolver.openOutputStream(insertedUri)?.use { output ->
+            output.write(bytes)
+            output.flush()
+        } != null
+    }.getOrDefault(false)
+    if (!written) {
+        runCatching { context.contentResolver.delete(insertedUri, null, null) }
+        return false
+    }
+    val finishValues = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+    runCatching { context.contentResolver.update(insertedUri, finishValues, null, null) }
+    return true
 }

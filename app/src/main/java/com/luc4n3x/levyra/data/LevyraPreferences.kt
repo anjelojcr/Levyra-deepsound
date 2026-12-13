@@ -335,9 +335,12 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_UI_START_TAB] = com.luc4n3x.levyra.domain.NavDestinations.storageId(normalizedInterface.startTab)
             mutable[KEY_UI_HOME_COVER_MODE] = normalizedInterface.homeCoverMode.storageId
             mutable[KEY_UI_HOME_COVER_ROTATE_SECONDS] = normalizedInterface.homeCoverRotateSeconds
+            mutable[KEY_UI_HOME_COVER_SHOW_ROTATE_BUTTON] = normalizedInterface.homeCoverShowRotateButton
+            mutable[KEY_UI_HOME_COVER_SOURCES] = com.luc4n3x.levyra.domain.HomeCoverSource.encodeStorage(normalizedInterface.homeCoverSources)
             mutable[KEY_UI_HOME_COVER_ARTIST] = normalizedInterface.homeCoverCustomArtist
             mutable[KEY_UI_HOME_COVER_PHOTO_PATH] = normalizedInterface.homeCoverPhotoPath
             mutable[KEY_UI_HOME_COVER_PHOTO_VERSION] = normalizedInterface.homeCoverPhotoVersion
+            mutable[KEY_UI_PINNED_LOCAL_FOLDERS] = normalizedInterface.pinnedLocalFolders
             mutable[KEY_UI_PLAYER_VISUAL_MODE] = normalizedInterface.playerVisualMode.name
             mutable[KEY_UI_PLAYER_BACKGROUND] = normalizedInterface.playerBackground.name
             mutable[KEY_UI_REACTIVE_AURA_PRESET] = normalizedInterface.reactiveAuraPreset.name
@@ -588,9 +591,12 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_UI_START_TAB] = com.luc4n3x.levyra.domain.NavDestinations.storageId(normalized.startTab)
             it[KEY_UI_HOME_COVER_MODE] = normalized.homeCoverMode.storageId
             it[KEY_UI_HOME_COVER_ROTATE_SECONDS] = normalized.homeCoverRotateSeconds
+            it[KEY_UI_HOME_COVER_SHOW_ROTATE_BUTTON] = normalized.homeCoverShowRotateButton
+            it[KEY_UI_HOME_COVER_SOURCES] = com.luc4n3x.levyra.domain.HomeCoverSource.encodeStorage(normalized.homeCoverSources)
             it[KEY_UI_HOME_COVER_ARTIST] = normalized.homeCoverCustomArtist
             it[KEY_UI_HOME_COVER_PHOTO_PATH] = normalized.homeCoverPhotoPath
             it[KEY_UI_HOME_COVER_PHOTO_VERSION] = normalized.homeCoverPhotoVersion
+            it[KEY_UI_PINNED_LOCAL_FOLDERS] = normalized.pinnedLocalFolders
             it[KEY_UI_PLAYER_VISUAL_MODE] = normalized.playerVisualMode.name
             it[KEY_UI_PLAYER_BACKGROUND] = normalized.playerBackground.name
             it[KEY_UI_REACTIVE_AURA_PRESET] = normalized.reactiveAuraPreset.name
@@ -1169,9 +1175,12 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             homeCoverMode = com.luc4n3x.levyra.domain.HomeCoverMode.from(preferences[KEY_UI_HOME_COVER_MODE]),
             homeCoverRotateSeconds = preferences[KEY_UI_HOME_COVER_ROTATE_SECONDS]
                 ?: LevyraInterfaceSettings.DEFAULT_HOME_COVER_ROTATE_SECONDS,
+            homeCoverShowRotateButton = preferences[KEY_UI_HOME_COVER_SHOW_ROTATE_BUTTON] ?: true,
+            homeCoverSources = com.luc4n3x.levyra.domain.HomeCoverSource.parseStorage(preferences[KEY_UI_HOME_COVER_SOURCES]),
             homeCoverCustomArtist = preferences[KEY_UI_HOME_COVER_ARTIST].orEmpty(),
             homeCoverPhotoPath = preferences[KEY_UI_HOME_COVER_PHOTO_PATH].orEmpty(),
             homeCoverPhotoVersion = preferences[KEY_UI_HOME_COVER_PHOTO_VERSION] ?: 0L,
+            pinnedLocalFolders = preferences[KEY_UI_PINNED_LOCAL_FOLDERS].orEmpty(),
             playerVisualMode = visualMode,
             playerBackground = background,
             reactiveAuraPreset = ReactiveAuraPreset.from(preferences[KEY_UI_REACTIVE_AURA_PRESET].orEmpty()),
@@ -1952,9 +1961,12 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_UI_START_TAB = stringPreferencesKey("ui_start_tab")
         val KEY_UI_HOME_COVER_MODE = stringPreferencesKey("ui_home_cover_mode")
         val KEY_UI_HOME_COVER_ROTATE_SECONDS = intPreferencesKey("ui_home_cover_rotate_seconds")
+        val KEY_UI_HOME_COVER_SHOW_ROTATE_BUTTON = booleanPreferencesKey("ui_home_cover_show_rotate_button")
+        val KEY_UI_HOME_COVER_SOURCES = stringPreferencesKey("ui_home_cover_sources")
         val KEY_UI_HOME_COVER_ARTIST = stringPreferencesKey("ui_home_cover_artist")
         val KEY_UI_HOME_COVER_PHOTO_PATH = stringPreferencesKey("ui_home_cover_photo_path")
         val KEY_UI_HOME_COVER_PHOTO_VERSION = longPreferencesKey("ui_home_cover_photo_version")
+        val KEY_UI_PINNED_LOCAL_FOLDERS = stringSetPreferencesKey("ui_pinned_local_folders")
         val KEY_UI_MUSIC_VIDEO_PREFERENCE = stringPreferencesKey("ui_music_video_preference")
         val KEY_UI_LAST_MUSIC_VIDEO_MODE = booleanPreferencesKey("ui_last_music_video_mode")
         val KEY_UI_PLAYER_FOCUS = booleanPreferencesKey("ui_player_focus")

@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.graphics.shapes.RoundedPolygon
 import com.luc4n3x.levyra.ui.components.levyraCookieLandingShape
 import com.luc4n3x.levyra.ui.components.levyraGroupedGridShape
@@ -7317,6 +7318,7 @@ private fun LyricsOverlay(
 ) {
     val strings = LocalLevyraStrings.current
     val track = state.currentTrack
+    val localLrcSaver = com.luc4n3x.levyra.ui.lyrics.rememberLocalLrcSaver(state)
     val appleLyrics = state.lyricsStudioSettings.usesAppleMusicLyrics(appleLyricsSkin)
     val overlayConfiguration = LocalConfiguration.current
     val landscapeLayout = !appleLyrics && lyricsLandscapeLayoutActive(overlayConfiguration)
@@ -8131,6 +8133,8 @@ private fun LyricsOverlay(
             hasMultipleVoices = hasMultipleVoices,
             showSecondaryVoices = showSecondaryVoices,
             canShareLyrics = canShareLyrics,
+            canSaveLocalLrc = localLrcSaver.available,
+            saveLocalLrcLabel = localLrcSaver.label,
             trackOffsetMs = trackLyricsOffsetMs,
             capabilities = LocalLevyraVisualCapabilities.current,
             onTranslation = onTranslation,
@@ -8144,6 +8148,7 @@ private fun LyricsOverlay(
                         onLoadVersions()
                     }
                     AppleLyricsOverlayAction.CUSTOM_LYRICS -> onOpenCustomLyrics()
+                    AppleLyricsOverlayAction.SAVE_LOCAL_LRC -> localLrcSaver.onSave()
                     AppleLyricsOverlayAction.SHARE -> toggleShareMode()
                     AppleLyricsOverlayAction.SYNC -> showSyncSheet = true
                     AppleLyricsOverlayAction.CALIBRATE -> {
@@ -8265,6 +8270,17 @@ private fun LyricsOverlay(
                         onClick = {
                             showLyricsOptions = false
                             onOpenCustomLyrics()
+                        }
+                    )
+                }
+                if (localLrcSaver.available) {
+                    LyricsControlChip(
+                        label = localLrcSaver.label,
+                        selected = false,
+                        icon = Icons.Rounded.SaveAlt,
+                        onClick = {
+                            showLyricsOptions = false
+                            localLrcSaver.onSave()
                         }
                     )
                 }

@@ -7,6 +7,8 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,9 +23,11 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.luc4n3x.levyra.data.HomeCoverPhotoStore
 import com.luc4n3x.levyra.domain.HomeCoverMode
+import com.luc4n3x.levyra.domain.HomeCoverSource
 import com.luc4n3x.levyra.domain.LevyraInterfaceSettings
 import com.luc4n3x.levyra.domain.LevyraTab
 import com.luc4n3x.levyra.domain.NavDestinations
@@ -113,6 +118,34 @@ internal fun SettingsGroupCollector.homeCoverAndStartupSettingsItems(
                 }
             )
         }
+        item {
+            SettingsToggle(
+                icon = Icons.Rounded.Refresh,
+                title = copy.showRotateButtonTitle,
+                subtitle = copy.showRotateButtonSubtitle,
+                checked = interfaceSettings.homeCoverShowRotateButton,
+                onCheckedChange = { checked ->
+                    onInterfaceSettings(interfaceSettings.copy(homeCoverShowRotateButton = checked))
+                }
+            )
+        }
+        item {
+            HomeCoverSourcesPanel(
+                selected = interfaceSettings.homeCoverSources,
+                strings = strings,
+                onToggle = { source ->
+                    val current = interfaceSettings.homeCoverSources
+                    val updated = if (source in current) {
+                        if (current.size <= 1) current else current - source
+                    } else {
+                        current + source
+                    }
+                    if (updated != current) {
+                        onInterfaceSettings(interfaceSettings.copy(homeCoverSources = updated))
+                    }
+                }
+            )
+        }
     }
     if (interfaceSettings.homeCoverMode == HomeCoverMode.Custom) {
         item {
@@ -121,6 +154,46 @@ internal fun SettingsGroupCollector.homeCoverAndStartupSettingsItems(
                 strings = strings,
                 onInterfaceSettings = onInterfaceSettings
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun HomeCoverSourcesPanel(
+    selected: Set<HomeCoverSource>,
+    strings: LevyraStrings,
+    onToggle: (HomeCoverSource) -> Unit
+) {
+    val copy = strings.homeCoverCopy()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = copy.sourcesTitle,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = copy.sourcesSubtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            HomeCoverSource.entries.forEach { source ->
+                val active = source in selected
+                FilterChip(
+                    selected = active,
+                    onClick = { onToggle(source) },
+                    label = { Text(copy.sourceLabel(source), maxLines = 1) }
+                )
+            }
         }
     }
 }

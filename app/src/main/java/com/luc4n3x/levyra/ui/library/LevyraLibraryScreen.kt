@@ -541,6 +541,7 @@ private fun LevyraLibraryBrowseScreen(
     val localQualityFilter = LocalLibraryQualityFilter.entries
         .firstOrNull { it.name == localQualityFilterName }
         ?: LocalLibraryQualityFilter.All
+    var selectedPinnedLocalFolderKey by rememberSaveable { mutableStateOf<String?>(null) }
     val localFilterNowMs = remember(state.localLibrary.catalog.mediaByUri) { System.currentTimeMillis() }
     val localAlphabetIndex = remember(
         state.localLibrary,
@@ -549,7 +550,8 @@ private fun LevyraLibraryBrowseScreen(
         query,
         localFilterNowMs,
         sort,
-        direction
+        direction,
+        selectedPinnedLocalFolderKey
     ) {
         localLibraryAlphabetIndex(
             library = state.localLibrary,
@@ -558,7 +560,8 @@ private fun LevyraLibraryBrowseScreen(
             query = query,
             nowMs = localFilterNowMs,
             songsAlphabetical = sort == LibrarySort.Title &&
-                direction == LibrarySortDirection.Ascending
+                direction == LibrarySortDirection.Ascending,
+            selectedPinnedFolderKey = selectedPinnedLocalFolderKey
         )
     }
     val localParentLeadingItems = if (deviceOnly) {
@@ -566,9 +569,14 @@ private fun LevyraLibraryBrowseScreen(
     } else {
         DEVICE_LIBRARY_PARENT_LEADING_ITEMS
     }
-    val localContentStartIndex = remember(state.localLibrary, localFilterNowMs, localParentLeadingItems) {
+    val localContentStartIndex = remember(
+        state.localLibrary,
+        localFilterNowMs,
+        localParentLeadingItems,
+        state.interfaceSettings.pinnedLocalFolders
+    ) {
         localParentLeadingItems +
-            localLibraryLeadingItemCount(state.localLibrary, localFilterNowMs)
+            localLibraryLeadingItemCount(state.localLibrary, localFilterNowMs, state.interfaceSettings.pinnedLocalFolders)
     }
     val localActiveAlphabetLetter by remember(localAlphabetIndex, localContentStartIndex) {
         derivedStateOf {
@@ -722,7 +730,8 @@ private fun LevyraLibraryBrowseScreen(
                         "*/*"
                     )
                 )
-            }
+            },
+            onToggleFolderPinned = viewModel::togglePinnedLocalFolder
         )
     }
     LaunchedEffect(category) {
@@ -1576,7 +1585,10 @@ private fun LevyraLibraryBrowseScreen(
                         strings = storyPostStrings,
                         callbacks = storyPostCallbacks
                     ),
-                    compactHeader = deviceOnly
+                    compactHeader = deviceOnly,
+                    pinnedFolderKeys = state.interfaceSettings.pinnedLocalFolders,
+                    selectedPinnedFolderKey = selectedPinnedLocalFolderKey,
+                    onSelectPinnedFolder = { selectedPinnedLocalFolderKey = it }
                 )
 
                 LibraryCategory.Offline -> {

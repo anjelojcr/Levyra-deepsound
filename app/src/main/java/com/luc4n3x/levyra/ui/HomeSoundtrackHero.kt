@@ -29,6 +29,7 @@ import com.luc4n3x.levyra.data.locallibrary.LocalAlbumGroup
 import com.luc4n3x.levyra.domain.AlbumHit
 import com.luc4n3x.levyra.domain.DownloadedTrack
 import com.luc4n3x.levyra.domain.HomeCoverMode
+import com.luc4n3x.levyra.domain.HomeCoverSource
 import com.luc4n3x.levyra.domain.HomeSpotlightCandidate
 import com.luc4n3x.levyra.domain.LevyraPersonalOrbit
 import com.luc4n3x.levyra.domain.LevyraTab
@@ -259,8 +260,10 @@ internal fun buildHomeCoverCollectionPool(
     downloads: List<DownloadedTrack>,
     favorites: List<Track>,
     localAlbums: List<LocalAlbumGroup>,
-    spotlightTracks: List<Track>
+    spotlightTracks: List<Track>,
+    enabledSources: Set<HomeCoverSource> = HomeCoverSource.ALL
 ): List<HomeCoverArtworkItem> {
+    val activeSources = enabledSources.ifEmpty { HomeCoverSource.ALL }
     val seenArtwork = HashSet<String>()
     val result = ArrayList<HomeCoverArtworkItem>()
 
@@ -287,106 +290,118 @@ internal fun buildHomeCoverCollectionPool(
         )
     }
 
-    youtubeMusicAlbums.forEach { album ->
-        val art = album.thumbnailUrl.trim()
-        if (art.isNotBlank()) {
-            val label = album.artist.takeIf { it.isNotBlank() } ?: album.title
-            addItem(
-                key = "ytm:${album.browseId.ifBlank { album.title }}",
-                rawPrimary = art,
-                rawFallback = art,
-                label = label,
-                target = HomeCoverTarget.YoutubeMusic(album)
-            )
-        }
-    }
-
-    playlists.forEach { playlist ->
-        val directCover = playlist.coverUrl.trim()
-        if (directCover.isNotBlank()) {
-            addItem(
-                key = "playlist:${playlist.id}",
-                rawPrimary = directCover,
-                rawFallback = directCover,
-                label = playlist.name,
-                target = HomeCoverTarget.SavedPlaylist(playlist.id)
-            )
-        }
-        playlist.albums.forEach { entry ->
-            val art = entry.artworkUrl.trim()
+    if (HomeCoverSource.YoutubeMusic in activeSources) {
+        youtubeMusicAlbums.forEach { album ->
+            val art = album.thumbnailUrl.trim()
             if (art.isNotBlank()) {
+                val label = album.artist.takeIf { it.isNotBlank() } ?: album.title
                 addItem(
-                    key = "pl-album:${playlist.id}:${entry.entryId.ifBlank { entry.album.title }}",
+                    key = "ytm:${album.browseId.ifBlank { album.title }}",
                     rawPrimary = art,
                     rawFallback = art,
-                    label = entry.album.artist.ifBlank { entry.album.title },
-                    target = HomeCoverTarget.Album(entry.album)
+                    label = label,
+                    target = HomeCoverTarget.YoutubeMusic(album)
                 )
             }
         }
-        playlist.tracks.firstOrNull { trackArtworkCandidate(it).isNotBlank() }?.let { track ->
-            addItem(
-                key = "pl-track:${playlist.id}:${track.id}",
-                rawPrimary = trackArtworkCandidate(track),
-                rawFallback = trackArtworkFallback(track),
-                label = playlist.name.ifBlank { homeSoundtrackPrimaryArtist(track.artist) },
-                track = track,
-                target = HomeCoverTarget.SavedPlaylist(playlist.id)
-            )
+    }
+
+    if (HomeCoverSource.Playlists in activeSources) {
+        playlists.forEach { playlist ->
+            val directCover = playlist.coverUrl.trim()
+            if (directCover.isNotBlank()) {
+                addItem(
+                    key = "playlist:${playlist.id}",
+                    rawPrimary = directCover,
+                    rawFallback = directCover,
+                    label = playlist.name,
+                    target = HomeCoverTarget.SavedPlaylist(playlist.id)
+                )
+            }
+            playlist.albums.forEach { entry ->
+                val art = entry.artworkUrl.trim()
+                if (art.isNotBlank()) {
+                    addItem(
+                        key = "pl-album:${playlist.id}:${entry.entryId.ifBlank { entry.album.title }}",
+                        rawPrimary = art,
+                        rawFallback = art,
+                        label = entry.album.artist.ifBlank { entry.album.title },
+                        target = HomeCoverTarget.Album(entry.album)
+                    )
+                }
+            }
+            playlist.tracks.firstOrNull { trackArtworkCandidate(it).isNotBlank() }?.let { track ->
+                addItem(
+                    key = "pl-track:${playlist.id}:${track.id}",
+                    rawPrimary = trackArtworkCandidate(track),
+                    rawFallback = trackArtworkFallback(track),
+                    label = playlist.name.ifBlank { homeSoundtrackPrimaryArtist(track.artist) },
+                    track = track,
+                    target = HomeCoverTarget.SavedPlaylist(playlist.id)
+                )
+            }
         }
     }
 
-    homeAlbums.forEach { album ->
-        val art = album.thumbnailUrl.trim()
-        if (art.isNotBlank()) {
-            addItem(
-                key = "album:${album.browseId.ifBlank { album.title }}",
-                rawPrimary = art,
-                rawFallback = art,
-                label = album.artist.ifBlank { album.title },
-                target = HomeCoverTarget.Album(album)
-            )
+    if (HomeCoverSource.Albums in activeSources) {
+        homeAlbums.forEach { album ->
+            val art = album.thumbnailUrl.trim()
+            if (art.isNotBlank()) {
+                addItem(
+                    key = "album:${album.browseId.ifBlank { album.title }}",
+                    rawPrimary = art,
+                    rawFallback = art,
+                    label = album.artist.ifBlank { album.title },
+                    target = HomeCoverTarget.Album(album)
+                )
+            }
         }
     }
 
-    downloads.forEach { download ->
-        val art = download.artworkUrl.trim()
-        if (art.isNotBlank()) {
-            addItem(
-                key = "dl:${download.trackId.ifBlank { download.id.toString() }}",
-                rawPrimary = art,
-                rawFallback = art,
-                label = homeSoundtrackPrimaryArtist(download.artist).ifBlank { download.title },
-                target = HomeCoverTarget.Download(download)
-            )
+    if (HomeCoverSource.Downloads in activeSources) {
+        downloads.forEach { download ->
+            val art = download.artworkUrl.trim()
+            if (art.isNotBlank()) {
+                addItem(
+                    key = "dl:${download.trackId.ifBlank { download.id.toString() }}",
+                    rawPrimary = art,
+                    rawFallback = art,
+                    label = homeSoundtrackPrimaryArtist(download.artist).ifBlank { download.title },
+                    target = HomeCoverTarget.Download(download)
+                )
+            }
         }
     }
 
-    favorites.forEach { track ->
-        val primary = trackArtworkCandidate(track)
-        if (primary.isNotBlank()) {
-            addItem(
-                key = "fav:${track.id}",
-                rawPrimary = primary,
-                rawFallback = trackArtworkFallback(track),
-                label = homeSoundtrackPrimaryArtist(track.artist).ifBlank { track.title },
-                track = track,
-                target = HomeCoverTarget.SingleTrack(track)
-            )
+    if (HomeCoverSource.Favorites in activeSources) {
+        favorites.forEach { track ->
+            val primary = trackArtworkCandidate(track)
+            if (primary.isNotBlank()) {
+                addItem(
+                    key = "fav:${track.id}",
+                    rawPrimary = primary,
+                    rawFallback = trackArtworkFallback(track),
+                    label = homeSoundtrackPrimaryArtist(track.artist).ifBlank { track.title },
+                    track = track,
+                    target = HomeCoverTarget.SingleTrack(track)
+                )
+            }
         }
     }
 
-    localAlbums.forEach { album ->
-        val art = album.artworkModel.trim()
-        if (art.isNotBlank()) {
-            addItem(
-                key = "local-album:${album.key}",
-                rawPrimary = art,
-                rawFallback = art,
-                label = homeSoundtrackPrimaryArtist(album.artist).ifBlank { album.title },
-                track = album.tracks.firstOrNull(),
-                target = HomeCoverTarget.LocalAlbum(album.tracks)
-            )
+    if (HomeCoverSource.LocalAlbums in activeSources) {
+        localAlbums.forEach { album ->
+            val art = album.artworkModel.trim()
+            if (art.isNotBlank()) {
+                addItem(
+                    key = "local-album:${album.key}",
+                    rawPrimary = art,
+                    rawFallback = art,
+                    label = homeSoundtrackPrimaryArtist(album.artist).ifBlank { album.title },
+                    track = album.tracks.firstOrNull(),
+                    target = HomeCoverTarget.LocalAlbum(album.tracks)
+                )
+            }
         }
     }
 
@@ -541,7 +556,9 @@ internal fun rememberHomeCover(
         state.downloads,
         state.favorites,
         localAlbums,
-        spotlightTracks
+        spotlightTracks,
+        settings.homeCoverSources,
+        mode
     ) {
         buildHomeCoverCollectionPool(
             youtubeMusicAlbums = youtubeMusicAlbums,
@@ -550,7 +567,8 @@ internal fun rememberHomeCover(
             downloads = state.downloads,
             favorites = state.favorites,
             localAlbums = localAlbums,
-            spotlightTracks = spotlightTracks
+            spotlightTracks = spotlightTracks,
+            enabledSources = if (mode == HomeCoverMode.AutoRotate) settings.homeCoverSources else HomeCoverSource.ALL
         )
     }
     val customPhotoUri = remember(mode, settings.homeCoverPhotoPath, settings.homeCoverPhotoVersion) {
@@ -642,7 +660,7 @@ internal fun rememberHomeCover(
             rotationSeed += 1
         }
     }
-    val onRotate: (() -> Unit)? = if (mode == HomeCoverMode.AutoRotate && availableCount > 1) {
+    val onRotate: (() -> Unit)? = if (mode == HomeCoverMode.AutoRotate && settings.homeCoverShowRotateButton && availableCount > 1) {
         { rotationSeed += 1 }
     } else {
         null

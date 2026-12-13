@@ -2210,7 +2210,10 @@ internal fun backupInterfaceSettingsToJson(value: LevyraInterfaceSettings): JSON
     .put("startTab", com.luc4n3x.levyra.domain.NavDestinations.storageId(value.startTab))
     .put("homeCoverMode", value.homeCoverMode.storageId)
     .put("homeCoverRotateSeconds", value.homeCoverRotateSeconds)
+    .put("homeCoverShowRotateButton", value.homeCoverShowRotateButton)
+    .put("homeCoverSources", com.luc4n3x.levyra.domain.HomeCoverSource.encodeStorage(value.homeCoverSources))
     .put("homeCoverCustomArtist", value.homeCoverCustomArtist)
+    .put("pinnedLocalFolders", JSONArray(value.pinnedLocalFolders.sorted()))
 
 internal fun backupInterfaceSettingsFromJson(
     json: JSONObject?,
@@ -2312,7 +2315,14 @@ internal fun backupInterfaceSettingsFromJson(
                 LevyraInterfaceSettings.DEFAULT_HOME_COVER_ROTATE_SECONDS
             )
         ),
-        homeCoverCustomArtist = json.optString("homeCoverCustomArtist", "").trim().take(80)
+        homeCoverShowRotateButton = json.optBoolean("homeCoverShowRotateButton", true),
+        homeCoverSources = com.luc4n3x.levyra.domain.HomeCoverSource.parseStorage(
+            json.optString("homeCoverSources", "")
+        ),
+        homeCoverCustomArtist = json.optString("homeCoverCustomArtist", "").trim().take(80),
+        pinnedLocalFolders = json.optJSONArray("pinnedLocalFolders")?.let { arr ->
+            (0 until arr.length()).mapNotNull { i -> arr.optString(i).trim().takeIf(String::isNotBlank) }.toSet()
+        }.orEmpty()
     ).normalized()
 }
 

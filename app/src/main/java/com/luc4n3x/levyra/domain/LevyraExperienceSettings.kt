@@ -300,9 +300,12 @@ data class LevyraInterfaceSettings(
     val startTab: LevyraTab = LevyraTab.Home,
     val homeCoverMode: HomeCoverMode = HomeCoverMode.YourMusic,
     val homeCoverRotateSeconds: Int = DEFAULT_HOME_COVER_ROTATE_SECONDS,
+    val homeCoverShowRotateButton: Boolean = true,
+    val homeCoverSources: Set<HomeCoverSource> = HomeCoverSource.ALL,
     val homeCoverCustomArtist: String = "",
     val homeCoverPhotoPath: String = "",
-    val homeCoverPhotoVersion: Long = 0L
+    val homeCoverPhotoVersion: Long = 0L,
+    val pinnedLocalFolders: Set<String> = emptySet()
 ) {
     fun normalized(): LevyraInterfaceSettings = copy(
         doubleTapSeekSeconds = doubleTapSeekSeconds.coerceIn(5, 30),
@@ -316,15 +319,22 @@ data class LevyraInterfaceSettings(
         floatingNav = floatingNav.normalized(),
         startTab = startTab.takeIf { it in NavDestinations.defaultOrder } ?: LevyraTab.Home,
         homeCoverRotateSeconds = normalizeHomeCoverRotateSeconds(homeCoverRotateSeconds),
+        homeCoverSources = homeCoverSources.ifEmpty { HomeCoverSource.ALL },
         homeCoverCustomArtist = homeCoverCustomArtist.trim().take(80),
         homeCoverPhotoPath = homeCoverPhotoPath.trim(),
-        homeCoverPhotoVersion = homeCoverPhotoVersion.coerceAtLeast(0L)
+        homeCoverPhotoVersion = homeCoverPhotoVersion.coerceAtLeast(0L),
+        pinnedLocalFolders = pinnedLocalFolders.asSequence()
+            .map(String::trim)
+            .filter(String::isNotBlank)
+            .take(MAX_PINNED_LOCAL_FOLDERS)
+            .toSet()
     )
 
     companion object {
         const val DEFAULT_GLASS_LEVEL = 50
         const val DEFAULT_REACTIVE_AURA_INTENSITY = 50
         const val DEFAULT_HOME_COVER_ROTATE_SECONDS = 10
+        const val MAX_PINNED_LOCAL_FOLDERS = 16
         val HOME_COVER_ROTATE_OPTIONS: List<Int> = listOf(5, 10, 15, 30, 60, 0)
 
         fun normalizeHomeCoverRotateSeconds(value: Int): Int = when {
@@ -332,6 +342,31 @@ data class LevyraInterfaceSettings(
             value in HOME_COVER_ROTATE_OPTIONS -> value
             else -> value.coerceIn(5, 300)
         }
+    }
+}
+
+enum class HomeCoverSource(val storageId: String) {
+    YoutubeMusic("ytm"),
+    Playlists("playlists"),
+    Albums("albums"),
+    Downloads("downloads"),
+    Favorites("favorites"),
+    LocalAlbums("local");
+
+    companion object {
+        val ALL: Set<HomeCoverSource> = entries.toSet()
+
+        fun parseStorage(raw: String?): Set<HomeCoverSource> {
+            val tokens = raw?.split(',')?.map(String::trim)?.filter(String::isNotEmpty).orEmpty()
+            if (tokens.isEmpty()) return ALL
+            val parsed = tokens.mapNotNull { token ->
+                entries.firstOrNull { it.storageId.equals(token, ignoreCase = true) }
+            }.toSet()
+            return parsed.ifEmpty { ALL }
+        }
+
+        fun encodeStorage(sources: Set<HomeCoverSource>): String =
+            entries.filter { it in sources }.ifEmpty { entries }.joinToString(",") { it.storageId }
     }
 }
 

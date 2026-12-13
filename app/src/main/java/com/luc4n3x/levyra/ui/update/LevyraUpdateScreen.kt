@@ -37,7 +37,7 @@ fun LevyraUpdateScreen(
     modifier: Modifier = Modifier
 ) {
     val notes = remember(strings.code, update.latestVersionName, update.releaseHighlights) {
-        strings.updateReleaseHighlights(update.latestVersionName, update.releaseHighlights).take(5)
+        strings.updateReleaseHighlights(update.latestVersionName, update.releaseHighlights).take(6)
     }
     val meta = remember(update.publishedAtEpochMs, update.assetSizeBytes, languageCode) {
         updateMetaLine(update.publishedAtEpochMs, update.assetSizeBytes, languageCode)

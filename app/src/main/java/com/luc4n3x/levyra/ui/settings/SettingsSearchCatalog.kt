@@ -103,6 +103,8 @@ private fun MutableList<SettingsSearchEntry>.appearanceEntries(strings: LevyraSt
     entry("design.start_tab", homeCover.startTabTitle, homeCover.startTabSubtitle, "start tab startup screen launch home device library pestana inicio dispositivo", categories.design)
     entry("design.home_cover", homeCover.title, homeCover.subtitle, "home cover portada artwork hero rotate custom artist photo imagen", categories.design)
     entry("design.home_cover_interval", homeCover.intervalTitle, homeCover.intervalSubtitle, "interval timer auto rotate seconds portada tiempo cambio", categories.design)
+    entry("design.home_cover_rotate_button", homeCover.showRotateButtonTitle, homeCover.showRotateButtonSubtitle, "hide show rotate button portada boton cambio ocultar", categories.design)
+    entry("design.home_cover_sources", homeCover.sourcesTitle, homeCover.sourcesSubtitle, "sources filter youtube playlists albums downloads favorites local fuentes portada", categories.design)
     entry("design.motion_artwork", strings.motionArtwork, strings.motionArtworkSubtitle, "canvas animated artwork video cover", categories.design)
     entry("design.canvas_quality", strings.canvasQuality, strings.canvasQualitySubtitle, "canvas video quality resolution", categories.design)
     entry("design.canvas_source", strings.canvasSource, strings.canvasSourceSubtitle, "canvas provider source", categories.design)

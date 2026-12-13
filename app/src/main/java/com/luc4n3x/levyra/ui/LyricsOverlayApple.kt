@@ -6,6 +6,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Timer
@@ -32,7 +33,7 @@ import com.luc4n3x.levyra.ui.i18n.lyricsSyncCopy
 import com.luc4n3x.levyra.ui.theme.LevyraVisualCapabilities
 import com.luc4n3x.levyra.viewmodel.LevyraUiState
 
-internal enum class AppleLyricsOverlayAction { CHANGE_LYRICS, CUSTOM_LYRICS, SHARE, SYNC, CALIBRATE, ANALYSIS, STUDIO }
+internal enum class AppleLyricsOverlayAction { CHANGE_LYRICS, CUSTOM_LYRICS, SAVE_LOCAL_LRC, SHARE, SYNC, CALIBRATE, ANALYSIS, STUDIO }
 
 @Composable
 internal fun AppleLyricsOverlayScreen(
@@ -116,6 +117,8 @@ internal fun AppleLyricsOverlayOptions(
     hasMultipleVoices: Boolean,
     showSecondaryVoices: Boolean,
     canShareLyrics: Boolean,
+    canSaveLocalLrc: Boolean = false,
+    saveLocalLrcLabel: String = "",
     trackOffsetMs: Long,
     capabilities: LevyraVisualCapabilities,
     onTranslation: (Boolean) -> Unit,
@@ -155,6 +158,11 @@ internal fun AppleLyricsOverlayOptions(
             if (state.currentTrack != null) {
                 add(AppleLyricsAction(if (customLyricsActive) strings.customLyrics else strings.addCustomLyrics, Icons.Rounded.EditNote) {
                     onAction(AppleLyricsOverlayAction.CUSTOM_LYRICS)
+                })
+            }
+            if (canSaveLocalLrc && saveLocalLrcLabel.isNotBlank()) {
+                add(AppleLyricsAction(saveLocalLrcLabel, Icons.Rounded.SaveAlt) {
+                    onAction(AppleLyricsOverlayAction.SAVE_LOCAL_LRC)
                 })
             }
             if (!customLyricsActive) {
