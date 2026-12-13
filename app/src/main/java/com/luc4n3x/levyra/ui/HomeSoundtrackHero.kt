@@ -1,5 +1,7 @@
 package com.luc4n3x.levyra.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,16 +10,28 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import coil3.SingletonImageLoader
+import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.luc4n3x.levyra.data.AppleArtistArtworkRepository
+import com.luc4n3x.levyra.data.LevyraArtworkCache
 import com.luc4n3x.levyra.data.SpotifyArtistArtworkRepository
+import com.luc4n3x.levyra.data.locallibrary.LocalAlbumGroup
+import com.luc4n3x.levyra.domain.AlbumHit
+import com.luc4n3x.levyra.domain.DownloadedTrack
 import com.luc4n3x.levyra.domain.HomeCoverMode
 import com.luc4n3x.levyra.domain.HomeSpotlightCandidate
 import com.luc4n3x.levyra.domain.LevyraPersonalOrbit
+import com.luc4n3x.levyra.domain.Playlist
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
 import com.luc4n3x.levyra.viewmodel.LevyraUiState
-import com.luc4n3x.levyra.viewmodel.completedScanSongs
 import java.util.Locale
 import kotlin.random.Random
 
@@ -134,42 +148,292 @@ internal fun highResolutionHomeArtistArtworkUrl(url: String): String {
         .replace("ab6761610000f178", "ab6761610000e5eb", ignoreCase = true)
 }
 
+private const val MAX_FAILED_HOME_COVER_KEYS = 64
+
+internal data class HomeCoverArtworkItem(
+    val key: String,
+    val artworkUrl: String,
+    val fallbackArtworkUrl: String,
+    val label: String,
+    val track: Track? = null
+)
+
 internal data class HomeCoverState(
     val hero: HomeSpotlightHero?,
-    val onRotate: (() -> Unit)?
+    val fallbackArtworkUrl: String,
+    val onRotate: (() -> Unit)?,
+    val onArtworkFailed: (() -> Unit)?
 )
 
 internal fun trackArtworkCandidate(track: Track): String =
     track.largeThumbnailUrl.trim().ifBlank { track.thumbnailUrl.trim() }
 
-internal fun buildHomeCoverMusicPool(
-    recentListens: List<Track>,
-    favorites: List<Track>,
-    localSongs: List<Track>?,
-    spotlightTracks: List<Track>
-): List<Track> = buildList {
-    addAll(recentListens)
-    addAll(favorites)
-    if (!localSongs.isNullOrEmpty()) addAll(localSongs)
-    addAll(spotlightTracks)
-}
-    .filter { trackArtworkCandidate(it).isNotBlank() }
-    .distinctBy { it.id.ifBlank { "${it.title}|${it.artist}" } }
+internal fun trackArtworkFallback(track: Track): String =
+    track.thumbnailUrl.trim().ifBlank { track.largeThumbnailUrl.trim() }
 
-internal fun selectHomeCoverTrack(
+internal fun homeHeroArtworkCandidates(
+    url: String,
+    fallbackUrl: String = "",
+    highRes: Boolean = true
+): List<String> = buildList {
+    val cleanUrl = url.trim()
+    val cleanFallback = fallbackUrl.trim()
+    if (cleanUrl.isNotBlank()) {
+        add(if (highRes) LevyraArtworkCache.large(cleanUrl) else LevyraArtworkCache.small(cleanUrl))
+        add(cleanUrl)
+    }
+    if (cleanFallback.isNotBlank()) {
+        add(if (highRes) LevyraArtworkCache.large(cleanFallback) else LevyraArtworkCache.small(cleanFallback))
+        add(cleanFallback)
+    }
+}.distinct()
+
+internal fun buildHomeCoverCollectionPool(
+    youtubeMusicAlbums: List<AlbumHit>,
+    playlists: List<Playlist>,
+    homeAlbums: List<AlbumHit>,
+    downloads: List<DownloadedTrack>,
+    favorites: List<Track>,
+    localAlbums: List<LocalAlbumGroup>,
+    spotlightTracks: List<Track>
+): List<HomeCoverArtworkItem> {
+    val seenArtwork = HashSet<String>()
+    val result = ArrayList<HomeCoverArtworkItem>()
+
+    fun addItem(
+        key: String,
+        rawPrimary: String,
+        rawFallback: String,
+        label: String,
+        track: Track? = null
+    ) {
+        val primary = rawPrimary.trim()
+        val fallback = rawFallback.trim().ifBlank { primary }
+        if (primary.isBlank()) return
+        val dedupeKey = fallback.lowercase(Locale.ROOT)
+        if (!seenArtwork.add(dedupeKey)) return
+        result += HomeCoverArtworkItem(
+            key = key,
+            artworkUrl = highResolutionHomeArtistArtworkUrl(primary),
+            fallbackArtworkUrl = fallback,
+            label = label.trim(),
+            track = track
+        )
+    }
+
+    youtubeMusicAlbums.forEach { album ->
+        val art = album.thumbnailUrl.trim()
+        if (art.isNotBlank()) {
+            val label = album.artist.takeIf { it.isNotBlank() } ?: album.title
+            addItem(
+                key = "ytm:${album.browseId.ifBlank { album.title }}",
+                rawPrimary = art,
+                rawFallback = art,
+                label = label
+            )
+        }
+    }
+
+    playlists.forEach { playlist ->
+        val directCover = playlist.coverUrl.trim()
+        if (directCover.isNotBlank()) {
+            addItem(
+                key = "playlist:${playlist.id}",
+                rawPrimary = directCover,
+                rawFallback = directCover,
+                label = playlist.name
+            )
+        }
+        playlist.albums.forEach { entry ->
+            val art = entry.artworkUrl.trim()
+            if (art.isNotBlank()) {
+                addItem(
+                    key = "pl-album:${playlist.id}:${entry.entryId.ifBlank { entry.album.title }}",
+                    rawPrimary = art,
+                    rawFallback = art,
+                    label = entry.album.artist.ifBlank { entry.album.title }
+                )
+            }
+        }
+        playlist.tracks.firstOrNull { trackArtworkCandidate(it).isNotBlank() }?.let { track ->
+            addItem(
+                key = "pl-track:${playlist.id}:${track.id}",
+                rawPrimary = trackArtworkCandidate(track),
+                rawFallback = trackArtworkFallback(track),
+                label = playlist.name.ifBlank { homeSoundtrackPrimaryArtist(track.artist) },
+                track = track
+            )
+        }
+    }
+
+    homeAlbums.forEach { album ->
+        val art = album.thumbnailUrl.trim()
+        if (art.isNotBlank()) {
+            addItem(
+                key = "album:${album.browseId.ifBlank { album.title }}",
+                rawPrimary = art,
+                rawFallback = art,
+                label = album.artist.ifBlank { album.title }
+            )
+        }
+    }
+
+    downloads.forEach { download ->
+        val art = download.artworkUrl.trim()
+        if (art.isNotBlank()) {
+            addItem(
+                key = "dl:${download.trackId.ifBlank { download.id.toString() }}",
+                rawPrimary = art,
+                rawFallback = art,
+                label = homeSoundtrackPrimaryArtist(download.artist).ifBlank { download.title }
+            )
+        }
+    }
+
+    favorites.forEach { track ->
+        val primary = trackArtworkCandidate(track)
+        if (primary.isNotBlank()) {
+            addItem(
+                key = "fav:${track.id}",
+                rawPrimary = primary,
+                rawFallback = trackArtworkFallback(track),
+                label = homeSoundtrackPrimaryArtist(track.artist).ifBlank { track.title },
+                track = track
+            )
+        }
+    }
+
+    localAlbums.forEach { album ->
+        val art = album.artworkModel.trim()
+        if (art.isNotBlank()) {
+            addItem(
+                key = "local-album:${album.key}",
+                rawPrimary = art,
+                rawFallback = art,
+                label = homeSoundtrackPrimaryArtist(album.artist).ifBlank { album.title },
+                track = album.tracks.firstOrNull()
+            )
+        }
+    }
+
+    if (result.isEmpty()) {
+        spotlightTracks.forEach { track ->
+            val primary = trackArtworkCandidate(track)
+            if (primary.isNotBlank()) {
+                addItem(
+                    key = "spot:${track.id}",
+                    rawPrimary = primary,
+                    rawFallback = trackArtworkFallback(track),
+                    label = homeSoundtrackPrimaryArtist(track.artist).ifBlank { track.title },
+                    track = track
+                )
+            }
+        }
+    }
+
+    return result
+}
+
+internal fun selectHomeCoverArtwork(
     currentTrack: Track?,
-    musicPool: List<Track>,
+    collectionPool: List<HomeCoverArtworkItem>,
     mode: HomeCoverMode,
-    rotationSeed: Int
-): Track? {
-    val withArtwork = buildList {
-        if (currentTrack != null && trackArtworkCandidate(currentTrack).isNotBlank()) add(currentTrack)
-        addAll(musicPool.filter { trackArtworkCandidate(it).isNotBlank() })
-    }.distinctBy { it.id.ifBlank { "${it.title}|${it.artist}" } }
-    if (withArtwork.isEmpty()) return null
+    rotationSeed: Int,
+    failedKeys: Set<String> = emptySet()
+): HomeCoverArtworkItem? {
+    val availablePool = collectionPool.filterNot { it.key in failedKeys }
     return when (mode) {
-        HomeCoverMode.AutoRotate -> withArtwork[Math.floorMod(rotationSeed, withArtwork.size)]
-        else -> withArtwork.first()
+        HomeCoverMode.AutoRotate -> {
+            if (availablePool.isEmpty()) return null
+            availablePool[Math.floorMod(rotationSeed, availablePool.size)]
+        }
+        else -> {
+            val currentPrimary = currentTrack?.let(::trackArtworkCandidate).orEmpty()
+            val currentKey = currentTrack?.let { "now:${it.id}" }.orEmpty()
+            if (currentTrack != null && currentPrimary.isNotBlank() && currentKey !in failedKeys) {
+                HomeCoverArtworkItem(
+                    key = currentKey,
+                    artworkUrl = highResolutionHomeArtistArtworkUrl(currentPrimary),
+                    fallbackArtworkUrl = trackArtworkFallback(currentTrack),
+                    label = homeSoundtrackPrimaryArtist(currentTrack.artist).ifBlank { currentTrack.title },
+                    track = currentTrack
+                )
+            } else {
+                availablePool.firstOrNull()
+            }
+        }
+    }
+}
+
+@Composable
+internal fun HomeHeroArtwork(
+    url: String,
+    fallbackUrl: String = "",
+    contentDescription: String?,
+    modifier: Modifier,
+    contentScale: ContentScale,
+    highRes: Boolean = true,
+    alignment: Alignment = Alignment.Center,
+    onLoadFailed: (() -> Unit)? = null
+) {
+    val context = LocalContext.current
+    val candidates = remember(url, fallbackUrl, highRes) {
+        homeHeroArtworkCandidates(url, fallbackUrl, highRes)
+    }
+    var candidateIndex by remember(candidates) { mutableIntStateOf(0) }
+    var settledUrl by remember { mutableStateOf("") }
+    var lastFailedCandidates by remember { mutableStateOf<List<String>?>(null) }
+    val activeUrl = candidates.getOrNull(candidateIndex).orEmpty()
+    val request = remember(context, activeUrl) {
+        if (activeUrl.isBlank()) {
+            null
+        } else {
+            ImageRequest.Builder(context)
+                .data(activeUrl)
+                .memoryCachePolicy(CachePolicy.ENABLED)
+                .diskCachePolicy(CachePolicy.ENABLED)
+                .networkCachePolicy(CachePolicy.ENABLED)
+                .crossfade(180)
+                .build()
+        }
+    }
+    Box(modifier = modifier) {
+        if (settledUrl.isNotBlank() && settledUrl != activeUrl) {
+            val settledRequest = remember(context, settledUrl) {
+                ImageRequest.Builder(context)
+                    .data(settledUrl)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .networkCachePolicy(CachePolicy.ENABLED)
+                    .crossfade(false)
+                    .build()
+            }
+            AsyncImage(
+                model = settledRequest,
+                contentDescription = null,
+                contentScale = contentScale,
+                alignment = alignment,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        if (request != null) {
+            AsyncImage(
+                model = request,
+                contentDescription = contentDescription,
+                contentScale = contentScale,
+                alignment = alignment,
+                onSuccess = { settledUrl = activeUrl },
+                onError = {
+                    if (candidateIndex + 1 < candidates.size) {
+                        candidateIndex += 1
+                    } else if (lastFailedCandidates != candidates) {
+                        lastFailedCandidates = candidates
+                        onLoadFailed?.invoke()
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 }
 
@@ -178,14 +442,33 @@ internal fun rememberHomeCover(
     hero: HomeSpotlightHero?,
     state: LevyraUiState,
     spotlightTracks: List<Track>,
+    youtubeMusicAlbums: List<AlbumHit>,
     searchSongs: suspend (String, Int) -> List<Track>
 ): HomeCoverState {
+    val context = LocalContext.current
     val settings = state.interfaceSettings
     val mode = settings.homeCoverMode
     var rotationSeed by rememberSaveable { mutableIntStateOf(Random.nextInt(0, 100_000)) }
-    val localSongs = remember(state.localLibrary) { state.localLibrary.completedScanSongs() }
-    val musicPool = remember(state.recentListens, state.favorites, localSongs, spotlightTracks) {
-        buildHomeCoverMusicPool(state.recentListens, state.favorites, localSongs, spotlightTracks)
+    var failedKeys by remember(mode) { mutableStateOf<Set<String>>(emptySet()) }
+    val localAlbums = state.localLibrary.catalog.albums
+    val collectionPool = remember(
+        youtubeMusicAlbums,
+        state.playlists,
+        state.homeAlbums,
+        state.downloads,
+        state.favorites,
+        localAlbums,
+        spotlightTracks
+    ) {
+        buildHomeCoverCollectionPool(
+            youtubeMusicAlbums = youtubeMusicAlbums,
+            playlists = state.playlists,
+            homeAlbums = state.homeAlbums,
+            downloads = state.downloads,
+            favorites = state.favorites,
+            localAlbums = localAlbums,
+            spotlightTracks = spotlightTracks
+        )
     }
     val customPhotoUri = remember(mode, settings.homeCoverPhotoPath, settings.homeCoverPhotoVersion) {
         if (mode == HomeCoverMode.Custom) resolveCustomHomeCoverPhotoUri(settings.homeCoverPhotoPath) else null
@@ -200,43 +483,89 @@ internal fun rememberHomeCover(
         enabled = needsRemoteArtistPortrait,
         overrideArtistName = customArtist.ifBlank { null }
     )
-    val resolvedHero = remember(
-        hero,
-        remoteHero,
+    val chosenItem = remember(
         mode,
         customPhotoUri,
         customArtist,
-        state.currentTrack,
-        musicPool,
-        rotationSeed
+        if (mode == HomeCoverMode.AutoRotate) null else state.currentTrack,
+        collectionPool,
+        rotationSeed,
+        failedKeys
     ) {
+        if (mode == HomeCoverMode.Original || customPhotoUri != null || customArtist.isNotEmpty()) {
+            null
+        } else {
+            selectHomeCoverArtwork(
+                currentTrack = if (mode == HomeCoverMode.AutoRotate) null else state.currentTrack,
+                collectionPool = collectionPool,
+                mode = mode,
+                rotationSeed = rotationSeed,
+                failedKeys = failedKeys
+            )
+        }
+    }
+    val nextRotateItem = remember(mode, collectionPool, rotationSeed, failedKeys) {
+        if (mode != HomeCoverMode.AutoRotate) {
+            null
+        } else {
+            selectHomeCoverArtwork(
+                currentTrack = null,
+                collectionPool = collectionPool,
+                mode = HomeCoverMode.AutoRotate,
+                rotationSeed = rotationSeed + 1,
+                failedKeys = failedKeys
+            )
+        }
+    }
+    LaunchedEffect(context, nextRotateItem?.artworkUrl) {
+        val prefetchUrl = nextRotateItem?.artworkUrl?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        val prefetch = ImageRequest.Builder(context)
+            .data(LevyraArtworkCache.large(prefetchUrl))
+            .memoryCachePolicy(CachePolicy.ENABLED)
+            .diskCachePolicy(CachePolicy.ENABLED)
+            .networkCachePolicy(CachePolicy.ENABLED)
+            .build()
+        SingletonImageLoader.get(context).enqueue(prefetch)
+    }
+    val resolvedHero = remember(hero, remoteHero, mode, customPhotoUri, customArtist, chosenItem) {
         when {
             hero == null -> null
             mode == HomeCoverMode.Original -> remoteHero
             mode == HomeCoverMode.Custom && customPhotoUri != null -> hero.copy(artistArtworkUrl = customPhotoUri)
             mode == HomeCoverMode.Custom && customArtist.isNotEmpty() -> remoteHero
-            else -> {
-                val chosen = selectHomeCoverTrack(state.currentTrack, musicPool, mode, rotationSeed)
-                if (chosen == null) {
-                    hero
-                } else {
-                    val artwork = highResolutionHomeArtistArtworkUrl(trackArtworkCandidate(chosen))
-                    val primaryArtist = homeSoundtrackPrimaryArtist(chosen.artist).takeIf { it.isNotBlank() }
-                    hero.copy(
-                        candidate = hero.candidate.copy(track = chosen),
-                        artistArtworkUrl = artwork,
-                        artists = listOfNotNull(primaryArtist).ifEmpty { hero.artists }
-                    )
-                }
-            }
+            chosenItem == null -> hero
+            mode == HomeCoverMode.AutoRotate -> hero.copy(
+                artistArtworkUrl = chosenItem.artworkUrl,
+                artists = listOfNotNull(chosenItem.label.takeIf { it.isNotBlank() }).ifEmpty { hero.artists }
+            )
+            else -> hero.copy(
+                candidate = chosenItem.track?.let { hero.candidate.copy(track = it) } ?: hero.candidate,
+                artistArtworkUrl = chosenItem.artworkUrl,
+                artists = listOfNotNull(chosenItem.label.takeIf { it.isNotBlank() }).ifEmpty { hero.artists }
+            )
         }
     }
-    val onRotate: (() -> Unit)? = if (mode == HomeCoverMode.AutoRotate && musicPool.size > 1) {
+    val availableCount = remember(collectionPool, failedKeys) {
+        collectionPool.count { it.key !in failedKeys }
+    }
+    val onRotate: (() -> Unit)? = if (mode == HomeCoverMode.AutoRotate && availableCount > 1) {
         { rotationSeed += 1 }
     } else {
         null
     }
-    return HomeCoverState(resolvedHero, onRotate)
+    val onArtworkFailed: (() -> Unit)? = chosenItem?.let { current ->
+        {
+            if (current.key !in failedKeys && failedKeys.size < MAX_FAILED_HOME_COVER_KEYS) {
+                failedKeys = failedKeys + current.key
+            }
+        }
+    }
+    return HomeCoverState(
+        hero = resolvedHero,
+        fallbackArtworkUrl = chosenItem?.fallbackArtworkUrl.orEmpty(),
+        onRotate = onRotate,
+        onArtworkFailed = onArtworkFailed
+    )
 }
 
 @Composable

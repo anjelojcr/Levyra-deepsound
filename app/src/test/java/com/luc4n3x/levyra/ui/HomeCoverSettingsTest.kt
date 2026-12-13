@@ -1,12 +1,17 @@
 package com.luc4n3x.levyra.ui
 
 import com.luc4n3x.levyra.data.homeCoverSampleSize
+import com.luc4n3x.levyra.data.locallibrary.LocalAlbumGroup
+import com.luc4n3x.levyra.domain.AlbumHit
+import com.luc4n3x.levyra.domain.DownloadedTrack
 import com.luc4n3x.levyra.domain.HomeCoverMode
 import com.luc4n3x.levyra.domain.LevyraInterfaceSettings
 import com.luc4n3x.levyra.domain.LevyraTab
+import com.luc4n3x.levyra.domain.Playlist
 import com.luc4n3x.levyra.domain.Track
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeCoverSettingsTest {
@@ -29,6 +34,16 @@ class HomeCoverSettingsTest {
             cacheScore = 0,
             accentStart = 0,
             accentEnd = 0
+        )
+
+    private fun album(id: String, art: String = "https://example.com/album-$id.jpg"): AlbumHit =
+        AlbumHit(
+            title = "Album $id",
+            artist = "Artist $id",
+            year = "2026",
+            thumbnailUrl = art,
+            query = "Album $id",
+            browseId = id
         )
 
     @Test
@@ -55,31 +70,124 @@ class HomeCoverSettingsTest {
     }
 
     @Test
-    fun yourMusicPrefersCurrentTrackAndFallsBackToPool() {
-        val current = track("now")
-        val pool = listOf(track("fav"), track("local", "levyra-local-art://1"))
-        assertEquals(current, selectHomeCoverTrack(current, pool, HomeCoverMode.YourMusic, rotationSeed = 5))
-        assertEquals(pool.first(), selectHomeCoverTrack(track("noart", ""), pool, HomeCoverMode.YourMusic, rotationSeed = 5))
-        assertNull(selectHomeCoverTrack(null, listOf(track("empty", "")), HomeCoverMode.YourMusic, rotationSeed = 0))
+    fun collectionPoolPullsFromYoutubeMusicPlaylistsAlbumsDownloadsFavoritesAndLocalAlbums() {
+        val ytm = album("ytm-pl", "https://lh3.googleusercontent.com/ytm=w226-h226")
+        val playlist = Playlist(
+            id = "pl-1",
+            name = "My Mix",
+            coverUrl = "https://example.com/pl-cover.jpg",
+            tracks = listOf(track("t1", "https://example.com/t1.jpg")),
+            createdAt = 1L,
+            updatedAt = 2L
+        )
+        val savedAlbum = album("alb-1", "https://example.com/saved-album.jpg")
+        val download = DownloadedTrack(
+            id = 1L,
+            trackId = "dl-1",
+            title = "Saved Song",
+            artist = "Saved Artist",
+            album = "Saved Album",
+            durationMs = 180_000L,
+            fileName = "saved.m4a",
+            uri = "content://downloads/1",
+            mimeType = "audio/mp4",
+            embeddedMetadata = true,
+            savedAt = 10L,
+            artworkUrl = "https://example.com/dl-cover.jpg"
+        )
+        val favorite = track("fav-1", "https://example.com/fav.jpg")
+        val localAlbum = LocalAlbumGroup(
+            key = "local-1",
+            title = "Device Album",
+            artist = "Local Artist",
+            year = "2025",
+            artworkModel = "levyra-local-art://album-1",
+            durationMs = 200_000L,
+            tracks = listOf(track("loc-1", "levyra-local-art://album-1"))
+        )
+
+        val pool = buildHomeCoverCollectionPool(
+            youtubeMusicAlbums = listOf(ytm),
+            playlists = listOf(playlist),
+            homeAlbums = listOf(savedAlbum),
+            downloads = listOf(download),
+            favorites = listOf(favorite),
+            localAlbums = listOf(localAlbum),
+            spotlightTracks = listOf(track("spot-1", "https://example.com/spot.jpg"))
+        )
+
+        assertEquals(
+            listOf("ytm:ytm-pl", "playlist:pl-1", "pl-track:pl-1:t1", "album:alb-1", "dl:dl-1", "fav:fav-1", "local-album:local-1"),
+            pool.map { it.key }
+        )
     }
 
     @Test
-    fun autoRotateCyclesDeterministicallyAcrossDistinctArtworkPool() {
-        val a = track("a")
-        val b = track("b")
-        val c = track("c", "levyra-local-art://3")
-        val pool = buildHomeCoverMusicPool(
-            recentListens = listOf(a),
-            favorites = listOf(a, b),
-            localSongs = listOf(c, track("blank", "")),
-            spotlightTracks = listOf(b)
+    fun autoRotateStaysIndependentOfCurrentTrackAndSkipsFailedCovers() {
+        val pool = buildHomeCoverCollectionPool(
+            youtubeMusicAlbums = listOf(album("ytm-1"), album("ytm-2")),
+            playlists = emptyList(),
+            homeAlbums = listOf(album("alb-3")),
+            downloads = emptyList(),
+            favorites = emptyList(),
+            localAlbums = emptyList(),
+            spotlightTracks = emptyList()
         )
-        assertEquals(listOf(a, b, c), pool)
-        assertEquals(a, selectHomeCoverTrack(null, pool, HomeCoverMode.AutoRotate, rotationSeed = 0))
-        assertEquals(b, selectHomeCoverTrack(null, pool, HomeCoverMode.AutoRotate, rotationSeed = 1))
-        assertEquals(c, selectHomeCoverTrack(null, pool, HomeCoverMode.AutoRotate, rotationSeed = 2))
-        assertEquals(a, selectHomeCoverTrack(null, pool, HomeCoverMode.AutoRotate, rotationSeed = 3))
-        assertEquals(c, selectHomeCoverTrack(null, pool, HomeCoverMode.AutoRotate, rotationSeed = -1))
+        val playingA = track("playing-a", "https://example.com/playing-a.jpg")
+        val playingB = track("playing-b", "https://example.com/playing-b.jpg")
+
+        val pickWhilePlayingA = selectHomeCoverArtwork(playingA, pool, HomeCoverMode.AutoRotate, rotationSeed = 0)
+        val pickWhilePlayingB = selectHomeCoverArtwork(playingB, pool, HomeCoverMode.AutoRotate, rotationSeed = 0)
+        assertEquals(pickWhilePlayingA, pickWhilePlayingB)
+        assertEquals("ytm:ytm-1", pickWhilePlayingA?.key)
+
+        val afterFailure = selectHomeCoverArtwork(
+            currentTrack = playingA,
+            collectionPool = pool,
+            mode = HomeCoverMode.AutoRotate,
+            rotationSeed = 0,
+            failedKeys = setOf("ytm:ytm-1")
+        )
+        assertEquals("ytm:ytm-2", afterFailure?.key)
+
+        val allFailed = selectHomeCoverArtwork(
+            currentTrack = playingA,
+            collectionPool = pool,
+            mode = HomeCoverMode.AutoRotate,
+            rotationSeed = 0,
+            failedKeys = pool.mapTo(HashSet()) { it.key }
+        )
+        assertNull(allFailed)
+    }
+
+    @Test
+    fun yourMusicPrefersCurrentTrackAndFallsBackWhenCurrentFails() {
+        val current = track("now")
+        val pool = buildHomeCoverCollectionPool(
+            youtubeMusicAlbums = listOf(album("ytm-1")),
+            playlists = emptyList(),
+            homeAlbums = emptyList(),
+            downloads = emptyList(),
+            favorites = emptyList(),
+            localAlbums = emptyList(),
+            spotlightTracks = emptyList()
+        )
+        assertEquals("now:now", selectHomeCoverArtwork(current, pool, HomeCoverMode.YourMusic, rotationSeed = 0)?.key)
+        assertEquals(
+            "ytm:ytm-1",
+            selectHomeCoverArtwork(current, pool, HomeCoverMode.YourMusic, rotationSeed = 0, failedKeys = setOf("now:now"))?.key
+        )
+    }
+
+    @Test
+    fun heroArtworkCandidatesDeduplicateAndKeepRawFallback() {
+        val candidates = homeHeroArtworkCandidates(
+            url = "https://lh3.googleusercontent.com/abc=w1200-h1200",
+            fallbackUrl = "https://lh3.googleusercontent.com/abc=w226-h226",
+            highRes = true
+        )
+        assertTrue(candidates.size >= 2)
+        assertTrue(candidates.last().contains("w226-h226"))
     }
 
     @Test

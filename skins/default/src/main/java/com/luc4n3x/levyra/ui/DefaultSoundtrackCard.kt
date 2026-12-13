@@ -82,6 +82,7 @@ internal fun DefaultSoundtrackCard(
     compactStage: Boolean,
     backdropBleed: Dp,
     artworkUrl: String,
+    fallbackArtworkUrl: String = "",
     overline: String,
     overlineHighlight: String?,
     title: String,
@@ -93,7 +94,8 @@ internal fun DefaultSoundtrackCard(
     playLabel: String,
     onOpen: () -> Unit,
     rotateLabel: String? = null,
-    onRotateCover: (() -> Unit)? = null
+    onRotateCover: (() -> Unit)? = null,
+    onArtworkFailed: (() -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
     val canvas = homeCanvasColor(LevyraIsLight)
@@ -139,13 +141,15 @@ internal fun DefaultSoundtrackCard(
                         )
                     }
             ) {
-                StableRemoteArtwork(
+                HomeHeroArtwork(
                     url = artworkUrl,
+                    fallbackUrl = fallbackArtworkUrl,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                     alignment = BiasAlignment(0f, -0.35f),
-                    highRes = true
+                    highRes = true,
+                    onLoadFailed = onArtworkFailed
                 )
                 Box(
                     Modifier.fillMaxSize().drawWithContent {

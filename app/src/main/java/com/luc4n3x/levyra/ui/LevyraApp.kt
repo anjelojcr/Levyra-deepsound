@@ -8889,7 +8889,7 @@ private fun HomeScreen(
         )
         HomeSpotlightHero(candidate, heroArtistArtworkUrl, soundtrackArtists, companions)
     }
-    val homeCover = rememberHomeCover(spotlightHeroBase, state, spotlightTracks, viewModel::searchSongs)
+    val homeCover = rememberHomeCover(spotlightHeroBase, state, spotlightTracks, youtubeMusicHome?.albums.orEmpty(), viewModel::searchSongs)
     val spotlightHeroData = homeCover.hero
     val offlineContent = homeDerivedState.offlineContent
     val offlineHomeVisible = HomeOfflinePolicy.showOfflineHome(state.isDeviceOffline)
@@ -8979,7 +8979,9 @@ private fun HomeScreen(
                 backdropBleed = bleed,
                 compactDefaultStage = LevyraIsDefaultSkin && header != null,
                 greeting = homeGreeting,
-                onRotateCover = homeCover.onRotate
+                fallbackArtworkUrl = homeCover.fallbackArtworkUrl,
+                onRotateCover = homeCover.onRotate,
+                onArtworkFailed = homeCover.onArtworkFailed
             )
         }
     }
@@ -9771,7 +9773,7 @@ private fun StudioHomeScreen(
     val otherSections = rememberSkinHomeSections(plainOtherSections)
     val spotlightDayKey = HomeEditorialEngine.localDayKey()
     val stableSpotlightIdState = rememberSaveable(spotlightDayKey) { mutableStateOf<String?>(null) }
-    val spotlight = rememberStudioSpotlight(state, homeDerivedState, spotlightDayKey, stableSpotlightIdState, viewModel::searchSongs)
+    val spotlight = rememberStudioSpotlight(state, homeDerivedState, spotlightDayKey, stableSpotlightIdState, youtubeMusicHome?.albums.orEmpty(), viewModel::searchSongs)
     val visiblePersonalTracks = homeDerivedState.personalOrbitDisplayTracks
     val chartChunks = homeDerivedState.chartChunks
     val offlineContent = homeDerivedState.offlineContent
@@ -9821,7 +9823,9 @@ private fun StudioHomeScreen(
         curatedShelves = rememberDefaultCuratedShelves(state.selectedChartId),
         homeCollectionAccents = spotlight.homeCollectionAccents,
         spotlightHeroData = spotlight.heroData,
+        fallbackHomeCoverUrl = spotlight.fallbackArtworkUrl,
         onRotateHomeCover = spotlight.onRotateCover,
+        onHomeCoverFailed = spotlight.onArtworkFailed,
         homeRenderOrder = look.homeRenderOrder,
         spotlightTracks = spotlight.tracks,
         resonanceTracks = resonanceTracks,
@@ -10018,7 +10022,9 @@ private class StudioSpotlightState(
     val candidate: HomeSpotlightCandidate?,
     val tracks: List<Track>,
     val heroData: HomeSpotlightHero?,
+    val fallbackArtworkUrl: String,
     val onRotateCover: (() -> Unit)?,
+    val onArtworkFailed: (() -> Unit)?,
     val visibleEditorialCollections: List<HomeEditorialCollection>,
     val homeCollectionAccents: Map<String, Pair<Color, Color>>
 )
@@ -10029,6 +10035,7 @@ private fun rememberStudioSpotlight(
     homeDerivedState: com.luc4n3x.levyra.viewmodel.HomeDerivedState,
     spotlightDayKey: Int,
     stableSpotlightIdState: MutableState<String?>,
+    youtubeMusicAlbums: List<AlbumHit>,
     searchSongs: suspend (String, Int) -> List<Track>
 ): StudioSpotlightState {
     val spotlightCandidates = homeDerivedState.spotlightCandidates
@@ -10075,8 +10082,8 @@ private fun rememberStudioSpotlight(
     ) {
         buildStudioSpotlightHero(spotlightCandidate, spotlightTracks, soundtrackArtistPool, spotlightDayKey, state.languageCode)
     }
-    val homeCover = rememberHomeCover(spotlightHeroBase, state, spotlightTracks, searchSongs)
-    return StudioSpotlightState(spotlightCandidate, spotlightTracks, homeCover.hero, homeCover.onRotate, visibleEditorialCollections, homeCollectionAccents)
+    val homeCover = rememberHomeCover(spotlightHeroBase, state, spotlightTracks, youtubeMusicAlbums, searchSongs)
+    return StudioSpotlightState(spotlightCandidate, spotlightTracks, homeCover.hero, homeCover.fallbackArtworkUrl, homeCover.onRotate, homeCover.onArtworkFailed, visibleEditorialCollections, homeCollectionAccents)
 }
 
 private class StudioHomeLook(
@@ -10217,7 +10224,9 @@ private class StudioHomeContext(
     val curatedShelves: List<com.luc4n3x.levyra.domain.YoutubeMusicHomeShelf>,
     val homeCollectionAccents: Map<String, Pair<Color, Color>>,
     val spotlightHeroData: HomeSpotlightHero?,
+    val fallbackHomeCoverUrl: String,
     val onRotateHomeCover: (() -> Unit)?,
+    val onHomeCoverFailed: (() -> Unit)?,
     private val homeRenderOrder: List<HomeSectionId>,
     val spotlightTracks: List<Track>,
     val resonanceTracks: List<Track>,
@@ -10309,7 +10318,9 @@ private class StudioHomeContext(
                 },
                 header = header,
                 backdropBleed = bleed,
-                onRotateCover = onRotateHomeCover
+                fallbackArtworkUrl = fallbackHomeCoverUrl,
+                onRotateCover = onRotateHomeCover,
+                onArtworkFailed = onHomeCoverFailed
             )
         }
     }

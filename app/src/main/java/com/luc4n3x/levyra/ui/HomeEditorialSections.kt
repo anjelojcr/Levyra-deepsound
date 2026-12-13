@@ -929,7 +929,9 @@ internal fun HomeEditorialSpotlight(
     backdropBleed: Dp = 0.dp,
     compactDefaultStage: Boolean = false,
     greeting: Pair<String, String>? = null,
-    onRotateCover: (() -> Unit)? = null
+    fallbackArtworkUrl: String = "",
+    onRotateCover: (() -> Unit)? = null,
+    onArtworkFailed: (() -> Unit)? = null
 ) {
     val track = candidate.track
     val strings = LocalLevyraStrings.current
@@ -1072,6 +1074,7 @@ internal fun HomeEditorialSpotlight(
             compactStage = compactDefaultStage,
             backdropBleed = backdropBleed,
             artworkUrl = resolvedArtistArtworkUrl,
+            fallbackArtworkUrl = fallbackArtworkUrl,
             overline = if (nowPlayingTrack != null) strings.nowPlaying else greeting?.first ?: strings.homeSoundtrackRadio,
             overlineHighlight = greeting?.second.takeIf { nowPlayingTrack == null },
             title = strings.homeSoundtrackTodayTitle,
@@ -1083,7 +1086,8 @@ internal fun HomeEditorialSpotlight(
             playLabel = if (isCurrent && isPlaying) strings.pause else strings.playNow,
             onOpen = onOpen,
             rotateLabel = strings.homeCoverCopy().rotateAction,
-            onRotateCover = onRotateCover
+            onRotateCover = onRotateCover,
+            onArtworkFailed = onArtworkFailed
         )
         return
     }
@@ -1106,18 +1110,21 @@ internal fun HomeEditorialSpotlight(
         ) {
             if (resolvedArtistArtworkUrl.isNotBlank()) {
                 if (heroBlur) {
-                    StableRemoteArtwork(
+                    HomeHeroArtwork(
                         url = resolvedArtistArtworkUrl,
+                        fallbackUrl = fallbackArtworkUrl,
                         contentDescription = null,
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer { alpha = if (isLight) 0.56f else 0.58f }
                             .blur(64.dp, BlurredEdgeTreatment.Rectangle),
-                        contentScale = ContentScale.Crop
+                        contentScale = ContentScale.Crop,
+                        highRes = false
                     )
                 }
-                StableRemoteArtwork(
+                HomeHeroArtwork(
                     url = resolvedArtistArtworkUrl,
+                    fallbackUrl = fallbackArtworkUrl,
                     contentDescription = soundtrackTitle,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -1137,7 +1144,8 @@ internal fun HomeEditorialSpotlight(
                         },
                     contentScale = ContentScale.Crop,
                     alignment = BiasAlignment(0f, -0.3f),
-                    highRes = true
+                    highRes = true,
+                    onLoadFailed = onArtworkFailed
                 )
             }
             Box(
