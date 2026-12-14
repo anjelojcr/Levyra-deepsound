@@ -341,6 +341,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_UI_HOME_COVER_PHOTO_PATH] = normalizedInterface.homeCoverPhotoPath
             mutable[KEY_UI_HOME_COVER_PHOTO_VERSION] = normalizedInterface.homeCoverPhotoVersion
             mutable[KEY_UI_PINNED_LOCAL_FOLDERS] = normalizedInterface.pinnedLocalFolders
+            mutable[KEY_UI_ULTRA_LITE_MODE] = normalizedInterface.ultraLiteMode
+            mutable[KEY_UI_CACHE_LIMIT_MB] = normalizedInterface.cacheLimitMb
             mutable[KEY_UI_PLAYER_VISUAL_MODE] = normalizedInterface.playerVisualMode.name
             mutable[KEY_UI_PLAYER_BACKGROUND] = normalizedInterface.playerBackground.name
             mutable[KEY_UI_REACTIVE_AURA_PRESET] = normalizedInterface.reactiveAuraPreset.name
@@ -597,6 +599,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_UI_HOME_COVER_PHOTO_PATH] = normalized.homeCoverPhotoPath
             it[KEY_UI_HOME_COVER_PHOTO_VERSION] = normalized.homeCoverPhotoVersion
             it[KEY_UI_PINNED_LOCAL_FOLDERS] = normalized.pinnedLocalFolders
+            it[KEY_UI_ULTRA_LITE_MODE] = normalized.ultraLiteMode
+            it[KEY_UI_CACHE_LIMIT_MB] = normalized.cacheLimitMb
             it[KEY_UI_PLAYER_VISUAL_MODE] = normalized.playerVisualMode.name
             it[KEY_UI_PLAYER_BACKGROUND] = normalized.playerBackground.name
             it[KEY_UI_REACTIVE_AURA_PRESET] = normalized.reactiveAuraPreset.name
@@ -1181,6 +1185,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             homeCoverPhotoPath = preferences[KEY_UI_HOME_COVER_PHOTO_PATH].orEmpty(),
             homeCoverPhotoVersion = preferences[KEY_UI_HOME_COVER_PHOTO_VERSION] ?: 0L,
             pinnedLocalFolders = preferences[KEY_UI_PINNED_LOCAL_FOLDERS].orEmpty(),
+            ultraLiteMode = preferences[KEY_UI_ULTRA_LITE_MODE] ?: false,
+            cacheLimitMb = preferences[KEY_UI_CACHE_LIMIT_MB] ?: 0,
             playerVisualMode = visualMode,
             playerBackground = background,
             reactiveAuraPreset = ReactiveAuraPreset.from(preferences[KEY_UI_REACTIVE_AURA_PRESET].orEmpty()),
@@ -1967,6 +1973,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_UI_HOME_COVER_PHOTO_PATH = stringPreferencesKey("ui_home_cover_photo_path")
         val KEY_UI_HOME_COVER_PHOTO_VERSION = longPreferencesKey("ui_home_cover_photo_version")
         val KEY_UI_PINNED_LOCAL_FOLDERS = stringSetPreferencesKey("ui_pinned_local_folders")
+        val KEY_UI_ULTRA_LITE_MODE = booleanPreferencesKey("ui_ultra_lite_mode")
+        val KEY_UI_CACHE_LIMIT_MB = intPreferencesKey("ui_cache_limit_mb")
         val KEY_UI_MUSIC_VIDEO_PREFERENCE = stringPreferencesKey("ui_music_video_preference")
         val KEY_UI_LAST_MUSIC_VIDEO_MODE = booleanPreferencesKey("ui_last_music_video_mode")
         val KEY_UI_PLAYER_FOCUS = booleanPreferencesKey("ui_player_focus")

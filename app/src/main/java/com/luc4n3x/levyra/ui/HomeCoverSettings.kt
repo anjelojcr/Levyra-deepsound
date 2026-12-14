@@ -19,11 +19,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -34,6 +37,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,12 +51,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.luc4n3x.levyra.data.HomeCoverPhotoStore
+import com.luc4n3x.levyra.data.LevyraCacheBudgetManager
 import com.luc4n3x.levyra.domain.HomeCoverMode
 import com.luc4n3x.levyra.domain.HomeCoverSource
 import com.luc4n3x.levyra.domain.LevyraInterfaceSettings
 import com.luc4n3x.levyra.domain.LevyraTab
 import com.luc4n3x.levyra.domain.NavDestinations
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
+import com.luc4n3x.levyra.ui.i18n.forkInnovationsCopy
 import com.luc4n3x.levyra.ui.i18n.homeCoverCopy
 import com.luc4n3x.levyra.ui.library.PlaylistCoverCropDialog
 import java.io.File
@@ -156,6 +162,74 @@ internal fun SettingsGroupCollector.homeCoverAndStartupSettingsItems(
             )
         }
     }
+    val forkCopy = strings.forkInnovationsCopy()
+    item {
+        SettingsToggle(
+            icon = Icons.Rounded.Bolt,
+            title = forkCopy.ultraLiteTitle,
+            subtitle = forkCopy.ultraLiteSubtitle,
+            checked = interfaceSettings.ultraLiteMode,
+            onCheckedChange = { checked ->
+                onInterfaceSettings(interfaceSettings.copy(ultraLiteMode = checked))
+            }
+        )
+    }
+    item {
+        SettingsChoiceRow(
+            icon = Icons.Rounded.Storage,
+            title = forkCopy.cacheLimitTitle,
+            subtitle = forkCopy.cacheLimitSubtitle,
+            options = LevyraInterfaceSettings.CACHE_LIMIT_MB_OPTIONS.map { mb ->
+                mb.toString() to forkCopy.formatCacheLimit(mb)
+            },
+            selected = interfaceSettings.cacheLimitMb.toString(),
+            onSelect = { value ->
+                val parsed = value.toIntOrNull() ?: 0
+                onInterfaceSettings(interfaceSettings.copy(cacheLimitMb = parsed))
+            }
+        )
+    }
+    item {
+        CacheCleanerSettingsRow(strings = strings)
+    }
+}
+
+@Composable
+private fun CacheCleanerSettingsRow(strings: LevyraStrings) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val copy = strings.forkInnovationsCopy()
+    var usageBytes by remember { mutableStateOf<Long?>(null) }
+    var clearing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(context) {
+        usageBytes = LevyraCacheBudgetManager.inspect(context).totalBytes
+    }
+
+    val subtitle = usageBytes?.let { bytes ->
+        copy.formatCacheUsage(LevyraCacheBudgetManager.formatMegabytes(bytes))
+    } ?: copy.cacheLimitSubtitle
+
+    SettingsValueRow(
+        icon = Icons.Rounded.CleaningServices,
+        title = copy.cacheClearTitle,
+        subtitle = subtitle,
+        value = if (clearing) "..." else strings.clear,
+        onClick = {
+            if (clearing) return@SettingsValueRow
+            clearing = true
+            scope.launch {
+                val freed = LevyraCacheBudgetManager.clearNonEssential(context)
+                usageBytes = LevyraCacheBudgetManager.inspect(context).totalBytes
+                clearing = false
+                Toast.makeText(
+                    context,
+                    copy.formatCacheCleared(LevyraCacheBudgetManager.formatMegabytes(freed)),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

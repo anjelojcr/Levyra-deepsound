@@ -305,7 +305,9 @@ data class LevyraInterfaceSettings(
     val homeCoverCustomArtist: String = "",
     val homeCoverPhotoPath: String = "",
     val homeCoverPhotoVersion: Long = 0L,
-    val pinnedLocalFolders: Set<String> = emptySet()
+    val pinnedLocalFolders: Set<String> = emptySet(),
+    val ultraLiteMode: Boolean = false,
+    val cacheLimitMb: Int = 0
 ) {
     fun normalized(): LevyraInterfaceSettings = copy(
         doubleTapSeekSeconds = doubleTapSeekSeconds.coerceIn(5, 30),
@@ -327,7 +329,8 @@ data class LevyraInterfaceSettings(
             .map(String::trim)
             .filter(String::isNotBlank)
             .take(MAX_PINNED_LOCAL_FOLDERS)
-            .toSet()
+            .toSet(),
+        cacheLimitMb = normalizeCacheLimitMb(cacheLimitMb)
     )
 
     companion object {
@@ -336,11 +339,18 @@ data class LevyraInterfaceSettings(
         const val DEFAULT_HOME_COVER_ROTATE_SECONDS = 10
         const val MAX_PINNED_LOCAL_FOLDERS = 16
         val HOME_COVER_ROTATE_OPTIONS: List<Int> = listOf(5, 10, 15, 30, 60, 0)
+        val CACHE_LIMIT_MB_OPTIONS: List<Int> = listOf(0, 128, 256, 512, 1024)
 
         fun normalizeHomeCoverRotateSeconds(value: Int): Int = when {
             value <= 0 -> 0
             value in HOME_COVER_ROTATE_OPTIONS -> value
             else -> value.coerceIn(5, 300)
+        }
+
+        fun normalizeCacheLimitMb(value: Int): Int = when {
+            value <= 0 -> 0
+            value in CACHE_LIMIT_MB_OPTIONS -> value
+            else -> value.coerceIn(64, 2048)
         }
     }
 }

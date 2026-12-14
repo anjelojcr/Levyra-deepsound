@@ -527,6 +527,10 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
         root.requestLocalLibraryScan(mode, force = mode != com.luc4n3x.levyra.data.locallibrary.LocalScanMode.Quick)
     fun refreshLocalLibraryAccess() = root.refreshLocalLibraryAccess()
     fun togglePinnedLocalFolder(folderKey: String) = root.togglePinnedLocalFolder(folderKey)
+    val contextDjEntries: StateFlow<List<com.luc4n3x.levyra.data.ContextDjEntry>> get() = root.contextDjEntries
+    fun buildAssistantLibraryContext() = root.buildAssistantLibraryContext()
+    fun executeAssistantAction(action: com.luc4n3x.levyra.feature.assistant.AssistantAction): String =
+        root.executeAssistantAction(action)
     fun importLocalM3uPlaylist(
         uri: android.net.Uri,
         onResult: (com.luc4n3x.levyra.data.playlistimport.LocalM3uImportOutcome) -> Unit
@@ -627,6 +631,18 @@ class PlayerViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::pla
     fun openMixChapters() = root.openMixChapters()
     fun openAutoMixStudio() = root.openAutoMixStudio()
     val relayViewModel: LevyraViewModel get() = root
+    val momentsAndNotes: StateFlow<com.luc4n3x.levyra.data.MomentsAndNotesSnapshot> get() = root.momentsAndNotes
+    val activeLoopMoment: StateFlow<com.luc4n3x.levyra.data.TrackMoment?> get() = root.activeLoopMoment
+    fun addTrackMoment(track: Track, label: String, startMs: Long, endMs: Long?) =
+        root.addTrackMoment(track, label, startMs, endMs)
+    fun deleteTrackMoment(momentId: String) = root.deleteTrackMoment(momentId)
+    fun jumpToTrackMoment(moment: com.luc4n3x.levyra.data.TrackMoment) = root.jumpToTrackMoment(moment)
+    fun toggleLoopTrackMoment(moment: com.luc4n3x.levyra.data.TrackMoment) = root.toggleLoopTrackMoment(moment)
+    fun clearActiveLoopMoment() = root.clearActiveLoopMoment()
+    fun saveMusicMemoryNote(track: Track, note: String) = root.saveMusicMemoryNote(track, note)
+    fun buildAssistantLibraryContext() = root.buildAssistantLibraryContext()
+    fun executeAssistantAction(action: com.luc4n3x.levyra.feature.assistant.AssistantAction): String =
+        root.executeAssistantAction(action)
     fun setNightListeningEnabled(value: Boolean) = root.setNightListeningEnabled(value)
     fun toggleFollowArtist(artist: com.luc4n3x.levyra.domain.ArtistHit) = root.toggleFollowArtist(artist)
     fun addToPlaylist(playlistId: String, track: Track) = root.addToPlaylist(playlistId, track)

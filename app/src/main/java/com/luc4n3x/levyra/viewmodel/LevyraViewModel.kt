@@ -533,6 +533,13 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     }
     private val queueEngine = PersistentQueueEngine.get(application.applicationContext)
     private val localLibrary = LocalLibraryRepository.get(application.applicationContext)
+    private val momentsAndNotesStore = com.luc4n3x.levyra.data.TrackMomentsAndNotesStore(application.applicationContext)
+    private val contextDjStore = com.luc4n3x.levyra.data.LocalContextDjStore(application.applicationContext)
+    private val _activeLoopMoment = MutableStateFlow<com.luc4n3x.levyra.data.TrackMoment?>(null)
+    val momentsAndNotes: StateFlow<com.luc4n3x.levyra.data.MomentsAndNotesSnapshot> = momentsAndNotesStore.snapshot
+    val activeLoopMoment: StateFlow<com.luc4n3x.levyra.data.TrackMoment?> = _activeLoopMoment.asStateFlow()
+    val contextDjEntries: StateFlow<List<com.luc4n3x.levyra.data.ContextDjEntry>> = contextDjStore.entries
+    private var lastContextDjTrackId: String = ""
     private val preferredLocalAudio = PreferredLocalAudio.get(application.applicationContext)
     private val offlineExporter = OfflineAudioExporter(application.applicationContext, resolver)
     private val downloadQualityProbe = DownloadQualityProbe(resolver)
@@ -1715,6 +1722,11 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             withContext(Dispatchers.Main) {
                 if (artistProfiles.followedArtistsGeneration == followedLoadGeneration) applyFollowedArtists(followed)
             }
+        }
+        LevyraMediaCache.setUserLimitMb(settings.interfaceSettings.cacheLimitMb)
+        viewModelScope.launch {
+            momentsAndNotesStore.load()
+            contextDjStore.load()
         }
         startTicker()
         observeQueueSpaces()
@@ -3948,6 +3960,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         val normalized = value.normalized()
         val previous = _state.value.interfaceSettings
         preferences.setInterfaceSettings(normalized)
+        LevyraMediaCache.setUserLimitMb(normalized.cacheLimitMb)
         com.luc4n3x.levyra.feature.motion.MotionArtworkNetworkPolicy.updateWifiOnly(
             normalized.motionArtworkWifiOnly
         )
@@ -4503,6 +4516,109 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             current.pinnedLocalFolders + key
         }
         setInterfaceSettings(current.copy(pinnedLocalFolders = updated))
+    }
+
+    fun addTrackMoment(track: Track, label: String, startMs: Long, endMs: Long?) {
+        val key = com.luc4n3x.levyra.data.momentTrackKey(track)
+        viewModelScope.launch {
+            val saved = momentsAndNotesStore.addMoment(key, label, startMs, endMs)
+            if (saved != null && saved.isLoopable) {
+                _activeLoopMoment.value = saved
+            }
+        }
+    }
+
+    fun deleteTrackMoment(momentId: String) {
+        if (_activeLoopMoment.value?.id == momentId) _activeLoopMoment.value = null
+        viewModelScope.launch { momentsAndNotesStore.deleteMoment(momentId) }
+    }
+
+    fun jumpToTrackMoment(moment: com.luc4n3x.levyra.data.TrackMoment) {
+        player.seekTo(moment.startMs.coerceAtLeast(0L))
+        if (!player.isPlaying) togglePlay()
+    }
+
+    fun toggleLoopTrackMoment(moment: com.luc4n3x.levyra.data.TrackMoment) {
+        if (!moment.isLoopable) return
+        if (_activeLoopMoment.value?.id == moment.id) {
+            _activeLoopMoment.value = null
+        } else {
+            _activeLoopMoment.value = moment
+            val pos = player.positionMs
+            val end = moment.endMs ?: return
+            if (pos < moment.startMs || pos >= end) {
+                player.seekTo(moment.startMs)
+            }
+        }
+    }
+
+    fun clearActiveLoopMoment() {
+        _activeLoopMoment.value = null
+    }
+
+    fun saveMusicMemoryNote(track: Track, note: String) {
+        val key = com.luc4n3x.levyra.data.momentTrackKey(track)
+        viewModelScope.launch { momentsAndNotesStore.saveNote(key, track.title, note) }
+    }
+
+    fun buildAssistantLibraryContext(): com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext {
+        val snap = _state.value
+        return com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext(
+            currentTrack = snap.currentTrack,
+            currentLyrics = snap.lyrics,
+            localSongs = snap.localLibrary.catalog.songs,
+            localMediaByUri = snap.localLibrary.catalog.mediaByUri,
+            localFolders = snap.localLibrary.catalog.folders,
+            favorites = snap.favorites,
+            recentListens = snap.recentListens,
+            languageCode = snap.languageCode
+        )
+    }
+
+    fun executeAssistantAction(action: com.luc4n3x.levyra.feature.assistant.AssistantAction): String {
+        val spanish = _state.value.languageCode.startsWith("es", ignoreCase = true)
+        return when (action) {
+            com.luc4n3x.levyra.feature.assistant.AssistantAction.None -> ""
+            is com.luc4n3x.levyra.feature.assistant.AssistantAction.PlayTracks -> {
+                val list = if (action.shuffle) action.tracks.shuffled() else action.tracks
+                val first = list.firstOrNull() ?: return ""
+                if (com.luc4n3x.levyra.data.locallibrary.isLocalPlaybackUri(first.streamUrl)) {
+                    playLocalTracks(list, first)
+                } else {
+                    playFrom(list, first)
+                }
+                if (spanish) "▶ Reproduciendo ${list.size} canciones" else "▶ Playing ${list.size} tracks"
+            }
+            is com.luc4n3x.levyra.feature.assistant.AssistantAction.QueueTracks -> {
+                addTracksToQueue(action.tracks)
+                if (spanish) "＋ ${action.tracks.size} agregadas a la cola" else "＋ Queued ${action.tracks.size} tracks"
+            }
+            is com.luc4n3x.levyra.feature.assistant.AssistantAction.CreatePlaylist -> {
+                createPlaylistWithTracks(action.name, action.tracks)
+                if (spanish) "✓ Playlist \"${action.name}\" creada (${action.tracks.size})" else "✓ Created \"${action.name}\" (${action.tracks.size})"
+            }
+            is com.luc4n3x.levyra.feature.assistant.AssistantAction.SetSleepTimer -> {
+                setSleepTimerMinutes(action.minutes)
+                if (spanish) "⏱ Temporizador: ${action.minutes} min" else "⏱ Sleep timer: ${action.minutes} min"
+            }
+            is com.luc4n3x.levyra.feature.assistant.AssistantAction.SetUltraLite -> {
+                val cur = _state.value.interfaceSettings
+                setInterfaceSettings(cur.copy(ultraLiteMode = action.enabled))
+                if (spanish) {
+                    if (action.enabled) "⚡ Modo Ultra-Ligero ON" else "⚡ Modo Ultra-Ligero OFF"
+                } else {
+                    if (action.enabled) "⚡ Ultra-Lite ON" else "⚡ Ultra-Lite OFF"
+                }
+            }
+            is com.luc4n3x.levyra.feature.assistant.AssistantAction.SearchAndPlay -> {
+                viewModelScope.launch {
+                    val found = runCatching { searchSongs(action.query, 15) }.getOrDefault(emptyList())
+                    val first = found.firstOrNull()
+                    if (first != null) playFrom(found, first)
+                }
+                if (spanish) "🔎 Buscando \"${action.query}\"" else "🔎 Searching \"${action.query}\""
+            }
+        }
     }
 
     fun saveLocalAudioTags(
@@ -8733,6 +8849,20 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                     sponsorSkipTracker
                         .planSkip(sponsorMediaKey, player.positionMs, sponsorSegments)
                         ?.let(player::seekTo)
+                }
+
+                val activeLoop = _activeLoopMoment.value
+                if (activeLoop != null && current != null) {
+                    if (com.luc4n3x.levyra.data.momentTrackKey(current) != activeLoop.trackKey) {
+                        _activeLoopMoment.value = null
+                    } else if (player.isPlaying && com.luc4n3x.levyra.data.shouldLoopMomentBack(player.positionMs, activeLoop)) {
+                        player.seekTo(activeLoop.startMs)
+                    }
+                }
+                if (current != null && player.isPlaying && current.id != lastContextDjTrackId && current.artist.isNotBlank()) {
+                    lastContextDjTrackId = current.id
+                    val recordedTrack = current
+                    viewModelScope.launch { contextDjStore.recordPlay(recordedTrack) }
                 }
 
                 val nowElapsed = android.os.SystemClock.elapsedRealtime()

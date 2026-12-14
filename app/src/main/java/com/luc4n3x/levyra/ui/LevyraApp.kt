@@ -2203,9 +2203,11 @@ fun LevyraApp(
     } else {
         ExitTransition.None
     }
+    val ultraLite = state.interfaceSettings.ultraLiteMode
+    val effectiveAnimations = state.animationsEnabled && !ultraLite
     val visualCapabilities = rememberLevyraVisualCapabilities(
-        selected = state.interfaceSettings.visualPerformance,
-        animationsEnabled = state.animationsEnabled
+        selected = if (ultraLite) LevyraVisualPerformance.Smooth else state.interfaceSettings.visualPerformance,
+        animationsEnabled = effectiveAnimations
     )
     val artworkCrop = state.interfaceSettings.artworkCrop
     SideEffect { ArtworkCropPolicy.mode = artworkCrop }
@@ -2402,7 +2404,7 @@ fun LevyraApp(
         LocalMusicExperiences provides MusicExperienceNavigation(
             rewind = { musicExperience = "rewind" }, health = { musicExperience = "health" }
         ),
-        LocalAnimationsEnabled provides state.animationsEnabled,
+        LocalAnimationsEnabled provides effectiveAnimations,
         LocalListEntrance provides ListEntrance(state.interfaceSettings.listEntrance, state.interfaceSettings.listEntranceOnlyFirst),
         com.luc4n3x.levyra.ui.lyrics.LocalLyricsCustomFontFamily provides
             com.luc4n3x.levyra.ui.lyrics.rememberLyricsFontFamily(state.lyricsStudioSettings.customFontId),
@@ -20449,14 +20451,6 @@ private fun SettingsHubFooter(onExitApplication: () -> Unit) {
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
-        SupportLevyraSettingsLink(
-            languageCode = strings.code,
-            modifier = Modifier.fillMaxWidth()
-        )
-        com.luc4n3x.levyra.ui.support.SupportDonationSettingsCard(
-            languageCode = strings.code,
-            modifier = Modifier.fillMaxWidth()
-        )
         Row(
             modifier = Modifier
                 .heightIn(min = 48.dp)

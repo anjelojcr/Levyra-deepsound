@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lock
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -59,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.luc4n3x.levyra.data.ContextDjPick
 import com.luc4n3x.levyra.data.locallibrary.LocalAlbumGroup
 import com.luc4n3x.levyra.data.locallibrary.LocalArtistGroup
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
@@ -71,6 +74,7 @@ import com.luc4n3x.levyra.ui.i18n.LevyraStoryPostCatalog
 import com.luc4n3x.levyra.ui.i18n.LevyraStoryPostStrings
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
+import com.luc4n3x.levyra.ui.i18n.forkInnovationsCopy
 import com.luc4n3x.levyra.ui.i18n.localLibraryRecentFilterLabel
 import com.luc4n3x.levyra.ui.i18n.localM3uCopy
 import com.luc4n3x.levyra.ui.i18n.localPinFolderLabel
@@ -126,7 +130,11 @@ internal data class LocalLibraryCallbacks(
     val onToggleFolderHidden: (String, Boolean) -> Unit,
     val onEditTags: (Track) -> Unit,
     val onImportM3u: () -> Unit = {},
-    val onToggleFolderPinned: (String) -> Unit = {}
+    val onToggleFolderPinned: (String) -> Unit = {},
+    val onOpenDoctor: () -> Unit = {},
+    val onOpenAssistant: () -> Unit = {},
+    val contextDjPick: ContextDjPick? = null,
+    val onPlayContextDj: () -> Unit = {}
 )
 
 internal fun LazyListScope.localLibrarySection(
@@ -796,6 +804,13 @@ private fun LocalLibraryActions(
                             Icon(Icons.Rounded.Refresh, strings.localScanQuick, tint = LevyraCyan)
                         }
                     }
+                    IconButton(onClick = callbacks.onOpenAssistant, modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            Icons.Rounded.AutoAwesome,
+                            strings.forkInnovationsCopy().assistantTitle,
+                            tint = LevyraCyan
+                        )
+                    }
                     IconButton(onClick = { showScanTools = !showScanTools }, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Rounded.Tune,
@@ -803,6 +818,21 @@ private fun LocalLibraryActions(
                             tint = if (showScanTools) LevyraCyan else LevyraMuted
                         )
                     }
+                }
+                callbacks.contextDjPick?.let { pick ->
+                    AssistChip(
+                        onClick = callbacks.onPlayContextDj,
+                        leadingIcon = {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp), tint = LevyraCyan)
+                        },
+                        label = {
+                            Text(
+                                text = strings.forkInnovationsCopy().formatContextChip(pick.bucket, pick.artistLabel),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    )
                 }
                 if (library.scanning && library.message.isNotBlank()) {
                     Text(
@@ -830,6 +860,7 @@ private fun LocalLibraryActions(
                         LibraryCategoryChip(strings.localScanFull, selected = false, onClick = callbacks.onFullScan)
                         LibraryCategoryChip(strings.localRebuildLevyra, selected = false, onClick = callbacks.onRebuildLevyra)
                         LibraryCategoryChip(strings.localM3uCopy().actionLabel, selected = false, onClick = callbacks.onImportM3u)
+                        LibraryCategoryChip(strings.forkInnovationsCopy().doctorTitle, selected = false, onClick = callbacks.onOpenDoctor)
                     }
                 }
             } else {
@@ -861,6 +892,7 @@ private fun LocalLibraryActions(
                     LibraryCategoryChip(strings.localScanFull, selected = false, onClick = callbacks.onFullScan)
                     LibraryCategoryChip(strings.localRebuildLevyra, selected = false, onClick = callbacks.onRebuildLevyra)
                     LibraryCategoryChip(strings.localM3uCopy().actionLabel, selected = false, onClick = callbacks.onImportM3u)
+                    LibraryCategoryChip(strings.forkInnovationsCopy().doctorTitle, selected = false, onClick = callbacks.onOpenDoctor)
                 }
             }
         }

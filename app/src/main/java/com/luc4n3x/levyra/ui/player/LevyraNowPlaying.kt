@@ -4,6 +4,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import com.luc4n3x.levyra.ui.automix.AutoMixPlayerIndicator
 import com.luc4n3x.levyra.ui.components.LevyraMarqueeSpec
 import com.luc4n3x.levyra.ui.i18n.AutoMixStudioLabel
+import com.luc4n3x.levyra.ui.i18n.forkInnovationsCopy
 import com.luc4n3x.levyra.ui.theme.*
 import com.luc4n3x.levyra.ui.theme.Nocturne78Palette
 import androidx.compose.foundation.layout.asPaddingValues
@@ -60,6 +61,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CloseFullscreen
 import androidx.compose.material.icons.rounded.DeleteOutline
 import com.luc4n3x.levyra.data.hqaudio.AlternativeTrackMatcher
@@ -371,6 +374,10 @@ private fun LevyraNowPlayingContent(
     }
     var showActions by remember { mutableStateOf(false) }
     var showRelay by remember { mutableStateOf(false) }
+    var showMomentsSheet by remember { mutableStateOf(false) }
+    var showDjAssistant by remember { mutableStateOf(false) }
+    val momentsAndNotes by viewModel.momentsAndNotes.collectAsStateWithLifecycle()
+    val activeLoopMoment by viewModel.activeLoopMoment.collectAsStateWithLifecycle()
     val relayState by viewModel.relayViewModel.relayState.collectAsStateWithLifecycle()
     var dislikeUndoTrack by remember { mutableStateOf<Track?>(null) }
     LaunchedEffect(dislikeUndoTrack) {
@@ -1884,8 +1891,32 @@ private fun LevyraNowPlayingContent(
             )
         }
 
+        if (track != null && !state.isVideoMode && !liveRadio) {
+            val trackKey = com.luc4n3x.levyra.data.momentTrackKey(track)
+            val activeLoopForTrack = activeLoopMoment?.takeIf { it.trackKey == trackKey }
+            val noteForTrack = momentsAndNotes.noteFor(trackKey)
+            if (activeLoopForTrack != null || noteForTrack != null) {
+                ActiveLoopAndMemoryStrip(
+                    activeLoop = activeLoopForTrack,
+                    memoryNote = noteForTrack,
+                    onClearLoop = viewModel::clearActiveLoopMoment,
+                    onOpenSheet = { showMomentsSheet = true },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(
+                            start = gutter,
+                            end = gutter,
+                            top = LevyraPlayerDesign.MinimumTouchTarget + LevyraPlayerDesign.SpaceSm
+                        )
+                        .zIndex(24f)
+                )
+            }
+        }
+
         val sheetOpen = showActions || showArtistPicker || storySharePositionMs != null || showTechnicalAudioInfo ||
-            showTrackCredits || showAudioRouteCenter || showDeck || showArtworkPreview || downloadRemovalTrackId != null
+            showTrackCredits || showAudioRouteCenter || showDeck || showArtworkPreview || downloadRemovalTrackId != null ||
+            showMomentsSheet || showDjAssistant
         val currentSheetOpenChange by rememberUpdatedState(onSheetOpenChange)
         LaunchedEffect(sheetOpen) { currentSheetOpenChange(sheetOpen) }
         DisposableEffect(Unit) { onDispose { currentSheetOpenChange(false) } }
@@ -1967,6 +1998,18 @@ private fun LevyraNowPlayingContent(
                         key = "player_focus", icon = Icons.Rounded.Fullscreen,
                         label = com.luc4n3x.levyra.ui.i18n.supportCopy(strings.code).focus,
                         onClick = { showActions = false; viewModel.setPlayerFocus(true) }
+                    ),
+                    PlayerSheetAction(
+                        key = "moments-and-notes", icon = Icons.Rounded.BookmarkAdd,
+                        label = strings.forkInnovationsCopy().momentsAction,
+                        active = activeLoopMoment?.trackKey == com.luc4n3x.levyra.data.momentTrackKey(track) ||
+                            momentsAndNotes.noteFor(com.luc4n3x.levyra.data.momentTrackKey(track)) != null,
+                        onClick = { showActions = false; showMomentsSheet = true }
+                    ),
+                    PlayerSheetAction(
+                        key = "dj-assistant", icon = Icons.Rounded.AutoAwesome,
+                        label = strings.forkInnovationsCopy().assistantTitle,
+                        onClick = { showActions = false; showDjAssistant = true }
                     )
                 ) + listOfNotNull(
                     PlayerSheetAction(
@@ -2027,6 +2070,36 @@ private fun LevyraNowPlayingContent(
                 } else {
                     null
                 }
+            )
+        }
+
+        if (showMomentsSheet && track != null) {
+            val trackKey = com.luc4n3x.levyra.data.momentTrackKey(track)
+            TrackMomentsAndMemorySheet(
+                track = track,
+                positionMs = state.positionMs,
+                moments = momentsAndNotes.momentsFor(trackKey),
+                activeLoopMomentId = activeLoopMoment?.id,
+                existingNote = momentsAndNotes.noteFor(trackKey),
+                onAddMoment = { label, startMs, endMs ->
+                    viewModel.addTrackMoment(track, label, startMs, endMs)
+                },
+                onJumpMoment = { moment ->
+                    showMomentsSheet = false
+                    viewModel.jumpToTrackMoment(moment)
+                },
+                onToggleLoopMoment = viewModel::toggleLoopTrackMoment,
+                onDeleteMoment = viewModel::deleteTrackMoment,
+                onSaveNote = { note -> viewModel.saveMusicMemoryNote(track, note) },
+                onDismiss = { showMomentsSheet = false }
+            )
+        }
+
+        if (showDjAssistant) {
+            com.luc4n3x.levyra.ui.assistant.LevyraDjAssistantSheet(
+                libraryContext = viewModel.buildAssistantLibraryContext(),
+                onExecuteAction = viewModel::executeAssistantAction,
+                onDismiss = { showDjAssistant = false }
             )
         }
 

@@ -682,6 +682,20 @@ private fun LevyraLibraryBrowseScreen(
     }
     val localM3uContext = androidx.compose.ui.platform.LocalContext.current
     val localM3uCopy = strings.localM3uCopy()
+    var showLocalDoctor by rememberSaveable { mutableStateOf(false) }
+    var showDjAssistant by rememberSaveable { mutableStateOf(false) }
+    val contextDjEntries by viewModel.contextDjEntries.collectAsStateWithLifecycle()
+    val contextDjPick = remember(contextDjEntries, state.localLibrary.catalog.songs, state.favorites) {
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val bucket = com.luc4n3x.levyra.data.ContextTimeBucket.forHour(hour)
+        val route = com.luc4n3x.levyra.data.detectCurrentAudioRoute(localM3uContext)
+        com.luc4n3x.levyra.data.resolveContextDjPick(
+            entries = contextDjEntries,
+            bucket = bucket,
+            route = route,
+            candidates = (state.localLibrary.catalog.songs + state.favorites).distinctBy { it.id }
+        )
+    }
     val localM3uImportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -699,7 +713,7 @@ private fun LevyraLibraryBrowseScreen(
             Toast.makeText(localM3uContext, message, Toast.LENGTH_LONG).show()
         }
     }
-    val localLibraryCallbacks = remember(viewModel, state.localLibrary.catalog.mediaByUri) {
+    val localLibraryCallbacks = remember(viewModel, state.localLibrary.catalog.mediaByUri, contextDjPick) {
         LocalLibraryCallbacks(
             onPlay = viewModel::playLocalTracks,
             onAddToQueue = viewModel::addTracksToQueue,
@@ -731,7 +745,21 @@ private fun LevyraLibraryBrowseScreen(
                     )
                 )
             },
-            onToggleFolderPinned = viewModel::togglePinnedLocalFolder
+            onToggleFolderPinned = viewModel::togglePinnedLocalFolder,
+            onOpenDoctor = { showLocalDoctor = true },
+            onOpenAssistant = { showDjAssistant = true },
+            contextDjPick = contextDjPick,
+            onPlayContextDj = {
+                val tracks = contextDjPick?.tracks.orEmpty()
+                val first = tracks.firstOrNull()
+                if (first != null) {
+                    if (com.luc4n3x.levyra.data.locallibrary.isLocalPlaybackUri(first.streamUrl)) {
+                        viewModel.playLocalTracks(tracks, first)
+                    } else {
+                        viewModel.playFrom(tracks, first)
+                    }
+                }
+            }
         )
     }
     LaunchedEffect(category) {
@@ -1909,6 +1937,25 @@ private fun LevyraLibraryBrowseScreen(
                 )
             }
         }
+    }
+
+    if (showLocalDoctor) {
+        LocalLibraryDoctorSheet(
+            mediaByUri = state.localLibrary.catalog.mediaByUri,
+            songs = state.localLibrary.catalog.songs,
+            onApplyCleanup = { media, edits, onResult ->
+                viewModel.saveLocalAudioTags(media.identityKey, edits, onResult)
+            },
+            onDismiss = { showLocalDoctor = false }
+        )
+    }
+
+    if (showDjAssistant) {
+        com.luc4n3x.levyra.ui.assistant.LevyraDjAssistantSheet(
+            libraryContext = viewModel.buildAssistantLibraryContext(),
+            onExecuteAction = viewModel::executeAssistantAction,
+            onDismiss = { showDjAssistant = false }
+        )
     }
 
     StoryPostImportHost(

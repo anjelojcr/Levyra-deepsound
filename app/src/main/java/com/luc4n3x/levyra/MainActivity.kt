@@ -277,25 +277,24 @@ class MainActivity : ComponentActivity() {
                 MusicNewsReaderOverlay(activityUiState.languageCode, fluidPulse.contentReady, pipMode.value)
             }
         }
-        RemoteAnnouncementGate(
-            enabled = !termsRequired && !activityUiState.showOnboarding && !pipMode.value &&
-                !activityUiState.showSettings && (supportPromptThisLaunch == false || donationPromptClosed),
-            languageCode = activityUiState.languageCode
-        )
-        SupportDonationUpdateGate(
-            enabled = !termsRequired && !activityUiState.showOnboarding && !pipMode.value &&
-                !activityUiState.showSettings,
-            languageCode = activityUiState.languageCode,
-            onDecided = { show -> donationPromptThisLaunch = show },
-            onClosed = { donationPromptClosed = true }
-        )
-        LevyraSupportPromptGate(
-            enabled = !termsRequired && !activityUiState.showOnboarding && !pipMode.value &&
-                !activityUiState.showSettings && donationPromptThisLaunch == false,
-            languageCode = activityUiState.languageCode,
-            onDecided = { show -> if (supportPromptThisLaunch != true) supportPromptThisLaunch = show },
-            onClosed = { supportPromptThisLaunch = false }
-        )
+        if (false) {
+            RemoteAnnouncementGate(
+                enabled = false,
+                languageCode = activityUiState.languageCode
+            )
+            SupportDonationUpdateGate(
+                enabled = false,
+                languageCode = activityUiState.languageCode,
+                onDecided = { show -> donationPromptThisLaunch = show },
+                onClosed = { donationPromptClosed = true }
+            )
+            LevyraSupportPromptGate(
+                enabled = false,
+                languageCode = activityUiState.languageCode,
+                onDecided = { show -> if (supportPromptThisLaunch != true) supportPromptThisLaunch = show },
+                onClosed = { supportPromptThisLaunch = false }
+            )
+        }
         if (
             BuildConfig.UPSTREAM_UPDATES_ENABLED &&
             !termsRequired &&

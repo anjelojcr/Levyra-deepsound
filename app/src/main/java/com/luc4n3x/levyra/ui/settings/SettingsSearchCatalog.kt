@@ -15,6 +15,7 @@ import com.luc4n3x.levyra.ui.i18n.deviceIntegrationCopy
 import com.luc4n3x.levyra.ui.i18n.iconStudioCopy
 import com.luc4n3x.levyra.ui.i18n.dockMorph
 import com.luc4n3x.levyra.ui.i18n.floatingNav
+import com.luc4n3x.levyra.ui.i18n.forkInnovationsCopy
 import com.luc4n3x.levyra.ui.i18n.homeCoverCopy
 import com.luc4n3x.levyra.ui.i18n.musicRegionCopy
 import com.luc4n3x.levyra.ui.i18n.parametricEqCopy
@@ -104,7 +105,10 @@ private fun MutableList<SettingsSearchEntry>.appearanceEntries(strings: LevyraSt
     entry("design.home_cover", homeCover.title, homeCover.subtitle, "home cover portada artwork hero rotate custom artist photo imagen", categories.design)
     entry("design.home_cover_interval", homeCover.intervalTitle, homeCover.intervalSubtitle, "interval timer auto rotate seconds portada tiempo cambio", categories.design)
     entry("design.home_cover_rotate_button", homeCover.showRotateButtonTitle, homeCover.showRotateButtonSubtitle, "hide show rotate button portada boton cambio ocultar", categories.design)
+    val forkCopy = strings.forkInnovationsCopy()
     entry("design.home_cover_sources", homeCover.sourcesTitle, homeCover.sourcesSubtitle, "sources filter youtube playlists albums downloads favorites local fuentes portada", categories.design)
+    entry("design.ultra_lite", forkCopy.ultraLiteTitle, forkCopy.ultraLiteSubtitle, "ultra lite battery saver smooth fast lightweight ahorro bateria ligero", categories.design)
+    entry("design.cache_limit", forkCopy.cacheLimitTitle, forkCopy.cacheLimitSubtitle, "limit storage mb clean clear liberar espacio limite", categories.design)
     entry("design.motion_artwork", strings.motionArtwork, strings.motionArtworkSubtitle, "canvas animated artwork video cover", categories.design)
     entry("design.canvas_quality", strings.canvasQuality, strings.canvasQualitySubtitle, "canvas video quality resolution", categories.design)
     entry("design.canvas_source", strings.canvasSource, strings.canvasSourceSubtitle, "canvas provider source", categories.design)

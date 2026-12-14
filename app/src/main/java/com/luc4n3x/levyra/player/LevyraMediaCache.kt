@@ -13,12 +13,20 @@ object LevyraMediaCache {
     private const val LOW_RAM_MAX_BYTES = 160L * 1024L * 1024L
     private const val DEFAULT_MAX_BYTES = 384L * 1024L * 1024L
     private const val MIN_MAX_BYTES = 64L * 1024L * 1024L
+    private const val MAX_USER_BYTES = 2048L * 1024L * 1024L
 
     @Volatile
     private var cache: SimpleCache? = null
 
     @Volatile
     private var configuredMaxBytes: Long = 0L
+
+    @Volatile
+    private var userLimitMb: Int = 0
+
+    fun setUserLimitMb(limitMb: Int) {
+        userLimitMb = limitMb.coerceAtLeast(0)
+    }
 
     fun get(context: Context): SimpleCache {
         val appContext = context.applicationContext
@@ -33,6 +41,17 @@ object LevyraMediaCache {
     fun currentCacheSpace(): Long = cache?.cacheSpace ?: 0L
 
     internal fun configuredMaxBytes(): Long = configuredMaxBytes
+
+    fun clearCachedResources(): Long {
+        val active = cache ?: return 0L
+        val before = active.cacheSpace
+        runCatching {
+            active.keys.toList().forEach { key ->
+                runCatching { active.removeResource(key) }
+            }
+        }
+        return (before - active.cacheSpace).coerceAtLeast(0L)
+    }
 
     private fun create(context: Context): SimpleCache {
         val directory = File(context.cacheDir, "levyra_media_cache")
@@ -57,7 +76,9 @@ object LevyraMediaCache {
 
     private fun maxCacheBytes(context: Context, directory: File): Long {
         val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val base = if (activityManager.isLowRamDevice) LOW_RAM_MAX_BYTES else DEFAULT_MAX_BYTES
+        val customLimit = userLimitMb.takeIf { it > 0 }?.toLong()?.times(1024L * 1024L)
+        val base = customLimit?.coerceIn(MIN_MAX_BYTES, MAX_USER_BYTES)
+            ?: if (activityManager.isLowRamDevice) LOW_RAM_MAX_BYTES else DEFAULT_MAX_BYTES
         val availableBudget = (directory.parentFile?.usableSpace ?: context.cacheDir.usableSpace) / 8L
         return availableBudget.coerceIn(MIN_MAX_BYTES, base)
     }

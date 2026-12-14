@@ -142,6 +142,7 @@ class LevyraBackupManager(private val context: Context) {
     private val excludedArtistsStore = ExcludedArtistsStore(appContext)
     private val playlistCoverStore = PlaylistCoverStore(appContext)
     private val lyricsFontLibrary = LyricsFontLibrary.get(appContext)
+    private val momentsAndNotesStore = TrackMomentsAndNotesStore(appContext)
     private val tagsDao get() = database.playlistTagsDao()
 
     suspend fun exportTo(uri: Uri): LevyraBackupResult = withContext(Dispatchers.IO) {
@@ -474,8 +475,11 @@ class LevyraBackupManager(private val context: Context) {
             sections[DOWNLOADS_ENTRY] = writeJsonSection(zip, DOWNLOADS_ENTRY) { writer ->
                 writeJsonArray(writer, database.downloadedTracksDao().all()) { downloadToJson(it).toString() }
             }
+            val momentsBackup = momentsAndNotesStore.load()
             sections[SETTINGS_ENTRY] = writeJsonSection(zip, SETTINGS_ENTRY) { writer ->
-                writer.write(settingsToJson(preferences.snapshot()).toString())
+                val settingsJson = settingsToJson(preferences.snapshot())
+                    .put("momentsAndNotes", serializeMomentsAndNotes(momentsBackup))
+                writer.write(settingsJson.toString())
             }
             sections[QUEUE_ENTRY] = writeJsonSection(zip, QUEUE_ENTRY) { writer ->
                 val queue = currentQueueBackup()
@@ -623,7 +627,8 @@ class LevyraBackupManager(private val context: Context) {
             history = parseHistory(entries[HISTORY_ENTRY].toJsonArray()),
             downloads = parseDownloads(entries[DOWNLOADS_ENTRY].toJsonArray()),
             queue = parseQueueBackup(queueJson),
-            lyricsFonts = entries[LYRICS_FONTS_ENTRY]?.toJsonArray()?.let { parseLyricsFontBackup(it, entries) }
+            lyricsFonts = entries[LYRICS_FONTS_ENTRY]?.toJsonArray()?.let { parseLyricsFontBackup(it, entries) },
+            momentsAndNotes = settingsJson.optJSONObject("momentsAndNotes")?.let(::parseMomentsAndNotes)
         )
     }
 
@@ -732,6 +737,7 @@ class LevyraBackupManager(private val context: Context) {
         followedArtistsStore.saveDurable(payload.followedArtists)
         payload.savedPlaylists?.let { savedPlaylistsStore.replaceAll(it) }
         excludedArtistsStore.replaceAll(payload.excludedArtists)
+        payload.momentsAndNotes?.let { momentsAndNotesStore.replaceAll(it) }
         val now = System.currentTimeMillis()
         val restoredCoverReferences = hashSetOf<String>()
         favoritesStoreMutationMutex.withLock {
@@ -1714,7 +1720,8 @@ class LevyraBackupManager(private val context: Context) {
         val history: List<ListenEventEntity>,
         val downloads: List<DownloadEntity>,
         val queue: QueueBackup,
-        val lyricsFonts: List<LyricsFontBackupItem>? = null
+        val lyricsFonts: List<LyricsFontBackupItem>? = null,
+        val momentsAndNotes: MomentsAndNotesSnapshot? = null
     )
 
     private data class QueueBackup(
@@ -2214,6 +2221,8 @@ internal fun backupInterfaceSettingsToJson(value: LevyraInterfaceSettings): JSON
     .put("homeCoverSources", com.luc4n3x.levyra.domain.HomeCoverSource.encodeStorage(value.homeCoverSources))
     .put("homeCoverCustomArtist", value.homeCoverCustomArtist)
     .put("pinnedLocalFolders", JSONArray(value.pinnedLocalFolders.sorted()))
+    .put("ultraLiteMode", value.ultraLiteMode)
+    .put("cacheLimitMb", value.cacheLimitMb)
 
 internal fun backupInterfaceSettingsFromJson(
     json: JSONObject?,
@@ -2322,7 +2331,9 @@ internal fun backupInterfaceSettingsFromJson(
         homeCoverCustomArtist = json.optString("homeCoverCustomArtist", "").trim().take(80),
         pinnedLocalFolders = json.optJSONArray("pinnedLocalFolders")?.let { arr ->
             (0 until arr.length()).mapNotNull { i -> arr.optString(i).trim().takeIf(String::isNotBlank) }.toSet()
-        }.orEmpty()
+        }.orEmpty(),
+        ultraLiteMode = json.optBoolean("ultraLiteMode", false),
+        cacheLimitMb = LevyraInterfaceSettings.normalizeCacheLimitMb(json.optInt("cacheLimitMb", 0))
     ).normalized()
 }
 
