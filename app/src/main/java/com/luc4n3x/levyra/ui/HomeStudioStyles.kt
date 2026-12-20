@@ -2021,6 +2021,7 @@ internal fun StudioHomeBackdrop(
     showExpressivePortrait: Boolean = false,
     expressiveScrollPx: () -> Float = { 0f }
 ) {
+    if (LocalAppWallpaperActive.current) return
     val isLight = LevyraIsLight
     val canvas = homeCanvasColor(isLight)
     val scheme = MaterialTheme.colorScheme

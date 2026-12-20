@@ -4,8 +4,10 @@ import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.data.locallibrary.LocalFolderGroup
 import com.luc4n3x.levyra.data.locallibrary.analyzeLocalLibraryDoctor
 import com.luc4n3x.levyra.data.locallibrary.cleanDirtyTrackMetadata
+import com.luc4n3x.levyra.domain.AppWallpaperPreset
 import com.luc4n3x.levyra.domain.LevyraInterfaceSettings
 import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.ui.resolveAppWallpaperActive
 import com.luc4n3x.levyra.feature.assistant.AssistantAction
 import com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext
 import com.luc4n3x.levyra.feature.assistant.parseAiAssistantJsonReply
@@ -188,5 +190,31 @@ class ForkInnovationsTest {
         assertEquals(64, LevyraInterfaceSettings.normalizeCacheLimitMb(10))
         assertEquals(2048, LevyraInterfaceSettings.normalizeCacheLimitMb(9999))
         assertNotNull(LevyraCacheBudgetManager.formatMegabytes(5 * 1024 * 1024L))
+    }
+
+    @Test
+    fun appWallpaperPresetBackupRoundTripsAndNormalizesBounds() {
+        val configured = LevyraInterfaceSettings(
+            appWallpaperPreset = AppWallpaperPreset.AnimeNeon,
+            appWallpaperDimPercent = 95,
+            appWallpaperBlurDp = 30
+        ).normalized()
+        assertEquals(85, configured.appWallpaperDimPercent)
+        assertEquals(20, configured.appWallpaperBlurDp)
+        assertTrue(resolveAppWallpaperActive(configured))
+
+        val restored = backupInterfaceSettingsFromJson(backupInterfaceSettingsToJson(configured))
+        assertEquals(AppWallpaperPreset.AnimeNeon, restored.appWallpaperPreset)
+        assertEquals(85, restored.appWallpaperDimPercent)
+        assertEquals(20, restored.appWallpaperBlurDp)
+
+        val legacy = backupInterfaceSettingsFromJson(JSONObject())
+        assertEquals(AppWallpaperPreset.None, legacy.appWallpaperPreset)
+        assertEquals(LevyraInterfaceSettings.DEFAULT_APP_WALLPAPER_DIM_PERCENT, legacy.appWallpaperDimPercent)
+        assertEquals(0, legacy.appWallpaperBlurDp)
+        assertFalse(resolveAppWallpaperActive(legacy))
+        assertFalse(resolveAppWallpaperActive(LevyraInterfaceSettings(appWallpaperPreset = AppWallpaperPreset.Custom, appWallpaperPath = "")))
+        assertEquals(AppWallpaperPreset.LandscapeAurora, AppWallpaperPreset.from("landscape_aurora"))
+        assertEquals(AppWallpaperPreset.None, AppWallpaperPreset.from("bogus"))
     }
 }

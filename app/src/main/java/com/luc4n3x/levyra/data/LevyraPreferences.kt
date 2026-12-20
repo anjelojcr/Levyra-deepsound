@@ -347,6 +347,11 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_UI_PINNED_LOCAL_FOLDERS] = normalizedInterface.pinnedLocalFolders
             mutable[KEY_UI_ULTRA_LITE_MODE] = normalizedInterface.ultraLiteMode
             mutable[KEY_UI_CACHE_LIMIT_MB] = normalizedInterface.cacheLimitMb
+            mutable[KEY_UI_APP_WALLPAPER_PRESET] = normalizedInterface.appWallpaperPreset.storageId
+            mutable[KEY_UI_APP_WALLPAPER_PATH] = normalizedInterface.appWallpaperPath
+            mutable[KEY_UI_APP_WALLPAPER_VERSION] = normalizedInterface.appWallpaperVersion
+            mutable[KEY_UI_APP_WALLPAPER_DIM] = normalizedInterface.appWallpaperDimPercent
+            mutable[KEY_UI_APP_WALLPAPER_BLUR] = normalizedInterface.appWallpaperBlurDp
             mutable[KEY_UI_PLAYER_VISUAL_MODE] = normalizedInterface.playerVisualMode.name
             mutable[KEY_UI_PLAYER_BACKGROUND] = normalizedInterface.playerBackground.name
             mutable[KEY_UI_REACTIVE_AURA_PRESET] = normalizedInterface.reactiveAuraPreset.name
@@ -633,6 +638,11 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_UI_PINNED_LOCAL_FOLDERS] = normalized.pinnedLocalFolders
             it[KEY_UI_ULTRA_LITE_MODE] = normalized.ultraLiteMode
             it[KEY_UI_CACHE_LIMIT_MB] = normalized.cacheLimitMb
+            it[KEY_UI_APP_WALLPAPER_PRESET] = normalized.appWallpaperPreset.storageId
+            it[KEY_UI_APP_WALLPAPER_PATH] = normalized.appWallpaperPath
+            it[KEY_UI_APP_WALLPAPER_VERSION] = normalized.appWallpaperVersion
+            it[KEY_UI_APP_WALLPAPER_DIM] = normalized.appWallpaperDimPercent
+            it[KEY_UI_APP_WALLPAPER_BLUR] = normalized.appWallpaperBlurDp
             it[KEY_UI_PLAYER_VISUAL_MODE] = normalized.playerVisualMode.name
             it[KEY_UI_PLAYER_BACKGROUND] = normalized.playerBackground.name
             it[KEY_UI_REACTIVE_AURA_PRESET] = normalized.reactiveAuraPreset.name
@@ -1221,6 +1231,12 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             pinnedLocalFolders = preferences[KEY_UI_PINNED_LOCAL_FOLDERS].orEmpty(),
             ultraLiteMode = preferences[KEY_UI_ULTRA_LITE_MODE] ?: false,
             cacheLimitMb = preferences[KEY_UI_CACHE_LIMIT_MB] ?: 0,
+            appWallpaperPreset = com.luc4n3x.levyra.domain.AppWallpaperPreset.from(preferences[KEY_UI_APP_WALLPAPER_PRESET]),
+            appWallpaperPath = preferences[KEY_UI_APP_WALLPAPER_PATH].orEmpty(),
+            appWallpaperVersion = preferences[KEY_UI_APP_WALLPAPER_VERSION] ?: 0L,
+            appWallpaperDimPercent = preferences[KEY_UI_APP_WALLPAPER_DIM]
+                ?: LevyraInterfaceSettings.DEFAULT_APP_WALLPAPER_DIM_PERCENT,
+            appWallpaperBlurDp = preferences[KEY_UI_APP_WALLPAPER_BLUR] ?: 0,
             playerVisualMode = visualMode,
             playerBackground = background,
             reactiveAuraPreset = ReactiveAuraPreset.from(preferences[KEY_UI_REACTIVE_AURA_PRESET].orEmpty()),
@@ -2014,6 +2030,11 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_UI_PINNED_LOCAL_FOLDERS = stringSetPreferencesKey("ui_pinned_local_folders")
         val KEY_UI_ULTRA_LITE_MODE = booleanPreferencesKey("ui_ultra_lite_mode")
         val KEY_UI_CACHE_LIMIT_MB = intPreferencesKey("ui_cache_limit_mb")
+        val KEY_UI_APP_WALLPAPER_PRESET = stringPreferencesKey("ui_app_wallpaper_preset")
+        val KEY_UI_APP_WALLPAPER_PATH = stringPreferencesKey("ui_app_wallpaper_path")
+        val KEY_UI_APP_WALLPAPER_VERSION = longPreferencesKey("ui_app_wallpaper_version")
+        val KEY_UI_APP_WALLPAPER_DIM = intPreferencesKey("ui_app_wallpaper_dim")
+        val KEY_UI_APP_WALLPAPER_BLUR = intPreferencesKey("ui_app_wallpaper_blur")
         val KEY_UI_MUSIC_VIDEO_PREFERENCE = stringPreferencesKey("ui_music_video_preference")
         val KEY_UI_LAST_MUSIC_VIDEO_MODE = booleanPreferencesKey("ui_last_music_video_mode")
         val KEY_UI_PLAYER_FOCUS = booleanPreferencesKey("ui_player_focus")

@@ -309,7 +309,12 @@ data class LevyraInterfaceSettings(
     val homeCoverPhotoVersion: Long = 0L,
     val pinnedLocalFolders: Set<String> = emptySet(),
     val ultraLiteMode: Boolean = false,
-    val cacheLimitMb: Int = 0
+    val cacheLimitMb: Int = 0,
+    val appWallpaperPreset: AppWallpaperPreset = AppWallpaperPreset.None,
+    val appWallpaperPath: String = "",
+    val appWallpaperVersion: Long = 0L,
+    val appWallpaperDimPercent: Int = DEFAULT_APP_WALLPAPER_DIM_PERCENT,
+    val appWallpaperBlurDp: Int = 0
 ) {
     fun normalized(): LevyraInterfaceSettings = copy(
         doubleTapSeekSeconds = doubleTapSeekSeconds.coerceIn(5, 30),
@@ -332,16 +337,23 @@ data class LevyraInterfaceSettings(
             .filter(String::isNotBlank)
             .take(MAX_PINNED_LOCAL_FOLDERS)
             .toSet(),
-        cacheLimitMb = normalizeCacheLimitMb(cacheLimitMb)
+        cacheLimitMb = normalizeCacheLimitMb(cacheLimitMb),
+        appWallpaperPath = appWallpaperPath.trim(),
+        appWallpaperVersion = appWallpaperVersion.coerceAtLeast(0L),
+        appWallpaperDimPercent = appWallpaperDimPercent.coerceIn(15, 85),
+        appWallpaperBlurDp = appWallpaperBlurDp.coerceIn(0, 20)
     )
 
     companion object {
         const val DEFAULT_GLASS_LEVEL = 50
         const val DEFAULT_REACTIVE_AURA_INTENSITY = 50
         const val DEFAULT_HOME_COVER_ROTATE_SECONDS = 10
+        const val DEFAULT_APP_WALLPAPER_DIM_PERCENT = 55
         const val MAX_PINNED_LOCAL_FOLDERS = 16
         val HOME_COVER_ROTATE_OPTIONS: List<Int> = listOf(5, 10, 15, 30, 60, 0)
         val CACHE_LIMIT_MB_OPTIONS: List<Int> = listOf(0, 128, 256, 512, 1024)
+        val APP_WALLPAPER_DIM_OPTIONS: List<Int> = listOf(25, 40, 55, 70, 85)
+        val APP_WALLPAPER_BLUR_OPTIONS: List<Int> = listOf(0, 4, 10, 18)
 
         fun normalizeHomeCoverRotateSeconds(value: Int): Int = when {
             value <= 0 -> 0
@@ -354,6 +366,20 @@ data class LevyraInterfaceSettings(
             value in CACHE_LIMIT_MB_OPTIONS -> value
             else -> value.coerceIn(64, 2048)
         }
+    }
+}
+
+enum class AppWallpaperPreset(val storageId: String) {
+    None("none"),
+    AnimeNeon("anime_neon"),
+    AnimeSky("anime_sky"),
+    LandscapeAurora("landscape_aurora"),
+    LandscapeTwilight("landscape_twilight"),
+    Custom("custom");
+
+    companion object {
+        fun from(value: String?): AppWallpaperPreset =
+            entries.firstOrNull { it.storageId.equals(value?.trim(), ignoreCase = true) } ?: None
     }
 }
 

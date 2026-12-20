@@ -2227,6 +2227,9 @@ internal fun backupInterfaceSettingsToJson(value: LevyraInterfaceSettings): JSON
     .put("pinnedLocalFolders", JSONArray(value.pinnedLocalFolders.sorted()))
     .put("ultraLiteMode", value.ultraLiteMode)
     .put("cacheLimitMb", value.cacheLimitMb)
+    .put("appWallpaperPreset", value.appWallpaperPreset.storageId)
+    .put("appWallpaperDimPercent", value.appWallpaperDimPercent)
+    .put("appWallpaperBlurDp", value.appWallpaperBlurDp)
 
 internal fun backupInterfaceSettingsFromJson(
     json: JSONObject?,
@@ -2338,7 +2341,13 @@ internal fun backupInterfaceSettingsFromJson(
             (0 until arr.length()).mapNotNull { i -> arr.optString(i).trim().takeIf(String::isNotBlank) }.toSet()
         }.orEmpty(),
         ultraLiteMode = json.optBoolean("ultraLiteMode", false),
-        cacheLimitMb = LevyraInterfaceSettings.normalizeCacheLimitMb(json.optInt("cacheLimitMb", 0))
+        cacheLimitMb = LevyraInterfaceSettings.normalizeCacheLimitMb(json.optInt("cacheLimitMb", 0)),
+        appWallpaperPreset = com.luc4n3x.levyra.domain.AppWallpaperPreset.from(json.optString("appWallpaperPreset")),
+        appWallpaperDimPercent = json.optInt(
+            "appWallpaperDimPercent",
+            LevyraInterfaceSettings.DEFAULT_APP_WALLPAPER_DIM_PERCENT
+        ).coerceIn(15, 85),
+        appWallpaperBlurDp = json.optInt("appWallpaperBlurDp", 0).coerceIn(0, 20)
     ).normalized()
 }
 

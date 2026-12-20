@@ -14,6 +14,7 @@ import com.luc4n3x.levyra.ui.i18n.advancedPrefetchMobileDataCopy
 import com.luc4n3x.levyra.ui.i18n.automationCopy
 import com.luc4n3x.levyra.ui.i18n.deviceIntegrationCopy
 import com.luc4n3x.levyra.ui.i18n.iconStudioCopy
+import com.luc4n3x.levyra.ui.i18n.appWallpaperCopy
 import com.luc4n3x.levyra.ui.i18n.dockMorph
 import com.luc4n3x.levyra.ui.i18n.floatingNav
 import com.luc4n3x.levyra.ui.i18n.forkInnovationsCopy
@@ -110,7 +111,9 @@ private fun MutableList<SettingsSearchEntry>.appearanceEntries(strings: LevyraSt
     val forkCopy = strings.forkInnovationsCopy()
     entry("design.home_cover_sources", homeCover.sourcesTitle, homeCover.sourcesSubtitle, "sources filter youtube playlists albums downloads favorites local fuentes portada", categories.design)
     entry("design.ultra_lite", forkCopy.ultraLiteTitle, forkCopy.ultraLiteSubtitle, "ultra lite battery saver smooth fast lightweight ahorro bateria ligero", categories.design)
+    val wallpaperCopy = strings.appWallpaperCopy()
     entry("design.cache_limit", forkCopy.cacheLimitTitle, forkCopy.cacheLimitSubtitle, "limit storage mb clean clear liberar espacio limite", categories.design)
+    entry("design.app_wallpaper", wallpaperCopy.title, wallpaperCopy.subtitle, "wallpaper background fondo pantalla anime paisaje landscape custom gallery blur dim", categories.design)
     entry("design.motion_artwork", strings.motionArtwork, strings.motionArtworkSubtitle, "canvas animated artwork video cover", categories.design)
     entry("design.canvas_quality", strings.canvasQuality, strings.canvasQualitySubtitle, "canvas video quality resolution", categories.design)
     entry("design.canvas_source", strings.canvasSource, strings.canvasSourceSubtitle, "canvas provider source", categories.design)

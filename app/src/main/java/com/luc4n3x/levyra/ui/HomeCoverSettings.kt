@@ -192,6 +192,11 @@ internal fun SettingsGroupCollector.homeCoverAndStartupSettingsItems(
     item {
         CacheCleanerSettingsRow(strings = strings)
     }
+    appWallpaperSettingsItems(
+        interfaceSettings = interfaceSettings,
+        strings = strings,
+        onInterfaceSettings = onInterfaceSettings
+    )
 }
 
 @Composable

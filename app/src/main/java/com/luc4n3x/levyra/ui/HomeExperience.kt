@@ -103,6 +103,7 @@ internal fun LevyraHomeAtmosphere(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
+    if (LocalAppWallpaperActive.current) return
     if (com.luc4n3x.levyra.ui.theme.LevyraIsPrism) {
         com.luc4n3x.levyra.ui.theme.PrismAtmosphere(modifier)
         return
