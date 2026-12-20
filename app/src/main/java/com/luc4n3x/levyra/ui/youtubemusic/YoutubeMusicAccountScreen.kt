@@ -143,7 +143,11 @@ internal fun YoutubeMusicAccountScreen(
         return
     }
     BackHandler(onBack = back)
-    Surface(Modifier.fillMaxSize(), color = wallpaperAwareBackground(MaterialTheme.colorScheme.surface)) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = wallpaperAwareBackground(MaterialTheme.colorScheme.surface),
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
         Box(Modifier.fillMaxSize()) {
             if (LevyraUtilityStyleActive && !LocalAppWallpaperActive.current) LevyraUtilityBackdrop(strength = YoutubeMusicBackdropStrength)
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
