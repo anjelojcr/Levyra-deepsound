@@ -370,21 +370,25 @@ private fun ColumnScope.YoutubeMusicTracks(state: YoutubeMusicAccountUiState, co
         else item(key = "detail") { YoutubeMusicDetailHeader(detail) }
         if (loadedTracks.isNotEmpty()) item(key = "import") {
             Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = { viewModel.importCurrent(actions.imported) },
+                    enabled = !state.busy,
+                    colors = ButtonDefaults.buttonColors(containerColor = tone.accent, contentColor = tone.onAccent),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
+                ) {
+                    Icon(Icons.Rounded.Download, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(copy.import, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Button(
-                        onClick = { viewModel.importCurrent(actions.imported) },
-                        enabled = !state.busy,
-                        colors = ButtonDefaults.buttonColors(containerColor = tone.accent, contentColor = tone.onAccent),
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp)
-                    ) {
-                        Icon(Icons.Rounded.Download, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(copy.import, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    FilledTonalIconButton(
+                    FilledTonalButton(
                         onClick = { visibleTracks.firstOrNull()?.let { actions.play(visibleTracks, it) } },
                         enabled = visibleTracks.isNotEmpty(),
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = tone.container, contentColor = tone.onContainer),
-                        modifier = Modifier.size(52.dp)
-                    ) { Icon(Icons.Rounded.PlayArrow, copy.play) }
+                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = tone.container, contentColor = tone.onContainer),
+                        modifier = Modifier.weight(1f).heightIn(min = 50.dp)
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(copy.play, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     FilledTonalIconButton(
                         onClick = {
                             val trigger: (List<Track>) -> Unit = { list ->
@@ -405,7 +409,7 @@ private fun ColumnScope.YoutubeMusicTracks(state: YoutubeMusicAccountUiState, co
                         },
                         enabled = visibleTracks.isNotEmpty() && !state.busy,
                         colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = tone.container, contentColor = tone.onContainer),
-                        modifier = Modifier.size(52.dp)
+                        modifier = Modifier.size(50.dp)
                     ) { Icon(Icons.Rounded.Shuffle, strings.shuffle) }
                     FilledTonalIconButton(
                         onClick = actions.toggleRepeat,
@@ -413,7 +417,7 @@ private fun ColumnScope.YoutubeMusicTracks(state: YoutubeMusicAccountUiState, co
                             containerColor = if (actions.repeatMode == RepeatMode.Off) tone.container else tone.accent,
                             contentColor = if (actions.repeatMode == RepeatMode.Off) tone.onContainer else tone.onAccent
                         ),
-                        modifier = Modifier.size(52.dp)
+                        modifier = Modifier.size(50.dp)
                     ) {
                         Icon(
                             if (actions.repeatMode == RepeatMode.One) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
@@ -425,7 +429,7 @@ private fun ColumnScope.YoutubeMusicTracks(state: YoutubeMusicAccountUiState, co
                             onClick = { actions.enqueueAll.invoke(visibleTracks) },
                             enabled = visibleTracks.isNotEmpty(),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = tone.container, contentColor = tone.onContainer),
-                            modifier = Modifier.size(52.dp)
+                            modifier = Modifier.size(50.dp)
                         ) { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, pack["core_ytm_enqueue_all"]) }
                     }
                 }
@@ -438,6 +442,10 @@ private fun ColumnScope.YoutubeMusicTracks(state: YoutubeMusicAccountUiState, co
                     trailingIcon = if (trackQuery.isNotEmpty()) {
                         { IconButton(onClick = { trackQuery = "" }) { Icon(Icons.Rounded.Close, strings.clear) } }
                     } else null,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.52f)
+                    ),
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 )

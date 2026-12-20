@@ -1,18 +1,22 @@
 package com.luc4n3x.levyra.ui.youtubemusic
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luc4n3x.levyra.data.youtubemusic.PlaylistSyncError
 import com.luc4n3x.levyra.data.youtubemusic.PlaylistSyncOutcome
 import com.luc4n3x.levyra.data.youtubemusic.canonicalYoutubeMusicPlaylistId
 import com.luc4n3x.levyra.domain.RepeatMode
+import com.luc4n3x.levyra.ui.AppWallpaperBackdrop
 import com.luc4n3x.levyra.ui.tv.levyraTvOverlay
 import com.luc4n3x.levyra.viewmodel.LevyraViewModel
 import com.luc4n3x.levyra.viewmodel.youtubemusic.YoutubeMusicAccountViewModel
@@ -30,7 +34,17 @@ internal fun YoutubeMusicAccountOverlay(
     val running by viewModel.playlistSync.syncing.collectAsStateWithLifecycle()
     val syncedRemotes = remember(links, running) { links.values.associate { it.remotePlaylistId to (it.playlistId in running) } }
     var failure by remember { mutableStateOf<Pair<String, PlaylistSyncError>?>(null) }
-    Box(modifier.fillMaxSize().levyraTvOverlay()) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .pointerInput(Unit) {}
+            .levyraTvOverlay()
+    ) {
+        AppWallpaperBackdrop(
+            settings = uiState.interfaceSettings,
+            ultraLite = uiState.interfaceSettings.ultraLiteMode
+        )
         YoutubeMusicAccountScreen(
             viewModel = accountViewModel,
             languageCode = languageCode,
