@@ -13,6 +13,7 @@ import androidx.room.withTransaction
 import com.luc4n3x.levyra.BuildConfig
 import com.luc4n3x.levyra.data.local.DEFAULT_QUEUE_SPACE_ID
 import com.luc4n3x.levyra.data.local.DownloadEntity
+import com.luc4n3x.levyra.domain.LevyraTvMode
 import com.luc4n3x.levyra.player.offline.isOfflineAudioStoreUri
 import com.luc4n3x.levyra.data.local.LEVYRA_DATABASE_VERSION
 import com.luc4n3x.levyra.data.local.LevyraDatabase
@@ -1169,6 +1170,7 @@ class LevyraBackupManager(private val context: Context) {
             .put("sponsorBlock", snapshot.sponsorBlock)
             .put("skipSilence", snapshot.skipSilence)
             .put("preferLocalAudio", snapshot.preferLocalAudio)
+            .put("localModeEnabled", snapshot.localModeEnabled)
             .put("audioQuality", snapshot.audioQuality)
             .put("highQualityAudioMode", snapshot.highQualityAudioMode.storageValue)
             .put("qobuzEnabled", snapshot.qobuzEnabled)
@@ -1223,6 +1225,7 @@ class LevyraBackupManager(private val context: Context) {
             sponsorBlock = json.optBoolean("sponsorBlock", true),
             skipSilence = json.optBoolean("skipSilence", false),
             preferLocalAudio = json.optBoolean("preferLocalAudio", false),
+            localModeEnabled = json.optBoolean("localModeEnabled", false),
             audioQuality = backupAudioQualityFromJson(json),
             highQualityAudioMode = HighQualityAudioMode.fromStorage(
                 json.optString("highQualityAudioMode", HighQualityAudioMode.DEFAULT.storageValue)
@@ -2189,6 +2192,7 @@ internal fun backupInterfaceSettingsToJson(value: LevyraInterfaceSettings): JSON
     .put("startupAnimation", value.startupAnimation)
     .put("listEntrance", value.listEntrance.storageValue)
     .put("listEntranceOnlyFirst", value.listEntranceOnlyFirst)
+    .put("tvMode", value.tvMode.storageId)
     .put("skin", value.skin.name)
     .put("prismAppearance", value.prism.appearance.name)
     .put("prismPlayerLayout", value.prism.playerLayout.name)
@@ -2276,6 +2280,7 @@ internal fun backupInterfaceSettingsFromJson(
         startupAnimation = json.optBoolean("startupAnimation", true),
         listEntrance = com.luc4n3x.levyra.domain.ListEntranceStyle.fromStorage(json.optString("listEntrance")),
         listEntranceOnlyFirst = json.optBoolean("listEntranceOnlyFirst", false),
+        tvMode = LevyraTvMode.from(json.optString("tvMode")),
         skin = com.luc4n3x.levyra.domain.LevyraSkin.from(json.optString("skin")),
         prism = com.luc4n3x.levyra.domain.PrismSettings.from(
             json.optString("prismAppearance"),

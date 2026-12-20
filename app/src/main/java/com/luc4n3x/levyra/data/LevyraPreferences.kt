@@ -14,6 +14,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.luc4n3x.levyra.domain.ADVANCED_QUEUE_PREFETCH_OFF
 import com.luc4n3x.levyra.domain.AlbumHit
 import com.luc4n3x.levyra.domain.HighQualityAudioMode
+import com.luc4n3x.levyra.domain.LevyraTvMode
 import com.luc4n3x.levyra.domain.withPlaylistTrackSort
 import com.luc4n3x.levyra.domain.LevyraAudioQuality
 import com.luc4n3x.levyra.domain.HomeSection
@@ -114,6 +115,7 @@ data class LevyraPreferencesSnapshot(
     val sponsorBlock: Boolean,
     val skipSilence: Boolean,
     val preferLocalAudio: Boolean = false,
+    val localModeEnabled: Boolean = false,
     val audioQuality: String,
     val dismissedUpdateVersion: String,
     val lastTrack: Track?,
@@ -195,6 +197,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_SPONSORBLOCK] = snapshot.sponsorBlock
             mutable[KEY_SKIP_SILENCE] = snapshot.skipSilence
             mutable[KEY_PREFER_LOCAL_AUDIO] = snapshot.preferLocalAudio
+            mutable[KEY_LOCAL_MODE] = snapshot.localModeEnabled
             mutable[KEY_AUDIO_QUALITY] = normalizeAudioQuality(snapshot.audioQuality)
             mutable[KEY_HIGH_QUALITY_ALTERNATIVE_AUDIO] = snapshot.highQualityAudioMode.storageValue
             mutable[KEY_QOBUZ_ENABLED] = snapshot.qobuzEnabled
@@ -314,6 +317,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_UI_STARTUP_ANIMATION] = normalizedInterface.startupAnimation
             mutable[KEY_UI_LIST_ENTRANCE] = normalizedInterface.listEntrance.storageValue
             mutable[KEY_UI_LIST_ENTRANCE_ONLY_FIRST] = normalizedInterface.listEntranceOnlyFirst
+            mutable[KEY_UI_TV_MODE] = normalizedInterface.tvMode.storageId
             mutable[KEY_UI_SKIN] = normalizedInterface.skin.name
             mutable[KEY_PRISM_APPEARANCE] = normalizedInterface.prism.appearance.name
             mutable[KEY_PRISM_PLAYER_LAYOUT] = normalizedInterface.prism.playerLayout.name
@@ -521,6 +525,33 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         write { it[KEY_PREFER_LOCAL_AUDIO] = value }
     }
 
+    fun aiMusicFilterSettings(): com.luc4n3x.levyra.domain.AiMusicFilterSettings = read {
+        com.luc4n3x.levyra.domain.AiMusicFilterSettings(
+            skipAiMusic = it[KEY_AI_FILTER_SKIP] ?: false,
+            includeSuspected = it[KEY_AI_FILTER_INCLUDE_SUSPECTED] ?: false,
+            allowManualPlayback = it[KEY_AI_FILTER_ALLOW_MANUAL] ?: true
+        )
+    }
+
+    fun setAiMusicFilterSettings(value: com.luc4n3x.levyra.domain.AiMusicFilterSettings) {
+        write {
+            it[KEY_AI_FILTER_SKIP] = value.skipAiMusic
+            it[KEY_AI_FILTER_INCLUDE_SUSPECTED] = value.includeSuspected
+            it[KEY_AI_FILTER_ALLOW_MANUAL] = value.allowManualPlayback
+        }
+    }
+
+    val localModeEnabledFlow: kotlinx.coroutines.flow.Flow<Boolean> = store.preferences
+        .map { it[KEY_LOCAL_MODE] ?: false }
+        .distinctUntilChanged()
+
+    fun localModeEnabled(): Boolean = read { it[KEY_LOCAL_MODE] ?: false }
+
+    fun setLocalModeEnabled(value: Boolean) {
+        com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.publish(value)
+        write { it[KEY_LOCAL_MODE] = value }
+    }
+
     fun liveRadioSongArtwork(): Boolean = read { it[KEY_LIVE_RADIO_SONG_ARTWORK] ?: true }
 
     fun setLiveRadioSongArtwork(value: Boolean) {
@@ -572,6 +603,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_UI_STARTUP_ANIMATION] = normalized.startupAnimation
             it[KEY_UI_LIST_ENTRANCE] = normalized.listEntrance.storageValue
             it[KEY_UI_LIST_ENTRANCE_ONLY_FIRST] = normalized.listEntranceOnlyFirst
+            it[KEY_UI_TV_MODE] = normalized.tvMode.storageId
             it[KEY_UI_SKIN] = normalized.skin.name
             it[KEY_PRISM_APPEARANCE] = normalized.prism.appearance.name
             it[KEY_PRISM_PLAYER_LAYOUT] = normalized.prism.playerLayout.name
@@ -1055,6 +1087,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             sponsorBlock = preferences[KEY_SPONSORBLOCK] ?: DEFAULT_SPONSORBLOCK_ENABLED,
             skipSilence = preferences[KEY_SKIP_SILENCE] ?: false,
             preferLocalAudio = preferences[KEY_PREFER_LOCAL_AUDIO] ?: false,
+            localModeEnabled = preferences[KEY_LOCAL_MODE] ?: false,
             audioQuality = normalizeAudioQuality(preferences[KEY_AUDIO_QUALITY].orEmpty()),
             dismissedUpdateVersion = preferences[KEY_DISMISSED_UPDATE_VERSION].orEmpty(),
             lastTrack = parseTrack(preferences[KEY_LAST_TRACK].orEmpty(), "Last track restore failed"),
@@ -1148,6 +1181,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             startupAnimation = preferences[KEY_UI_STARTUP_ANIMATION] ?: true,
             listEntrance = com.luc4n3x.levyra.domain.ListEntranceStyle.fromStorage(preferences[KEY_UI_LIST_ENTRANCE]),
             listEntranceOnlyFirst = preferences[KEY_UI_LIST_ENTRANCE_ONLY_FIRST] ?: false,
+            tvMode = LevyraTvMode.from(preferences[KEY_UI_TV_MODE]),
             skin = com.luc4n3x.levyra.domain.LevyraSkin.from(preferences[KEY_UI_SKIN].orEmpty()),
             prism = com.luc4n3x.levyra.domain.PrismSettings.from(
                 preferences[KEY_PRISM_APPEARANCE].orEmpty(),
@@ -1839,6 +1873,10 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_SPONSORBLOCK = booleanPreferencesKey("sponsorblock_enabled")
         val KEY_SKIP_SILENCE = booleanPreferencesKey("skip_silence")
         val KEY_PREFER_LOCAL_AUDIO = booleanPreferencesKey("prefer_local_audio")
+        val KEY_AI_FILTER_SKIP = booleanPreferencesKey("ai_filter_skip")
+        val KEY_AI_FILTER_INCLUDE_SUSPECTED = booleanPreferencesKey("ai_filter_include_suspected")
+        val KEY_AI_FILTER_ALLOW_MANUAL = booleanPreferencesKey("ai_filter_allow_manual")
+        val KEY_LOCAL_MODE = booleanPreferencesKey("local_mode_enabled")
         val KEY_LIVE_RADIO_SONG_ARTWORK = booleanPreferencesKey("live_radio_song_artwork")
         val KEY_AUTOMATION_BT_RESUME = booleanPreferencesKey("automation_bluetooth_resume")
         val KEY_AUTOMATION_PAUSE_ON_MUTE = booleanPreferencesKey("automation_pause_on_mute")
@@ -1949,6 +1987,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_UI_STARTUP_ANIMATION = booleanPreferencesKey("ui_startup_animation")
         val KEY_UI_LIST_ENTRANCE = stringPreferencesKey("ui_list_entrance")
         val KEY_UI_LIST_ENTRANCE_ONLY_FIRST = booleanPreferencesKey("ui_list_entrance_only_first")
+        val KEY_UI_TV_MODE = stringPreferencesKey("ui_tv_mode")
         val KEY_UI_SKIN = stringPreferencesKey("ui_skin")
         val KEY_PRISM_APPEARANCE = stringPreferencesKey("prism_appearance")
         val KEY_PRISM_PLAYER_LAYOUT = stringPreferencesKey("prism_player_layout")

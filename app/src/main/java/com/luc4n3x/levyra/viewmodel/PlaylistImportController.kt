@@ -13,9 +13,8 @@ import com.luc4n3x.levyra.data.playlistimport.PlaylistImportSourceAdapter
 import com.luc4n3x.levyra.data.playlistimport.PlaylistInputClassification
 import com.luc4n3x.levyra.data.playlistimport.PlaylistReadProgress
 import com.luc4n3x.levyra.data.playlistimport.classifyPlaylistInput
-import com.luc4n3x.levyra.data.playlistimport.directTrack
+import com.luc4n3x.levyra.data.playlistimport.PlaylistImportResolver
 import com.luc4n3x.levyra.data.playlistimport.playlistImportInputHash
-import com.luc4n3x.levyra.data.playlistimport.toMatchCandidate
 import com.luc4n3x.levyra.domain.Playlist
 import com.luc4n3x.levyra.domain.PlaylistImportFailureKind
 import com.luc4n3x.levyra.domain.Track
@@ -40,14 +39,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -55,6 +51,12 @@ import timber.log.Timber
 enum class PlaylistImportStep { INPUT, READING, INCOMPLETE, MATCHING, REVIEW, SAVING, SUMMARY, FAILED }
 
 enum class PlaylistImportActivity { READING, MATCHING, CHECKING, PREPARING }
+
+@Immutable
+data class PlaylistTargetOption(
+    val id: String,
+    val name: String
+)
 
 @Immutable
 data class PlaylistImportSummary(
@@ -67,7 +69,8 @@ data class PlaylistImportSummary(
     val manual: Int,
     val mergedRepeats: Int,
     val appended: Boolean,
-    val errors: Int = 0
+    val errors: Int = 0,
+    val existingDuplicates: Int = 0
 )
 
 @Immutable
@@ -105,6 +108,11 @@ data class PlaylistImportUiState(
     val focusedPosition: Int? = null,
     val manualSearch: PlaylistManualSearchState? = null,
     val committedPlaylistId: String? = null,
+    val targetPlaylistId: String? = null,
+    val targetPlaylistName: String? = null,
+    val importDuplicates: Boolean = false,
+    val targetOptions: List<PlaylistTargetOption> = emptyList(),
+    val targetLocked: Boolean = false,
     val sessionId: String? = null
 ) {
     val busy: Boolean
@@ -116,7 +124,9 @@ interface PlaylistImportGateway {
 
     suspend fun commit(name: String, tracks: List<Track>, playlistId: String): Playlist
 
-    suspend fun append(playlistId: String, tracks: List<Track>)
+    suspend fun append(playlistId: String, tracks: List<Track>, skipDuplicates: Boolean = true): Int
+
+    suspend fun existingPlaylists(): List<PlaylistTargetOption> = emptyList()
 
     fun playlistsChanged()
 
@@ -138,6 +148,7 @@ class PlaylistImportController(
 
     private var job: Job? = null
     private var searchJob: Job? = null
+    private var targetJob: Job? = null
     private var persistJob: Job? = null
     private var generation = 0L
     private var fileText: String? = null
@@ -210,6 +221,45 @@ class PlaylistImportController(
 
     fun setPlaylistName(name: String) {
         _state.update { it.copy(playlistName = name.take(MAX_NAME_LENGTH)) }
+        schedulePersist()
+    }
+
+    fun loadTargetOptions() {
+        if (targetLocked()) return
+        targetJob?.cancel()
+        targetJob = scope.launch {
+            val options = gateway.existingPlaylists()
+            if (options.isNotEmpty()) _state.update { it.copy(targetOptions = options) }
+        }
+    }
+
+    fun clearTargetOptions() {
+        targetJob?.cancel()
+        _state.update { it.copy(targetOptions = emptyList()) }
+    }
+
+    fun selectTarget(option: PlaylistTargetOption) {
+        clearTargetOptions()
+        if (targetLocked()) return
+        session = session?.copy(
+            targetPlaylistId = option.id,
+            targetPlaylistName = option.name
+        )
+        _state.update { it.copy(targetPlaylistId = option.id, targetPlaylistName = option.name) }
+        schedulePersist()
+    }
+
+    fun clearTarget() {
+        if (targetLocked()) return
+        session = session?.copy(targetPlaylistId = null, targetPlaylistName = "")
+        _state.update { it.copy(targetPlaylistId = null, targetPlaylistName = null) }
+        schedulePersist()
+    }
+
+    fun setImportDuplicates(value: Boolean) {
+        if (targetLocked()) return
+        session = session?.copy(importDuplicates = value)
+        _state.update { it.copy(importDuplicates = value) }
         schedulePersist()
     }
 
@@ -357,30 +407,37 @@ class PlaylistImportController(
     fun confirm() {
         val current = _state.value
         if (current.step != PlaylistImportStep.REVIEW || working.isEmpty()) return
-        val selection = PlaylistImportReview.commitSelection(working)
-        if (selection.isEmpty()) {
+        if (PlaylistImportReview.commitSelection(working).isEmpty()) {
             _state.update { it.copy(failure = PlaylistImportFailureKind.NO_MATCHES) }
             return
         }
         val runGeneration = ++generation
-        _state.update { it.copy(step = PlaylistImportStep.SAVING, failure = null) }
+        targetJob?.cancel()
+        _state.update { it.copy(step = PlaylistImportStep.SAVING, failure = null, targetOptions = emptyList()) }
         job = scope.launch {
             val base = session ?: return@launch
-            val existingId = base.committedPlaylistId.takeIf { base.phase == PlaylistImportPhase.COMMITTED }
-            val playlistId = base.committedPlaylistId ?: UUID.randomUUID().toString()
-            session = base.copy(committedPlaylistId = playlistId)
+            val resumeId = committedTarget(base)
+            val targetId = resumeId ?: base.targetPlaylistId
+            val playlistId = targetId ?: base.committedPlaylistId ?: UUID.randomUUID().toString()
+            val batch = committableEntries(working).filter { (position, id) -> id !in base.committedEntries[position].orEmpty() }
+            val selection = PlaylistImportReview.commitSelection(working.filter { it.identity.position in batch })
+            session = if (targetId == null) base.copy(committedPlaylistId = playlistId) else base
             try {
                 persistNow()
                 val tracks = selection.map(::trackFor)
-                val name = current.playlistName.ifBlank { base.descriptor.title }.ifBlank { DEFAULT_NAME }
-                val committed = if (existingId != null) {
-                    gateway.append(existingId, tracks)
-                    existingId
+                val name = base.targetPlaylistName
+                    .takeIf { targetId != null && it.isNotBlank() }
+                    ?: current.playlistName.ifBlank { base.descriptor.title }.ifBlank { DEFAULT_NAME }
+                val skipDuplicates = !base.importDuplicates
+                var added = selection.size
+                val committed = if (targetId != null) {
+                    added = gateway.append(targetId, tracks, skipDuplicates)
+                    targetId
                 } else {
                     gateway.commit(name, tracks, playlistId).id
                 }
                 if (runGeneration != generation) return@launch
-                session = session?.copy(committedPlaylistId = committed)
+                session = session?.copy(committedPlaylistId = committed, committedEntries = base.committedEntries + batch.mapValues { (position, id) -> base.committedEntries[position].orEmpty() + id })
                 persistNow(PlaylistImportPhase.COMMITTED)
                 gateway.playlistsChanged()
                 val counts = PlaylistImportReview.counts(working)
@@ -388,17 +445,21 @@ class PlaylistImportController(
                     it.copy(
                         step = PlaylistImportStep.SUMMARY,
                         committedPlaylistId = committed,
+                        targetLocked = true,
                         summary = PlaylistImportSummary(
                             playlistId = committed,
                             playlistName = name,
-                            imported = selection.size,
+                            imported = added,
                             skipped = counts.skipped,
                             unresolved = counts.missing,
                             errors = counts.errors,
                             needsReview = counts.review,
                             manual = counts.manual,
                             mergedRepeats = counts.mergedRepeats,
-                            appended = existingId != null
+                            appended = targetId != null,
+                            existingDuplicates = if (targetId != null && skipDuplicates) {
+                                tracks.distinctBy { it.id }.size - added
+                            } else 0
                         )
                     )
                 }
@@ -429,7 +490,7 @@ class PlaylistImportController(
     }
 
     fun retryUnresolved() {
-        if (working.isEmpty()) return
+        if (_state.value.busy || working.isEmpty()) return
         val positions = working.indices.filter { working[it].status in setOf(ImportEntryStatus.MISSING, ImportEntryStatus.ERROR) }
         if (positions.isEmpty()) return
         val runGeneration = ++generation
@@ -455,6 +516,7 @@ class PlaylistImportController(
     fun finish() {
         generation++
         job?.cancel()
+        targetJob?.cancel()
         clearWorking()
         _state.value = PlaylistImportUiState()
         refreshResumable()
@@ -579,63 +641,20 @@ class PlaylistImportController(
         val preference = _state.value.preference
         var processed = 0
         var lastPublish = 0L
-        coroutineScope {
-            val queue = Channel<Pair<Int, ImportEntry>>(Channel.UNLIMITED)
-            positions.forEach { queue.trySend(it to working[it]) }
-            queue.close()
-            val results = Channel<Pair<Int, ImportEntry>>(RESULT_BUFFER)
-            val workers = List(workerCount) {
-                launch(ioDispatcher) {
-                    for ((position, entry) in queue) {
-                        results.send(position to resolveEntry(entry, broad, preference))
-                    }
-                }
+        PlaylistImportResolver(catalog, trackCache, ioDispatcher, workerCount) { error, position ->
+            Timber.d(error, "Candidate lookup failed for import entry %d", position)
+        }.resolve(working, positions, broad, preference) { position, entry ->
+            if (runGeneration != generation) return@resolve
+            working[position] = entry
+            processed++
+            val now = clock()
+            if (now - lastPublish >= PROGRESS_INTERVAL_MS || processed == positions.size) {
+                lastPublish = now
+                val done = working.count { it.resolved }
+                val counts = PlaylistImportReview.counts(working)
+                _state.update { it.copy(progressDone = done, progressTotal = working.size, counts = counts) }
             }
-            launch {
-                workers.joinAll()
-                results.close()
-            }
-            for ((position, entry) in results) {
-                if (runGeneration != generation) continue
-                working[position] = entry
-                processed++
-                val now = clock()
-                if (now - lastPublish >= PROGRESS_INTERVAL_MS || processed == positions.size) {
-                    lastPublish = now
-                    val done = working.count { it.resolved }
-                    val counts = PlaylistImportReview.counts(working)
-                    _state.update { it.copy(progressDone = done, progressTotal = working.size, counts = counts) }
-                }
-                if (processed % PERSIST_EVERY == 0) persistNow(PlaylistImportPhase.MATCHING)
-            }
-        }
-    }
-
-    private suspend fun resolveEntry(entry: ImportEntry, broad: Boolean, preference: ResolutionPreference): ImportEntry {
-        val identity = entry.identity
-        val resolution = try {
-            val direct = identity.directTrack(synchronized(trackCache) { trackCache[identity.directCatalogId] })
-            if (direct == null || broad) {
-                catalog.resolve(identity, broad, preference)
-            } else {
-                val candidates = listOf(direct.toMatchCandidate())
-                com.luc4n3x.levyra.data.playlistimport.CatalogResolution(
-                    candidates, PlaylistMatchEngine.select(identity, candidates.map { it.candidate }, preference)
-                )
-            }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Timber.d(error, "Candidate lookup failed for import entry %d", identity.position)
-            return entry.copy(resolved = true, lookupFailed = true)
-        }
-        val candidates = resolution.candidates
-        val outcome = resolution.outcome
-        outcome.selected?.candidate?.id?.let { id -> remember(candidates.filter { it.candidate.id == id }) }
-        return if (broad && outcome.selected == null && entry.alternatives.isNotEmpty()) {
-            entry.copy(resolved = true, lookupFailed = false)
-        } else {
-            PlaylistImportReview.applyOutcome(entry, outcome)
+            if (processed % PERSIST_EVERY == 0) persistNow(PlaylistImportPhase.MATCHING)
         }
     }
 
@@ -680,6 +699,10 @@ class PlaylistImportController(
                 preference = loaded.preference,
                 playlistName = loaded.playlistName,
                 committedPlaylistId = loaded.committedPlaylistId,
+                targetPlaylistId = loaded.targetPlaylistId,
+                targetPlaylistName = loaded.targetPlaylistName.takeIf { it.isNotBlank() },
+                importDuplicates = loaded.importDuplicates,
+                targetLocked = committedTarget(loaded) != null,
                 failure = null
             )
         }
@@ -790,9 +813,20 @@ class PlaylistImportController(
         }
     }
 
+    private fun targetLocked(): Boolean = _state.value.busy || session?.let(::committedTarget) != null
+
+    private fun committedTarget(base: PlaylistImportSession): String? =
+        base.committedPlaylistId.takeIf { base.phase == PlaylistImportPhase.COMMITTED || base.committedEntries.isNotEmpty() }
+
+    private fun committableEntries(entries: List<ImportEntry>): Map<Int, String> = entries
+        .filter { it.status == ImportEntryStatus.MATCHED }
+        .mapNotNull { entry -> entry.selected?.candidate?.id?.let { entry.identity.position to it } }
+        .toMap()
+
     private fun reset(keepVisible: Boolean) {
         generation++
         job?.cancel()
+        targetJob?.cancel()
         clearWorking()
         _state.update { PlaylistImportUiState(visible = keepVisible, resumable = it.resumable) }
     }
@@ -807,7 +841,6 @@ class PlaylistImportController(
     companion object {
         const val RESOLUTION_WORKERS = 4
         const val IMPORTED_SOURCE = "Imported playlist"
-        private const val RESULT_BUFFER = 32
         private const val PROGRESS_INTERVAL_MS = 150L
         private const val PERSIST_EVERY = 100
         private const val PERSIST_DEBOUNCE_MS = 1_200L

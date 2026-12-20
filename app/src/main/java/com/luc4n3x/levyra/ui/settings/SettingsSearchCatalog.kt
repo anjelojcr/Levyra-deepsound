@@ -9,6 +9,7 @@ import com.luc4n3x.levyra.ui.i18n.SettingsHubText
 import com.luc4n3x.levyra.ui.i18n.VisualCraftText
 import com.luc4n3x.levyra.ui.i18n.settingsHubCopy
 import com.luc4n3x.levyra.ui.i18n.advancedPrefetchCopy
+import com.luc4n3x.levyra.ui.i18n.aiMusicFilterCopy
 import com.luc4n3x.levyra.ui.i18n.advancedPrefetchMobileDataCopy
 import com.luc4n3x.levyra.ui.i18n.automationCopy
 import com.luc4n3x.levyra.ui.i18n.deviceIntegrationCopy
@@ -19,6 +20,7 @@ import com.luc4n3x.levyra.ui.i18n.forkInnovationsCopy
 import com.luc4n3x.levyra.ui.i18n.homeCoverCopy
 import com.luc4n3x.levyra.ui.i18n.musicRegionCopy
 import com.luc4n3x.levyra.ui.i18n.parametricEqCopy
+import com.luc4n3x.levyra.ui.i18n.localModeCopy
 import com.luc4n3x.levyra.ui.i18n.preferLocalAudioCopy
 import com.luc4n3x.levyra.ui.i18n.smartOfflineCopy
 import com.luc4n3x.levyra.ui.i18n.smartListeningCopy
@@ -247,6 +249,7 @@ private fun MutableList<SettingsSearchEntry>.systemEntries(
     updatesAvailable: Boolean
 ) {
     entry("system.battery", strings.batteryUnrestricted, strings.batteryUnrestrictedSubtitle, "battery optimization background", categories.system)
+    entry("system.local_mode", localModeCopy(strings.code).title, localModeCopy(strings.code).subtitle, "local mode offline simple player device music storage files", categories.system)
     entry("system.prefer_local_audio", preferLocalAudioCopy(strings.code).title, preferLocalAudioCopy(strings.code).subtitle, "local offline device files storage mp3 flac library", categories.system)
     entry("system.playback_diagnostics", strings.playbackDiagnostics, strings.playbackDiagnosticsSubtitle, "diagnostics logs debug", categories.system)
     entry("system.export_diagnostics", strings.exportSafeDiagnostics, strings.safeDiagnosticsSubtitle, "diagnostics logs export", categories.system)
@@ -257,10 +260,15 @@ private fun MutableList<SettingsSearchEntry>.systemEntries(
     val regional = com.luc4n3x.levyra.ui.i18n.LevyraRegionalStrings.forCode(strings.code)
     entry("content.music_region", regional.contentCountryTitle, musicRegion.automatic, "${musicRegion.title} music region country market charts", categories.content)
     entry("content.audio_language", regional.audioLanguageTitle, regional.audioLanguageBody, "audio language dub track voice", categories.content)
+    val aiFilter = aiMusicFilterCopy(strings.code)
+    entry("content.ai_music_filter", aiFilter.skip, aiFilter.title, "${aiFilter.skipSubtitle} ai artificial intelligence generated synthetic", categories.content)
+    entry("content.blocked_songs", aiFilter.skip, aiFilter.blockedSongs, "${aiFilter.blockSong} ${aiFilter.unblockSong} blocked songs tracks", categories.content)
+    entry("content.ai_classifications", aiFilter.skip, aiFilter.classifications, "${aiFilter.label} ${aiFilter.markAiMusic} ${aiFilter.markAiVoice} ${aiFilter.markNotAi}", categories.content)
     if (updatesAvailable) {
         entry("app.updates", strings.updates, strings.checkNewVersions, "version update", categories.app)
     }
     entry("youtube_music.account", "YouTube Music", com.luc4n3x.levyra.ui.i18n.youtubeMusicCopy(strings.code).introduction, "youtube music google login account cookie library playlist likes", categories.youtubeMusic)
+    entry("integrations.spotify", "Spotify", strings.integrations, "spotify json zip", categories.integrations)
     entry("integrations.lastfm", "Last.fm", strings.integrations, "lastfm scrobble scrobbling", categories.integrations)
     entry("integrations.listenbrainz", "ListenBrainz", strings.integrations, "listenbrainz scrobble scrobbling", categories.integrations)
     entry("integrations.audd", "AudD", strings.integrations, "audd recognition identify", categories.integrations)

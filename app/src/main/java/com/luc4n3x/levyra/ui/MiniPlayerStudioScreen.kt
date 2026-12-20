@@ -103,6 +103,7 @@ import com.luc4n3x.levyra.domain.MiniTypography
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.ui.components.LevyraBackButton
 import com.luc4n3x.levyra.ui.components.levyraPressable
+import com.luc4n3x.levyra.ui.components.levyraSliderFocus
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
 import com.luc4n3x.levyra.ui.i18n.MiniPlayerStudioCopy
 import com.luc4n3x.levyra.ui.i18n.MiniStudioText
@@ -171,6 +172,7 @@ internal fun MiniPlayerStudioOverlay(
     onClose: () -> Unit,
     scrollEffect: DockScrollEffect = DockScrollEffect.Tide,
     scrollEffectLocked: Boolean = false,
+    scrollMergeAvailable: Boolean = true,
     onScrollEffect: (DockScrollEffect) -> Unit = {}
 ) {
     val strings = LocalLevyraStrings.current
@@ -235,7 +237,7 @@ internal fun MiniPlayerStudioOverlay(
                         onUpdate(latestSettings.resetStyle(latestSettings.style))
                     }
                 )
-                item(key = "dock-scroll-effect") { DockScrollEffectGroup(selected = scrollEffect, locked = scrollEffectLocked, onSelect = onScrollEffect) }
+                item(key = "dock-scroll-effect") { DockScrollEffectGroup(selected = scrollEffect, locked = scrollEffectLocked, mergeAvailable = scrollMergeAvailable, onSelect = onScrollEffect) }
             }
             Column(modifier = Modifier.fillMaxSize()) {
                 MiniStudioHeader(
@@ -1011,7 +1013,7 @@ internal fun MiniStudioSlider(
                 dragValue = null
             },
             enabled = adjustable,
-            modifier = Modifier
+            modifier = Modifier.levyraSliderFocus()
                 .fillMaxWidth()
                 .semantics { contentDescription = title }
         )

@@ -136,8 +136,47 @@ class ClaudePromptRoutingTest(unittest.TestCase):
 
     def test_intent_security_adds_general_security_review(self) -> None:
         context = route("Audit mutable PendingIntent handling")
-        self.assertIn("levyra-android-intent-security", context)
         self.assertIn("levyra-security-review", context)
+
+    def test_android_component_prompts_route_to_security_review(self) -> None:
+        for prompt in (
+            "Audit exported receiver",
+            "Fix nested intent forwarding",
+            "Check the intent redirect in MainActivity",
+            "Use FLAG_IMMUTABLE for the widget intent",
+            "Verify callingUid before handling the binder caller",
+            "Review grantUriPermission on the share sheet",
+            "Controlla il receiver esportato",
+            "Harden the component boundary of the media button service",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertIn("levyra-security-review", route(prompt))
+
+    def test_component_boundary_survives_the_skill_cap(self) -> None:
+        for prompt, companion in (
+            ("Fix PendingIntent handling in player Compose UI", "levyra-player"),
+            ("Fix Intent permission checks in player Compose UI", "levyra-player"),
+            ("Use OpenClaw to fix PendingIntent handling in Material 3 UI", "levyra-openclaw-orchestrator"),
+        ):
+            with self.subTest(prompt=prompt):
+                context = route(prompt)
+                self.assertIn("levyra-security-review", context)
+                self.assertIn(companion, context)
+
+    def test_canvas_jank_keeps_performance_and_artwork_canvas_keeps_player(self) -> None:
+        for prompt in (
+            "Investigate Compose canvas jank",
+            "Investigate Compose Canvas clipping jank",
+            "Investigate Compose canvas loop jank",
+        ):
+            with self.subTest(prompt=prompt):
+                context = route(prompt)
+                self.assertIn("levyra-compose", context)
+                self.assertIn("levyra-android-performance", context)
+                self.assertNotIn("levyra-player", context)
+        self.assertIn("levyra-player", route("The artwork canvas loop does not start"))
+        self.assertIn("levyra-player", route("Fix Canvas videos not loading"))
+        self.assertIn("levyra-player", route("The Canvas resolver returns the wrong clip"))
 
     def test_reverse_engineering_r8_stays_within_two_skills(self) -> None:
         context = route("Decompile this APK and recover Kotlin R8 metadata")
@@ -163,6 +202,50 @@ class ClaudePromptRoutingTest(unittest.TestCase):
         self.assertIn("levyra-project-manager", context)
         self.assertNotIn("levyra-real-engineering", context)
 
+    def test_full_send_owns_its_setup_phase(self) -> None:
+        for prompt, with_pstack in (
+            ("full send: audit mutable PendingIntent handling", False),
+            ("Full-send the playback crash fix", False),
+            ("full send: update the README", True),
+            ("full send: fix the playback crash and write PR description", True),
+            ("vai full send su #1619", False),
+            ("https://github.com/LUC4N3X/Levyra-deepsound/issues/1619 full send", True),
+            ("Fix the queue crash, full send", True),
+            ("Sistema l'avvio lento, full send", False),
+        ):
+            with self.subTest(prompt=prompt):
+                context = route(prompt, with_pstack=with_pstack)
+                self.assertIn("levyra-full-send", context)
+                self.assertEqual(1, context.count(".agents/skills/"))
+                self.assertNotIn("Selected primary workflow", context)
+
+    def test_mentioning_full_send_does_not_start_it(self) -> None:
+        for prompt in (
+            "Do not full send; audit mutable PendingIntent handling",
+            "Non fare full send, controlla la coda del player",
+            "Update the README to explain 'full send'",
+            "Update the README to document the full send workflow",
+            "Full send is too slow, review the routing",
+            "Fix the levyra-full-send skill",
+            "Read .agents/skills/levyra-full-send/SKILL.md",
+            "Update the README with this example:\n```\nfull send: fix playback\n```",
+            "Triage this issue:\n> full send: fix playback\nfull send",
+            'Document "full send: fix playback" in the README',
+            'Document "Fix playback, full send, then merge" in the README',
+            "Document 'Fix playback, full send, then merge' in the README",
+        ):
+            for with_pstack in (False, True):
+                with self.subTest(prompt=prompt, with_pstack=with_pstack):
+                    self.assertNotIn("skills/levyra-full-send/", route(prompt, with_pstack=with_pstack))
+
+        audit = route("Do not full send; audit mutable PendingIntent handling")
+        self.assertIn("levyra-security-review", audit)
+        self.assertIn("Selected primary workflow", route("Update the README to explain 'full send'", with_pstack=True))
+
+    def test_full_send_task_keeps_both_companion_skills(self) -> None:
+        context = route("audit mutable PendingIntent handling")
+        self.assertIn("levyra-security-review", context)
+
     def test_desktop_route(self) -> None:
         self.assertIn("levyra-desktop", route("Work on the Windows Desktop mini player"))
 
@@ -172,9 +255,8 @@ class ClaudePromptRoutingTest(unittest.TestCase):
         self.assertIn("levyra-project-manager", context)
         self.assertNotIn("levyra-context-efficiency", context)
 
-    def test_cross_domain_route_adds_engineering_coordinator(self) -> None:
+    def test_cross_domain_route_uses_real_engineering(self) -> None:
         context = route("Investigate a cross-domain architecture issue across subsystems")
-        self.assertIn("levyra-engineering", context)
         self.assertIn("levyra-real-engineering", context)
         self.assertNotIn("levyra-context-efficiency", context)
 
@@ -186,9 +268,8 @@ class ClaudePromptRoutingTest(unittest.TestCase):
         ):
             with self.subTest(prompt=prompt):
                 context = route(prompt)
-                self.assertIn("levyra-humanizer", context)
+                self.assertIn("unslop", context)
                 self.assertIn("levyra-pr-review", context)
-                self.assertNotIn("levyra-mode", context)
 
     def test_installed_pstack_writing_is_single_phase(self) -> None:
         context = route("Update the PR description", with_pstack=True)
@@ -224,9 +305,8 @@ class ClaudePromptRoutingTest(unittest.TestCase):
         self.assertIn("levyra-player", context)
         for deferred in (
             "levyra-pr-review",
-            "levyra-humanizer",
+            "unslop",
             "levyra-release-check",
-            "levyra-mode",
             "levyra-context-efficiency",
         ):
             with self.subTest(skill=deferred):

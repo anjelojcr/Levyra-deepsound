@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import timber.log.Timber
+import java.util.logging.Logger
 
 enum class PlaylistImportPhase { READ, MATCHING, REVIEW, COMMITTED }
 
@@ -44,7 +44,11 @@ data class PlaylistImportSession(
     val playlistName: String,
     val entries: List<ImportEntry>,
     val tracks: Map<String, Track>,
-    val committedPlaylistId: String? = null
+    val committedPlaylistId: String? = null,
+    val targetPlaylistId: String? = null,
+    val targetPlaylistName: String = "",
+    val importDuplicates: Boolean = false,
+    val committedEntries: Map<Int, Set<String>> = emptyMap()
 )
 
 data class PlaylistImportSessionSummary(
@@ -87,6 +91,22 @@ class PlaylistImportSessionStore(private val directory: File) {
         mutex.withLock { file(id).delete() }
     }
 
+    internal suspend fun pruneBatchSessions() = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            var bytes = 0L
+            val cutoff = System.currentTimeMillis() - MAX_AGE_MS
+            directory.listFiles { file -> file.extension == "json" || file.extension == "tmp" }.orEmpty()
+                .sortedByDescending { it.lastModified() }
+                .forEach { file ->
+                    if (file.extension == "tmp" || file.lastModified() < cutoff || bytes + file.length() > MAX_SESSION_BYTES) {
+                        if (!file.delete() && file.exists()) throw IOException("Cannot remove expired import session")
+                    } else {
+                        bytes += file.length()
+                    }
+                }
+        }
+    }
+
     suspend fun resumable(nowMs: Long = System.currentTimeMillis()): List<PlaylistImportSessionSummary> = withContext(Dispatchers.IO) {
         mutex.withLock {
             val files = directory.listFiles { candidate -> candidate.isFile && candidate.name.endsWith(".json") }.orEmpty()
@@ -124,11 +144,11 @@ class PlaylistImportSessionStore(private val directory: File) {
         return try {
             PlaylistImportSessionCodec.decode(JSONObject(stored.readText(Charsets.UTF_8)))
         } catch (error: JSONException) {
-            Timber.w(error, "Discarding unreadable playlist import session")
+            Logger.getLogger(javaClass.name).warning("Discarding unreadable playlist import session")
             stored.delete()
             null
         } catch (error: IllegalArgumentException) {
-            Timber.w(error, "Discarding incompatible playlist import session")
+            Logger.getLogger(javaClass.name).warning("Discarding incompatible playlist import session")
             stored.delete()
             null
         }
@@ -162,6 +182,10 @@ internal object PlaylistImportSessionCodec {
         .put("preference", session.preference.name)
         .put("playlistName", session.playlistName)
         .put("committedPlaylistId", session.committedPlaylistId ?: JSONObject.NULL)
+        .put("targetPlaylistId", session.targetPlaylistId ?: JSONObject.NULL)
+        .put("targetPlaylistName", session.targetPlaylistName)
+        .put("importDuplicates", session.importDuplicates)
+        .put("committedEntries", JSONObject().apply { session.committedEntries.forEach { (position, ids) -> put(position.toString(), JSONArray(ids.toList())) } })
         .put("descriptor", encodeDescriptor(session.descriptor))
         .put("completeness", encodeCompleteness(session.completeness))
         .put("entries", JSONArray().apply { session.entries.forEach { put(encodeEntry(it)) } })
@@ -185,7 +209,16 @@ internal object PlaylistImportSessionCodec {
             playlistName = json.optString("playlistName"),
             entries = List(entriesJson.length()) { decodeEntry(entriesJson.getJSONObject(it)) },
             tracks = tracks,
-            committedPlaylistId = json.optString("committedPlaylistId").takeIf { !json.isNull("committedPlaylistId") && it.isNotBlank() }
+            committedPlaylistId = json.optString("committedPlaylistId").takeIf { !json.isNull("committedPlaylistId") && it.isNotBlank() },
+            targetPlaylistId = json.optString("targetPlaylistId").takeIf { !json.isNull("targetPlaylistId") && it.isNotBlank() },
+            targetPlaylistName = json.optString("targetPlaylistName"),
+            importDuplicates = json.optBoolean("importDuplicates", false),
+            committedEntries = json.optJSONObject("committedEntries")?.let { written ->
+                written.keys().asSequence().mapNotNull { key ->
+                    val ids = written.getJSONArray(key)
+                    key.toIntOrNull()?.let { it to (0 until ids.length()).map(ids::getString).toSet() }
+                }.toMap()
+            }.orEmpty()
         )
     }
 

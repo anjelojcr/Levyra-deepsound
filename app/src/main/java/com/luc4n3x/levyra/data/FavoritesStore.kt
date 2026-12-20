@@ -41,6 +41,10 @@ class FavoritesStore(context: Context) {
         favoritesStoreMutationMutex.withLock { loadInternal() }
     }
 
+    suspend fun loadSuspending(): List<Track> = withContext(Dispatchers.IO) {
+        favoritesStoreMutationMutex.withLock { loadInternal() }
+    }
+
     fun loadTimestamps(): Map<String, Long> = runBlocking(Dispatchers.IO) {
         favoritesStoreMutationMutex.withLock { loadTimestampsInternal() }
     }
@@ -73,7 +77,7 @@ class FavoritesStore(context: Context) {
 
     suspend fun toggleFavorite(track: Track): List<Track> = withContext(Dispatchers.IO) {
         favoritesStoreMutationMutex.withLock {
-            val current = loadInternal()
+            val current = loadInternal(failOnReadError = true)
             val targetKey = favoriteTrackKey(track)
             val existingIndex = current.indexOfFirst { favorite ->
                 favoriteTrackKey(favorite) == targetKey
@@ -115,7 +119,7 @@ class FavoritesStore(context: Context) {
 
     suspend fun toggleFavorites(tracks: List<Track>): List<Track> = withContext(Dispatchers.IO) {
         favoritesStoreMutationMutex.withLock {
-            val current = loadInternal()
+            val current = loadInternal(failOnReadError = true)
             val updated = toggleFavoriteTracks(current, tracks)
             if (updated != current) saveAndCompleteMigration(updated)
             updated
@@ -134,7 +138,11 @@ class FavoritesStore(context: Context) {
         }
         if (legacyPrefs.getBoolean(MIGRATION_COMPLETE_KEY, false)) return emptyList()
 
-        val legacy = loadLegacyForMigration() ?: return emptyList()
+        val legacy = loadLegacyForMigration()
+        if (legacy == null) {
+            check(!failOnReadError) { "Legacy favorites are not readable" }
+            return emptyList()
+        }
         replaceAll(legacy)
         completeLegacyMigration()
         return legacy

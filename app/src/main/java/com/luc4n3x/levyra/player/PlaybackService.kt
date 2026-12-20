@@ -81,6 +81,7 @@ import com.luc4n3x.levyra.automix.render.MixRenderer
 import com.luc4n3x.levyra.data.FavoritesStore
 import com.luc4n3x.levyra.data.ExcludedArtistsStore
 import com.luc4n3x.levyra.data.LevyraPreferences
+import com.luc4n3x.levyra.data.PlaybackContentFilterRepository
 import com.luc4n3x.levyra.data.PlaybackResolver
 import com.luc4n3x.levyra.data.RecommendationFeedbackStore
 import com.luc4n3x.levyra.data.SPOTIFY_CLIP_ID_PREFIX
@@ -150,6 +151,7 @@ import com.luc4n3x.levyra.feature.systemintegration.LevyraDeviceProfiles
 import com.luc4n3x.levyra.feature.systemintegration.levyraIslandAdapters
 import com.luc4n3x.levyra.feature.systemintegration.levyraIslandPlayerState
 import com.luc4n3x.levyra.feature.radio.RadioUrlPolicy
+import com.luc4n3x.levyra.feature.radio.cachedLiveRadioArtworkFile
 import com.luc4n3x.levyra.feature.radio.isLiveRadio
 import com.luc4n3x.levyra.feature.radio.liveRadioNowPlaying
 import com.luc4n3x.levyra.feature.radio.liveRadioSongLookupTrack
@@ -1009,8 +1011,11 @@ class PlaybackService : MediaLibraryService() {
         romMediaGeneration = (romMediaGeneration + 1L).coerceAtLeast(1L)
     }
 
-    private fun refreshLiveRadioStationLogo(trackId: String) {
+    private fun refreshLiveRadioStationLogo(trackId: String, currentArtwork: String) {
         serviceScope.launch {
+            if (withContext(Dispatchers.IO) { cachedLiveRadioArtworkFile(cacheDir, currentArtwork) } != null) {
+                return@launch
+            }
             val artwork = try {
                 val station = autoLibrary.favoriteRadioStation(trackId) ?: return@launch
                 LiveRadioArtworkResolver.playerArtwork(this@PlaybackService, station)
@@ -1152,6 +1157,11 @@ class PlaybackService : MediaLibraryService() {
         queueEngine = PersistentQueueEngine.get(this)
         serviceScope.launch {
             queueEngine.seedRecommendationFeedback(RecommendationFeedbackStore(applicationContext).load())
+        }
+        serviceScope.launch {
+            PlaybackContentFilterRepository.get(applicationContext).state.collect { filter ->
+                if (filter.loaded) clearPreparedQueueNextIfStaleInternal()
+            }
         }
         serviceScope.launch(Dispatchers.IO) { trackLoudnessMemory.load() }
         normalizationProcessor.measurementListener = { key, integratedLufs, measuredBlocks ->
@@ -1411,8 +1421,11 @@ class PlaybackService : MediaLibraryService() {
                     _liveRadioMetadataFlow.value = LiveRadioStreamMetadata()
                     liveRadioPausedAtMs = C.TIME_UNSET
                     liveRadioReconnectJob?.cancel()
-                    if (isLiveRadioMediaItem(mediaItem) && mediaItem?.mediaMetadata?.artworkUri?.scheme != "file") {
-                        refreshLiveRadioStationLogo(mediaItem?.mediaId.orEmpty())
+                    if (isLiveRadioMediaItem(mediaItem)) {
+                        refreshLiveRadioStationLogo(
+                            mediaItem?.mediaId.orEmpty(),
+                            mediaItem?.mediaMetadata?.artworkUri?.toString().orEmpty()
+                        )
                     }
                 }
                 updateRomMediaGeneration(mediaItem)
@@ -2207,8 +2220,9 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        CrashReporting.record("playback service start ${intent?.action ?: "no action"}, ongoing=$isPlaybackOngoing")
-        if (intent?.action == Intent.ACTION_MEDIA_BUTTON && !isPlaybackOngoing) {
+        val inForeground = isRunningInForeground()
+        CrashReporting.record("playback service start ${intent?.action ?: "no action"}, foreground=$inForeground")
+        if (intent?.action == Intent.ACTION_MEDIA_BUTTON && !inForeground) {
             runCatching {
                 val channelId = DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -2227,7 +2241,7 @@ class PlaybackService : MediaLibraryService() {
                     .build()
                 androidx.core.app.ServiceCompat.startForeground(
                     this,
-                    DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID,
+                    MEDIA_BUTTON_START_NOTIFICATION_ID,
                     notification,
                     android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
                 )
@@ -2261,6 +2275,12 @@ class PlaybackService : MediaLibraryService() {
         if (intent == null && !scheduleStickyPlaybackRestore(startId)) return START_NOT_STICKY
         return START_STICKY
     }
+
+    @Suppress("DEPRECATION")
+    private fun isRunningInForeground(): Boolean =
+        getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE).any {
+            it.service.className == PlaybackService::class.java.name && it.foreground
+        }
 
     private fun handleSystemMediaCommand(
         command: SystemMediaCommand,
@@ -2452,6 +2472,7 @@ class PlaybackService : MediaLibraryService() {
                 return
             }
             attempts++
+            if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled() && attempts < origin.tracks.size) continue
             if (finishFailedSkipAttempt(target, autoAdvance, attempts, origin, player)) return
         }
     }
@@ -2592,7 +2613,7 @@ class PlaybackService : MediaLibraryService() {
             consumePreparedQueueNextInternal(target.id.ifBlank { resolved.id })
             return resolved
         }
-        return if (autoAdvance) {
+        return if (autoAdvance && !com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) {
             resolveQueueTrackPersistently(target)
         } else {
             runCatching { resolveQueueTrack(target) }
@@ -2735,9 +2756,11 @@ class PlaybackService : MediaLibraryService() {
         return prepared.resolved
     }
 
-    private fun preparedLocalStreamStillAllowed(track: Track): Boolean =
-        !track.isPreferredLocalSubstitute() ||
+    private fun preparedLocalStreamStillAllowed(track: Track): Boolean {
+        if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled() && !isLocalPlaybackUri(track.streamUrl)) return false
+        return !track.isPreferredLocalSubstitute() ||
             (PreferredLocalAudio.get(this).enabled() && !isRejectedPreferredLocalStream(track.streamUrl))
+    }
 
     private fun preparedQueueTrackForTransition(sourceIdentity: String, targetIdentity: String): Track? {
         val prepared = preparedQueueNext ?: return null
@@ -2828,7 +2851,7 @@ class PlaybackService : MediaLibraryService() {
         PreferredLocalAudio.get(this).playableMatch(track.withoutPreferredLocalStream())?.let { return it }
         var attempts = 0
         while (isPlaybackRecoveryExpected() && !isStickyRestoreExpired()) {
-            if (!isLocalPlaybackTrack(track) && !hasInternetCapableNetwork()) {
+            if (!com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled() && !isLocalPlaybackTrack(track) && !hasInternetCapableNetwork()) {
                 releasePlaybackWakeLock()
                 Timber.d("Background queue auto-advance waiting for network")
                 delay(5_000L)
@@ -2849,6 +2872,19 @@ class PlaybackService : MediaLibraryService() {
 
     private suspend fun resolveQueueTrack(queueTrack: com.luc4n3x.levyra.domain.Track): com.luc4n3x.levyra.domain.Track {
         val track = queueTrack.withoutPreferredLocalStream()
+        if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) {
+            if (isLocalPlaybackTrack(track)) {
+                if (isLocalPlaybackUri(track.streamUrl)) return track.copy(videoStreamUrl = "")
+                return downloadedQueueTrack(track)
+                    ?: resolver.withLocalLibraryStream(track)
+                        .takeIf { isLocalPlaybackUri(it.streamUrl) }
+                        ?.copy(videoStreamUrl = "")
+                    ?: throw IOException("Local Mode: offline file unavailable")
+            }
+            downloadedQueueTrack(track)?.let { return it }
+            PreferredLocalAudio.get(this).playableMatch(track)?.let { return it }
+            throw IOException("Local Mode: track is not available on this device")
+        }
         if (track.id.startsWith(SPOTIFY_CLIP_ID_PREFIX) && track.source == "Spotify Samples") {
             if (isSpotifySampleAudioUrl(track.streamUrl)) return track
             return withContext(Dispatchers.IO) {
@@ -5441,6 +5477,7 @@ internal fun liveRadioLoadRetryDelayMs(error: Throwable, errorCount: Int): Long 
 internal const val WATCHDOG_RECOVERIES_WITHOUT_PROGRESS = 1
 private const val WATCHDOG_PROGRESS_THRESHOLD_MS = 250L
 private const val RETIRED_PLAYBACK_LIVE_UPDATE_CHANNEL_ID = "levyra_playback_live_update"
+private const val MEDIA_BUTTON_START_NOTIFICATION_ID = 0x4c4d4253
 
 internal class WatchdogRecoveryAllowance(private val limit: Int = WATCHDOG_RECOVERIES_WITHOUT_PROGRESS) {
     private var used = 0

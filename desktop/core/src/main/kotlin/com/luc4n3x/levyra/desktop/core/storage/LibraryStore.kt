@@ -60,6 +60,30 @@ class LibraryStore(
         return id
     }
 
+    fun importTracks(id: String, name: String, favorites: Boolean, tracks: List<Track>): Int {
+        var count = 0
+        mutate { data ->
+            val playlist = data.playlists.firstOrNull { it.id == id }
+            val previous = if (favorites) data.favorites else playlist?.tracks.orEmpty()
+            val ids = previous.mapTo(hashSetOf()) { it.id }
+            val additions = tracks.filter { ids.add(it.id) }.map { it.asLibraryEntry() }
+            count = additions.size
+            when {
+                additions.isEmpty() -> data
+                favorites -> data.copy(favorites = additions + previous)
+                playlist == null -> data.copy(playlists = data.playlists + LocalPlaylist(
+                    id = id, name = name, createdAt = nowMillis(), tracks = additions
+                ))
+                else -> data.copy(playlists = data.playlists.map {
+                    if (it.id == id) it.copy(tracks = com.luc4n3x.levyra.nexus.playlistimport.PlaylistImportReview.mergeRecovered(
+                        previous, tracks.map { candidate -> candidate.asLibraryEntry() }, Track::id
+                    )) else it
+                })
+            }
+        }
+        return count
+    }
+
     fun ensurePlaylist(playlistId: String, name: String) = mutate { data ->
         if (data.playlists.any { it.id == playlistId }) data
         else data.copy(playlists = data.playlists + LocalPlaylist(id = playlistId, name = name.trim(), createdAt = nowMillis()))
@@ -113,28 +137,35 @@ class LibraryStore(
         data.copy(playlistSyncs = data.playlistSyncs.filterNot { it.playlistId == playlistId })
     }
 
-    fun addToPlaylist(playlistId: String, tracks: List<Track>) = mutate { data ->
-        if (tracks.isEmpty()) return@mutate data
-        data.copy(
-            playlists = data.playlists.map { playlist ->
-                if (playlist.id != playlistId) {
-                    playlist
-                } else {
-                    val existing = playlist.tracks.map { it.id }.toSet()
-                    val additions = tracks.distinctBy { it.id }.filterNot { it.id in existing }
-                    playlist.copy(tracks = playlist.tracks + additions)
+    fun addToPlaylist(playlistId: String, tracks: List<Track>, skipDuplicates: Boolean = true): Int {
+        var added = 0
+        mutate { data ->
+            if (tracks.isEmpty()) return@mutate data
+            data.copy(
+                playlists = data.playlists.map { playlist ->
+                    if (playlist.id != playlistId) {
+                        playlist
+                    } else {
+                        val existing = playlist.tracks.map { it.id }.toSet()
+                        val candidates = if (skipDuplicates) tracks.distinctBy { it.id } else tracks
+                        val additions = if (skipDuplicates) candidates.filterNot { it.id in existing } else candidates
+                        added += additions.size
+                        playlist.copy(tracks = playlist.tracks + additions)
+                    }
                 }
-            }
-        )
+            )
+        }
+        return added
     }
 
-    fun removeFromPlaylist(playlistId: String, trackId: String) = mutate { data ->
+    fun removeFromPlaylist(playlistId: String, trackId: String, occurrence: Int = 0) = mutate { data ->
         data.copy(
             playlists = data.playlists.map { playlist ->
                 if (playlist.id != playlistId) {
                     playlist
                 } else {
-                    playlist.copy(tracks = playlist.tracks.filterNot { it.id == trackId })
+                    val index = playlist.tracks.withIndex().filter { it.value.id == trackId }.getOrNull(occurrence)?.index
+                    if (index == null) playlist else playlist.copy(tracks = playlist.tracks.filterIndexed { i, _ -> i != index })
                 }
             }
         )

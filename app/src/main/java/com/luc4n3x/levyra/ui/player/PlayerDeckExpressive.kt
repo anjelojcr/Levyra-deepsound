@@ -117,7 +117,10 @@ internal fun PlayerExpressiveDeck(
             contentAlignment = Alignment.Center
         ) {
             val side = minOf(maxWidth, maxHeight)
-            val artworkShape = rememberLevyraArtworkMorphShape(playing = isPlaying, animated = animated)
+            val artworkShape = rememberLevyraArtworkMorphShape(
+                playing = rememberSteadyPlaying(track, isPlaying, isResolving),
+                animated = animated
+            )
             slots.stage(
                 track,
                 Modifier
@@ -377,7 +380,8 @@ internal fun ExpressivePlayPill(
     surfaces: PlayerSurfaceTokens,
     animated: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val haptics = LocalLevyraHaptics.current
     val interaction = remember { MutableInteractionSource() }
@@ -415,6 +419,7 @@ internal fun ExpressivePlayPill(
                     onClick()
                 },
                 interactionSource = interaction,
+                enabled = enabled,
                 pressedScale = LevyraPressScale.Control,
                 role = Role.Button
             )

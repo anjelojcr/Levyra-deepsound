@@ -118,7 +118,7 @@ if (isReleaseTaskRequested() && !isFdroidBuild && !releaseSigningAvailable) {
 fun normalizedVersionName(value: String): String {
     val clean = value.trim().removePrefix("v").removePrefix("V")
     val match = Regex("\\d+(?:\\.\\d+){0,3}(?:[-+][0-9A-Za-z.-]+)?").find(clean)?.value
-    return match ?: clean.ifBlank { "3.2.10" }
+    return match ?: clean.ifBlank { "3.2.12" }
 }
 
 fun generatedVersionCode(versionName: String): Int {
@@ -149,7 +149,7 @@ val levyraVersionName = normalizedVersionName(
     (findProperty("levyraVersionName") as? String)
         ?: System.getenv("LEVYRA_VERSION_NAME")
         ?: githubTagVersionName()
-        ?: "3.2.10"
+        ?: "3.2.12"
 )
 
 val levyraVersionCode = ((findProperty("levyraVersionCode") as? String)
@@ -178,7 +178,9 @@ val compileAppL10n = registerLevyraL10nCompile(
 
 android {
     namespace = "com.luc4n3x.levyra"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.luc4n3x.levyra"

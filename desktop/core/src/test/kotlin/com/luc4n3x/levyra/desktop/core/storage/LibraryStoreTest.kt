@@ -41,6 +41,25 @@ class LibraryStoreTest {
     )
 
     @Test
+    fun `library import is additive and idempotent after reload`() {
+        val store = newStore()
+        store.toggleFavorite(track)
+        val old = store.createPlaylist("Previous")
+        store.addToPlaylist(old, listOf(track))
+        val next = track.copy(id = "next")
+        assertEquals(1, store.importTracks("liked", "Likes", true, listOf(next, track, next)))
+        assertEquals(2, store.importTracks("spotify-1", "New", false, listOf(next, track, next)))
+        val reopened = newStore()
+        assertEquals(0, reopened.importTracks("spotify-1", "New", false, listOf(next, track)))
+        assertEquals(listOf(next, track), reopened.current.favorites)
+        assertEquals(listOf(track), reopened.current.playlists.single { it.id == old }.tracks)
+        assertEquals(listOf(next, track), reopened.current.playlists.single { it.id == "spotify-1" }.tracks)
+        val recovered = track.copy(id = "recovered")
+        assertEquals(1, reopened.importTracks("spotify-1", "New", false, listOf(next, recovered, track)))
+        assertEquals(listOf(next, recovered, track), newStore().current.playlists.single { it.id == "spotify-1" }.tracks)
+    }
+
+    @Test
     fun `favorites toggle and persist`() {
         val store = newStore()
         store.toggleFavorite(track)
@@ -70,6 +89,22 @@ class LibraryStoreTest {
 
         store.deletePlaylist(playlistId)
         assertTrue(store.current.playlists.isEmpty())
+    }
+
+    @Test
+    fun `addToPlaylist reports the added count and honors the duplicates policy`() {
+        val store = newStore()
+        val playlistId = store.createPlaylist("Weekly")
+        val other = track.copy(id = "def")
+
+        assertEquals(2, store.addToPlaylist(playlistId, listOf(track, track, other)))
+        assertEquals(0, store.addToPlaylist(playlistId, listOf(track), skipDuplicates = true))
+        assertEquals(1, store.addToPlaylist(playlistId, listOf(track), skipDuplicates = false))
+        assertEquals(3, store.current.playlists.single().tracks.size)
+        assertEquals(0, store.addToPlaylist("missing", listOf(track)))
+
+        store.removeFromPlaylist(playlistId, track.id, occurrence = 1)
+        assertEquals(listOf(track.id, other.id), store.current.playlists.single().tracks.map { it.id })
     }
 
     @Test

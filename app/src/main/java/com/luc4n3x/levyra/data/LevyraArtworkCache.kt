@@ -18,6 +18,7 @@ import coil3.request.crossfade
 import com.luc4n3x.levyra.data.network.LevyraHttpClientFactory
 import com.luc4n3x.levyra.domain.LevyraPersonalOrbit
 import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.isMemoryConstrainedDevice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -124,6 +125,7 @@ object LevyraArtworkCache {
                 }
                 val fetchStrategy = ArtworkFetchStrategy(diskCache = { diskCache })
                 ImageLoader.Builder(appContext)
+                    .interceptorCoroutineContext(Dispatchers.Default)
                     .components {
                         add(OkHttpNetworkFetcherFactory(concurrentRequestStrategy = { fetchStrategy }))
                         add(com.luc4n3x.levyra.data.editorial.EditorialCoverInterceptor())
@@ -153,7 +155,7 @@ object LevyraArtworkCache {
         val activityManager = context.getSystemService(ActivityManager::class.java)
         val memoryClassMb = activityManager?.memoryClass?.coerceAtLeast(64) ?: 256
         val largeMemoryClassMb = activityManager?.largeMemoryClass?.coerceAtLeast(memoryClassMb) ?: memoryClassMb
-        val lowRamDevice = activityManager?.isLowRamDevice == true
+        val lowRamDevice = context.isMemoryConstrainedDevice()
         val largeHeapEnabled = context.applicationInfo.flags and ApplicationInfo.FLAG_LARGE_HEAP != 0
         return ArtworkMemoryDeviceProfile(
             memoryClassMb = memoryClassMb,

@@ -490,6 +490,11 @@ class PlaybackResolver private constructor(private val context: Context) {
         private const val RESCUE_NORMAL_BUDGET_MS = 19_000L
         private const val CATALOG_MATCH_SEARCH_BUDGET_MS = 3_000L
         private val youtubeVideoIdRegex = Regex(YOUTUBE_VIDEO_ID_PATTERN)
+        private val whitespaceRunRegex = Regex("\\s+")
+        private val controlCharacterRegex = Regex("[\u0000-\u001F]")
+        private val expireParameterRegex = Regex("(?:[?&])expires?=(\\d+)", RegexOption.IGNORE_CASE)
+        private val mimeCodecsRegex = Regex("codecs=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+        private val resolutionHeightRegex = Regex("(\\d+)p")
         private val youtubeVideoUrlRegex = Regex("(?:v=|/shorts/|/embed/|/live/|youtu\\.be/)($YOUTUBE_VIDEO_ID_PATTERN)")
         private val youtubeSearchResultVideoIdRegex = Regex("""\\?[\"]videoId\\?[\"]\s*:\s*\\?[\"]($YOUTUBE_VIDEO_ID_PATTERN)\\?[\"]""")
 
@@ -721,6 +726,7 @@ class PlaybackResolver private constructor(private val context: Context) {
     private fun normalizeAudioQuality(value: String): String = LevyraAudioQuality.normalize(value)
 
     fun warmNetwork() {
+        if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) return
         if (!hasInternetCapableNetwork()) return
         val now = System.currentTimeMillis()
         if (now - lastNetworkWarmAt < 15_000L) return
@@ -748,11 +754,13 @@ class PlaybackResolver private constructor(private val context: Context) {
     }
 
     fun warmPlaybackSecurity() {
+        if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) return
         if (!hasInternetCapableNetwork()) return
         playbackSecurity.warmUp()
     }
 
     suspend fun enrichYoutubeEngagement(track: Track): Track {
+        if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) return track
         if (track.source.equals("Offline", ignoreCase = true)) return track
         if (track.youtubeLikeCount >= 0L && track.youtubeViewCount >= 0L) return track
         val videoId = PlaybackSourceIdentity.sourceVideoId(track)
@@ -772,6 +780,7 @@ class PlaybackResolver private constructor(private val context: Context) {
             }.fold(
                 onSuccess = { info ->
                     cacheYoutubeEngagement(videoId, info.likeCount, info.viewCount)
+                    recordSyntheticDisclosure(track, info)
                     track.withYoutubeEngagement(info.likeCount, info.viewCount)
                 },
                 onFailure = { error ->
@@ -781,6 +790,11 @@ class PlaybackResolver private constructor(private val context: Context) {
                 }
             )
         }
+    }
+
+    private fun recordSyntheticDisclosure(track: Track, info: StreamInfo) {
+        if (!info.isSyntheticContentDisclosed) return
+        PlaybackContentFilterRepository.get(context).recordPlatformDisclosure(track, info.id)
     }
 
     fun cached(requestedTrack: Track, isVideoMode: Boolean = false): Track? {
@@ -1352,6 +1366,16 @@ class PlaybackResolver private constructor(private val context: Context) {
 
     suspend fun resolve(requestedTrack: Track, isVideoMode: Boolean = false, allowLocalAudio: Boolean = true): Track {
         val track = requestedTrack.withoutPreferredLocalStream()
+        if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) {
+            if (isLocalPlaybackTrack(track) && !track.isPersonalCollectionTrack()) {
+                val localTrack = withLocalLibraryStream(track)
+                if (isLocalPlaybackUri(localTrack.streamUrl)) return localTrack.copy(videoStreamUrl = "")
+            }
+            if (allowLocalAudio && !isVideoMode) {
+                preferredLocalAudio.playableMatch(track, isVideoMode = false)?.let { return it }
+            }
+            throw PlaybackBlockedException("Local Mode: track is not available on this device")
+        }
         if (track.isPersonalCollectionTrack()) return personalCollections.resolveForPlayback(track)
         if (allowLocalAudio) preferredLocalAudio.playableMatch(track, isVideoMode)?.let { return it }
         if (!hasInternetCapableNetwork()) {
@@ -1449,6 +1473,9 @@ class PlaybackResolver private constructor(private val context: Context) {
         audioQualityOverride: String? = null,
         qualitySource: DownloadQualitySource? = null
     ): Track {
+        if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) {
+            throw PlaybackBlockedException("Local Mode: remote downloads are disabled")
+        }
         if (track.isPersonalCollectionTrack()) return personalCollections.resolveForDownload(track)
         val targetTrack = resolveCatalogIdentityWithinBudget(track)
         val quality = normalizeAudioQuality(audioQualityOverride ?: selectedAudioQuality)
@@ -1596,33 +1623,41 @@ class PlaybackResolver private constructor(private val context: Context) {
     suspend fun prefetch(requestedTrack: Track, isVideoMode: Boolean = false): Track? {
         RuntimeHooks.cache(RuntimeSignal.CACHE_PREFETCH)
         val track = requestedTrack.withoutPreferredLocalStream()
+        if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) return localModeLibraryStream(track)
         if (track.isPersonalCollectionTrack()) {
             return runCatchingPreservingCancellation { personalCollections.resolveForPlayback(track) }.getOrNull()
         }
         preferredLocalAudio.playableMatch(track, isVideoMode)?.let { return it }
         if (isLocalPlaybackTrack(track)) return withLocalLibraryStream(track).takeIf { isLocalPlaybackUri(it.streamUrl) }
-        if (track.streamUrl.isNotBlank()) {
-            if (!isVideoMode && !isPlayableAudioUrl(track.streamUrl)) return null
-            if (isVideoMode && !track.hasReusableVideoPlaybackPayload()) return null
-            if (track.playbackManifest?.alternativeSource != null) {
-                val expiresAt = track.playbackManifest.expiresAtMs
-                if (expiresAt > 0L && System.currentTimeMillis() + 90_000L >= expiresAt) return null
-                return track
-            }
-            if (!canReuseProvidedPlayback(track)) {
-                if (!hasInternetCapableNetwork()) return null
-                val unresolved = track.copy(streamUrl = "", videoStreamUrl = "", playbackManifest = null)
-                return runCatchingPreservingCancellation { resolveInBackground(unresolved, isVideoMode) }.getOrNull()
-            }
-            if (streamStillFresh(track.streamUrl)) {
-                store(track, track, isVideoMode, expectedGeneration = resolverGeneration.get())
-                return track
-            }
-            return null
-        }
+        if (track.streamUrl.isNotBlank()) return prefetchProvidedStream(track, isVideoMode)
         cached(track, isVideoMode)?.let { return it }
         if (!hasInternetCapableNetwork()) return null
         return runCatchingPreservingCancellation { resolveInBackground(track, isVideoMode) }.getOrNull()
+    }
+
+    private suspend fun localModeLibraryStream(track: Track): Track? {
+        if (!isLocalPlaybackTrack(track) || track.isPersonalCollectionTrack()) return null
+        return withLocalLibraryStream(track).takeIf { isLocalPlaybackUri(it.streamUrl) }
+    }
+
+    private suspend fun prefetchProvidedStream(track: Track, isVideoMode: Boolean): Track? {
+        if (!isVideoMode && !isPlayableAudioUrl(track.streamUrl)) return null
+        if (isVideoMode && !track.hasReusableVideoPlaybackPayload()) return null
+        if (track.playbackManifest?.alternativeSource != null) {
+            val expiresAt = track.playbackManifest.expiresAtMs
+            if (expiresAt > 0L && System.currentTimeMillis() + 90_000L >= expiresAt) return null
+            return track
+        }
+        if (!canReuseProvidedPlayback(track)) {
+            if (!hasInternetCapableNetwork()) return null
+            val unresolved = track.copy(streamUrl = "", videoStreamUrl = "", playbackManifest = null)
+            return runCatchingPreservingCancellation { resolveInBackground(unresolved, isVideoMode) }.getOrNull()
+        }
+        if (streamStillFresh(track.streamUrl)) {
+            store(track, track, isVideoMode, expectedGeneration = resolverGeneration.get())
+            return track
+        }
+        return null
     }
 
     private suspend fun resolveInBackground(track: Track, isVideoMode: Boolean): Track =
@@ -2953,8 +2988,8 @@ class PlaybackResolver private constructor(private val context: Context) {
     }
 
     private fun String.cleanSearchToken(): String {
-        return replace(Regex("\\s+"), " ")
-            .replace(Regex("[\u0000-\u001F]"), "")
+        return replace(whitespaceRunRegex, " ")
+            .replace(controlCharacterRegex, "")
             .trim()
     }
 
@@ -3515,7 +3550,7 @@ class PlaybackResolver private constructor(private val context: Context) {
     }
 
     private fun expireSeconds(url: String): Long? {
-        return Regex("(?:[?&])expires?=(\\d+)", RegexOption.IGNORE_CASE).find(url)?.groupValues?.getOrNull(1)?.toLongOrNull()
+        return expireParameterRegex.find(url)?.groupValues?.getOrNull(1)?.toLongOrNull()
     }
 
     private fun cacheKey(
@@ -4195,6 +4230,7 @@ class PlaybackResolver private constructor(private val context: Context) {
         val sourceVideoUrl = "https://www.youtube.com/watch?v=$sourceVideoId"
         val info = StreamInfo.getInfo(ServiceList.YouTube, sourceVideoUrl)
         currentCoroutineContext().ensureActive()
+        recordSyntheticDisclosure(track, info)
         val completeAudioStreams = info.audioStreams.filter {
             it.isUrl &&
                 it.content.isNotBlank() &&
@@ -4281,6 +4317,7 @@ class PlaybackResolver private constructor(private val context: Context) {
         val sourceVideoUrl = "https://www.youtube.com/watch?v=$sourceVideoId"
         val info = StreamInfo.getInfo(ServiceList.YouTube, sourceVideoUrl)
         currentCoroutineContext().ensureActive()
+        recordSyntheticDisclosure(track, info)
         val bestThumb = info.thumbnails.maxByOrNull { image ->
             image.width.coerceAtLeast(0) * image.height.coerceAtLeast(0)
         }?.url.orEmpty()
@@ -4408,7 +4445,7 @@ class PlaybackResolver private constructor(private val context: Context) {
     }
 
     private fun codecFromMimeType(mimeType: String): String {
-        return Regex("codecs=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+        return mimeCodecsRegex
             .find(mimeType)
             ?.groupValues
             ?.getOrNull(1)
@@ -4641,7 +4678,7 @@ class PlaybackResolver private constructor(private val context: Context) {
 
     private fun heightOf(resolution: String?): Int {
         if (resolution.isNullOrBlank()) return 0
-        return Regex("(\\d+)p").find(resolution)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+        return resolutionHeightRegex.find(resolution)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
     }
 
     private fun playerUserAgent(profile: ClientProfile): String {

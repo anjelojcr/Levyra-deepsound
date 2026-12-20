@@ -83,6 +83,7 @@ import com.luc4n3x.levyra.ui.components.PlayerControlLabels
 import com.luc4n3x.levyra.ui.components.formatSeekbarMillis
 import com.luc4n3x.levyra.ui.components.levyraMarquee
 import com.luc4n3x.levyra.ui.components.levyraPressable
+import com.luc4n3x.levyra.ui.components.levyraSliderFocus
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
 import com.luc4n3x.levyra.ui.theme.LevyraHapticAction
 import com.luc4n3x.levyra.ui.theme.LevyraMotion
@@ -486,7 +487,8 @@ internal fun PlayerAuraPlayPauseButton(
     isPlaying: Boolean,
     isResolving: Boolean,
     labels: PlayerControlLabels,
-    onTogglePlay: () -> Unit
+    onTogglePlay: () -> Unit,
+    enabled: Boolean = true
 ) {
     val haptics = LocalLevyraHaptics.current
     Box(
@@ -497,6 +499,7 @@ internal fun PlayerAuraPlayPauseButton(
                     haptics.perform(LevyraHapticAction.Transport)
                     onTogglePlay()
                 },
+                enabled = enabled,
                 role = Role.Button,
                 pressedScale = LevyraPressScale.Control
             )
@@ -580,7 +583,7 @@ internal fun PlayerOutputVolume(
                     trackInsideCornerSize = 4.dp
                 )
             },
-            modifier = Modifier.fillMaxWidth().height(LevyraPlayerDesign.MinimumTouchTarget)
+            modifier = Modifier.levyraSliderFocus().fillMaxWidth().height(LevyraPlayerDesign.MinimumTouchTarget)
                 .semantics { contentDescription = label }
         )
     }

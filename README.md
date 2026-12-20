@@ -8,7 +8,7 @@
 
 # Levyra
 
-**A music player for Android, Windows and Linux that plays what you stream and what you already own.**
+**A music player for Android, Android TV, Windows and Linux that plays what you stream and what you already own.**
 
 Play streamed tracks and local files from one library, with offline downloads and synced lyrics. You don't need a Levyra account, and there are no ads or telemetry.
 
@@ -101,8 +101,8 @@ I maintain the project independently alongside contributors who translate the ap
 
 <p>
   <a href="docs/assets/showcase/readme/desktop-studio.webp"><picture>
-    <source media="(max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse)" srcset="docs/assets/showcase/readme/desktop-studio-mobile.webp?v=m3-cards-3">
-    <img src="docs/assets/showcase/readme/desktop-studio.webp?v=m3-cards-3" width="900" alt="Levyra Desktop app for Windows and Linux.">
+    <source media="(max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse)" srcset="docs/assets/showcase/readme/desktop-studio-mobile.webp?v=m3-cards-4">
+    <img src="docs/assets/showcase/readme/desktop-studio.webp?v=m3-cards-4" width="900" alt="Levyra Desktop app for Windows and Linux.">
   </picture></a>
 </p>
 
@@ -148,6 +148,7 @@ I maintain the project independently alongside contributors who translate the ap
 - **Unison** shared listening over local Wi-Fi
 - On-device listening stats and **Rewind** recaps, with optional Last.fm and ListenBrainz scrobbling
 - Android Auto, home screen widgets, Quick Settings tile, HyperOS 3 Super Island lyrics and OriginOS Atomic Island
+- Android TV mode in the same APK, with side navigation, a full-screen player and a visible focus ring for the remote. It turns on by itself on a TV, and Settings can set it to Always or Never.
 - Desktop always-on-top mini player, `levyra://` deep links, global media keys and MPRIS
 - In-app updates on Android GitHub builds and SHA-256 verified updates on Windows
 

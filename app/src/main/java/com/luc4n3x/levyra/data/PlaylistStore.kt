@@ -345,22 +345,49 @@ class PlaylistStore(context: Context) {
         }
     }
 
-    suspend fun addTracks(playlistId: String, tracks: List<Track>) = withContext(Dispatchers.IO) {
-        val cleanTracks = validPlaylistTracks(tracks).distinctBy { it.id }
-        if (cleanTracks.isEmpty()) return@withContext
-        val existingIds = dao.tracksOf(playlistId).mapTo(hashSetOf()) { it.trackId }
-        val pending = cleanTracks.filterNot { it.id in existingIds }
-        if (pending.isEmpty()) return@withContext
-        val now = System.currentTimeMillis()
-        val startPosition = dao.nextPosition(playlistId)
-        dao.insertTracks(pending.mapIndexed { index, track ->
-            track.toPlaylistTrackEntity(playlistId, startPosition + index, now)
-        })
-        val cover = pending.firstNotNullOfOrNull { track ->
-            track.largeThumbnailUrl.ifBlank { track.thumbnailUrl }.takeIf(String::isNotBlank)
-        }.orEmpty()
-        if (cover.isNotBlank()) dao.updateAutomaticCover(playlistId, cover, now) else dao.touch(playlistId, now)
+    internal suspend fun importMissingTracks(id: String, name: String, tracks: List<Track>): Int = withContext(Dispatchers.IO) {
+        val clean = validPlaylistTracks(tracks).distinctBy { it.id }
+        if (clean.isEmpty()) return@withContext 0
+        database.withTransaction {
+            if (dao.playlist(id) == null) {
+                val now = System.currentTimeMillis()
+                val cover = clean.firstNotNullOfOrNull { it.largeThumbnailUrl.ifBlank { it.thumbnailUrl }.takeIf(String::isNotBlank) }.orEmpty()
+                dao.createPlaylistWithTracks(PlaylistEntity(id, name, cover, now, now), buildPlaylistRows(id, clean, emptyList(), now))
+                return@withTransaction clean.size
+            }
+            val existing = dao.tracksOf(id).map { it.toTrack() }
+            val known = existing.mapTo(hashSetOf()) { it.id }
+            val additions = clean.filterNot { it.id in known }
+            if (additions.isEmpty()) return@withTransaction 0
+            val order = com.luc4n3x.levyra.nexus.playlistimport.PlaylistImportReview.mergeRecovered(existing, clean, Track::id)
+            addTracks(id, additions)
+            if (order != existing + additions) dao.reorderTracks(id, order.map { it.id })
+            additions.size
+        }
     }
+
+    suspend fun addTracks(playlistId: String, tracks: List<Track>, skipDuplicates: Boolean = true): Int =
+        withContext(Dispatchers.IO) {
+            val cleanTracks = validPlaylistTracks(tracks)
+            if (cleanTracks.isEmpty()) return@withContext 0
+            database.withTransaction {
+                val existingIds = dao.tracksOf(playlistId).mapTo(hashSetOf()) { it.trackId }
+                val pending = if (skipDuplicates) {
+                    cleanTracks.distinctBy { it.id }.filterNot { it.id in existingIds }
+                } else cleanTracks
+                if (pending.isEmpty()) return@withTransaction 0
+                val now = System.currentTimeMillis()
+                val startPosition = dao.nextPosition(playlistId)
+                dao.insertTracks(pending.mapIndexed { index, track ->
+                    track.toPlaylistTrackEntity(playlistId, startPosition + index, now)
+                })
+                val cover = pending.firstNotNullOfOrNull { track ->
+                    track.largeThumbnailUrl.ifBlank { track.thumbnailUrl }.takeIf(String::isNotBlank)
+                }.orEmpty()
+                if (cover.isNotBlank()) dao.updateAutomaticCover(playlistId, cover, now) else dao.touch(playlistId, now)
+                pending.size
+            }
+        }
 
     suspend fun setCustomCover(playlistId: String, source: android.net.Uri, crop: PlaylistCoverCrop) =
         replaceCustomCover(playlistId) { coverStore.save(playlistId, source, crop) }

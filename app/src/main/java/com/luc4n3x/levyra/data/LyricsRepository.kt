@@ -171,7 +171,8 @@ class LyricsRepository(context: Context? = null) {
         languageCode: String = "",
         translate: Boolean = false,
         localMediaUri: String = "",
-        localIdentityKey: String = ""
+        localIdentityKey: String = "",
+        allowNetwork: Boolean = true
     ): Flow<LyricsResult> = observeQuery(
         title = title,
         artist = artist,
@@ -182,7 +183,8 @@ class LyricsRepository(context: Context? = null) {
         translate = translate,
         online = true,
         localMediaUri = localMediaUri,
-        localIdentityKey = localIdentityKey
+        localIdentityKey = localIdentityKey,
+        allowNetwork = allowNetwork
     )
 
     private fun observeQuery(
@@ -195,7 +197,8 @@ class LyricsRepository(context: Context? = null) {
         translate: Boolean,
         online: Boolean,
         localMediaUri: String = "",
-        localIdentityKey: String = ""
+        localIdentityKey: String = "",
+        allowNetwork: Boolean = true
     ): Flow<LyricsResult> = channelFlow {
         val query = querySpec(title, artist, durationSec, album, videoId, languageCode, translate)
             ?.copy(
@@ -213,6 +216,7 @@ class LyricsRepository(context: Context? = null) {
         if (emitSelectedResult(query) { send(it) }) return@channelFlow
         if (emitLocalSidecarResult(query) { send(it) }) return@channelFlow
         val (cached, restored) = restoreCachedResult(query) { send(it) }
+        if (!allowNetwork) return@channelFlow
         if (cached.negative) return@channelFlow
         if (!cached.refreshRequired) return@channelFlow
 

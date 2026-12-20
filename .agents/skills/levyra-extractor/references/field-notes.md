@@ -89,3 +89,66 @@ Verified lessons from resolver, catalog and provider work.
   the startup parts that can leave the UI thread. The rest still runs there.
 - Prewarming Chromium at app launch was rejected without measurements: it adds
   memory for every user and hurts the low-RAM devices that hit this ANR.
+
+## Spotify library access (2026-12)
+
+- Official OAuth PKCE needs no client secret, but a Personal-tier app serves only
+  its owner (Premium) plus five allowlisted users, and the Business tier needs a
+  registered business with KYB. A public build cannot ship one shared Client ID
+  for every user, so Levyra reads the account data export instead
+  (`YourLibrary.json`, `Playlist*.json`, or the ZIP).
+- Spotify's terms forbid storing Spotify content indefinitely and require
+  deleting a user's data after disconnect. The export import keeps only the
+  matched Levyra tracks plus resumable sessions, pruned by age and size.
+- Session-cookie token minting and persisted-query hashes get around the access
+  model. Do not add them, even though other players ship them.
+- Official endpoints if a Client ID path is added later: `/me/tracks` (limit 50),
+  `/me/playlists` (limit 50, `items.total` replaces `tracks.total`),
+  `/playlists/{id}/items` (limit 100, wrapper has `item`, older `track`).
+
+## AI content disclosure (issue #1475, 2026-12)
+
+- Only the WEB `next` response carries the "Made with AI" disclosure, inside
+  `structuredDescriptionContentRenderer.items[].howThisWasMadeSectionViewModel`.
+  WEB_REMIX, ANDROID_MUSIC, `player` and `get_queue` do not carry it.
+- Match the help link `/answer/15447836`, which stays the same in every UI
+  language. The same section also shows "Auto-dubbed" (`/answer/15569972`), so
+  the section alone is a false positive.
+- Many AI tracks have no disclosure. A missing label means unknown, never human.
+  Do not infer AI from words in titles or descriptions.
+- `StreamInfo.isSyntheticContentDisclosed` reads the `next` response the
+  extractor already downloads, so it adds no request. Related and radio rows have
+  no badge, so a track is classified only once it is resolved.
+- A `Deferred` reports `isCompleted` before its `invokeOnCompletion` handlers run. A map cleaned only by such a handler can still hand out the settled lookup, so any path that invalidates a result must drop the settled entry itself. To test that window, wrap the parent `Job` and act in the `ChildHandle.dispose` of the child: it runs between the two (PR #1632).
+
+## Offline download sources (issues #1638 and #1640, 2026-12)
+
+- The ANDROID client on `reel/reel_item_watch` (version 21.03.36) now answers
+  with SABR only: no `formats`, and `adaptiveFormats` without `url` or
+  `signatureCipher`, only `serverAbrStreamingUrl`. Reel muxed and Reel audio give
+  no direct URL, so a Reel-only offline gate blocks every YouTube download.
+- ANDROID_VR adaptive URLs carry neither `ratebypass` nor `pot` and answer 403
+  to a plain range request. They stay rejected for downloads.
+- The offline resolver still finds a complete M4A audio stream from YouTube Music
+  Web with a `pot` parameter. `isAllowedOfflineYoutubeSource` accepts a Reel
+  source or a `pot`-attested audio-only MP4 on a trusted googlevideo host.
+- A single open-ended request for a `pot` audio URL is paced by googlevideo:
+  2.7 MB took about 53 s through the continuous prefetch. The same kind of source
+  fetched as 1 MB `range` chunks over 4 connections finished 3.5 MB in about 4 s
+  on the emulator, so `pot` sources skip the prefetch and use parallel ranges.
+- The download preset is a request, not a result. After every export the saved
+  message reports the tier, codec and kbps of the stream actually written, from
+  `Track.deliveredDownloadQuality()`, so a 48 kbps fallback reads as Data saver.
+- Parallel range downloads resume after a pause when resumable downloads are on.
+  `ParallelRangeJournal` keeps the bytes in `resume-<task>.<ext>.parallel.part`
+  and logs each finished range, after an fsync, in the `.id` sidecar under the
+  stream identity. A resume fetches only `missingAudioRanges`; another stream
+  identity or an I/O failure discards both files. The sidecar stays until the
+  export cleanup deletes it with the staged file, so a stop between the last
+  range and the commit keeps the finished bytes. A pause during tagging or
+  saving keeps `resume-*` staged files too; success, failure or a task cancel
+  deletes them. A resume whose staged file no longer has the full length drops
+  the journal instead of counting the logged ranges, and assembly only succeeds
+  when the journal still covers the whole file. Range writers open the staged
+  file without CREATE, so a cleanup delete fails the range instead of
+  recreating an empty file.

@@ -534,7 +534,7 @@ internal fun orderFoldersWithPinnedFirst(
     return pinned + rest
 }
 
-private fun List<Track>.filterByLocalQuality(
+internal fun List<Track>.filterByLocalQuality(
     filter: LocalLibraryQualityFilter,
     mediaByUri: Map<String, LocalMediaEntity>,
     nowMs: Long
@@ -548,7 +548,7 @@ private fun List<Track>.filterByLocalQuality(
     }
 }
 
-private fun LocalAlbumGroup.filteredByLocalQuality(
+internal fun LocalAlbumGroup.filteredByLocalQuality(
     filter: LocalLibraryQualityFilter,
     mediaByUri: Map<String, LocalMediaEntity>,
     nowMs: Long
@@ -562,7 +562,7 @@ private fun LocalAlbumGroup.filteredByLocalQuality(
     )
 }
 
-private fun LocalArtistGroup.filteredByLocalQuality(
+internal fun LocalArtistGroup.filteredByLocalQuality(
     filter: LocalLibraryQualityFilter,
     mediaByUri: Map<String, LocalMediaEntity>,
     nowMs: Long
@@ -581,7 +581,7 @@ private fun LocalArtistGroup.filteredByLocalQuality(
     )
 }
 
-private fun LocalFolderGroup.filteredByLocalQuality(
+internal fun LocalFolderGroup.filteredByLocalQuality(
     filter: LocalLibraryQualityFilter,
     mediaByUri: Map<String, LocalMediaEntity>,
     nowMs: Long
@@ -594,7 +594,7 @@ private fun LocalFolderGroup.filteredByLocalQuality(
     )
 }
 
-private fun LocalMediaEntity.localAudioSummary(): String? {
+internal fun LocalMediaEntity.localAudioSummary(): String? {
     val extension = displayName.substringAfterLast('.', "").uppercase(Locale.ROOT)
     val format = when {
         extension.isNotBlank() -> extension

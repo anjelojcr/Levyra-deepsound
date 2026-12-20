@@ -224,6 +224,7 @@ enum class DockScrollEffect(val storageId: String) {
 fun LevyraInterfaceSettings.effectiveDockScrollEffect(navigation: NavStyle = NavStyle.Original): DockScrollEffect = when {
     !skin.supportsDockMorph -> DockScrollEffect.Tide
     navigation == NavStyle.LiquidCapsule -> DockScrollEffect.Merge
+    dockScrollEffect == DockScrollEffect.Merge && !navigation.supportsDockMorph -> DockScrollEffect.Tide
     else -> dockScrollEffect
 }
 
@@ -278,6 +279,7 @@ data class LevyraInterfaceSettings(
     val startupAnimation: Boolean = true,
     val listEntrance: ListEntranceStyle = ListEntranceStyle.Default,
     val listEntranceOnlyFirst: Boolean = false,
+    val tvMode: LevyraTvMode = LevyraTvMode.Auto,
     val hapticFeedback: Boolean = true,
     val immersive: LevyraImmersiveSettings = LevyraImmersiveSettings(),
     val floatingNav: LevyraFloatingNavSettings = LevyraFloatingNavSettings(),

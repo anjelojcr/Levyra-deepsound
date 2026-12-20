@@ -33,6 +33,13 @@ class PlayerQueueTest {
     }
 
     @Test
+    fun `replace starts the selected track when an earlier copy was dropped`() {
+        val queue = PlayerQueue().replace(listOf(track("a"), track("b"), track("a"), track("c")), startIndex = 2)
+        assertEquals("a", queue.current?.id)
+        assertEquals(listOf("c"), queue.upcoming.map { it.id })
+    }
+
+    @Test
     fun `separate downloads survive queue replacement and shuffle`() {
         val first = track("a").copy(offlinePath = "/downloads/song.m4a")
         val second = first.copy(offlinePath = "/downloads/song.flac")
@@ -158,5 +165,46 @@ class PlayerQueueTest {
         val queue = PlayerQueue().replace(tracks).jumpToTrack("c")
         assertEquals(2, queue.index)
         assertEquals(queue, queue.jumpToTrack("missing"))
+    }
+
+    @Test
+    fun `advance with a skip filter jumps over filtered tracks`() {
+        val queue = PlayerQueue().replace(listOf(track("a"), track("b"), track("c"), track("d")))
+
+        val next = queue.advance(automatic = true) { it.id == "b" || it.id == "c" }
+
+        assertEquals("d", next?.current?.id)
+        assertEquals("b", queue.advance(automatic = true) { false }?.current?.id)
+    }
+
+    @Test
+    fun `advance returns null when every remaining track is filtered`() {
+        val queue = PlayerQueue().replace(tracks)
+
+        assertNull(queue.advance(automatic = true) { it.id != "a" })
+        assertNull(queue.withRepeat(RepeatMode.ALL).advance(automatic = false) { true })
+    }
+
+    @Test
+    fun `repeat all wraps past filtered tracks without looping forever`() {
+        val queue = PlayerQueue().replace(tracks, startIndex = 1).withRepeat(RepeatMode.ALL)
+
+        assertEquals("a", queue.advance(automatic = true) { it.id == "c" }?.current?.id)
+    }
+
+    @Test
+    fun `repeat one does not replay a filtered current track`() {
+        val queue = PlayerQueue().replace(tracks).withRepeat(RepeatMode.ONE)
+
+        assertEquals("a", queue.advance(automatic = true) { false }?.current?.id)
+        assertEquals("b", queue.advance(automatic = true) { it.id == "a" }?.current?.id)
+    }
+
+    @Test
+    fun `rewind with a skip filter jumps over filtered tracks`() {
+        val queue = PlayerQueue().replace(tracks, startIndex = 2)
+
+        assertEquals("a", queue.rewind { it.id == "b" }?.current?.id)
+        assertNull(queue.rewind { it.id != "c" })
     }
 }

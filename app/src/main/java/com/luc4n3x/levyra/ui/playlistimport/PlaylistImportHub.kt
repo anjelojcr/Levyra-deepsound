@@ -129,6 +129,7 @@ internal fun PlaylistImportSource.displayName(): String = when (this) {
     PlaylistImportSource.JSON -> "JSON"
     PlaylistImportSource.TEXT -> "TXT"
     PlaylistImportSource.LEVYRA -> "Levyra"
+    PlaylistImportSource.SPOTIFY_LIBRARY -> "Spotify"
 }
 
 private const val SUPPORTED_SERVICES = "YouTube Music · YouTube · Spotify · Apple Music · Deezer · JioSaavn · Bandcamp"
@@ -312,6 +313,7 @@ private fun ImportInputScreen(
                 )
             )
             DetectionLine(state, copy)
+            AndroidSpotifyLibraryButton()
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = { readClipboard(context)?.let(controller::updateInput) },
@@ -718,6 +720,7 @@ private fun ImportSummaryScreen(state: PlaylistImportUiState, copy: PlaylistImpo
                     SummaryLine(copy.format("summaryImported", "count" to summary.imported), LevyraText)
                     if (summary.mergedRepeats > 0) SummaryLine(copy.format("mergedNote", "count" to summary.mergedRepeats), LevyraMuted)
                     if (summary.skipped > 0) SummaryLine(copy.format("summarySkipped", "count" to summary.skipped), LevyraMuted)
+                    if (summary.existingDuplicates > 0) SummaryLine(copy.format("summaryDuplicates", "count" to summary.existingDuplicates), LevyraMuted)
                     if (summary.unresolved > 0) SummaryLine(copy.format("summaryUnresolved", "count" to summary.unresolved), LevyraMuted)
                     if (summary.errors > 0) SummaryLine("${copy["statusError"]}: ${summary.errors}", LevyraMuted)
                     if (summary.needsReview > 0) SummaryLine(copy.format("summaryReview", "count" to summary.needsReview), LevyraMuted)

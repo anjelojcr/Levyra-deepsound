@@ -1,6 +1,13 @@
 # Levyra build and CI field notes
 
 ## Gradle
+- The Compose and Coil AARs in #1600 and #1601 require Android SDK 37.1
+  for compilation. Install both 37.0 and 37.1 in Android jobs because the
+  library modules still compile with 37.0. The APK keeps minSdk 26 and
+  targetSdk 37. The F-Droid renderer also accepts the 37.0-only command in
+  templates selected for retries of earlier releases. Use the existing
+  whitespace marker for the line break that `fdroid rewritemeta` emits in
+  the two-platform prebuild command.
 - Never pass `--no-daemon`; keep the daemon warm and reuse the same checkout.
 - If Gradle reports "The supplied javaHome seems to be invalid" after a JDK
   update, an idle daemon still points at the removed JDK: stop the stale Gradle
@@ -30,6 +37,9 @@
   retrigger before changing code.
 
 ## Git hygiene
+- The Gradle 9.9.4 Dependabot update in #1602 rewrote both Windows wrappers
+  with CRLF without changing their commands. Keep the scripts normalized to
+  LF in Git so the branch passes `git diff --check` on Linux.
 - Parallel sessions share the main checkout: use one worktree per task.
 - Never `git stash` in a worktree; use a throwaway detached worktree to test a
   clean base.

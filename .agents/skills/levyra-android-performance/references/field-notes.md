@@ -24,6 +24,9 @@ caused real regressions.
 - Composing full Home under the onboarding overlay pushed low-RAM phones into
   lmkd kills; gate heavy screens on onboarding end.
 - Low-RAM devices: Coil RGB_565 and no smart crop below a 256 MB large heap.
+- Low-RAM decisions read `isMemoryConstrainedDevice()`, not
+  `ActivityManager.isLowRamDevice` alone: it also covers TVs with 2.5 GB or
+  less, where the OEM-set low-RAM flag is not guaranteed.
 - Cold start: an `activity-alias` launcher instead of a trampoline activity
   halved cold start on the test phone.
 - Startup baseline profile comes only from the startup journey; the release
@@ -140,6 +143,10 @@ caused real regressions.
   aggregation of listen history would shrink that set. Sample `kill -3` every ~1.2 s
   during a freeze and retrace with the release `mapping.txt` artifact of the
   release run: one sample can blame unrelated startup work.
+- Library ANR (#1603): the matching 3.2.11 R8 mapping puts the main-thread GC
+  wait in Coil's string-to-URI mapping. Set the shared loader's
+  `interceptorCoroutineContext` to `Dispatchers.Default` so URI mapping and cache
+  key generation run off main. Coil delivers the result outside that context.
 - Download ANR (#1559): every track of a batch download ran its own 500 ms
   WorkManager poll that resumed on the main thread and rebuilt `LevyraUiState`
   even when the progress had not moved. A large album saturated the main
