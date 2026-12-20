@@ -1452,7 +1452,7 @@ private fun AtelierHomeContent(
             onAction = { actions.onTrackActions(track) }
         )
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(AtelierDesign.room)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(wallpaperAwareBackground(AtelierDesign.room))) {
         val columns = (maxWidth / AtelierGridCellMin).toInt().coerceIn(2, 6)
         val albumRows = remember(albums, columns) { albums.chunked(columns) }
         val wallRows = remember(recentAlbums) { recentAlbums.chunked(AtelierWallColumns) }

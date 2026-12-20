@@ -3312,6 +3312,7 @@ fun LevyraApp(
                     smartOfflineSettings = state.smartOfflineSettings,
                     advancedQueuePrefetchTracks = state.audioSettings.advancedQueuePrefetchTracks,
                     advancedQueuePrefetchOnMobileData = state.audioSettings.advancedQueuePrefetchOnMobileData,
+                    preloadNextTrackWifiOnly = state.audioSettings.preloadNextTrackWifiOnly,
                     backupSettings = state.backupSettings,
                     automationSettings = state.automationSettings,
                     vaultStatus = state.vaultStatus,
@@ -3369,6 +3370,7 @@ fun LevyraApp(
                     onRefreshSmartOffline = viewModel::refreshSmartOffline,
                     onAdvancedQueuePrefetch = viewModel::setAdvancedQueuePrefetchTracks,
                     onAdvancedQueuePrefetchOnMobileData = viewModel::setAdvancedQueuePrefetchOnMobileData,
+                    onPreloadNextTrackWifiOnly = viewModel::setPreloadNextTrackWifiOnly,
                     onSelectDownloadLocation = { downloadLocationLauncher.launch(null) },
                     onClearDownloadLocation = {
                         viewModel.setDownloadSettings(
@@ -17309,6 +17311,7 @@ private fun SettingsOverlay(
     smartOfflineSettings: LevyraSmartOfflineSettings,
     advancedQueuePrefetchTracks: Int,
     advancedQueuePrefetchOnMobileData: Boolean,
+    preloadNextTrackWifiOnly: Boolean,
     backupSettings: LevyraBackupSettings,
     automationSettings: LevyraAutomationSettings,
     vaultStatus: LevyraVaultStatus,
@@ -17353,6 +17356,7 @@ private fun SettingsOverlay(
     onRefreshSmartOffline: () -> Unit,
     onAdvancedQueuePrefetch: (Int) -> Unit,
     onAdvancedQueuePrefetchOnMobileData: (Boolean) -> Unit,
+    onPreloadNextTrackWifiOnly: (Boolean) -> Unit,
     onSelectDownloadLocation: () -> Unit,
     onClearDownloadLocation: () -> Unit,
     onBackupSettings: (LevyraBackupSettings) -> Unit,
@@ -18638,6 +18642,16 @@ private fun SettingsOverlay(
                                         onCheckedChange = onAdvancedQueuePrefetchOnMobileData
                                     )
                                 }
+                            }
+                            item {
+                                val preloadPack = remember(strings.code) { com.luc4n3x.levyra.ui.i18n.LevyraL10n.app(strings.code) }
+                                SettingsToggle(
+                                    icon = Icons.Rounded.Wifi,
+                                    title = preloadPack["core_preload_wifi_only_title"],
+                                    subtitle = preloadPack["core_preload_wifi_only_subtitle"],
+                                    checked = preloadNextTrackWifiOnly,
+                                    onCheckedChange = onPreloadNextTrackWifiOnly
+                                )
                             }
                             item {
                                 SettingsToggle(

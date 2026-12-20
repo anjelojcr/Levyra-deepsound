@@ -152,7 +152,7 @@ internal fun AtelierRadioScreen(
     }
     LazyColumn(
         state = rememberLazyListState(),
-        modifier = Modifier.fillMaxSize().background(AtelierDesign.room),
+        modifier = Modifier.fillMaxSize().background(wallpaperAwareBackground(AtelierDesign.room)),
         contentPadding = PaddingValues(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(), bottom = 190.dp)
     ) {
         item(key = "atelier-radio-masthead", contentType = "atelier-radio-masthead") {

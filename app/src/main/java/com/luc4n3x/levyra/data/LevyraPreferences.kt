@@ -257,6 +257,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_AUDIO_PITCH] = normalizedAudio.pitch
             mutable[KEY_AUDIO_GAPLESS] = normalizedAudio.gaplessEnabled
             mutable[KEY_AUDIO_PRELOAD_NEXT] = normalizedAudio.preloadNextTrack
+        mutable[KEY_AUDIO_PRELOAD_NEXT_WIFI_ONLY] = normalizedAudio.preloadNextTrackWifiOnly
             mutable[KEY_AUDIO_ADVANCED_QUEUE_PREFETCH] = normalizedAudio.advancedQueuePrefetchTracks
             mutable[KEY_AUDIO_ADVANCED_QUEUE_PREFETCH_MOBILE_DATA] = normalizedAudio.advancedQueuePrefetchOnMobileData
             mutable[KEY_AUDIO_AAUDIO_OUTPUT] = normalizedAudio.aaudioOutputEnabled
@@ -352,6 +353,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_UI_APP_WALLPAPER_VERSION] = normalizedInterface.appWallpaperVersion
             mutable[KEY_UI_APP_WALLPAPER_DIM] = normalizedInterface.appWallpaperDimPercent
             mutable[KEY_UI_APP_WALLPAPER_BLUR] = normalizedInterface.appWallpaperBlurDp
+        mutable[KEY_UI_APP_WALLPAPER_AUTO_ROTATE] = normalizedInterface.appWallpaperAutoRotate
             mutable[KEY_UI_PLAYER_VISUAL_MODE] = normalizedInterface.playerVisualMode.name
             mutable[KEY_UI_PLAYER_BACKGROUND] = normalizedInterface.playerBackground.name
             mutable[KEY_UI_REACTIVE_AURA_PRESET] = normalizedInterface.reactiveAuraPreset.name
@@ -643,6 +645,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_UI_APP_WALLPAPER_VERSION] = normalized.appWallpaperVersion
             it[KEY_UI_APP_WALLPAPER_DIM] = normalized.appWallpaperDimPercent
             it[KEY_UI_APP_WALLPAPER_BLUR] = normalized.appWallpaperBlurDp
+            it[KEY_UI_APP_WALLPAPER_AUTO_ROTATE] = normalized.appWallpaperAutoRotate
             it[KEY_UI_PLAYER_VISUAL_MODE] = normalized.playerVisualMode.name
             it[KEY_UI_PLAYER_BACKGROUND] = normalized.playerBackground.name
             it[KEY_UI_REACTIVE_AURA_PRESET] = normalized.reactiveAuraPreset.name
@@ -831,6 +834,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_AUDIO_PITCH] = normalized.pitch
             it[KEY_AUDIO_GAPLESS] = normalized.gaplessEnabled
             it[KEY_AUDIO_PRELOAD_NEXT] = normalized.preloadNextTrack
+            it[KEY_AUDIO_PRELOAD_NEXT_WIFI_ONLY] = normalized.preloadNextTrackWifiOnly
             it[KEY_AUDIO_ADVANCED_QUEUE_PREFETCH] = normalized.advancedQueuePrefetchTracks
             it[KEY_AUDIO_ADVANCED_QUEUE_PREFETCH_MOBILE_DATA] = normalized.advancedQueuePrefetchOnMobileData
             it[KEY_AUDIO_AAUDIO_OUTPUT] = normalized.aaudioOutputEnabled
@@ -1237,6 +1241,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             appWallpaperDimPercent = preferences[KEY_UI_APP_WALLPAPER_DIM]
                 ?: LevyraInterfaceSettings.DEFAULT_APP_WALLPAPER_DIM_PERCENT,
             appWallpaperBlurDp = preferences[KEY_UI_APP_WALLPAPER_BLUR] ?: 0,
+            appWallpaperAutoRotate = preferences[KEY_UI_APP_WALLPAPER_AUTO_ROTATE] ?: false,
             playerVisualMode = visualMode,
             playerBackground = background,
             reactiveAuraPreset = ReactiveAuraPreset.from(preferences[KEY_UI_REACTIVE_AURA_PRESET].orEmpty()),
@@ -1431,6 +1436,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             pitch = preferences[KEY_AUDIO_PITCH] ?: 1f,
             gaplessEnabled = preferences[KEY_AUDIO_GAPLESS] ?: true,
             preloadNextTrack = preferences[KEY_AUDIO_PRELOAD_NEXT] ?: true,
+            preloadNextTrackWifiOnly = preferences[KEY_AUDIO_PRELOAD_NEXT_WIFI_ONLY] ?: false,
             advancedQueuePrefetchTracks = preferences[KEY_AUDIO_ADVANCED_QUEUE_PREFETCH] ?: ADVANCED_QUEUE_PREFETCH_OFF,
             advancedQueuePrefetchOnMobileData = preferences[KEY_AUDIO_ADVANCED_QUEUE_PREFETCH_MOBILE_DATA] ?: false,
             aaudioOutputEnabled = preferences[KEY_AUDIO_AAUDIO_OUTPUT] ?: false,
@@ -1958,6 +1964,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_AUDIO_PITCH = floatPreferencesKey("audio_pitch")
         val KEY_AUDIO_GAPLESS = booleanPreferencesKey("audio_gapless")
         val KEY_AUDIO_PRELOAD_NEXT = booleanPreferencesKey("audio_preload_next_track")
+        val KEY_AUDIO_PRELOAD_NEXT_WIFI_ONLY = booleanPreferencesKey("audio_preload_next_wifi_only")
         val KEY_AUDIO_ADVANCED_QUEUE_PREFETCH = intPreferencesKey("audio_advanced_queue_prefetch_tracks")
         val KEY_AUDIO_ADVANCED_QUEUE_PREFETCH_MOBILE_DATA = booleanPreferencesKey("audio_advanced_queue_prefetch_mobile_data")
         val KEY_AUDIO_AAUDIO_OUTPUT = booleanPreferencesKey("audio_aaudio_output")
@@ -2035,6 +2042,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_UI_APP_WALLPAPER_VERSION = longPreferencesKey("ui_app_wallpaper_version")
         val KEY_UI_APP_WALLPAPER_DIM = intPreferencesKey("ui_app_wallpaper_dim")
         val KEY_UI_APP_WALLPAPER_BLUR = intPreferencesKey("ui_app_wallpaper_blur")
+        val KEY_UI_APP_WALLPAPER_AUTO_ROTATE = booleanPreferencesKey("ui_app_wallpaper_auto_rotate")
         val KEY_UI_MUSIC_VIDEO_PREFERENCE = stringPreferencesKey("ui_music_video_preference")
         val KEY_UI_LAST_MUSIC_VIDEO_MODE = booleanPreferencesKey("ui_last_music_video_mode")
         val KEY_UI_PLAYER_FOCUS = booleanPreferencesKey("ui_player_focus")

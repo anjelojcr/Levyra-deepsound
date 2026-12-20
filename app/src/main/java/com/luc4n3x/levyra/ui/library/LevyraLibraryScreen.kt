@@ -187,6 +187,8 @@ import com.luc4n3x.levyra.ui.media.immersiveMediaGutter
 import com.luc4n3x.levyra.ui.media.rememberImmersiveHeroScroll
 import com.luc4n3x.levyra.ui.theme.LevyraActivePalette
 import java.util.Locale
+import com.luc4n3x.levyra.ui.LocalAppWallpaperActive
+import com.luc4n3x.levyra.ui.wallpaperAwareBackground
 
 private val playlistSelectionSaver = listSaver<Set<String>, String>(
     save = { it.toList() },
@@ -979,8 +981,8 @@ private fun LevyraLibraryBrowseScreen(
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val libraryBackground = if (com.luc4n3x.levyra.ui.theme.LevyraIsYouTubeMusic) com.luc4n3x.levyra.ui.theme.YouTubeMusicDesign.background else LevyraInk
     val celesteHalo = libraryFrost && (category == LibraryCategory.Overview || deviceOnly) && query.isBlank() && !LevyraIsPureBlack
-    Box(modifier = Modifier.fillMaxSize().background(libraryBackground)) {
-        if (celesteHalo) {
+    Box(modifier = Modifier.fillMaxSize().background(wallpaperAwareBackground(libraryBackground))) {
+        if (celesteHalo && !LocalAppWallpaperActive.current) {
             com.luc4n3x.levyra.ui.components.LevyraUtilityBackdrop(
                 accent = com.luc4n3x.levyra.ui.components.LevyraUtilitySeed,
                 strength = LibraryHaloStrength,

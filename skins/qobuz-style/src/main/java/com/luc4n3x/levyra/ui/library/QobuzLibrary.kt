@@ -88,6 +88,7 @@ import com.luc4n3x.levyra.ui.levyraTabContentBottomPadding
 import com.luc4n3x.levyra.ui.theme.QobuzDesign
 import com.luc4n3x.levyra.viewmodel.LevyraUiState
 import com.luc4n3x.levyra.viewmodel.LibraryViewModel
+import com.luc4n3x.levyra.ui.wallpaperAwareBackground
 
 private sealed interface QobuzLibraryRow {
     val key: String
@@ -144,7 +145,7 @@ internal fun QobuzLibraryScreen(
     val rows = remember(catalog, state.playlists, savedPlaylists, filter, sort, query, strings.code) {
         buildQobuzLibraryRows(catalog, state.playlists, filter, sort, query, strings, copy, savedPlaylists)
     }
-    Column(Modifier.fillMaxSize().background(QobuzDesign.surfacePrimary).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(wallpaperAwareBackground(QobuzDesign.surfacePrimary)).statusBarsPadding()) {
         QobuzLibraryHeader(
             strings = strings,
             searching = searching,

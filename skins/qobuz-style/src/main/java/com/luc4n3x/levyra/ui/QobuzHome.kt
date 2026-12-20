@@ -151,7 +151,7 @@ internal fun QobuzHomeContent(
         QobuzComposedKit(copy, data, actions.home) { title, tracks -> seeAll = QobuzSeeAll.Tracks(title, tracks) }
     }
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    Box(Modifier.fillMaxSize().background(QobuzDesign.surfacePrimary)) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(QobuzDesign.surfacePrimary))) {
         LazyColumn(
             state = homeListState,
             modifier = Modifier.fillMaxSize().padding(top = statusTop).pullToRefresh(isRefreshing = homeRefreshing, state = homePullState, onRefresh = {

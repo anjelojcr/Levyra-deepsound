@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -57,10 +58,38 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.luc4n3x.levyra.data.youtubemusic.*
 import com.luc4n3x.levyra.domain.ArtistHit
+import com.luc4n3x.levyra.domain.RepeatMode
 import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.ui.LocalAppWallpaperActive
 import com.luc4n3x.levyra.ui.i18n.*
 import com.luc4n3x.levyra.ui.library.playlistSyncErrorText
+import com.luc4n3x.levyra.ui.wallpaperAwareBackground
 import com.luc4n3x.levyra.viewmodel.youtubemusic.*
+import java.util.Locale
+
+internal enum class YoutubeMusicTrackSort { Original, Title, Artist, Reversed }
+
+internal fun filterAndSortYoutubeMusicTracks(
+    tracks: List<Track>,
+    query: String,
+    sort: YoutubeMusicTrackSort
+): List<Track> {
+    val trimmed = query.trim()
+    val filtered = if (trimmed.isEmpty()) {
+        tracks
+    } else {
+        tracks.filter {
+            it.title.contains(trimmed, ignoreCase = true) ||
+                it.artist.contains(trimmed, ignoreCase = true)
+        }
+    }
+    return when (sort) {
+        YoutubeMusicTrackSort.Original -> filtered
+        YoutubeMusicTrackSort.Title -> filtered.sortedBy { it.title.lowercase(Locale.ROOT) }
+        YoutubeMusicTrackSort.Artist -> filtered.sortedBy { it.artist.lowercase(Locale.ROOT) }
+        YoutubeMusicTrackSort.Reversed -> filtered.asReversed()
+    }
+}
 
 @Composable
 internal fun YoutubeMusicLibraryLink(account: YoutubeMusicAccount?, onClick: () -> Unit) {
@@ -88,7 +117,11 @@ internal fun YoutubeMusicAccountScreen(
     onClose: () -> Unit,
     syncedRemotes: Map<String, Boolean> = emptyMap(),
     syncFailure: Pair<String, PlaylistSyncError>? = null,
-    onKeepSynced: (YoutubeMusicLibraryEntry) -> Unit = {}
+    onKeepSynced: (YoutubeMusicLibraryEntry) -> Unit = {},
+    repeatMode: RepeatMode = RepeatMode.Off,
+    onToggleRepeat: () -> Unit = {},
+    onPlayShuffled: ((List<Track>) -> Unit)? = null,
+    onEnqueueAll: ((List<Track>) -> Unit)? = null
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val computerLink by viewModel.computerLink.collectAsStateWithLifecycle()
@@ -100,16 +133,19 @@ internal fun YoutubeMusicAccountScreen(
     LaunchedEffect(languageCode, state.restoring, state.active?.id) { viewModel.open(languageCode) }
     val error = state.error?.message(copy)
     val tone = levyraUtilityColors()
-    val actions = YoutubeMusicScreenActions(onPlay, onArtist, onImported, onClose, { showAccounts = true }, syncedRemotes, syncFailure, onKeepSynced)
+    val actions = YoutubeMusicScreenActions(
+        onPlay, onArtist, onImported, onClose, { showAccounts = true },
+        syncedRemotes, syncFailure, onKeepSynced, repeatMode, onToggleRepeat, onPlayShuffled, onEnqueueAll
+    )
     val back: () -> Unit = { if (state.detail != null) viewModel.closeDetail() else onClose() }
     if (state.showLogin) {
         YoutubeMusicLoginScreen(copy, state.checkingLogin, error, viewModel::acceptCookie, viewModel::cancelLogin)
         return
     }
     BackHandler(onBack = back)
-    Surface(Modifier.fillMaxSize()) {
+    Surface(Modifier.fillMaxSize(), color = wallpaperAwareBackground(MaterialTheme.colorScheme.surface)) {
         Box(Modifier.fillMaxSize()) {
-            if (LevyraUtilityStyleActive) LevyraUtilityBackdrop(strength = YoutubeMusicBackdropStrength)
+            if (LevyraUtilityStyleActive && !LocalAppWallpaperActive.current) LevyraUtilityBackdrop(strength = YoutubeMusicBackdropStrength)
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 YoutubeMusicTopRow(state.detail?.title, copy.back, back) {
                     if (state.active != null) {
@@ -149,7 +185,11 @@ private class YoutubeMusicScreenActions(
     val accounts: () -> Unit,
     val syncedRemotes: Map<String, Boolean>,
     val syncFailure: Pair<String, PlaylistSyncError>?,
-    val keepSynced: (YoutubeMusicLibraryEntry) -> Unit
+    val keepSynced: (YoutubeMusicLibraryEntry) -> Unit,
+    val repeatMode: RepeatMode,
+    val toggleRepeat: () -> Unit,
+    val playShuffled: ((List<Track>) -> Unit)?,
+    val enqueueAll: ((List<Track>) -> Unit)?
 )
 
 private fun YoutubeMusicAccountNotice.message(copy: YoutubeMusicCopy): String = when (this) {
@@ -310,26 +350,117 @@ private fun YoutubeMusicDetailHeader(entry: YoutubeMusicLibraryEntry) {
 private fun ColumnScope.YoutubeMusicTracks(state: YoutubeMusicAccountUiState, copy: YoutubeMusicCopy, tone: LevyraUtilityColors, viewModel: YoutubeMusicAccountViewModel, actions: YoutubeMusicScreenActions) {
     val page = state.currentPage
     val error = state.error
+    val strings = LocalLevyraStrings.current
+    val pack = remember(strings.code) { LevyraL10n.app(strings.code) }
+    val detail = state.detail
+    var trackQuery by rememberSaveable(detail?.browseId, state.collection) { mutableStateOf("") }
+    var trackSortName by rememberSaveable(detail?.browseId, state.collection) { mutableStateOf(YoutubeMusicTrackSort.Original.name) }
+    val trackSort = YoutubeMusicTrackSort.entries.firstOrNull { it.name == trackSortName } ?: YoutubeMusicTrackSort.Original
+    val loadedTracks = page?.tracks.orEmpty()
+    val visibleTracks = remember(loadedTracks, trackQuery, trackSort) {
+        filterAndSortYoutubeMusicTracks(loadedTracks, trackQuery, trackSort)
+    }
+    val repeatLabel = when (actions.repeatMode) {
+        RepeatMode.Off -> pack["core_ytm_repeat_off"]
+        RepeatMode.All -> pack["core_ytm_repeat_all"]
+        RepeatMode.One -> pack["core_ytm_repeat_one"]
+    }
     LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = YoutubeMusicGutter, end = YoutubeMusicGutter, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val detail = state.detail
         if (detail == null) item(key = "overview") { YoutubeMusicOverview(state, copy, tone, viewModel, actions.accounts) }
         else item(key = "detail") { YoutubeMusicDetailHeader(detail) }
-        if (!page?.tracks.isNullOrEmpty()) item(key = "import") {
+        if (loadedTracks.isNotEmpty()) item(key = "import") {
             Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(
                         onClick = { viewModel.importCurrent(actions.imported) },
                         enabled = !state.busy,
                         colors = ButtonDefaults.buttonColors(containerColor = tone.accent, contentColor = tone.onAccent),
                         modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                     ) {
-                        Icon(Icons.Rounded.Download, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(copy.import)
+                        Icon(Icons.Rounded.Download, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(copy.import, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     FilledTonalIconButton(
-                        onClick = { page.tracks.firstOrNull()?.let { actions.play(page.tracks, it) } },
+                        onClick = { visibleTracks.firstOrNull()?.let { actions.play(visibleTracks, it) } },
+                        enabled = visibleTracks.isNotEmpty(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = tone.container, contentColor = tone.onContainer),
                         modifier = Modifier.size(52.dp)
                     ) { Icon(Icons.Rounded.PlayArrow, copy.play) }
+                    FilledTonalIconButton(
+                        onClick = {
+                            val trigger: (List<Track>) -> Unit = { list ->
+                                if (actions.playShuffled != null) {
+                                    actions.playShuffled.invoke(list)
+                                } else {
+                                    val shuffled = list.shuffled()
+                                    shuffled.firstOrNull()?.let { actions.play(shuffled, it) }
+                                }
+                            }
+                            if (trackQuery.isBlank() && page?.continuation?.isNotBlank() == true) {
+                                viewModel.loadAllAndShuffle { all ->
+                                    trigger(filterAndSortYoutubeMusicTracks(all, trackQuery, trackSort))
+                                }
+                            } else {
+                                trigger(visibleTracks)
+                            }
+                        },
+                        enabled = visibleTracks.isNotEmpty() && !state.busy,
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = tone.container, contentColor = tone.onContainer),
+                        modifier = Modifier.size(52.dp)
+                    ) { Icon(Icons.Rounded.Shuffle, strings.shuffle) }
+                    FilledTonalIconButton(
+                        onClick = actions.toggleRepeat,
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = if (actions.repeatMode == RepeatMode.Off) tone.container else tone.accent,
+                            contentColor = if (actions.repeatMode == RepeatMode.Off) tone.onContainer else tone.onAccent
+                        ),
+                        modifier = Modifier.size(52.dp)
+                    ) {
+                        Icon(
+                            if (actions.repeatMode == RepeatMode.One) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                            repeatLabel
+                        )
+                    }
+                    if (actions.enqueueAll != null) {
+                        FilledTonalIconButton(
+                            onClick = { actions.enqueueAll.invoke(visibleTracks) },
+                            enabled = visibleTracks.isNotEmpty(),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = tone.container, contentColor = tone.onContainer),
+                            modifier = Modifier.size(52.dp)
+                        ) { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, pack["core_ytm_enqueue_all"]) }
+                    }
+                }
+                OutlinedTextField(
+                    value = trackQuery,
+                    onValueChange = { trackQuery = it },
+                    singleLine = true,
+                    placeholder = { Text(strings.search) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    trailingIcon = if (trackQuery.isNotEmpty()) {
+                        { IconButton(onClick = { trackQuery = "" }) { Icon(Icons.Rounded.Close, strings.clear) } }
+                    } else null,
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    Modifier.fillMaxWidth().bleed(YoutubeMusicGutter).horizontalScroll(rememberScrollState()).padding(horizontal = YoutubeMusicGutter),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val sortOptions = listOf(
+                        YoutubeMusicTrackSort.Original to pack["core_ytm_sort_original"],
+                        YoutubeMusicTrackSort.Title to pack["core_ytm_sort_title"],
+                        YoutubeMusicTrackSort.Artist to strings.artists,
+                        YoutubeMusicTrackSort.Reversed to pack["core_ytm_sort_reversed"]
+                    )
+                    sortOptions.forEach { (option, label) ->
+                        LevyraFilterPill(label, trackSort == option, { trackSortName = option.name })
+                    }
+                    Text(
+                        "${visibleTracks.size} ${strings.songs}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
                 }
                 Text(copy.importDescription, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (detail != null && detail.owned && detail.collection == YoutubeMusicCollection.Playlists) {
@@ -337,10 +468,10 @@ private fun ColumnScope.YoutubeMusicTracks(state: YoutubeMusicAccountUiState, co
                 }
             }
         }
-        items(page?.tracks.orEmpty(), key = { it.id }, contentType = { "YoutubeMusicAccountScreen-page" }) { track ->
+        items(visibleTracks, key = { it.id }, contentType = { "YoutubeMusicAccountScreen-page" }) { track ->
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .levyraPressable(onClick = { actions.play(page!!.tracks, track) }, pressedScale = LevyraPressScale.Row, role = Role.Button, onClickLabel = copy.play)
+                    .levyraPressable(onClick = { actions.play(visibleTracks, track) }, pressedScale = LevyraPressScale.Row, role = Role.Button, onClickLabel = copy.play)
                     .padding(start = 4.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)

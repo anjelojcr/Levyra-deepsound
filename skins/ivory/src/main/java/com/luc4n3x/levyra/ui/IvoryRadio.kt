@@ -146,7 +146,7 @@ internal fun IvoryRadioScreen(
     }
     LazyColumn(
         state = rememberLazyListState(),
-        modifier = Modifier.fillMaxSize().background(LevyraBlack),
+        modifier = Modifier.fillMaxSize().background(wallpaperAwareBackground(LevyraBlack)),
         contentPadding = PaddingValues(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(), bottom = 190.dp)
     ) {
         item(key = "ivory-radio-head", contentType = "ivory-radio-head") {

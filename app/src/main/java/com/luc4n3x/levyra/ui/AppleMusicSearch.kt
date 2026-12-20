@@ -342,7 +342,7 @@ internal fun AppleMusicSearchDestination(
     val zone = remember(strings, destination) {
         exploreMoodDestinationId(destination)?.let { id -> ExploreCatalog.getZones(strings).firstOrNull { it.id == id } }
     }
-    Box(Modifier.fillMaxSize().background(AppleMusicDesign.background).pointerInput(Unit) {}) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(AppleMusicDesign.background)).pointerInput(Unit) {}) {
         if (category != null) {
             val curator = category.sectionIndex == AppleSearchCuratorSectionIndex
             AppleMusicGenreScreen(
@@ -403,7 +403,7 @@ private fun AppleMusicTrackCategoryScreen(
     val listState = rememberLazyListState()
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     var menuOpen by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(AppleMusicDesign.background)) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(AppleMusicDesign.background))) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),

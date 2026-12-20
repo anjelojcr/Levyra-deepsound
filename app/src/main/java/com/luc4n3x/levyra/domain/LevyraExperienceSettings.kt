@@ -314,7 +314,8 @@ data class LevyraInterfaceSettings(
     val appWallpaperPath: String = "",
     val appWallpaperVersion: Long = 0L,
     val appWallpaperDimPercent: Int = DEFAULT_APP_WALLPAPER_DIM_PERCENT,
-    val appWallpaperBlurDp: Int = 0
+    val appWallpaperBlurDp: Int = 0,
+    val appWallpaperAutoRotate: Boolean = false
 ) {
     fun normalized(): LevyraInterfaceSettings = copy(
         doubleTapSeekSeconds = doubleTapSeekSeconds.coerceIn(5, 30),

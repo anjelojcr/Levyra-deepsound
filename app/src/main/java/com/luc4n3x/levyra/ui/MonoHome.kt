@@ -956,7 +956,7 @@ private fun MonoHomeContent(
     val glowColor = MonoDesign.accent
     val revealed = remember { mutableSetOf<String>() }
     CompositionLocalProvider(LocalMonoRevealed provides revealed) {
-    BoxWithConstraints(Modifier.fillMaxSize().background(MonoDesign.base)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(wallpaperAwareBackground(MonoDesign.base))) {
         Box(
             Modifier.fillMaxWidth().height(MonoGlowHeight)
                 .graphicsLayer {

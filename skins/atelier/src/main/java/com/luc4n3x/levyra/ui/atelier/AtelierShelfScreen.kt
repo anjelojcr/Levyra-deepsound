@@ -107,6 +107,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import com.luc4n3x.levyra.ui.wallpaperAwareBackground
 
 private const val ShelfDragSpan = 0.40f
 private const val ShelfSceneAnchor = 0.43f
@@ -230,7 +231,7 @@ private fun AtelierShelfStage(items: List<AtelierShelfItem>, viewModel: LevyraVi
     val current = items[safeIndex]
     val discProvider = { disc }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(AtelierDesign.room)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(wallpaperAwareBackground(AtelierDesign.room))) {
         val widthPx = with(density) { maxWidth.toPx() }
         val currentForTap by androidx.compose.runtime.rememberUpdatedState(current)
         Canvas(

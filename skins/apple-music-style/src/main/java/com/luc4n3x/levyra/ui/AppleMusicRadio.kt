@@ -113,7 +113,7 @@ internal fun AppleMusicRadioScreen(viewModel: LevyraViewModel, state: LevyraUiSt
     )
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(AppleMusicDesign.background),
+        modifier = Modifier.fillMaxSize().background(wallpaperAwareBackground(AppleMusicDesign.background)),
         state = listState,
         contentPadding = PaddingValues(
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp,

@@ -66,7 +66,7 @@ internal fun YouTubeMusicExploreContent(
             if (news.size > 1) add(ExploreRow.NewsList)
         }
     }
-    Box(Modifier.fillMaxSize().background(YouTubeMusicDesign.background)) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(YouTubeMusicDesign.background))) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),

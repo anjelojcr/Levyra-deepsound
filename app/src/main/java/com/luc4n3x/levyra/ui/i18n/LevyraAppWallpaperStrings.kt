@@ -17,7 +17,10 @@ internal data class LevyraAppWallpaperCopy(
     val blurTitle: String,
     val blurSubtitle: String,
     val blurOff: String,
-    val failedMessage: String
+    val failedMessage: String,
+    val autoRotateTitle: String,
+    val autoRotateSubtitle: String,
+    val previewLabel: String
 ) {
     fun presetLabel(preset: AppWallpaperPreset): String = when (preset) {
         AppWallpaperPreset.None -> presetNone
@@ -44,5 +47,8 @@ internal fun LevyraStrings.appWallpaperCopy(): LevyraAppWallpaperCopy = LevyraAp
     blurTitle = value("appWallpaperBlurTitle"),
     blurSubtitle = value("appWallpaperBlurSubtitle"),
     blurOff = value("appWallpaperBlurOff"),
-    failedMessage = value("appWallpaperFailed")
+    failedMessage = value("appWallpaperFailed"),
+    autoRotateTitle = value("appWallpaperAutoRotateTitle"),
+    autoRotateSubtitle = value("appWallpaperAutoRotateSubtitle"),
+    previewLabel = value("appWallpaperPreviewLabel")
 )

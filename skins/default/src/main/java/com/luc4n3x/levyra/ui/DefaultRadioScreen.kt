@@ -163,7 +163,7 @@ internal fun DefaultRadioScreen(
     }
     val listState = rememberLazyListState()
     val radioGlass = rememberGlassBackdropState(rememberGlassBlurAllowed())
-    Box(Modifier.fillMaxSize().background(LevyraBlack)) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(LevyraBlack))) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().glassBackdropSource(radioGlass),

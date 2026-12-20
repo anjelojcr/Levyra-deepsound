@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoMode
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brightness6
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -74,11 +76,16 @@ import com.luc4n3x.levyra.ui.theme.LevyraMuted
 import com.luc4n3x.levyra.ui.theme.LevyraPanelSoft
 import com.luc4n3x.levyra.ui.theme.LevyraText
 import java.io.File
+import java.util.Calendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal val LocalAppWallpaperActive = compositionLocalOf { false }
+
+@Composable
+internal fun wallpaperAwareBackground(fallback: Color): Color =
+    if (LocalAppWallpaperActive.current) Color.Transparent else fallback
 
 @DrawableRes
 internal fun appWallpaperDrawableRes(preset: AppWallpaperPreset): Int? = when (preset) {
@@ -89,9 +96,31 @@ internal fun appWallpaperDrawableRes(preset: AppWallpaperPreset): Int? = when (p
     AppWallpaperPreset.None, AppWallpaperPreset.Custom -> null
 }
 
-internal fun resolveAppWallpaperActive(settings: LevyraInterfaceSettings): Boolean = when (settings.appWallpaperPreset) {
-    AppWallpaperPreset.None -> false
-    AppWallpaperPreset.Custom -> resolveCustomWallpaperFileUri(settings.appWallpaperPath) != null
+private val AutoRotateWallpaperPresets = listOf(
+    AppWallpaperPreset.LandscapeAurora,
+    AppWallpaperPreset.AnimeNeon,
+    AppWallpaperPreset.AnimeSky,
+    AppWallpaperPreset.LandscapeTwilight
+)
+
+internal fun resolveEffectiveWallpaperPreset(
+    settings: LevyraInterfaceSettings,
+    dayOfYear: Int,
+    hourOfDay: Int
+): AppWallpaperPreset {
+    if (!settings.appWallpaperAutoRotate || settings.appWallpaperPreset == AppWallpaperPreset.Custom) {
+        return settings.appWallpaperPreset
+    }
+    val nightShift = if (hourOfDay >= 19 || hourOfDay < 6) 1 else 0
+    val index = ((dayOfYear + nightShift) % AutoRotateWallpaperPresets.size + AutoRotateWallpaperPresets.size) %
+        AutoRotateWallpaperPresets.size
+    return AutoRotateWallpaperPresets[index]
+}
+
+internal fun resolveAppWallpaperActive(settings: LevyraInterfaceSettings): Boolean = when {
+    settings.appWallpaperAutoRotate && settings.appWallpaperPreset != AppWallpaperPreset.Custom -> true
+    settings.appWallpaperPreset == AppWallpaperPreset.None -> false
+    settings.appWallpaperPreset == AppWallpaperPreset.Custom -> resolveCustomWallpaperFileUri(settings.appWallpaperPath) != null
     else -> true
 }
 
@@ -111,9 +140,13 @@ internal fun AppWallpaperBackdrop(
     val active = resolveAppWallpaperActive(settings)
     if (!active) return
     val context = LocalContext.current
-    val drawableRes = appWallpaperDrawableRes(settings.appWallpaperPreset)
-    val customUri = remember(settings.appWallpaperPreset, settings.appWallpaperPath, settings.appWallpaperVersion) {
-        if (settings.appWallpaperPreset == AppWallpaperPreset.Custom) {
+    val effectivePreset = remember(settings.appWallpaperPreset, settings.appWallpaperAutoRotate) {
+        val now = Calendar.getInstance()
+        resolveEffectiveWallpaperPreset(settings, now.get(Calendar.DAY_OF_YEAR), now.get(Calendar.HOUR_OF_DAY))
+    }
+    val drawableRes = appWallpaperDrawableRes(effectivePreset)
+    val customUri = remember(effectivePreset, settings.appWallpaperPath, settings.appWallpaperVersion) {
+        if (effectivePreset == AppWallpaperPreset.Custom) {
             resolveCustomWallpaperFileUri(settings.appWallpaperPath)
         } else {
             null
@@ -175,7 +208,18 @@ internal fun SettingsGroupCollector.appWallpaperSettingsItems(
             onInterfaceSettings = onInterfaceSettings
         )
     }
-    if (interfaceSettings.appWallpaperPreset != AppWallpaperPreset.None) {
+    item {
+        SettingsToggle(
+            icon = Icons.Rounded.AutoMode,
+            title = copy.autoRotateTitle,
+            subtitle = copy.autoRotateSubtitle,
+            checked = interfaceSettings.appWallpaperAutoRotate,
+            onCheckedChange = { enabled ->
+                onInterfaceSettings(interfaceSettings.copy(appWallpaperAutoRotate = enabled))
+            }
+        )
+    }
+    if (interfaceSettings.appWallpaperPreset != AppWallpaperPreset.None || interfaceSettings.appWallpaperAutoRotate) {
         item {
             SettingsChoiceRow(
                 icon = Icons.Rounded.Brightness6,
@@ -261,6 +305,13 @@ private fun AppWallpaperPickerPanel(
                 Text(copy.subtitle, style = MaterialTheme.typography.bodySmall, color = LevyraMuted)
             }
         }
+        if (resolveAppWallpaperActive(interfaceSettings)) {
+            AppWallpaperLivePreview(
+                interfaceSettings = interfaceSettings,
+                label = copy.previewLabel,
+                customUri = customUri
+            )
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -344,6 +395,79 @@ private fun AppWallpaperPickerPanel(
                     Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AppWallpaperLivePreview(
+    interfaceSettings: LevyraInterfaceSettings,
+    label: String,
+    customUri: String?
+) {
+    val context = LocalContext.current
+    val effectivePreset = remember(interfaceSettings.appWallpaperPreset, interfaceSettings.appWallpaperAutoRotate) {
+        val now = Calendar.getInstance()
+        resolveEffectiveWallpaperPreset(interfaceSettings, now.get(Calendar.DAY_OF_YEAR), now.get(Calendar.HOUR_OF_DAY))
+    }
+    val drawableRes = appWallpaperDrawableRes(effectivePreset)
+    val blurModifier = if (interfaceSettings.appWallpaperBlurDp > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        Modifier.blur((interfaceSettings.appWallpaperBlurDp / 2f).coerceAtLeast(1f).dp)
+    } else {
+        Modifier
+    }
+    val dimAlpha = interfaceSettings.appWallpaperDimPercent.coerceIn(15, 85) / 100f
+    val scrim = if (LevyraIsLight) Color.White.copy(alpha = dimAlpha) else LevyraBlack.copy(alpha = dimAlpha)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(104.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(LevyraPanelSoft)
+    ) {
+        if (drawableRes != null) {
+            Image(
+                painter = painterResource(drawableRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().then(blurModifier)
+            )
+        } else if (customUri != null) {
+            val req = remember(context, customUri) {
+                ImageRequest.Builder(context)
+                    .data(customUri)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .diskCachePolicy(CachePolicy.DISABLED)
+                    .build()
+            }
+            AsyncImage(
+                model = req,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().then(blurModifier)
+            )
+        }
+        Box(Modifier.fillMaxSize().background(scrim))
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = LevyraCyan,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Levyra · ${interfaceSettings.appWallpaperDimPercent}% · ${interfaceSettings.appWallpaperBlurDp} dp",
+                style = MaterialTheme.typography.titleSmall,
+                color = LevyraText,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

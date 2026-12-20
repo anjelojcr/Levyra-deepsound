@@ -171,8 +171,8 @@ internal fun LiveRadioScreen(
     )
     val radioScrolled by remember(radioListState) { androidx.compose.runtime.derivedStateOf { radioListState.firstVisibleItemIndex > 0 || radioListState.firstVisibleItemScrollOffset > 0 } }
     val glacier = com.luc4n3x.levyra.ui.theme.LevyraIsMono
-    Box(modifier = Modifier.fillMaxSize().background(if (glacier) com.luc4n3x.levyra.ui.theme.MonoDesign.base else LevyraBlack)) {
-        if (glacier) MonoRadioGlow()
+    Box(modifier = Modifier.fillMaxSize().background(wallpaperAwareBackground(if (glacier) com.luc4n3x.levyra.ui.theme.MonoDesign.base else LevyraBlack))) {
+        if (glacier && !LocalAppWallpaperActive.current) MonoRadioGlow()
         LazyColumn(
             state = radioListState,
             modifier = Modifier.fillMaxSize(),

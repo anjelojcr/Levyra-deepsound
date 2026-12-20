@@ -3472,6 +3472,11 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         if (_state.value.isPlaying) syncAdvancedQueuePrefetch() else cancelAdvancedQueuePrefetch()
     }
 
+    fun setPreloadNextTrackWifiOnly(enabled: Boolean) {
+        updateAudioSettings(_state.value.audioSettings.copy(preloadNextTrackWifiOnly = enabled))
+        refreshQueuePrefetch()
+    }
+
     fun setAaudioOutputEnabled(value: Boolean) = playbackPreferences.setAaudioOutputEnabled(value)
 
     private fun updateAudioSettings(next: LevyraAudioSettings, audioNormalization: Boolean = _state.value.audioNormalization) =
@@ -8400,8 +8405,9 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         prefetchJob?.cancel()
         PlaybackService.clearPreparedQueueNextIfStale()
         if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) return
-        if (isLocalPlaybackTrack(playable) || !lyricsNetworkProfile().connected) return
-        if (!queuePrefetchAllowed(_state.value.audioSettings)) {
+        val network = lyricsNetworkProfile()
+        if (isLocalPlaybackTrack(playable) || !network.connected) return
+        if (!queuePrefetchAllowed(_state.value.audioSettings, network.unmetered)) {
             radio.ensureRadioTail(force = false)
             return
         }

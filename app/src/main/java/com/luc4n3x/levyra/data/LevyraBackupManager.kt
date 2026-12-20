@@ -2029,6 +2029,7 @@ internal fun backupAudioSettingsToJson(value: LevyraAudioSettings): JSONObject =
     .put("pitch", value.pitch.toDouble())
     .put("gaplessEnabled", value.gaplessEnabled)
     .put("preloadNextTrack", value.preloadNextTrack)
+    .put("preloadNextTrackWifiOnly", value.preloadNextTrackWifiOnly)
     .put("advancedQueuePrefetchTracks", value.advancedQueuePrefetchTracks)
     .put("advancedQueuePrefetchOnMobileData", value.advancedQueuePrefetchOnMobileData)
     .put("aaudioOutputEnabled", value.aaudioOutputEnabled)
@@ -2131,6 +2132,7 @@ internal fun backupAudioSettingsFromJson(json: JSONObject?): LevyraAudioSettings
         pitch = json.optDouble("pitch", 1.0).toFloat(),
         gaplessEnabled = json.optBoolean("gaplessEnabled", true),
         preloadNextTrack = json.optBoolean("preloadNextTrack", true),
+        preloadNextTrackWifiOnly = json.optBoolean("preloadNextTrackWifiOnly", false),
         advancedQueuePrefetchTracks = json.optInt("advancedQueuePrefetchTracks", ADVANCED_QUEUE_PREFETCH_OFF),
         advancedQueuePrefetchOnMobileData = json.optBoolean("advancedQueuePrefetchOnMobileData", false),
         aaudioOutputEnabled = json.optBoolean("aaudioOutputEnabled", false),
@@ -2230,6 +2232,7 @@ internal fun backupInterfaceSettingsToJson(value: LevyraInterfaceSettings): JSON
     .put("appWallpaperPreset", value.appWallpaperPreset.storageId)
     .put("appWallpaperDimPercent", value.appWallpaperDimPercent)
     .put("appWallpaperBlurDp", value.appWallpaperBlurDp)
+    .put("appWallpaperAutoRotate", value.appWallpaperAutoRotate)
 
 internal fun backupInterfaceSettingsFromJson(
     json: JSONObject?,
@@ -2347,7 +2350,8 @@ internal fun backupInterfaceSettingsFromJson(
             "appWallpaperDimPercent",
             LevyraInterfaceSettings.DEFAULT_APP_WALLPAPER_DIM_PERCENT
         ).coerceIn(15, 85),
-        appWallpaperBlurDp = json.optInt("appWallpaperBlurDp", 0).coerceIn(0, 20)
+        appWallpaperBlurDp = json.optInt("appWallpaperBlurDp", 0).coerceIn(0, 20),
+        appWallpaperAutoRotate = json.optBoolean("appWallpaperAutoRotate", false)
     ).normalized()
 }
 

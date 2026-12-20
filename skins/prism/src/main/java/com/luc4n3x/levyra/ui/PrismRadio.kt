@@ -143,7 +143,7 @@ internal fun PrismRadioScreen(
     }
     LazyColumn(
         state = rememberLazyListState(),
-        modifier = Modifier.fillMaxSize().background(LevyraBlack),
+        modifier = Modifier.fillMaxSize().background(wallpaperAwareBackground(LevyraBlack)),
         contentPadding = PaddingValues(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(), bottom = 190.dp)
     ) {
         item(key = "prism-radio-head", contentType = "prism-radio-head") {

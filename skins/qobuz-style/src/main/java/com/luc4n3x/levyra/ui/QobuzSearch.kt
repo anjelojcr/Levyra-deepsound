@@ -101,7 +101,7 @@ internal fun QobuzSearchEntry(viewModel: SearchViewModel, state: LevyraUiState, 
     val followed: (ArtistHit) -> Boolean = { hit ->
         (hit.browseId.isNotBlank() && hit.browseId in state.followedArtistKeys) || hit.name.trim().lowercase() in state.followedArtistKeys
     }
-    Column(Modifier.fillMaxSize().background(QobuzDesign.surfacePrimary).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(wallpaperAwareBackground(QobuzDesign.surfacePrimary)).statusBarsPadding()) {
         QobuzSearchField(query, copy, {
             viewModel.setQuery(it)
         }, {

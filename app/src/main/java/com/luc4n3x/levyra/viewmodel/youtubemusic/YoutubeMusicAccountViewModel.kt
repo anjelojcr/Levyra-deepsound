@@ -317,6 +317,18 @@ internal class YoutubeMusicAccountViewModel(application: Application) : AndroidV
         runOperation { loadPage(true) }
     }
 
+    fun loadAllAndShuffle(maxPages: Int = 10, onReady: (List<com.luc4n3x.levyra.domain.Track>) -> Unit) {
+        if (state.value.busy) return
+        runOperation {
+            var remaining = maxPages.coerceIn(1, 20)
+            while (remaining > 0 && !state.value.currentPage?.continuation.isNullOrBlank()) {
+                loadPage(append = true, verifySession = false)
+                remaining -= 1
+            }
+            onReady(state.value.currentPage?.tracks.orEmpty())
+        }
+    }
+
     private suspend fun loadPage(append: Boolean, verifySession: Boolean = !append) {
         val session = saved.active ?: return
         if (verifySession) repository.client.verify(session, language)

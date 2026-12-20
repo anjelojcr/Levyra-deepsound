@@ -457,6 +457,7 @@ internal fun YouTubeMusicCard(card: YouTubeMusicCardModel, modifier: Modifier = 
 
 @Composable
 internal fun YouTubeMusicHomeBackdrop(seed: Color?, modifier: Modifier = Modifier, height: Dp = 420.dp, endSeed: Color? = seed) {
+    if (LocalAppWallpaperActive.current) return
     val start = remember(seed) { seed?.let { YouTubeMusicDesign.sheetField(it) } ?: YouTubeMusicDesign.surface }
     val end = remember(endSeed, start) { endSeed?.let { YouTubeMusicDesign.sheetField(it) } ?: start }
     val background = YouTubeMusicDesign.background

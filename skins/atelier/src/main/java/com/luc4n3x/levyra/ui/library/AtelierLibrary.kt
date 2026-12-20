@@ -141,6 +141,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.luc4n3x.levyra.ui.wallpaperAwareBackground
 
 private enum class AtelierLibraryTab { Playlists, Albums, Artists, Songs, Favorites, Downloads }
 
@@ -322,7 +323,7 @@ internal fun AtelierLibraryScreen(
     }
     val openEntry: (AtelierLibraryEntry) -> Unit = { entry -> openAtelierLibraryEntry(viewModel, entry, snapshot) }
     Box(
-        Modifier.fillMaxSize().background(AtelierDesign.room).statusBarsPadding().clipToBounds()
+        Modifier.fillMaxSize().background(wallpaperAwareBackground(AtelierDesign.room)).statusBarsPadding().clipToBounds()
     ) {
         AtelierLibraryGrid(
             gridState = gridState,

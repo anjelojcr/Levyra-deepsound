@@ -8,6 +8,10 @@ import com.luc4n3x.levyra.domain.AppWallpaperPreset
 import com.luc4n3x.levyra.domain.LevyraInterfaceSettings
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.ui.resolveAppWallpaperActive
+import com.luc4n3x.levyra.ui.resolveEffectiveWallpaperPreset
+import com.luc4n3x.levyra.domain.queuePrefetchAllowed
+import com.luc4n3x.levyra.ui.youtubemusic.YoutubeMusicTrackSort
+import com.luc4n3x.levyra.ui.youtubemusic.filterAndSortYoutubeMusicTracks
 import com.luc4n3x.levyra.feature.assistant.AssistantAction
 import com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext
 import com.luc4n3x.levyra.feature.assistant.parseAiAssistantJsonReply
@@ -216,5 +220,38 @@ class ForkInnovationsTest {
         assertFalse(resolveAppWallpaperActive(LevyraInterfaceSettings(appWallpaperPreset = AppWallpaperPreset.Custom, appWallpaperPath = "")))
         assertEquals(AppWallpaperPreset.LandscapeAurora, AppWallpaperPreset.from("landscape_aurora"))
         assertEquals(AppWallpaperPreset.None, AppWallpaperPreset.from("bogus"))
+    }
+
+    @Test
+    fun youtubeMusicTrackFilterAndSortHandleQueriesAndOrders() {
+        val list = listOf(
+            track("1", "Zebra", "Beta"),
+            track("2", "Alpha", "Gamma"),
+            track("3", "Middle", "Alpha")
+        )
+        assertEquals(listOf("1", "2", "3"), filterAndSortYoutubeMusicTracks(list, "  ", YoutubeMusicTrackSort.Original).map { it.id })
+        assertEquals(listOf("2", "3", "1"), filterAndSortYoutubeMusicTracks(list, "", YoutubeMusicTrackSort.Title).map { it.id })
+        assertEquals(listOf("3", "1", "2"), filterAndSortYoutubeMusicTracks(list, "", YoutubeMusicTrackSort.Artist).map { it.id })
+        assertEquals(listOf("3", "2", "1"), filterAndSortYoutubeMusicTracks(list, "", YoutubeMusicTrackSort.Reversed).map { it.id })
+        assertEquals(listOf("2", "3"), filterAndSortYoutubeMusicTracks(list, "alp", YoutubeMusicTrackSort.Title).map { it.id })
+    }
+
+    @Test
+    fun wallpaperAutoRotateAndPreloadWifiOnlyRespectDefaultsAndBounds() {
+        val rotating = LevyraInterfaceSettings(appWallpaperAutoRotate = true)
+        assertTrue(resolveAppWallpaperActive(rotating))
+        val dayPreset = resolveEffectiveWallpaperPreset(rotating, dayOfYear = 10, hourOfDay = 12)
+        val nightPreset = resolveEffectiveWallpaperPreset(rotating, dayOfYear = 10, hourOfDay = 22)
+        assertTrue(dayPreset != nightPreset)
+        assertTrue(dayPreset != AppWallpaperPreset.None && dayPreset != AppWallpaperPreset.Custom)
+        val custom = LevyraInterfaceSettings(appWallpaperPreset = AppWallpaperPreset.Custom, appWallpaperAutoRotate = true)
+        assertEquals(AppWallpaperPreset.Custom, resolveEffectiveWallpaperPreset(custom, dayOfYear = 10, hourOfDay = 12))
+        assertTrue(backupInterfaceSettingsFromJson(backupInterfaceSettingsToJson(rotating)).appWallpaperAutoRotate)
+
+        val wifiOnly = com.luc4n3x.levyra.domain.LevyraAudioSettings(preloadNextTrack = true, preloadNextTrackWifiOnly = true)
+        assertTrue(queuePrefetchAllowed(wifiOnly, unmetered = true))
+        assertFalse(queuePrefetchAllowed(wifiOnly, unmetered = false))
+        val defaultAudio = com.luc4n3x.levyra.domain.LevyraAudioSettings()
+        assertTrue(queuePrefetchAllowed(defaultAudio, unmetered = false))
     }
 }

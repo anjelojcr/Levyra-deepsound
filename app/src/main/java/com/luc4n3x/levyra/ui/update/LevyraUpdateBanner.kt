@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.luc4n3x.levyra.BuildConfig
 import com.luc4n3x.levyra.domain.AppUpdateInfo
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.ui.i18n.updateReleaseCopy
@@ -111,19 +112,29 @@ fun LevyraUpdateBanner(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 10.dp, shape = BannerShape)
+            .shadow(elevation = 16.dp, shape = BannerShape)
             .clip(BannerShape)
             .background(LevyraPanel)
             .background(
                 Brush.linearGradient(
                     listOf(
-                        LevyraCyan.copy(alpha = if (phase is LevyraUpdatePhase.Available) 0.16f else 0.10f),
-                        LevyraViolet.copy(alpha = 0.10f),
+                        LevyraCyan.copy(alpha = if (phase is LevyraUpdatePhase.Available) 0.22f else 0.12f),
+                        LevyraViolet.copy(alpha = 0.14f),
                         Color.Transparent
                     )
                 )
             )
-            .border(width = 1.dp, color = LevyraGlassBorder, shape = BannerShape)
+            .border(
+                width = 1.2.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        LevyraCyan.copy(alpha = 0.55f),
+                        LevyraViolet.copy(alpha = 0.40f),
+                        LevyraGlassBorder
+                    )
+                ),
+                shape = BannerShape
+            )
     ) {
         Column(modifier = Modifier.padding(start = 18.dp, end = 10.dp, top = 16.dp, bottom = 12.dp)) {
             BannerHeader(
@@ -182,8 +193,13 @@ private fun BannerHeader(
                 overflow = TextOverflow.Ellipsis
             )
             if (!version.isNullOrBlank()) {
+                val badgeText = if (phase is LevyraUpdatePhase.Available) {
+                    "v${BuildConfig.VERSION_NAME} → v${version.removePrefix("v")}"
+                } else {
+                    "v${version.removePrefix("v")}"
+                }
                 Text(
-                    text = version,
+                    text = badgeText,
                     color = LevyraCyan,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
@@ -192,8 +208,9 @@ private fun BannerHeader(
                     modifier = Modifier
                         .padding(top = 4.dp)
                         .clip(CircleShape)
-                        .background(LevyraCyan.copy(alpha = 0.14f))
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                        .background(LevyraCyan.copy(alpha = 0.16f))
+                        .border(0.8.dp, LevyraCyan.copy(alpha = 0.35f), CircleShape)
+                        .padding(horizontal = 9.dp, vertical = 3.dp)
                 )
             }
         }
@@ -220,28 +237,59 @@ private fun BannerBody(
 ) {
     when (phase) {
         is LevyraUpdatePhase.Available -> {
-            val notes = remember(strings.code, phase.update.latestVersionName) {
-                strings.updateReleaseHighlights(phase.update.latestVersionName)
-                    .joinToString(separator = "\n")
+            val highlights = remember(strings.code, phase.update.latestVersionName, phase.update.releaseHighlights) {
+                strings.updateReleaseHighlights(phase.update.latestVersionName, phase.update.releaseHighlights)
+                    .map(String::trim)
+                    .filter(String::isNotBlank)
             }
-            if (notes.isNotBlank()) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = notes,
-                    color = LevyraMuted,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                    maxLines = if (notesExpanded) Int.MAX_VALUE else 2,
-                    overflow = if (notesExpanded) TextOverflow.Clip else TextOverflow.Ellipsis,
-                    modifier = if (notesExpanded) {
-                        Modifier
-                            .heightIn(max = 176.dp)
-                            .verticalScroll(rememberScrollState())
-                            .padding(end = 10.dp)
+            if (highlights.isNotEmpty()) {
+                val visibleHighlights = if (notesExpanded) highlights else highlights.take(2)
+                Spacer(modifier = Modifier.height(10.dp))
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = (if (notesExpanded) {
+                        Modifier.heightIn(max = 196.dp).verticalScroll(rememberScrollState())
                     } else {
-                        Modifier.padding(end = 10.dp)
+                        Modifier
+                    }).padding(end = 10.dp)
+                ) {
+                    visibleHighlights.forEachIndexed { index, note ->
+                        Row(
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(LevyraPanelSoft.copy(alpha = 0.72f))
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .padding(top = 1.dp)
+                                    .size(18.dp)
+                                    .clip(CircleShape)
+                                    .background(LevyraCyan.copy(alpha = 0.18f))
+                            ) {
+                                Text(
+                                    text = (index + 1).toString(),
+                                    color = LevyraCyan,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
+                            Text(
+                                text = note,
+                                color = LevyraText.copy(alpha = 0.90f),
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                maxLines = if (notesExpanded) Int.MAX_VALUE else 2,
+                                overflow = if (notesExpanded) TextOverflow.Clip else TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
-                )
+                }
             }
             val protection = strings.updateReleaseCopy()
             Spacer(modifier = Modifier.height(8.dp))
@@ -391,6 +439,8 @@ private fun PrimaryAction(label: String, onClick: () -> Unit) {
         colors = ButtonDefaults.buttonColors(containerColor = LevyraCyan, contentColor = LevyraOnAccent),
         shapes = ButtonDefaults.shapes()
     ) {
+        Icon(Icons.Rounded.SystemUpdateAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(6.dp))
         Text(text = label, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -401,14 +451,14 @@ private fun DeterminateTrack(fraction: Float) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(end = 10.dp)
-            .height(6.dp)
+            .height(8.dp)
             .clip(TrackShape)
             .background(LevyraText.copy(alpha = 0.12f))
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .height(6.dp)
+                .height(8.dp)
                 .clip(TrackShape)
                 .background(Brush.horizontalGradient(listOf(LevyraCyan, LevyraViolet)))
         )
@@ -488,12 +538,12 @@ internal fun levyraUpdateNoteLines(notes: String, version: String): List<String>
         .toList()
 }
 
-private val BannerShape = RoundedCornerShape(28.dp)
+private val BannerShape = RoundedCornerShape(26.dp)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun updateBadgeShape(): Shape = MaterialShapes.Cookie9Sided.toShape()
-private val TrackShape = RoundedCornerShape(2.dp)
+private val TrackShape = RoundedCornerShape(4.dp)
 
 private fun phaseIdentity(phase: LevyraUpdatePhase): String = when (phase) {
     LevyraUpdatePhase.Idle -> "idle"

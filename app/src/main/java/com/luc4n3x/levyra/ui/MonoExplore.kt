@@ -251,7 +251,7 @@ internal fun MonoExploreEntry(
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().background(MonoDesign.base),
+        modifier = Modifier.fillMaxSize().background(wallpaperAwareBackground(MonoDesign.base)),
         contentPadding = PaddingValues(bottom = bottomInset + MonoDesign.sectionGap)
     ) {
         item(key = "mono-explore-top", contentType = "mono-explore-top") {

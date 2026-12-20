@@ -286,7 +286,7 @@ internal fun AtelierExploreEntry(
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val play: (List<Track>, Track) -> Unit = { list, track -> atelierExplorePlay(list, track, currentId, state, viewModel) }
     val openCrate: (AtelierCrateItem) -> Unit = { item -> atelierExploreOpenCrate(item, crateTracks, viewModel, play) }
-    Box(Modifier.fillMaxSize().background(AtelierDesign.room)) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(AtelierDesign.room))) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),

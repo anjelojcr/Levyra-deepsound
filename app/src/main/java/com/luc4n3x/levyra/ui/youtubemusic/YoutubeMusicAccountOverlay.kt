@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luc4n3x.levyra.data.youtubemusic.PlaylistSyncError
 import com.luc4n3x.levyra.data.youtubemusic.PlaylistSyncOutcome
 import com.luc4n3x.levyra.data.youtubemusic.canonicalYoutubeMusicPlaylistId
+import com.luc4n3x.levyra.domain.RepeatMode
 import com.luc4n3x.levyra.ui.tv.levyraTvOverlay
 import com.luc4n3x.levyra.viewmodel.LevyraViewModel
 import com.luc4n3x.levyra.viewmodel.youtubemusic.YoutubeMusicAccountViewModel
@@ -24,6 +25,7 @@ internal fun YoutubeMusicAccountOverlay(
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
     val links by viewModel.playlistSync.links.collectAsStateWithLifecycle()
     val running by viewModel.playlistSync.syncing.collectAsStateWithLifecycle()
     val syncedRemotes = remember(links, running) { links.values.associate { it.remotePlaylistId to (it.playlistId in running) } }
@@ -32,7 +34,10 @@ internal fun YoutubeMusicAccountOverlay(
         YoutubeMusicAccountScreen(
             viewModel = accountViewModel,
             languageCode = languageCode,
-            onPlay = { tracks, track -> onClose(); viewModel.playFrom(tracks, track) },
+            onPlay = { tracks, track ->
+                onClose()
+                viewModel.playFrom(tracks, track, loopOnCompletion = uiState.repeatMode == RepeatMode.All)
+            },
             onArtist = viewModel::openArtistFromHit,
             onImported = viewModel::refreshYoutubeMusicImports,
             onClose = onClose,
@@ -44,6 +49,18 @@ internal fun YoutubeMusicAccountOverlay(
                     failure = (outcome as? PlaylistSyncOutcome.Failed)?.let { canonicalYoutubeMusicPlaylistId(entry.browseId) to it.error }
                     viewModel.refreshYoutubeMusicImports()
                 }
+            },
+            repeatMode = uiState.repeatMode,
+            onToggleRepeat = viewModel::toggleRepeat,
+            onPlayShuffled = { tracks ->
+                val shuffled = tracks.shuffled()
+                shuffled.firstOrNull()?.let { first ->
+                    onClose()
+                    viewModel.playFrom(shuffled, first, loopOnCompletion = uiState.repeatMode == RepeatMode.All)
+                }
+            },
+            onEnqueueAll = { tracks ->
+                tracks.forEach(viewModel::addToQueue)
             }
         )
     }

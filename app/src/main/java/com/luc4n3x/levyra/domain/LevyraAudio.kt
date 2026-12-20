@@ -171,6 +171,7 @@ data class LevyraAudioSettings(
     val pitch: Float = 1f,
     val gaplessEnabled: Boolean = true,
     val preloadNextTrack: Boolean = true,
+    val preloadNextTrackWifiOnly: Boolean = false,
     val advancedQueuePrefetchTracks: Int = ADVANCED_QUEUE_PREFETCH_OFF,
     val advancedQueuePrefetchOnMobileData: Boolean = false,
     val aaudioOutputEnabled: Boolean = false,
@@ -345,7 +346,8 @@ object LevyraAudioPresets {
     fun labelFor(id: String): String = preset(id).fallbackLabel
 }
 
-fun queuePrefetchAllowed(settings: LevyraAudioSettings): Boolean = settings.preloadNextTrack
+fun queuePrefetchAllowed(settings: LevyraAudioSettings, unmetered: Boolean = true): Boolean =
+    settings.preloadNextTrack && (!settings.preloadNextTrackWifiOnly || unmetered)
 
 const val ADVANCED_QUEUE_PREFETCH_OFF = 0
 

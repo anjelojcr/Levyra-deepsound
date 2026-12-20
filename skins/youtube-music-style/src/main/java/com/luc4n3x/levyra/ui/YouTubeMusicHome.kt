@@ -86,7 +86,7 @@ internal fun YouTubeMusicHomeContent(
     val shouldLoadMore = showsFeed && nearEnd && feed.canLoadMore
     LaunchedEffect(shouldLoadMore) { if (shouldLoadMore) homeViewModel.loadMore() }
     val composedKit = remember(copy, data.countryLabel, actions.home) { YouTubeMusicComposedKit(copy, data.countryLabel, actions.home.pickCountry) }
-    Box(Modifier.fillMaxSize().background(YouTubeMusicDesign.background)) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(YouTubeMusicDesign.background))) {
         YouTubeMusicHomeBackdrop(
             seed?.first, height = statusBarTop + 380.dp, endSeed = seed?.second,
             modifier = Modifier.graphicsLayer {
@@ -324,7 +324,7 @@ private fun LazyListScope.youTubeMusicHomeContentItems(
 private fun YouTubeMusicStatusBarScrim(homeListState: LazyListState, statusBarTop: Dp, hasChips: Boolean) {
     val scrolled by remember(homeListState) { derivedStateOf { homeListState.firstVisibleItemIndex > 0 || homeListState.firstVisibleItemScrollOffset > 0 } }
     if (scrolled && !hasChips) {
-        Box(Modifier.fillMaxWidth().height(statusBarTop).background(YouTubeMusicDesign.background))
+        Box(Modifier.fillMaxWidth().height(statusBarTop).background(if (LocalAppWallpaperActive.current) Color.Black.copy(alpha = 0.45f) else YouTubeMusicDesign.background))
     }
 }
 

@@ -115,7 +115,7 @@ internal fun AppleMusicHomeContent(
     val feedShelf: @Composable (AppleHomeShelf) -> Unit = { homeShelf ->
         AppleMusicEditorialShelf(homeShelf, data.currentId, copy.explicit, openItem, actions.onTrackActions) { seeAllShelfId = homeShelf.shelf.id }
     }
-    Box(Modifier.fillMaxSize().background(AppleMusicDesign.background)) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(AppleMusicDesign.background))) {
         LazyColumn(
             state = homeListState,
             modifier = Modifier.fillMaxSize().pullToRefresh(isRefreshing = homeRefreshing, state = homePullState, onRefresh = {
@@ -483,7 +483,7 @@ internal fun AppleMusicShelfScreen(
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     val collapsed by remember { androidx.compose.runtime.derivedStateOf { gridState.firstVisibleItemIndex > 0 } }
     val tracks = remember(shelf) { shelf.items.mapNotNull(AppleCatalogTracks::fromItem) }
-    Box(Modifier.fillMaxSize().background(AppleMusicDesign.background)) {
+    Box(Modifier.fillMaxSize().background(wallpaperAwareBackground(AppleMusicDesign.background))) {
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(if (homeShelf.role == AppleHomeShelfRole.Songs) 1 else 2),
             state = gridState,

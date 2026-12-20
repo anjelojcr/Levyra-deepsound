@@ -196,7 +196,7 @@ internal fun AtelierSearchEntry(viewModel: SearchViewModel, state: LevyraUiState
     val (launchVoice, toggleRecognition) = rememberSearchVoiceActions(
         recognitionBusy, viewModel::startMusicRecognition, viewModel::cancelMusicRecognition, viewModel::setQuery, viewModel::searchNow
     )
-    Column(Modifier.fillMaxSize().background(AtelierDesign.room).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(wallpaperAwareBackground(AtelierDesign.room)).statusBarsPadding()) {
         AtelierSearchField(
             query = query,
             recognitionAvailable = state.recognitionAvailable,
