@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +43,9 @@ import com.luc4n3x.levyra.desktop.app.state.LyricsUiState
 import com.luc4n3x.levyra.desktop.app.state.PlaybackUiState
 import com.luc4n3x.levyra.desktop.app.ui.components.listEntrance
 import com.luc4n3x.levyra.desktop.app.ui.components.Artwork
+import com.luc4n3x.levyra.desktop.app.ui.components.BlurredArtwork
+import com.luc4n3x.levyra.desktop.app.ui.components.artworkFallbackBrush
+import com.luc4n3x.levyra.desktop.app.ui.components.rememberArtworkRequest
 import com.luc4n3x.levyra.desktop.app.ui.components.EmptyState
 import com.luc4n3x.levyra.desktop.app.ui.components.LoadingRow
 import com.luc4n3x.levyra.desktop.app.ui.components.SectionHeader
@@ -51,7 +53,9 @@ import com.luc4n3x.levyra.desktop.app.ui.components.TrackActions
 import com.luc4n3x.levyra.desktop.app.ui.components.TrackRow
 import com.luc4n3x.levyra.desktop.app.ui.i18n.LocalStrings
 import com.luc4n3x.levyra.desktop.app.ui.icons.LevyraIcons
+import com.luc4n3x.levyra.desktop.app.ui.player.PlayerArtistSubtitle
 import com.luc4n3x.levyra.desktop.app.ui.theme.LocalAccentColor
+import com.luc4n3x.levyra.desktop.core.model.CollectionRef
 
 @Composable
 fun NowPlayingScreen(
@@ -62,7 +66,9 @@ fun NowPlayingScreen(
     onBack: () -> Unit,
     onJumpTo: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    outputLatencyOffsetMs: Int = 0
+    outputLatencyOffsetMs: Int = 0,
+    onOpenArtist: (CollectionRef) -> Unit = {},
+    resolveArtists: suspend (String) -> List<CollectionRef> = { emptyList() }
 ) {
     val upcomingListState = androidx.compose.foundation.lazy.rememberLazyListState()
     val strings = LocalStrings.current
@@ -72,11 +78,10 @@ fun NowPlayingScreen(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val artworkWidth = (maxWidth * 0.42f).coerceIn(180.dp, 400.dp)
         if (track != null && track.hasArtwork) {
-            Artwork(
-                url = track.artworkUrl,
-                modifier = Modifier.fillMaxSize().blur(70.dp),
-                cornerRadius = 0.dp,
-                artworkTier = ArtworkTier.Thumbnail
+            BlurredArtwork(
+                request = rememberArtworkRequest(track.artworkUrl, ArtworkTier.Thumbnail),
+                radius = 70.dp,
+                modifier = Modifier.fillMaxSize().background(artworkFallbackBrush())
             )
         }
         Box(
@@ -145,11 +150,12 @@ fun NowPlayingScreen(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            text = track.displaySubtitle,
+                        PlayerArtistSubtitle(
+                            track = track,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+                            onOpenArtist = onOpenArtist,
+                            resolveArtists = resolveArtists,
+                            centered = true
                         )
                         if (state.streamLabel.isNotBlank()) {
                             Text(

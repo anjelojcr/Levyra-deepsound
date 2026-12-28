@@ -118,7 +118,7 @@ if (isReleaseTaskRequested() && !isFdroidBuild && !releaseSigningAvailable) {
 fun normalizedVersionName(value: String): String {
     val clean = value.trim().removePrefix("v").removePrefix("V")
     val match = Regex("\\d+(?:\\.\\d+){0,3}(?:[-+][0-9A-Za-z.-]+)?").find(clean)?.value
-    return match ?: clean.ifBlank { "3.2.12" }
+    return match ?: clean.ifBlank { "3.2.13" }
 }
 
 fun generatedVersionCode(versionName: String): Int {
@@ -149,7 +149,7 @@ val levyraVersionName = normalizedVersionName(
     (findProperty("levyraVersionName") as? String)
         ?: System.getenv("LEVYRA_VERSION_NAME")
         ?: githubTagVersionName()
-        ?: "3.2.12"
+        ?: "3.2.13"
 )
 
 val levyraVersionCode = ((findProperty("levyraVersionCode") as? String)
@@ -361,6 +361,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.webkit)
     implementation(libs.androidx.activity.compose)
+    constraints { implementation(libs.androidx.navigationevent) }
     if (!isFdroidBuild) implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

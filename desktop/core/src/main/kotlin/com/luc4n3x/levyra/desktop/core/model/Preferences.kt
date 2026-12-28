@@ -160,6 +160,7 @@ data class DesktopSettings(
     val displayName: String = "",
     val selectedTasteIds: Set<String> = emptySet(),
     val onboardingCompleted: Boolean = false,
+    val onboardingStep: String = "",
     val termsAcceptedVersion: Int = 0,
     val donationPromptVersion: String = "",
     val volume: Int = 80,
@@ -187,7 +188,9 @@ data class DesktopSettings(
     val playlistTrackSorts: Map<String, String> = emptyMap(),
     val appIcon: String = "",
     val listEntrance: String = com.luc4n3x.levyra.domain.ListEntranceStyle.Default.storageValue,
-    val listEntranceOnlyFirst: Boolean = false
+    val listEntranceOnlyFirst: Boolean = false,
+    val animationsEnabled: Boolean = true,
+    val animationSpeed: Float = com.luc4n3x.levyra.domain.DEFAULT_ANIMATION_SPEED
 ) {
     val effectiveChartCountry: String get() = chartCountry.ifBlank { contentCountry }
 
@@ -214,7 +217,8 @@ data class DesktopSettings(
         outputLatencyOffsetMs = outputLatencyOffsetMs.coerceIn(-MAX_OUTPUT_LATENCY_OFFSET_MS, MAX_OUTPUT_LATENCY_OFFSET_MS),
         playlistTrackSorts = playlistTrackSorts.boundedPlaylistTrackSorts(),
         appIcon = appIcon.trim().take(MAX_APP_ICON_ID_LENGTH),
-        listEntrance = com.luc4n3x.levyra.domain.ListEntranceStyle.fromStorage(listEntrance).storageValue
+        listEntrance = com.luc4n3x.levyra.domain.ListEntranceStyle.fromStorage(listEntrance).storageValue,
+        animationSpeed = com.luc4n3x.levyra.domain.normalizeAnimationSpeed(animationSpeed)
     )
 
     companion object {

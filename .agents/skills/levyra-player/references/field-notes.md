@@ -31,6 +31,21 @@ changes.
   station walks the favorite stations in Auto order
   (`AndroidAutoLibrary.adjacentRadioStation`) and is advertised only when the
   station is a favorite and another one exists.
+- A car host on the plain media browser subscribes without paging, so Media3
+  asks for page 0 with `Integer.MAX_VALUE` and then cuts the reply at 256 KB.
+  A flat list therefore cannot hold a large library (#1682): on-device lists
+  over 80 entries open as letter sections of at most 80 (`AndroidAutoAlphabet`),
+  because the template screens request and draw only 80 rows. Past 80 sections
+  the letters become groups. An album or artist past 80 songs opens as numbered
+  sections ("1–80") in its own order.
+- A template task allows five templates and the fifth must be the player or
+  another closing type, or the host shows an error and closes the app. Home, On
+  device, Albums, album, player already uses all five, so a letter must refresh
+  the browse screen (`ConstraintManager.isAppDrivenRefreshEnabled`), not push one.
+  Keep the header title unchanged: `ListTemplate` counts a new title as a step.
+- Assistant requests ("play X by Y") reach `onSetMediaItems` as one item with an
+  empty `mediaId` and the words in `requestMetadata.searchQuery`; title and artist
+  come in the `MediaStore.EXTRA_MEDIA_*` extras. An empty query means resume.
 - Validation: DHU on the real phone (procedure in `levyra-release-check`
   field notes). The emulator ships a stub Android Auto and cannot test this.
 
@@ -69,6 +84,14 @@ changes.
   Repro on an emulator: `adb shell cmd audio set-enable-hardening enable`,
   then compare `dumpsys activity services`
   (`getFgsAllowWiu_forCapabilities`) with `dumpsys audio`.
+- While that remap is active, Media3 `handlePlayButtonAction` sees `BUFFERING`
+  and skips its rewind, so `play()` on a finished item stays silent (#1668).
+  Replaying the same track (repeat all with one song, repeat one restored after
+  a restart) needs an explicit seek to 0. `RepeatTrackPlaybackDeviceTest`
+  covers it with the real service.
+- The queue owns the repeat mode and the service copies it to the player, except
+  while Gentle Wake rings. Don't set `repeatMode` from the ViewModel: queue
+  restore, clear and space switch would leave the player on the old mode.
 - Service-driven transitions (notification, media keys, lock screen, Auto) must
   clear per-track UI state such as motion artwork in the ViewModel queue
   collector; test "cover stuck" reports from those paths first.
@@ -81,6 +104,11 @@ changes.
   players call `raisePlaybackThreadPriority()` to match -20, the highest nice an
   app can set; any new audible player must call it too.
   Check with `adb shell ps -T -o tid,ni,comm -p <pid>`.
+- `VisualizerAudioProcessor` extracts the waveform on the playback thread only
+  while a collector of `waveformState` or a holder of
+  `acquireWaveformDemand()` exists (PR #1667). A consumer that reads
+  `waveformState.value` without collecting must hold demand and release it,
+  or it reads an empty array.
 - For stale-playback reports collect mediaId, state, playWhenReady, isPlaying,
   suppression reason, focus and route before claiming a fix.
 - Force a crash for crash-report tests with `adb shell am crash <main pid>`, not
@@ -196,3 +224,53 @@ changes.
   now keeps the natural continuation while it stays within the search window,
   holding one fixed offset that `MixRenderer.incomingReferenceSeconds` adds to
   the alignment reference.
+- Player position (PR #1653): when projection equality excludes position,
+  Focus, TV and deck controls must read the playback tick at the leaf.
+  Derive the tick from stabilized playback state so a same-track stream
+  re-resolve keeps the last known position. Read the live player position
+  when the user selects a timestamped share action.
+- Live radio recovery (PR #1664): the session player's `stop()` also clears
+  `playWhenReady`, so a controller-side recovery must not call `stop()` before
+  it reads that flag as user intent. `failLoadedStream` pauses before
+  `onError`, so a paused player there is not a user pause. Gate reconnects on a
+  non-VPN network with INTERNET only: VALIDATED never arrives where
+  connectivity checks are blocked. A wait for the network
+  re-arms the retry budget, so only failures while online exhaust it.
+- Gentle wake snooze (PR #1666): the snooze is persisted, so a stored value
+  only overrides today's dismissal when it was
+  made after that dismissal, and turning the wake off has to cancel it.
+  WorkManager retries for a refused foreground start use linear backoff, so
+  a background wait does not grow into hours.
+- Downloaded playlist tracks (#1681): a playlist track keeps its online source
+  after it is downloaded, so checking for the `Offline` source or a local
+  `streamUrl` misses it. The app found the file and the service did not, so car
+  next and previous and service auto-advance failed offline.
+  `PreferredLocalAudio.playableMatch` now returns the download first on every
+  resolve path, whatever the "prefer local audio" setting says. The queue stores
+  the track without that local address, so radio and prefetch still treat it as
+  an online track. `DownloadedPlaylistTransportDeviceTest` presses real media
+  buttons with `cmd media_session dispatch`.
+  Offline, a manual skip walks the whole queue instead of stopping after three
+  tracks that are not downloaded. When a track ends offline, `nextWhere` jumps
+  to the next track on the device, and playback waits for the network only when
+  the queue has none. The service and `LevyraViewModel` advance separately, so
+  test this with the app open and closed. `PlaybackResolver` returns a stream
+  address that has not expired even when none of its audio is cached, so an
+  offline skip checks the cache before it accepts one.
+  In Local Mode a download that fails to play is rejected and never retried,
+  because no stream can replace it. Test service recovery with `LevyraPlayer`
+  released: its controller pauses on a local error and hides a replay that
+  only happens with the app closed.
+  Contract tests that read the `PlaybackService` source also live outside the
+  `player` package, so run the whole `:app:testDebugUnitTest` before a push.
+
+## Artist picker
+- Artist names can contain a comma or an ampersand. Look up the whole credit
+  before splitting it, and return that match as the single hit; an empty list
+  makes the player open the first half of the name. Inside a comma list, look up
+  each part whole too before splitting its ampersand (`resolveArtistCredit`).
+- Lookups can take about a minute when search is unavailable (seen on an API 37
+  emulator with a debug build). The picker lists names from an explicit credit
+  after two seconds and adds portraits when they arrive. A pair joined only by
+  an ampersand waits for the lookup.
+- The content lambda of `LevyraNowPlayingContent` is close to the dex register limit: after #1704 it captured 78 values and R8 builds failed ART verification at launch (`VerifyError ... copy-reference ... type=BooleanConstant`), while 76 captures in #1702 launched. Debug builds hide it. Keep new player state in one remembered holder (`PlayerArtistPickerState`, `PlayerArtistHits`) and new sheets in their own composables (`NowPlayingDeckSheet`, `NowPlayingCreditsSheet`, `NowPlayingArtistPicker`): that took the method from 241 to 226 registers. To check an R8 APK without installing it, push it to `/data/local/tmp` and run `/apex/com.android.art/bin/dex2oat64 --dex-file=<apk> --oat-file=<odex> --compiler-filter=verify`; ART logs `Verification error` lines under the `dex2oat64` logcat tag (1 for the broken build, 0 after the fix).

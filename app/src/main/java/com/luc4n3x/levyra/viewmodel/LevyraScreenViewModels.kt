@@ -571,8 +571,9 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
         reference: Track,
         query: String,
         origin: com.luc4n3x.levyra.nexus.playlistimport.CandidateOrigin,
-        onResult: (List<Pair<com.luc4n3x.levyra.nexus.playlistimport.MatchEvaluation, Track>>) -> Unit
+        onResult: (Result<List<Pair<com.luc4n3x.levyra.nexus.playlistimport.MatchEvaluation, Track>>>) -> Unit
     ) = root.searchPlaylistReplacements(reference, query, origin, onResult)
+    fun cancelPlaylistReplacementSearch() = root.cancelPlaylistReplacementSearch()
     fun openAlbum(album: AlbumHit) = root.openAlbum(album)
     fun openArtist(track: Track) = root.openArtist(track)
     fun openArtistByName(name: String) = root.openArtistByName(name)
@@ -625,6 +626,15 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
 }
 
 class PlayerViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::playerProjection) {
+    val playbackTick: StateFlow<PlayerPlaybackTick> = stablePlaybackState
+        .map { PlayerPlaybackTick(it.positionMs, it.bufferedPositionMs) }
+        .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000L),
+            initialValue = PlayerPlaybackTick(stablePlaybackState.value.positionMs, stablePlaybackState.value.bufferedPositionMs)
+        )
+    fun livePlaybackPositionMs(): Long = root.livePlaybackPositionMs()
     internal val favoriteRadioStations = root.favoriteRadioStations
     val storyPosts: StateFlow<List<com.luc4n3x.levyra.data.storypost.StoryPost>> get() = root.storyPosts.posts
     fun showStoryPostVideo() = root.showStoryPostVideo()
@@ -1699,6 +1709,12 @@ internal fun libraryProjection(state: LevyraUiState): LibraryProjection = Librar
     pinnedLocalFolders = state.interfaceSettings.pinnedLocalFolders
 )
 
+@Immutable
+data class PlayerPlaybackTick(
+    val positionMs: Long = 0L,
+    val bufferedPositionMs: Long = 0L
+)
+
 internal data class PlayerProjection(
     val animationsEnabled: Boolean,
     val audioSettings: LevyraAudioSettings,
@@ -1706,7 +1722,6 @@ internal data class PlayerProjection(
     val motionArtwork: MotionArtwork?,
     val motionArtworkLoading: Boolean,
     val audioNormalization: Boolean,
-    val bufferedPositionMs: Long,
     val currentTrack: Track?,
     val liveRadioStation: RadioStation?,
     val liveRadioNowPlaying: String,
@@ -1723,7 +1738,6 @@ internal data class PlayerProjection(
     val lyricsLoading: Boolean,
     val playbackSpeed: Float,
     val playerError: String?,
-    val positionMs: Long,
     val repeatMode: RepeatMode,
     val shuffleEnabled: Boolean,
     val sleepTimerMinutes: Int,
@@ -1748,7 +1762,6 @@ internal fun playerProjection(state: LevyraUiState): PlayerProjection = PlayerPr
     motionArtwork = state.motionArtwork,
     motionArtworkLoading = state.motionArtworkLoading,
     audioNormalization = state.audioNormalization,
-    bufferedPositionMs = state.bufferedPositionMs,
     currentTrack = state.currentTrack,
     liveRadioStation = state.liveRadioStation,
     liveRadioNowPlaying = state.liveRadioNowPlaying,
@@ -1765,7 +1778,6 @@ internal fun playerProjection(state: LevyraUiState): PlayerProjection = PlayerPr
     lyricsLoading = state.lyricsLoading,
     playbackSpeed = state.playbackSpeed,
     playerError = state.playerError,
-    positionMs = state.positionMs,
     repeatMode = state.repeatMode,
     shuffleEnabled = state.shuffleEnabled,
     sleepTimerMinutes = state.sleepTimerMinutes,

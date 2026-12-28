@@ -30,7 +30,7 @@ Load what the first one selects. In Claude Code, the second one wins when it pri
 
 Follow the Levyra Engineering Protocol and these `AGENTS.md` sections: "Code without AI tells", "Improve what you touch", and "Dependencies". These rules decide most runs:
 
-1. Ship every APK change to Windows and Linux in the same PR, and write any platform limit in the PR body.
+1. Ship every APK change to Windows, Linux, and macOS in the same PR, and write any platform limit in the PR body.
 2. Never bump `levyraVersionName`.
 3. Add no code comments or KDoc.
 4. Put no new UI in `LevyraApp.kt`.
@@ -76,7 +76,7 @@ When the CLI is missing, signed out, out of quota, or cannot finish a review, ru
 
 ## Open the PR
 
-Write the title and body yourself. Use the PR body format in the root `AGENTS.md` owner rules. Otherwise fill the complete `.github/pull_request_template.md`, and leave unperformed checks unmarked. Put `Closes #<n>` in the body when an issue exists. Make one pass over the title and body with `unslop`, after reading the skill in full. Add no AI usage line.
+Write the title and body yourself. Use the PR body format in the root `AGENTS.md` owner rules. Otherwise fill the complete `.github/pull_request_template.md`, and leave unperformed checks unmarked. Put `Closes #<n>` in the body when an issue exists. Make one pass over the title and body with `inkblood`, after reading the skill in full. Add no AI usage line.
 
 Open the PR against `main`, ready for review.
 

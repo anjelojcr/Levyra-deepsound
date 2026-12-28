@@ -110,12 +110,21 @@ kotlin {
         kotlin.srcDir(sharedAudioSources)
         val sharedCatalogSources = objects.sourceDirectorySet("sharedCatalogSources", "Shared catalog rules").apply {
             androidSourceRoots.forEach { srcDir(it) }
+            srcDir(rootProject.file("../providers/youtube/js-runtime/src/main/java"))
+            srcDir(rootProject.file("../providers/youtube/player-analysis/src/main/kotlin"))
+            include("com/luc4n3x/levyra/js/QuickJsEngine.kt")
+            include("com/luc4n3x/levyra/extraction/youtube/*.kt")
+            include("com/luc4n3x/levyra/data/YoutubePlayerCipher.kt")
+            include("com/luc4n3x/levyra/data/YoutubePlayerConfigVerification.kt")
             include("com/luc4n3x/levyra/domain/ReleaseType.kt")
             include("com/luc4n3x/levyra/domain/YoutubeMusicViewCount.kt")
             include("com/luc4n3x/levyra/domain/ArtistIdentity.kt")
             include("com/luc4n3x/levyra/domain/AiMusicFilter.kt")
             include("com/luc4n3x/levyra/domain/PlaylistTrackSort.kt")
+            include("com/luc4n3x/levyra/domain/ListeningBreakdownStats.kt")
             include("com/luc4n3x/levyra/domain/FluidMotion.kt")
+            include("com/luc4n3x/levyra/domain/ArtworkBlur.kt")
+            include("com/luc4n3x/levyra/domain/MotionPreset.kt")
             include("com/luc4n3x/levyra/data/spotify/SpotifyArtistAudience.kt")
             include("com/luc4n3x/levyra/data/spotify/SpotifyHttpBody.kt")
             include("com/luc4n3x/levyra/feature/relay/Relay*.kt")
@@ -130,8 +139,12 @@ kotlin {
             androidTestSourceRoots.forEach { srcDir(it) }
             include("com/luc4n3x/levyra/data/hqaudio/**/*.kt")
             include("com/luc4n3x/levyra/core/LevyraSourceRoots.kt")
+            include("com/luc4n3x/levyra/domain/ArtistIdentityTest.kt")
             include("com/luc4n3x/levyra/domain/PlaylistTrackSortTest.kt")
+            include("com/luc4n3x/levyra/domain/ListeningBreakdownStatsTest.kt")
             include("com/luc4n3x/levyra/domain/FluidMotionTest.kt")
+            include("com/luc4n3x/levyra/domain/ArtworkBlurTest.kt")
+            include("com/luc4n3x/levyra/domain/MotionPresetTest.kt")
             include("com/luc4n3x/levyra/feature/relay/Relay*.kt")
             exclude("**/HighQualityPlaybackCoordinatorTest.kt")
             exclude("**/HighQualityTestFixtures.kt")
@@ -143,7 +156,12 @@ kotlin {
 
 tasks.named("compileKotlin") { dependsOn(prepareSharedAudioSources) }
 tasks.named("compileTestKotlin") { dependsOn(prepareSharedAudioFixtures) }
-tasks.withType<Test>().configureEach { workingDir(rootProject.projectDir.parentFile) }
+tasks.withType<Test>().configureEach {
+    workingDir(rootProject.projectDir.parentFile)
+    val nativeDecoder = fileTree(rootProject.file("app/resources")) { include("*/${System.mapLibraryName("levyrajs")}") }
+    inputs.files(nativeDecoder).withPathSensitivity(PathSensitivity.RELATIVE)
+    nativeDecoder.files.singleOrNull()?.let { systemProperty("levyra.js.library", it.absolutePath) }
+}
 
 dependencies {
     api(libs.levyra.extractor)

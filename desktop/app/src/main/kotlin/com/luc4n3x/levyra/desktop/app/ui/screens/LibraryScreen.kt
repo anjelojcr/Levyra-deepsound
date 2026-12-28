@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,12 +38,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luc4n3x.levyra.desktop.app.ui.components.Artwork
 import com.luc4n3x.levyra.desktop.app.ui.components.CollectionCard
@@ -64,7 +68,6 @@ import com.luc4n3x.levyra.desktop.core.storage.DownloadRecord
 import com.luc4n3x.levyra.desktop.core.storage.DownloadStatus
 import com.luc4n3x.levyra.desktop.player.playbackQueueKey
 import com.luc4n3x.levyra.desktop.core.storage.LibraryData
-import com.luc4n3x.levyra.desktop.core.storage.LocalPlaylist
 import java.util.Locale
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings as SharedStrings
 
@@ -82,6 +85,9 @@ fun LibraryScreen(
     onClearHistory: () -> Unit,
     onOpenDownloadsFolder: () -> Unit,
     onCancelDownload: (String) -> Unit,
+    onCancelDownloads: () -> Unit,
+    onResumeCancelledDownloads: () -> Unit,
+    onDeleteCancelledDownloads: () -> Unit,
     onRetryDownload: (String) -> Unit,
     onDeleteDownload: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -98,9 +104,13 @@ fun LibraryScreen(
             .sortedWith(compareByDescending<List<HistoryEntry>> { entries -> entries.sumOf { it.playCount } }.thenByDescending { entries -> entries.maxOf { it.playedAt } })
             .map { it.first().track }
     }
-    val pulse = remember(library.history) { libraryPulse(library.history) }
+    val pulse = remember(library.history, library.listeningEvents) {
+        libraryPulse(library.history, library.listeningEvents)
+    }
     val orderedDownloads = remember(downloads.records) { downloads.records.sortedByDescending { it.updatedAt } }
     val completedCount = orderedDownloads.count { it.status == DownloadStatus.COMPLETED }
+    val activeCount = orderedDownloads.count { it.isActive }
+    val cancelledCount = orderedDownloads.count { it.status == DownloadStatus.CANCELLED }
     val searchResults = remember(query, library, orderedDownloads) {
         val needle = query.trim()
         if (needle.isEmpty()) {
@@ -277,11 +287,11 @@ fun LibraryScreen(
                 } else {
                     items(library.playlists.size, key = { library.playlists[it].id }) { index ->
                         val playlist = library.playlists[index]
-                        PlaylistLibraryRow(
-                            playlist = playlist,
-                            index = index,
-                            count = library.playlists.size,
-                            shared = shared,
+                        LibraryCollectionRow(
+                            title = playlist.name,
+                            subtitle = shared.formatTrackCount(playlist.tracks.size),
+                            artworkUrl = playlist.artworkUrl,
+                            shape = LibraryShapes.grouped(index, 0, library.playlists.size, 1),
                             onOpen = { onOpenPlaylist(playlist.id) },
                             onPlay = {
                                 if (playlist.tracks.isNotEmpty()) actions.onPlay(playlist.tracks, 0) else onOpenPlaylist(playlist.id)
@@ -312,6 +322,21 @@ fun LibraryScreen(
                     EmptyState(icon = OfflineIcons.Download, title = strings.libraryEmptyDownloads, body = strings.downloadAction)
                 }
             } else {
+                if (activeCount > 1) {
+                    item(key = "library-downloads-active") {
+                        DownloadGroupHeader("${shared.downloadsInProgress} · $activeCount") {
+                            OutlinedButton(onClick = onCancelDownloads) { Text(strings.downloadCancel) }
+                        }
+                    }
+                }
+                if (cancelledCount > 1) {
+                    item(key = "library-downloads-cancelled") {
+                        DownloadGroupHeader("${shared.localizeDownloadState(DownloadStatus.CANCELLED.name)} · $cancelledCount") {
+                            OutlinedButton(onClick = onResumeCancelledDownloads) { Text(shared.resumeDownload) }
+                            OutlinedButton(onClick = onDeleteCancelledDownloads) { Text(strings.downloadRemove) }
+                        }
+                    }
+                }
                 items(orderedDownloads.size, key = { orderedDownloads[it].id }) { index ->
                     val record = orderedDownloads[index]
                     DownloadLibraryRow(
@@ -380,7 +405,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.trackItems(prefix: St
 }
 
 @Composable
-private fun LibraryHeader(
+internal fun LibraryHeader(
     title: String,
     subtitle: String,
     backLabel: String,
@@ -423,7 +448,7 @@ private fun LibraryHeader(
 }
 
 @Composable
-private fun LibrarySearchField(
+internal fun LibrarySearchField(
     query: String,
     placeholder: String,
     clearLabel: String,
@@ -462,30 +487,41 @@ private fun LibrarySearchField(
 }
 
 @Composable
-private fun PlaylistLibraryRow(
-    playlist: LocalPlaylist,
-    index: Int,
-    count: Int,
-    shared: SharedStrings,
+internal fun LibraryCollectionRow(
+    title: String,
+    subtitle: String,
+    artworkUrl: String,
+    shape: Shape,
     onOpen: () -> Unit,
-    onPlay: () -> Unit
+    onPlay: () -> Unit,
+    leadingSize: Dp = 72.dp,
+    leadingIcon: ImageVector? = null,
+    tone: LibraryTone = LibraryTones.Sky
 ) {
     val strings = LocalStrings.current
-    val tone = LibraryTones.Sky
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(LibraryShapes.grouped(index, 0, count, 1))
+            .clip(shape)
             .background(librarySurface())
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Artwork(url = playlist.artworkUrl, modifier = Modifier.size(72.dp), cornerRadius = 12.dp, iconSize = 26.dp)
+        if (leadingIcon == null) {
+            Artwork(url = artworkUrl, modifier = Modifier.size(leadingSize), cornerRadius = 12.dp, iconSize = 26.dp)
+        } else {
+            Box(
+                Modifier.size(leadingSize).clip(LibraryShapes.Artwork).background(tone.accent),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(leadingIcon, contentDescription = null, tint = tone.onAccent, modifier = Modifier.size(26.dp))
+            }
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(playlist.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(shared.formatTrackCount(playlist.tracks.size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box(
             Modifier
@@ -507,9 +543,21 @@ private fun PlaylistLibraryRow(
 }
 
 @Composable
+private fun DownloadGroupHeader(title: String, actions: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        actions()
+    }
+}
+
+@Composable
 private fun DownloadLibraryRow(
     record: DownloadRecord,
-    shape: androidx.compose.ui.graphics.Shape,
+    shape: Shape,
     isCurrent: Boolean,
     onPlay: () -> Unit,
     onCancel: () -> Unit,
@@ -524,7 +572,7 @@ private fun DownloadLibraryRow(
         DownloadStatus.DOWNLOADING -> strings.downloadDownloading
         DownloadStatus.COMPLETED -> strings.downloadCompleted
         DownloadStatus.FAILED -> strings.downloadFailed
-        DownloadStatus.CANCELLED -> strings.downloadCancel
+        DownloadStatus.CANCELLED -> SharedStrings.forCode(strings.languageCode).localizeDownloadState(record.status.name)
     }
     val statusColor = when (record.status) {
         DownloadStatus.COMPLETED -> accent

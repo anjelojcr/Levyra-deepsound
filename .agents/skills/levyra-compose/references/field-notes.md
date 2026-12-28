@@ -20,7 +20,17 @@ Hard limits and traps found in Levyra Compose code.
 - In #1597, the release mapping showed a `RememberedCoroutineScope` in the
   Discovery hand's drag `Animatable` slot. The hand now records deltas in a
   `FloatState`. The draggable state coordinates the return animation with
-  the next gesture.
+  the next gesture. That change did not stop the crash: #1698 (3.2.13, also
+  Android 12) found the next slot, the drag lambda, in place of the
+  `FloatState`. Both reports fit a one-slot shift between the spread
+  animation and the end of the sway effect, probably on a palette change. The cause
+  of the extra slot is unknown: the release bytecode and the x86_64 native code
+  are correct, and API 31 x86_64 did not reproduce it. The remembered drag state
+  now comes first and the animations and the effect live in child composables.
+  Changing the type of the state that crashes only moves this failure.
+  A static slot count over the debug bytecode found no unbalanced branch in the
+  app's composables, the old hand included, so the compiled groups do not explain
+  the shift. The count does not follow calls made through composable lambdas.
 - Shadow elevation on concave expressive shapes caused a RenderThread ANR
   (`computeConcaveShadow`); avoid shadows on those shapes.
 - Use `absoluteOffset` where the offset must ignore RTL mirroring.
@@ -44,6 +54,9 @@ Hard limits and traps found in Levyra Compose code.
   finished job; it does not cancel an active one.
 - One-time dialogs ("already done") must `commit` their DataStore flag before
   continuing; `edit` is async and a crash right after the tap loses it (#1397).
+- `rememberSaveable` is lost when the user swipes the app away from recents.
+  Multi-step flows such as onboarding persist step and input together, and clear
+  them on completion and on restart (#1713).
 - Category artwork maps (`exploreCategoryArtwork`) must stay distinct: two moods
   can share the same first playlist. Exclude artwork already used by another
   category when resolving, re-check inside the state update, and dedupe
@@ -130,3 +143,43 @@ Hard limits and traps found in Levyra Compose code.
   later `Focus`: on desktop never swap the indication of a focused control.
 - A rectangular ring is cut away by a scalloped or cookie clip. Draw the
   outline of the clip shape itself (`LevyraShapedFocusIndication`).
+- The app-wide animation speed is a `MotionDurationScale` in the window
+  recomposer (`setContent(parent = createLifecycleAwareWindowRecomposer(...))`).
+  Passing one replaces the Compose tracker of the system animator scale, so
+  `LevyraMotionScale` observes `ANIMATOR_DURATION_SCALE` itself. Dialogs and
+  sheets inherit it through the parent composition.
+- A small rounded track with a dot at one end reads as a switch, even when it
+  is only a decorative preview. On the phone the motion preview, parked at the
+  start after its replay, looked like an Off toggle that could not be turned on.
+  Keep non-interactive previews out of the trailing slot of a settings row.
+
+## Folder navigation (PR #1679, 2026-12)
+
+- A detail screen that swaps its target in place keeps the old list scroll.
+  Wrap the list in `SaveableStateProvider` with one key per target, and remove
+  the child state on back. Subfolders then open at the top and the parent
+  returns to its previous position.
+- Emit the tracks of an expanded folder as single lazy items. One item that
+  holds all of them composes the whole folder at once.
+
+## Back gesture and popups (issue #1692, 2026-12)
+
+- A popup or dialog that closes during a back swipe removes its input while the
+  system keeps sending progress frames. `navigationevent` before 1.2.0 throws
+  "This input is not added to any dispatcher" there. Stable Activity and
+  Compose still resolve 1.1.0, so keep the version constraint in
+  `app/build.gradle.kts` until they request 1.2.0 themselves.
+- Skins with their own lyric screen (Atelier, Qobuz style, Spotify style) do not inherit `KaraokeLyricLine`: any lyric feature (translation, romanization) must be wired into each of them, and Qobuz style has no options sheet, so its toggles sit on its own screen (issue #1700).
+- Re-saving a lyric version without network must start from the stored row for the same candidate: the version list holds the untranslated result, and saving it again erases the translation (issue #1700).
+- Blur a static cover with `ui/artwork/BlurredArtwork` (desktop: `ui/components/BlurredArtwork`), not `Modifier.blur`: the copy is blurred once on Coil's worker at no more than 256 px and kept in the memory cache, while `Modifier.blur` filters the layer again on every frame and does nothing below API 31. Keep `Modifier.blur` for content that changes each frame (mesh canvases, scroll-driven radius, glass, lyric lines). When the old chain was `.blur(r).graphicsLayer { scale = s }`, pass `r / s`, because `BlurredArtwork` sits inside the caller's layer.
+- Box means on premultiplied pixels must round, not truncate: truncating over six passes made the half-transparent edge of an unbounded blur up to 10/255 darker (`ArtworkBlurTest`).
+- A blurred copy made at a fraction of the area must shrink the source by area average and clamp the edges at source resolution. Bilinear shrinking and clamping on the small copy missed the platform Gaussian by up to 38/255; the fixed path stays within 8/255 in 9:16, 1:1, 16:9 and 15:4 areas (`BlurredArtworkTest` compares against Skia).
+- A Coil request can come from the memory cache on the first frame only with a fixed size and `interceptorCoroutineContext(EmptyCoroutineContext)`: a `ConstraintsSizeResolver` waits for measure, and the app loader's `interceptorCoroutineContext(Dispatchers.Default)` moves the whole interceptor chain, memory lookup included, off the composing frame (checked in the Coil 3.7 bytecode, `RealImageLoader.execute` and `EngineInterceptor.intercept`). Fetch, decode and transformations still run on their own dispatchers, so this is safe only while every app interceptor does string work before `proceed()`; `BlurredArtwork` sets it on its requests.
+- `BlurredArtwork` falls back to the old `AsyncImage` + `Modifier.blur` below API 31 and wherever `bitmapTransformationsAllowed` is false (app/AGENTS.md memory gate). Below API 31 that modifier only clips: in Compose UI 1.13.1 `Modifier.blur` is a `graphicsLayer` that sets `renderEffect`, `shape` and `clip`, and `BlurEffect` builds a platform effect only from SDK 31. So those devices keep their old look, and callers keep the decode size they had for that path (player mist: 96 px, 512 px below API 31).
+- Inside a lazy item or pager page, pass `area` to `BlurredArtwork` instead of letting it open a `BoxWithConstraints` per item: use the fixed card size (Mono video rail), the design size (deck previews), or the cell computed once at the grid root with `GridCells.calculateCrossAxisCellSizes` (`qobuzGridCellWidth`). A single non-repeated surface such as the Home spotlight keeps the internal `BoxWithConstraints`: it composes during the same measure pass, while a size saved from `onSizeChanged` starts at zero and costs the first frame.
+
+## Fast scrollbar (issue #1715, 2026-12)
+
+- An overlay with `pointerInput` hides the rows below it from touch, even for taps it ignores. `LevyraExpressiveScrollbar` took touches along its full height and swallowed the row menu for 1.4 s after each scroll. Only the thumb takes touches now (`LevyraFastScrollbarTouchTest`).
+- A drag to the bottom must target the last item: the estimate from row sizes ignores the bottom `contentPadding` and stopped short of the end.
+- Estimate visible rows from the median item size. A tall hero in the average makes a short playlist look long, so the bar shows near the top and then disappears.

@@ -1566,6 +1566,7 @@ class LevyraBackupManager(private val context: Context) {
         .put("largeThumbnailUrl", value.largeThumbnailUrl)
         .put("source", value.source)
         .put("artistBrowseIds", value.artistBrowseIds)
+        .put("genre", value.genre)
         .put("listenedMs", value.listenedMs)
         .put("completed", value.completed)
         .put("startedAt", value.startedAt)
@@ -1589,6 +1590,7 @@ class LevyraBackupManager(private val context: Context) {
                         largeThumbnailUrl = json.optString("largeThumbnailUrl"),
                         source = json.optString("source"),
                         artistBrowseIds = json.optString("artistBrowseIds"),
+                        genre = json.optString("genre"),
                         listenedMs = json.optLong("listenedMs"),
                         completed = json.optBoolean("completed"),
                         startedAt = json.optLong("startedAt")
@@ -2192,6 +2194,7 @@ internal fun backupInterfaceSettingsToJson(value: LevyraInterfaceSettings): JSON
     .put("keepScreenOnWhilePlaying", value.keepScreenOnWhilePlaying)
     .put("pureBlack", value.pureBlack)
     .put("startupAnimation", value.startupAnimation)
+    .put("animationSpeed", value.animationSpeed.toDouble())
     .put("listEntrance", value.listEntrance.storageValue)
     .put("listEntranceOnlyFirst", value.listEntranceOnlyFirst)
     .put("tvMode", value.tvMode.storageId)
@@ -2284,6 +2287,9 @@ internal fun backupInterfaceSettingsFromJson(
         keepScreenOnWhilePlaying = json.optBoolean("keepScreenOnWhilePlaying", false),
         pureBlack = json.optBoolean("pureBlack", false),
         startupAnimation = json.optBoolean("startupAnimation", true),
+        animationSpeed = com.luc4n3x.levyra.domain.normalizeAnimationSpeed(
+            json.optDouble("animationSpeed", com.luc4n3x.levyra.domain.DEFAULT_ANIMATION_SPEED.toDouble()).toFloat()
+        ),
         listEntrance = com.luc4n3x.levyra.domain.ListEntranceStyle.fromStorage(json.optString("listEntrance")),
         listEntranceOnlyFirst = json.optBoolean("listEntranceOnlyFirst", false),
         tvMode = LevyraTvMode.from(json.optString("tvMode")),

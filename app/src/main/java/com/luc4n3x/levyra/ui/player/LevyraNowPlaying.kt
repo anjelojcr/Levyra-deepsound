@@ -1,10 +1,12 @@
 package com.luc4n3x.levyra.ui.player
 
+import android.widget.Toast
 import androidx.compose.material.icons.rounded.GraphicEq
 import com.luc4n3x.levyra.ui.automix.AutoMixPlayerIndicator
 import com.luc4n3x.levyra.ui.components.LevyraMarqueeSpec
 import com.luc4n3x.levyra.ui.i18n.AutoMixStudioLabel
 import com.luc4n3x.levyra.ui.i18n.forkInnovationsCopy
+import com.luc4n3x.levyra.ui.i18n.radioLibraryCopy
 import com.luc4n3x.levyra.ui.theme.*
 import com.luc4n3x.levyra.ui.theme.Nocturne78Palette
 import androidx.compose.foundation.layout.asPaddingValues
@@ -394,21 +396,25 @@ private fun LevyraNowPlayingContent(
     var showAudioRouteCenter by rememberSaveable { mutableStateOf(false) }
     var showDeck by rememberSaveable { mutableStateOf(false) }
     var downloadRemovalTrackId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showArtistPicker by remember(track?.id) { mutableStateOf(false) }
-    var openArtistPickerAfterActions by remember(track?.id) { mutableStateOf(false) }
-    var playerArtistHits by remember(track?.id, track?.artist, track?.artistBrowseIds) {
-        mutableStateOf(emptyList<ArtistHit>())
-    }
-    LaunchedEffect(track?.id, track?.artist, track?.artistBrowseIds) {
+    val artistPicker = remember(track?.id) { PlayerArtistPickerState() }
+    val artistHits = remember(track?.id, track?.artist, track?.artistBrowseIds) { PlayerArtistHits() }
+    val localMode by com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.enabled.collectAsStateWithLifecycle()
+    LaunchedEffect(track?.id, track?.artist, track?.artistBrowseIds, localMode) {
         val activeTrack = track
-        playerArtistHits = emptyList()
-        if (activeTrack == null || activeTrack.isLiveRadio()) {
-            showArtistPicker = false
+        artistHits.list = emptyList()
+        artistHits.resolved = false
+        if (activeTrack == null || activeTrack.isLiveRadio() || localMode) {
+            artistPicker.visible = false
+            artistHits.resolved = true
             return@LaunchedEffect
         }
-        playerArtistHits = viewModel.playerArtistHits(activeTrack, resolveArtwork = false)
-        playerArtistHits = viewModel.playerArtistHits(activeTrack, resolveArtwork = true)
-        if (playerArtistHits.size < 2) showArtistPicker = false
+        artistHits.list = viewModel.playerArtistHits(activeTrack, resolveArtwork = false)
+        artistHits.list = viewModel.playerArtistHits(activeTrack, resolveArtwork = true)
+        artistHits.resolved = true
+        if (artistHits.list.size < 2 && artistPicker.visible && !artistPicker.closing) {
+            artistPicker.visible = false
+            viewModel.openSinglePlayerArtist(activeTrack, artistHits)
+        }
     }
     var spotifyArtistProfile by remember(track?.id) { mutableStateOf<com.luc4n3x.levyra.domain.ArtistProfile?>(null) }
     LaunchedEffect(track?.id, LevyraIsSpotify, com.luc4n3x.levyra.ui.theme.LevyraIsMono) {
@@ -486,7 +492,7 @@ private fun LevyraNowPlayingContent(
         if (com.luc4n3x.levyra.ui.theme.LevyraIsAtelier && !atelierScene) Box(Modifier.matchParentSize().background(Color.Black))
         val appleMusicCanvas = AppleMusicCanvas(state.motionArtwork, motionEnabled && !lyricsFlip.lyricsSettled, state.interfaceSettings.canvasQuality, livingArtwork = null)
         val appleMusicImmersive = appleMusicPlayer && appleMusicCanvasImmersive(appleMusicCanvas, maxWidth, maxHeight, state.isVideoMode)
-        val showTopArtistCluster = playerArtistHits.size > 1 &&
+        val showTopArtistCluster = artistHits.list.size > 1 &&
             !LevyraIsQobuz &&
             !com.luc4n3x.levyra.ui.theme.LevyraIsAtelier &&
             !com.luc4n3x.levyra.ui.theme.LevyraIsMono &&
@@ -591,6 +597,7 @@ private fun LevyraNowPlayingContent(
             fixedColors = fixedAccents != null,
             backdropFocus = backdropFocus,
             reactiveAura = reactiveAuraStyle,
+            motionSuspended = motionSuspended,
             modifier = Modifier.fillMaxSize()
         )
 
@@ -924,39 +931,41 @@ private fun LevyraNowPlayingContent(
                         staticArtworkMotion = deckLayout != PlayerDeckLayout.Ember
                     )
                     if (lyricsFlipAvailable && lyricsFlip.lyricsComposed) {
-                        PlayerLyricsCard(
-                            trackId = activeTrack.id,
-                            lines = state.lyrics,
-                            synced = state.lyricsSynced,
-                            loading = state.lyricsLoading,
-                            positionMs = state.positionMs,
-                            isPlaying = state.isPlaying,
-                            playbackSpeed = state.playbackSpeed,
-                            latencyProfiles = state.lyricsLatencyProfiles,
-                            interactive = lyricsFlip.lyricsSettled,
-                            animated = animated,
-                            cornerRadius = artworkCorner,
-                            surfaces = surfaces,
-                            accent = primaryTarget,
-                            onSeekToMs = { positionMs ->
-                                if (state.durationMs > 0L) {
-                                    viewModel.seekTo((positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f))
-                                }
-                            },
-                            onShowArtwork = { lyricsFlip.show(PlayerLyricsFace.Player, lyricsFlipDepth) },
-                            onOpenFullLyrics = viewModel::openLyrics,
-                            modifier = Modifier
-                                .matchParentSize()
-                                .zIndex(19f)
-                                .then(lyricsFlipSwipeModifier)
-                                .playerLyricsFlipFace(
-                                    state = lyricsFlip,
-                                    back = true,
-                                    depth = lyricsFlipDepth,
-                                    rightToLeft = rightToLeft,
-                                    frontVisible = true
-                                )
-                        )
+                        WithPlaybackTick(viewModel.playbackTick) { tick ->
+                            PlayerLyricsCard(
+                                trackId = activeTrack.id,
+                                lines = state.lyrics,
+                                synced = state.lyricsSynced,
+                                loading = state.lyricsLoading,
+                                positionMs = tick.positionMs,
+                                isPlaying = state.isPlaying,
+                                playbackSpeed = state.playbackSpeed,
+                                latencyProfiles = state.lyricsLatencyProfiles,
+                                interactive = lyricsFlip.lyricsSettled,
+                                animated = animated,
+                                cornerRadius = artworkCorner,
+                                surfaces = surfaces,
+                                accent = primaryTarget,
+                                onSeekToMs = { positionMs ->
+                                    if (state.durationMs > 0L) {
+                                        viewModel.seekTo((positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f))
+                                    }
+                                },
+                                onShowArtwork = { lyricsFlip.show(PlayerLyricsFace.Player, lyricsFlipDepth) },
+                                onOpenFullLyrics = viewModel::openLyrics,
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .zIndex(19f)
+                                    .then(lyricsFlipSwipeModifier)
+                                    .playerLyricsFlipFace(
+                                        state = lyricsFlip,
+                                        back = true,
+                                        depth = lyricsFlipDepth,
+                                        rightToLeft = rightToLeft,
+                                        frontVisible = true
+                                    )
+                            )
+                        }
                     }
                 }
 
@@ -1038,10 +1047,7 @@ private fun LevyraNowPlayingContent(
                     compact = compactPlayer,
                     openArtistLabel = strings.openArtist,
                     favoritesLabel = strings.favoritesPlain,
-                    onArtistClick = { artistIndex ->
-                        playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                            ?: viewModel.openArtist(activeTrack, artistIndex)
-                    },
+                    onArtistClick = { viewModel.openPlayerArtist(activeTrack, artistHits, artistPicker) },
                     onToggleFavorite = { viewModel.toggleFavorite(activeTrack) },
                     modifier = lyricsFlipSwipeModifier,
                     moreLabel = strings.more,
@@ -1052,46 +1058,48 @@ private fun LevyraNowPlayingContent(
 
         val mixChapters by viewModel.mixChapters.collectAsStateWithLifecycle()
         val progressBlock: @Composable (PlayerProgressStyle) -> Unit = { style ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-            mixChapters?.takeIf { LevyraIsDefaultSkin && !liveRadio }?.let { chapters ->
-                MixChapterStrip(
-                    chapters = chapters,
-                    positionMs = state.positionMs,
-                    activeColor = if (nocturne) primary else heroTone,
-                    inactiveColor = LevyraPlayerDesign.TrackInactive,
-                    contentColor = surfaces.content,
-                    animated = animated,
-                    onOpen = viewModel::openMixChapters
-                )
-            }
-            if (liveRadio) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = LevyraPlayerDesign.SpaceMd)
-                        .height(LevyraPlayerDesign.TrackHeight)
-                        .background(
-                            heroTone.copy(alpha = if (state.isResolving) 0.36f else 0.9f),
-                            CircleShape
+            WithPlaybackTick(viewModel.playbackTick) { tick ->
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    mixChapters?.takeIf { LevyraIsDefaultSkin && !liveRadio }?.let { chapters ->
+                        MixChapterStrip(
+                            chapters = chapters,
+                            positionMs = tick.positionMs,
+                            activeColor = if (nocturne) primary else heroTone,
+                            inactiveColor = LevyraPlayerDesign.TrackInactive,
+                            contentColor = surfaces.content,
+                            animated = animated,
+                            onOpen = viewModel::openMixChapters
                         )
-                )
-            } else {
-                PlayerProgress(
-                    positionMs = state.positionMs,
-                    bufferedPositionMs = state.bufferedPositionMs,
-                    durationMs = state.durationMs,
-                    activeColor = if (nocturne) primary else heroTone,
-                    secondaryColor = secondary,
-                    surfaces = surfaces,
-                    isPlaying = state.isPlaying,
-                    playbackSpeed = state.playbackSpeed.coerceIn(0.5f, 2f),
-                    animationsEnabled = animated,
-                    motionActive = !motionSuspended,
-                    compact = compactPlayer,
-                    onSeek = viewModel::seekTo,
-                    style = style
-                )
-            }
+                    }
+                    if (liveRadio) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = LevyraPlayerDesign.SpaceMd)
+                                .height(LevyraPlayerDesign.TrackHeight)
+                                .background(
+                                    heroTone.copy(alpha = if (state.isResolving) 0.36f else 0.9f),
+                                    CircleShape
+                                )
+                        )
+                    } else {
+                        PlayerProgress(
+                            positionMs = tick.positionMs,
+                            bufferedPositionMs = tick.bufferedPositionMs,
+                            durationMs = state.durationMs,
+                            activeColor = if (nocturne) primary else heroTone,
+                            secondaryColor = secondary,
+                            surfaces = surfaces,
+                            isPlaying = state.isPlaying,
+                            playbackSpeed = state.playbackSpeed.coerceIn(0.5f, 2f),
+                            animationsEnabled = animated,
+                            motionActive = !motionSuspended,
+                            compact = compactPlayer,
+                            onSeek = viewModel::seekTo,
+                            style = style
+                        )
+                    }
+                }
             }
         }
 
@@ -1273,13 +1281,13 @@ private fun LevyraNowPlayingContent(
                 if (track != null && (track.videoUrl.isNotBlank() || track.counterpartVideoId.isNotBlank())) modeSwitchContent?.invoke()
             },
             lyricsPreview = track?.takeIf { (LevyraIsSpotify || com.luc4n3x.levyra.ui.theme.LevyraIsMono) && state.lyrics.isNotEmpty() }?.let { current ->
-                PlayerLyricsPreview(current.id, state.lyrics, state.lyricsSynced, state.positionMs, viewModel::openLyrics)
+                PlayerLyricsPreview(current.id, state.lyrics, state.lyricsSynced, viewModel.playbackTick, viewModel::openLyrics)
             },
             artistPanel = track?.takeIf { (LevyraIsSpotify || LevyraIsQobuz || com.luc4n3x.levyra.ui.theme.LevyraIsMono) && !it.isLiveRadio() }?.let { current ->
                 PlayerArtistPanel(
                     trackId = current.id,
                     trackTitle = current.title,
-                    artistName = playerArtistHits.firstOrNull()?.name ?: current.artist,
+                    artistName = artistHits.list.firstOrNull()?.name ?: current.artist,
                     profile = spotifyArtistProfile,
                     writers = creditWriters?.takeIf { it.first == current.id }?.second.orEmpty(),
                     onOpenArtist = { viewModel.openArtist(current) },
@@ -1308,7 +1316,8 @@ private fun LevyraNowPlayingContent(
                         onLyrics = viewModel::openLyrics,
                         similar = similarSongsContent
                     ),
-                    modifier = deckModifier
+                    modifier = deckModifier,
+                    motionSuspended = motionSuspended
                 )
             } else if (LevyraIsYouTubeMusic) {
                 YouTubeMusicPlayerScene(
@@ -1325,7 +1334,17 @@ private fun LevyraNowPlayingContent(
                     showVolume = !velvetAppleMusic || state.interfaceSettings.playerVolumeBar
                 )
             } else {
-                PrismPlayerScene(track, deckSlots, artworkCap, metadata = { metadataBlock(track) }, transport = transportBlock, modifier = deckModifier, playing = state.isPlaying, progress = if (state.durationMs > 0L) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f, hasCanvas = state.motionArtwork != null && motionEnabled)
+                PrismPlayerScene(
+                    track, deckSlots, artworkCap,
+                    metadata = { metadataBlock(track) },
+                    transport = transportBlock,
+                    modifier = deckModifier,
+                    playing = state.isPlaying,
+                    playbackTick = viewModel.playbackTick,
+                    durationMs = state.durationMs,
+                    hasCanvas = state.motionArtwork != null && motionEnabled,
+                    motionSuspended = motionSuspended
+                )
             }
         } else if (deckLayout == PlayerDeckLayout.Aura && track != null) {
             PlayerAuraDeck(
@@ -1340,17 +1359,14 @@ private fun LevyraNowPlayingContent(
                 isDownloaded = track.id in state.downloadedTrackIds,
                 isPlaying = state.isPlaying,
                 isResolving = state.isResolving,
-                positionMs = state.positionMs,
+                playbackTick = viewModel.playbackTick,
                 durationMs = state.durationMs,
                 labels = playerControlLabels,
                 animated = animated,
                 showVolume = state.interfaceSettings.playerVolumeBar,
                 onCollapse = collapseActions.collapse,
                 onMore = { showActions = true },
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onDownload = {
                     if (track.id in state.downloadedTrackIds) downloadRemovalTrackId = track.id else viewModel.exportCurrentTrack()
@@ -1375,7 +1391,7 @@ private fun LevyraNowPlayingContent(
                 shuffleOn = state.shuffleEnabled,
                 repeatMode = state.repeatMode,
                 swipeEnabled = state.interfaceSettings.swipeTrackChangeEnabled,
-                positionMs = state.positionMs,
+                playbackTick = viewModel.playbackTick,
                 durationMs = state.durationMs,
                 onSeek = viewModel::seekTo,
                 isFavorite = track.id in state.favoriteIds,
@@ -1389,10 +1405,7 @@ private fun LevyraNowPlayingContent(
                 artworkCap = artworkCap,
                 stepDirection = stepDirection,
                 stageOverlay = state.isVideoMode || state.motionArtwork != null || track.isLiveRadio(),
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onShuffle = viewModel::toggleShuffle,
                 onPrevious = viewModel::previous,
@@ -1418,10 +1431,7 @@ private fun LevyraNowPlayingContent(
                 scrollable = !fitsViewport,
                 gutter = gutter,
                 artworkCap = artworkCap,
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onShuffle = viewModel::toggleShuffle,
                 onPrevious = viewModel::previous,
@@ -1445,7 +1455,7 @@ private fun LevyraNowPlayingContent(
                     trackId = state.currentTrack?.id.orEmpty(),
                     lines = state.lyrics,
                     synced = state.lyricsSynced,
-                    positionMs = state.positionMs,
+                    playbackTick = viewModel.playbackTick,
                     playbackSpeed = state.playbackSpeed,
                     latencyProfiles = state.lyricsLatencyProfiles
                 ),
@@ -1459,16 +1469,14 @@ private fun LevyraNowPlayingContent(
                 gutter = gutter,
                 artworkCap = artworkCap,
                 stepDirection = stepDirection,
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onPrevious = viewModel::previous,
                 onTogglePlay = viewModel::togglePlay,
                 onNext = viewModel::next,
                 headlineModifier = lyricsFlipSwipeModifier,
-                modifier = deckModifier
+                modifier = deckModifier,
+                motionSuspended = motionSuspended
             )
         } else if (deckLayout == PlayerDeckLayout.Ember && track != null) {
             PlayerEmberDeck(
@@ -1488,10 +1496,7 @@ private fun LevyraNowPlayingContent(
                 gutter = gutter,
                 artworkCap = artworkCap,
                 stepDirection = stepDirection,
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onShuffle = viewModel::toggleShuffle,
                 onPrevious = viewModel::previous,
@@ -1518,10 +1523,7 @@ private fun LevyraNowPlayingContent(
                 gutter = gutter,
                 artworkCap = artworkCap,
                 stepDirection = stepDirection,
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onShuffle = viewModel::toggleShuffle,
                 onPrevious = viewModel::previous,
@@ -1546,10 +1548,7 @@ private fun LevyraNowPlayingContent(
                 compact = compactPlayer,
                 scrollable = !fitsViewport,
                 gutter = gutter,
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onShuffle = viewModel::toggleShuffle,
                 onPrevious = viewModel::previous,
@@ -1557,7 +1556,8 @@ private fun LevyraNowPlayingContent(
                 onNext = viewModel::next,
                 onRepeat = viewModel::toggleRepeat,
                 headlineModifier = lyricsFlipSwipeModifier,
-                modifier = deckModifier
+                modifier = deckModifier,
+                motionActive = !motionSuspended
             )
         } else if (deckLayout == PlayerDeckLayout.Turntable && track != null) {
             PlayerTurntableDeck(
@@ -1575,7 +1575,7 @@ private fun LevyraNowPlayingContent(
                 ),
                 shuffleOn = state.shuffleEnabled,
                 repeatMode = state.repeatMode,
-                positionMs = state.positionMs,
+                playbackTick = viewModel.playbackTick,
                 durationMs = state.durationMs,
                 labels = playerControlLabels,
                 animated = animated && !motionSuspended,
@@ -1583,10 +1583,7 @@ private fun LevyraNowPlayingContent(
                 scrollable = !fitsViewport,
                 gutter = gutter,
                 stepDirection = stepDirection,
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onShuffle = viewModel::toggleShuffle,
                 onPrevious = viewModel::previous,
@@ -1617,10 +1614,7 @@ private fun LevyraNowPlayingContent(
                 gutter = gutter,
                 artworkCap = artworkCap,
                 stepDirection = stepDirection,
-                onArtistClick = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
+                onArtistClick = { viewModel.openPlayerArtist(track, artistHits, artistPicker) },
                 onToggleFavorite = { viewModel.toggleFavorite(track) },
                 onShuffle = viewModel::toggleShuffle,
                 onPrevious = viewModel::previous,
@@ -1860,10 +1854,10 @@ private fun LevyraNowPlayingContent(
 
         if (showTopArtistCluster) {
             PlayerTopArtistCluster(
-                artists = playerArtistHits,
+                artists = artistHits.list,
                 surfaces = surfaces,
                 contentDescription = strings.openArtist,
-                onClick = { showArtistPicker = true },
+                onClick = { artistPicker.visible = true },
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .statusBarsPadding()
@@ -1920,185 +1914,192 @@ private fun LevyraNowPlayingContent(
             }
         }
 
-        val sheetOpen = showActions || showArtistPicker || storySharePositionMs != null || showTechnicalAudioInfo ||
+        val sheetOpen = showActions || artistPicker.visible || storySharePositionMs != null || showTechnicalAudioInfo ||
             showTrackCredits || showAudioRouteCenter || showDeck || showArtworkPreview || downloadRemovalTrackId != null ||
             showMomentsSheet || showDjAssistant
         val currentSheetOpenChange by rememberUpdatedState(onSheetOpenChange)
         LaunchedEffect(sheetOpen) { currentSheetOpenChange(sheetOpen) }
         DisposableEffect(Unit) { onDispose { currentSheetOpenChange(false) } }
         if (showActions && track != null) {
-            val sectionLoop by viewModel.sectionLoop.collectAsStateWithLifecycle()
-            val sheetActions = playerSheetActions(
-                icons = PlayerIcons,
-                track = track,
-                state = state,
-                sectionLoop = sectionLoop,
-                strings = strings,
-                onToggleDislike = {
-                    val wasDisliked = state.recommendationFeedback.isExplicitlyAvoided(track)
-                    viewModel.setTrackFeedback(track, RecommendationFeedbackKind.LESS_LIKE_THIS)
-                    dislikeUndoTrack = if (wasDisliked) null else track
-                    hapticFeedback.perform(LevyraHapticAction.Confirm)
-                },
-                hasMixChapters = mixChapters != null,
-                onMixChapters = {
-                    showActions = false
-                    viewModel.openMixChapters()
-                },
-                onNightListening = {
-                    viewModel.setNightListeningEnabled(!state.audioSettings.nightListeningEnabled)
-                    hapticFeedback.perform(LevyraHapticAction.Confirm)
-                },
-                onAddToPlaylist = { onOpenPlaylistDialog?.invoke(track) },
-                onStartRadio = {
-                    viewModel.startSongRadio()
-                    viewModel.openQueue()
-                    hapticFeedback.perform(LevyraHapticAction.Confirm)
-                },
-                onShare = { shareTrack(playerContext, track, strings) },
-                onShareStory = {
-                    showActions = false
-                    storySharePositionMs = state.positionMs
-                },
-                onShareMoment = { seconds -> shareTrackMoment(playerContext, track, seconds, strings) },
-                onSleepTimer = viewModel::openSleepTimer,
-                onSpeed = viewModel::cycleSpeed,
-                onSectionLoop = viewModel::advanceSectionLoop,
-                onNormalization = viewModel::toggleAudioNormalization,
-                onAudioOutput = {
-                    showActions = false
-                    showAudioRouteCenter = true
-                },
-                onAudioSettings = viewModel::openAudioQualityPanel,
-                onTechnicalAudioInfo = {
-                    showActions = false
-                    showTechnicalAudioInfo = true
-                },
-                onTrackCredits = {
-                    showActions = false
-                    showTrackCredits = true
-                },
-                onRepeat = viewModel::toggleRepeat,
-                onRefreshMotionArtwork = {
-                    showActions = false
-                    viewModel.refreshCurrentMotionArtwork()
-                    hapticFeedback.perform(LevyraHapticAction.Confirm)
-                },
-                onAmbient = viewModel::openAmbient,
-                onOpenAlbum = { viewModel.openAlbum(trackAlbumHit(track)) },
-                onOpenArtist = {
-                    if (playerArtistHits.size > 1) {
-                        openArtistPickerAfterActions = true
-                    } else {
-                        viewModel.openArtist(track)
+            WithPlaybackTick(viewModel.playbackTick) { sheetTick ->
+                val sectionLoop by viewModel.sectionLoop.collectAsStateWithLifecycle()
+                val sheetActions = playerSheetActions(
+                    icons = PlayerIcons,
+                    track = track,
+                    state = state,
+                    positionMs = sheetTick.positionMs,
+                    sectionLoop = sectionLoop,
+                    strings = strings,
+                    onToggleDislike = {
+                        val wasDisliked = state.recommendationFeedback.isExplicitlyAvoided(track)
+                        viewModel.setTrackFeedback(track, RecommendationFeedbackKind.LESS_LIKE_THIS)
+                        dislikeUndoTrack = if (wasDisliked) null else track
+                        hapticFeedback.perform(LevyraHapticAction.Confirm)
+                    },
+                    hasMixChapters = mixChapters != null,
+                    onMixChapters = {
+                        showActions = false
+                        viewModel.openMixChapters()
+                    },
+                    onNightListening = {
+                        viewModel.setNightListeningEnabled(!state.audioSettings.nightListeningEnabled)
+                        hapticFeedback.perform(LevyraHapticAction.Confirm)
+                    },
+                    onAddToPlaylist = { onOpenPlaylistDialog?.invoke(track) },
+                    onStartRadio = {
+                        viewModel.startSongRadio()
+                        viewModel.openQueue()
+                        hapticFeedback.perform(LevyraHapticAction.Confirm)
+                    },
+                    onShare = { shareTrack(playerContext, track, strings) },
+                    onShareStory = {
+                        showActions = false
+                        storySharePositionMs = viewModel.livePlaybackPositionMs()
+                    },
+                    onShareMoment = {
+                        shareMomentSeconds(viewModel.livePlaybackPositionMs(), state.durationMs)?.let { seconds ->
+                            shareTrackMoment(playerContext, track, seconds, strings)
+                        }
+                    },
+                    onSleepTimer = viewModel::openSleepTimer,
+                    onSpeed = viewModel::cycleSpeed,
+                    onSectionLoop = viewModel::advanceSectionLoop,
+                    onNormalization = viewModel::toggleAudioNormalization,
+                    onAudioOutput = {
+                        showActions = false
+                        showAudioRouteCenter = true
+                    },
+                    onAudioSettings = viewModel::openAudioQualityPanel,
+                    onTechnicalAudioInfo = {
+                        showActions = false
+                        showTechnicalAudioInfo = true
+                    },
+                    onTrackCredits = {
+                        showActions = false
+                        showTrackCredits = true
+                    },
+                    onRepeat = viewModel::toggleRepeat,
+                    onRefreshMotionArtwork = {
+                        showActions = false
+                        viewModel.refreshCurrentMotionArtwork()
+                        hapticFeedback.perform(LevyraHapticAction.Confirm)
+                    },
+                    onAmbient = viewModel::openAmbient,
+                    onOpenAlbum = { viewModel.openAlbum(trackAlbumHit(track)) },
+                    onOpenArtist = {
+                        artistPicker.openAfterActions = true
                     }
-                }
-            )
-            PlayerActionsSheet(
-                track = track,
-                artworkUrl = artworkUrl,
-                surfaces = surfaces,
-                animated = animated,
-                actions = listOf(
-                    PlayerSheetAction(
-                        key = "player_focus", icon = Icons.Rounded.Fullscreen,
-                        label = com.luc4n3x.levyra.ui.i18n.supportCopy(strings.code).focus,
-                        onClick = { showActions = false; viewModel.setPlayerFocus(true) }
-                    ),
-                    PlayerSheetAction(
-                        key = "moments-and-notes", icon = Icons.Rounded.BookmarkAdd,
-                        label = strings.forkInnovationsCopy().momentsAction,
-                        active = activeLoopMoment?.trackKey == com.luc4n3x.levyra.data.momentTrackKey(track) ||
-                            momentsAndNotes.noteFor(com.luc4n3x.levyra.data.momentTrackKey(track)) != null,
-                        onClick = { showActions = false; showMomentsSheet = true }
-                    ),
-                    PlayerSheetAction(
-                        key = "dj-assistant", icon = Icons.Rounded.AutoAwesome,
-                        label = strings.forkInnovationsCopy().assistantTitle,
-                        onClick = { showActions = false; showDjAssistant = true }
-                    )
-                ) + listOfNotNull(
-                    PlayerSheetAction(
-                        key = "automix-studio", icon = Icons.Rounded.GraphicEq,
-                        label = AutoMixStudioLabel,
-                        onClick = { showActions = false; viewModel.openAutoMixStudio() }
-                    ).takeIf { state.audioSettings.autoMixEnabled && !state.isVideoMode && !liveRadio }
-                ) + sheetActions,
-                castContent = if (!state.isVideoMode && !liveRadio) {
-                    {
-                        androidx.compose.foundation.layout.FlowRow(
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-                        ) {
-                        RelayRouteChip(
-                            relay = relayState,
-                            strings = strings,
-                            contentColor = surfaces.content,
-                            containerColor = surfaces.controlQuiet,
-                            onClick = {
-                                showActions = false
-                                showRelay = true
-                            }
+                )
+                PlayerActionsSheet(
+                    track = track,
+                    artworkUrl = artworkUrl,
+                    surfaces = surfaces,
+                    animated = animated,
+                    actions = listOf(
+                        PlayerSheetAction(
+                            key = "player_focus", icon = Icons.Rounded.Fullscreen,
+                            label = com.luc4n3x.levyra.ui.i18n.supportCopy(strings.code).focus,
+                            onClick = { showActions = false; viewModel.setPlayerFocus(true) }
+                        ),
+                        PlayerSheetAction(
+                            key = "moments-and-notes", icon = Icons.Rounded.BookmarkAdd,
+                            label = strings.forkInnovationsCopy().momentsAction,
+                            active = activeLoopMoment?.trackKey == com.luc4n3x.levyra.data.momentTrackKey(track) ||
+                                momentsAndNotes.noteFor(com.luc4n3x.levyra.data.momentTrackKey(track)) != null,
+                            onClick = { showActions = false; showMomentsSheet = true }
+                        ),
+                        PlayerSheetAction(
+                            key = "dj-assistant", icon = Icons.Rounded.AutoAwesome,
+                            label = strings.forkInnovationsCopy().assistantTitle,
+                            onClick = { showActions = false; showDjAssistant = true }
                         )
-                        if (appleMusicPlayer) {
-                            com.luc4n3x.levyra.feature.cast.CastRouteChip(
-                                label = strings.playerGoogleCast,
-                                contentColor = com.luc4n3x.levyra.ui.theme.AppleMusicVibrant.primary,
-                                containerColor = com.luc4n3x.levyra.ui.theme.AppleMusicVibrant.quaternary,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        } else {
-                            com.luc4n3x.levyra.feature.cast.CastRouteChip(
-                                label = strings.playerGoogleCast,
+                    ) + listOfNotNull(
+                        PlayerSheetAction(
+                            key = "automix-studio", icon = Icons.Rounded.GraphicEq,
+                            label = AutoMixStudioLabel,
+                            onClick = { showActions = false; viewModel.openAutoMixStudio() }
+                        ).takeIf { state.audioSettings.autoMixEnabled && !state.isVideoMode && !liveRadio }
+                    ) + sheetActions,
+                    castContent = if (!state.isVideoMode && !liveRadio) {
+                        {
+                            androidx.compose.foundation.layout.FlowRow(
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                            ) {
+                            RelayRouteChip(
+                                relay = relayState,
+                                strings = strings,
                                 contentColor = surfaces.content,
-                                containerColor = surfaces.controlQuiet
+                                containerColor = surfaces.controlQuiet,
+                                onClick = {
+                                    showActions = false
+                                    showRelay = true
+                                }
                             )
+                            if (appleMusicPlayer) {
+                                com.luc4n3x.levyra.feature.cast.CastRouteChip(
+                                    label = strings.playerGoogleCast,
+                                    contentColor = com.luc4n3x.levyra.ui.theme.AppleMusicVibrant.primary,
+                                    containerColor = com.luc4n3x.levyra.ui.theme.AppleMusicVibrant.quaternary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            } else {
+                                com.luc4n3x.levyra.feature.cast.CastRouteChip(
+                                    label = strings.playerGoogleCast,
+                                    contentColor = surfaces.content,
+                                    containerColor = surfaces.controlQuiet
+                                )
+                            }
+                            }
                         }
+                    } else {
+                        null
+                    },
+                    onDismiss = {
+                        showActions = false
+                        if (artistPicker.openAfterActions) {
+                            artistPicker.openAfterActions = false
+                            viewModel.openPlayerArtist(track, artistHits, artistPicker)
                         }
+                    },
+                    engagementContent = if (engagementContent != null && !liveRadio) {
+                        { engagementContent(track) }
+                    } else {
+                        null
+                    },
+                    discoverContent = if (similarSongsContent != null && !liveRadio) {
+                        { similarSongsContent(track) }
+                    } else {
+                        null
                     }
-                } else {
-                    null
-                },
-                onDismiss = {
-                    showActions = false
-                    if (openArtistPickerAfterActions) {
-                        openArtistPickerAfterActions = false
-                        showArtistPicker = true
-                    }
-                },
-                engagementContent = if (engagementContent != null && !liveRadio) {
-                    { engagementContent(track) }
-                } else {
-                    null
-                },
-                discoverContent = if (similarSongsContent != null && !liveRadio) {
-                    { similarSongsContent(track) }
-                } else {
-                    null
-                }
-            )
+                )
+            }
         }
 
         if (showMomentsSheet && track != null) {
             val trackKey = com.luc4n3x.levyra.data.momentTrackKey(track)
-            TrackMomentsAndMemorySheet(
-                track = track,
-                positionMs = state.positionMs,
-                moments = momentsAndNotes.momentsFor(trackKey),
-                activeLoopMomentId = activeLoopMoment?.id,
-                existingNote = momentsAndNotes.noteFor(trackKey),
-                onAddMoment = { label, startMs, endMs ->
-                    viewModel.addTrackMoment(track, label, startMs, endMs)
-                },
-                onJumpMoment = { moment ->
-                    showMomentsSheet = false
-                    viewModel.jumpToTrackMoment(moment)
-                },
-                onToggleLoopMoment = viewModel::toggleLoopTrackMoment,
-                onDeleteMoment = viewModel::deleteTrackMoment,
-                onSaveNote = { note -> viewModel.saveMusicMemoryNote(track, note) },
-                onDismiss = { showMomentsSheet = false }
-            )
+            val moments = momentsAndNotes.momentsFor(trackKey)
+            val note = momentsAndNotes.noteFor(trackKey)
+            WithPlaybackTick(viewModel.playbackTick) { tick ->
+                TrackMomentsAndMemorySheet(
+                    track = track,
+                    positionMs = tick.positionMs,
+                    moments = moments,
+                    activeLoopMomentId = activeLoopMoment?.id,
+                    existingNote = note,
+                    onAddMoment = { label, startMs, endMs ->
+                        viewModel.addTrackMoment(track, label, startMs, endMs)
+                    },
+                    onJumpMoment = { moment ->
+                        showMomentsSheet = false
+                        viewModel.jumpToTrackMoment(moment)
+                    },
+                    onToggleLoopMoment = viewModel::toggleLoopTrackMoment,
+                    onDeleteMoment = viewModel::deleteTrackMoment,
+                    onSaveNote = { text -> viewModel.saveMusicMemoryNote(track, text) },
+                    onDismiss = { showMomentsSheet = false }
+                )
+            }
         }
 
         if (showDjAssistant) {
@@ -2121,20 +2122,8 @@ private fun LevyraNowPlayingContent(
             )
         }
 
-        if (showArtistPicker && track != null) {
-            PlayerArtistPickerSheet(
-                track = track,
-                artists = playerArtistHits,
-                title = strings.openArtist,
-                surfaces = surfaces,
-                animated = animated,
-                onArtistClick = { artistIndex ->
-                    showArtistPicker = false
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
-                onDismiss = { showArtistPicker = false }
-            )
+        if (artistPicker.visible && track != null) {
+            NowPlayingArtistPicker(viewModel, track, artistHits, artistPicker, strings.openArtist, surfaces, animated)
         }
 
         val storyPosition = storySharePositionMs
@@ -2157,23 +2146,7 @@ private fun LevyraNowPlayingContent(
         }
 
         if (showTrackCredits && track != null && !track.isLiveRadio()) {
-            TrackCreditsSheet(
-                track = track,
-                artworkUrl = artworkUrl,
-                artists = playerArtistHits,
-                animated = animated,
-                loadCredits = viewModel::trackCredits,
-                onOpenArtist = { artistIndex ->
-                    showTrackCredits = false
-                    playerArtistHits.getOrNull(artistIndex)?.let(viewModel::openArtist)
-                        ?: viewModel.openArtist(track, artistIndex)
-                },
-                onDismiss = { showTrackCredits = false },
-                onToggleFollow = { artistIndex -> playerArtistHits.getOrNull(artistIndex)?.let(viewModel::toggleFollowArtist) },
-                isFollowed = { artistIndex ->
-                    playerArtistHits.getOrNull(artistIndex)?.let { hit -> state.followedArtists.any { it.browseId == hit.browseId } } ?: false
-                }
-            )
+            NowPlayingCreditsSheet(viewModel, state, track, artworkUrl, artistHits, animated) { showTrackCredits = false }
         }
 
         if (showAudioRouteCenter && track != null && !state.isVideoMode) {
@@ -2202,53 +2175,19 @@ private fun LevyraNowPlayingContent(
         }
 
         if (showDeck && track != null && !state.isVideoMode) {
-            val deckPreviewLayout: (PlayerVisualMode) -> PlayerDeckLayout = { mode ->
-                if (LevyraSkinManagesLayout) PlayerDeckLayout.Levyra else resolvePlayerDeckLayout(
-                    mode = mode,
-                    isVideoMode = state.isVideoMode,
-                    isLiveRadio = liveRadio,
-                    pane = playerPane,
-                    hasTrack = true
-                )
-            }
-            PlayerDeckSheet(
+            NowPlayingDeckSheet(
+                viewModel = viewModel,
+                state = state,
                 track = track,
                 artworkUrl = artworkUrl,
-                selected = selectedVisualMode,
+                selectedVisualMode = selectedVisualMode,
                 surfaces = surfaces,
                 accent = heroTone,
                 animated = animated,
-                background = backgroundMode,
-                onSelect = { mode ->
-                    if (mode != selectedVisualMode) {
-                        viewModel.setPlayerVisualMode(mode)
-                        hapticFeedback.perform(LevyraHapticAction.Confirm)
-                    }
-                },
-                onSelectBackground = { mode ->
-                    if (mode != backgroundMode) {
-                        viewModel.setPlayerBackground(mode)
-                        hapticFeedback.perform(LevyraHapticAction.Confirm)
-                    }
-                },
-                onDismiss = { showDeck = false },
-                showBackgroundFor = { mode -> deckPreviewLayout(mode).usesPlayerBackground() },
-                showVolumeBarFor = { mode -> deckPreviewLayout(mode).offersVolumeBarToggle() },
-                volumeBar = state.interfaceSettings.playerVolumeBar,
-                onVolumeBar = { visible ->
-                    viewModel.setPlayerVolumeBar(visible)
-                    hapticFeedback.perform(LevyraHapticAction.Confirm)
-                },
-                reactiveAuraPreset = state.interfaceSettings.reactiveAuraPreset,
-                reactiveAuraIntensity = state.interfaceSettings.reactiveAuraIntensity,
-                onSelectReactiveAuraPreset = { preset ->
-                    if (preset != state.interfaceSettings.reactiveAuraPreset) {
-                        viewModel.setReactiveAuraPreset(preset)
-                        hapticFeedback.perform(LevyraHapticAction.Confirm)
-                    }
-                },
-                onSelectReactiveAuraIntensity = viewModel::setReactiveAuraIntensity
-            )
+                backgroundMode = backgroundMode,
+                liveRadio = liveRadio,
+                playerPane = playerPane
+            ) { showDeck = false }
         }
 
         playlistDialogContent?.invoke()
@@ -2325,7 +2264,12 @@ private fun PlayerLiveRadioMetadata(
                     surfaces = surfaces,
                     label = if (favorite) strings.removeFromFavorites else strings.addToFavorites,
                     animated = animated,
-                    onToggle = { radioViewModel.toggleFavorite(station) }
+                    onToggle = {
+                        val appContext = context.applicationContext
+                        radioViewModel.toggleFavorite(station) { reason ->
+                            Toast.makeText(appContext, radioLibraryCopy(strings.code).error(reason), Toast.LENGTH_LONG).show()
+                        }
+                    }
                 )
             }
         }
@@ -2484,6 +2428,7 @@ private fun playerSheetActions(
     icons: PlayerActionIcons,
     track: Track,
     state: LevyraUiState,
+    positionMs: Long,
     sectionLoop: SectionLoopState,
     strings: LevyraStrings,
     onToggleDislike: () -> Unit,
@@ -2491,7 +2436,7 @@ private fun playerSheetActions(
     onStartRadio: () -> Unit,
     onShare: () -> Unit,
     onShareStory: () -> Unit,
-    onShareMoment: (Long) -> Unit,
+    onShareMoment: () -> Unit,
     onSleepTimer: () -> Unit,
     onSpeed: () -> Unit,
     onSectionLoop: () -> Unit,
@@ -2610,7 +2555,7 @@ private fun playerSheetActions(
             onClick = onShareStory
         ),
         playerDislikeAction(icons, track, state, strings, onToggleDislike),
-        shareMomentSeconds(state.positionMs, state.durationMs)
+        shareMomentSeconds(positionMs, state.durationMs)
             ?.takeIf {
                 !state.isResolving &&
                     !track.isLiveRadio() &&
@@ -2622,7 +2567,7 @@ private fun playerSheetActions(
                     icon = icons.shareMoment,
                     label = strings.shareMomentCopy().action,
                     value = formatShareMomentTimestamp(seconds),
-                    onClick = { onShareMoment(seconds) }
+                    onClick = onShareMoment
                 )
             },
         sleepAction,
@@ -2779,4 +2724,146 @@ private fun PlayerGestureFeedbackPill(text: String, modifier: Modifier = Modifie
             )
         }
     }
+}
+
+private fun PlayerViewModel.openSinglePlayerArtist(track: Track, hits: PlayerArtistHits) {
+    hits.list.firstOrNull()?.let(::openArtist) ?: openArtist(track)
+}
+
+private fun PlayerViewModel.openPlayerArtist(track: Track, hits: PlayerArtistHits, picker: PlayerArtistPickerState) {
+    when (
+        resolvePlayerArtistTapAction(
+            track = track,
+            resolvedHits = hits.list,
+            hitsResolved = hits.resolved,
+            localModeEnabled = com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()
+        )
+    ) {
+        PlayerArtistTapAction.OpenPicker -> picker.visible = true
+        PlayerArtistTapAction.OpenSingle -> openSinglePlayerArtist(track, hits)
+        PlayerArtistTapAction.None -> Unit
+    }
+}
+
+@Composable
+private fun NowPlayingArtistPicker(
+    viewModel: PlayerViewModel,
+    track: Track,
+    artistHits: PlayerArtistHits,
+    artistPicker: PlayerArtistPickerState,
+    title: String,
+    surfaces: PlayerSurfaceTokens,
+    animated: Boolean
+) {
+    PlayerArtistPickerSheet(
+        track = track,
+        artists = artistHits.list,
+        title = title,
+        surfaces = surfaces,
+        animated = animated,
+        onArtistClick = { artist ->
+            artistPicker.visible = false
+            artistPicker.closing = false
+            viewModel.openArtist(artist)
+        },
+        onDismissStart = { artistPicker.closing = true },
+        onDismiss = {
+            artistPicker.visible = false
+            artistPicker.closing = false
+        }
+    )
+}
+
+@Composable
+private fun NowPlayingCreditsSheet(
+    viewModel: PlayerViewModel,
+    state: LevyraUiState,
+    track: Track,
+    artworkUrl: String,
+    artistHits: PlayerArtistHits,
+    animated: Boolean,
+    onClose: () -> Unit
+) {
+    TrackCreditsSheet(
+        track = track,
+        artworkUrl = artworkUrl,
+        artists = artistHits.list,
+        animated = animated,
+        loadCredits = viewModel::trackCredits,
+        onOpenArtist = { artistIndex ->
+            onClose()
+            artistHits.list.getOrNull(artistIndex)?.let(viewModel::openArtist)
+                ?: viewModel.openArtist(track, artistIndex)
+        },
+        onDismiss = onClose,
+        onToggleFollow = { artistIndex -> artistHits.list.getOrNull(artistIndex)?.let(viewModel::toggleFollowArtist) },
+        isFollowed = { artistIndex ->
+            artistHits.list.getOrNull(artistIndex)?.let { hit -> state.followedArtists.any { it.browseId == hit.browseId } } ?: false
+        }
+    )
+}
+
+@Composable
+private fun NowPlayingDeckSheet(
+    viewModel: PlayerViewModel,
+    state: LevyraUiState,
+    track: Track,
+    artworkUrl: String,
+    selectedVisualMode: PlayerVisualMode,
+    surfaces: PlayerSurfaceTokens,
+    accent: Color,
+    animated: Boolean,
+    backgroundMode: PlayerBackgroundMode,
+    liveRadio: Boolean,
+    playerPane: LevyraPlayerPane,
+    onDismiss: () -> Unit
+) {
+    val hapticFeedback = LocalLevyraHaptics.current
+    val deckPreviewLayout: (PlayerVisualMode) -> PlayerDeckLayout = { mode ->
+        if (LevyraSkinManagesLayout) PlayerDeckLayout.Levyra else resolvePlayerDeckLayout(
+            mode = mode,
+            isVideoMode = state.isVideoMode,
+            isLiveRadio = liveRadio,
+            pane = playerPane,
+            hasTrack = true
+        )
+    }
+    PlayerDeckSheet(
+        track = track,
+        artworkUrl = artworkUrl,
+        selected = selectedVisualMode,
+        surfaces = surfaces,
+        accent = accent,
+        animated = animated,
+        background = backgroundMode,
+        onSelect = { mode ->
+            if (mode != selectedVisualMode) {
+                viewModel.setPlayerVisualMode(mode)
+                hapticFeedback.perform(LevyraHapticAction.Confirm)
+            }
+        },
+        onSelectBackground = { mode ->
+            if (mode != backgroundMode) {
+                viewModel.setPlayerBackground(mode)
+                hapticFeedback.perform(LevyraHapticAction.Confirm)
+            }
+        },
+        onDismiss = onDismiss,
+        showBackgroundFor = { mode -> deckPreviewLayout(mode).usesPlayerBackground() },
+        showVolumeBarFor = { mode -> deckPreviewLayout(mode).offersVolumeBarToggle() },
+        volumeBar = state.interfaceSettings.playerVolumeBar,
+        onVolumeBar = { visible ->
+            viewModel.setPlayerVolumeBar(visible)
+            hapticFeedback.perform(LevyraHapticAction.Confirm)
+        },
+        reactiveAuraPreset = state.interfaceSettings.reactiveAuraPreset,
+        reactiveAuraIntensity = state.interfaceSettings.reactiveAuraIntensity,
+        onSelectReactiveAuraPreset = { preset ->
+            if (preset != state.interfaceSettings.reactiveAuraPreset) {
+                viewModel.setReactiveAuraPreset(preset)
+                hapticFeedback.perform(LevyraHapticAction.Confirm)
+            }
+        },
+        onSelectReactiveAuraIntensity = viewModel::setReactiveAuraIntensity
+    )
 }

@@ -15,6 +15,14 @@ Procedures that worked, and traps that cost time.
   before any swipe, or glide typing corrupts the query.
 - Editing app SharedPreferences through `run-as`: force-stop the app first, or
   the running process keeps its in-memory copy and overwrites the file.
+- Offline checks without losing wireless adb (Android 17):
+  `cmd connectivity set-chain3-enabled true` and
+  `cmd connectivity set-package-networking-enabled false <package>` make
+  `activeNetwork` null for that app only. Set the package back to `true` and
+  the chain to `false` afterwards.
+- Debug builds can open the system 16 KB compatibility dialog over the app and
+  make UI tests fail with "Could not tap". When `mCurrentFocus` is `android`,
+  wait for the dialog to draw, tap Ok, then rerun.
 - Cleanup: restore `stay_on_while_plugged_in` 0 and `screen_off_timeout` 30000,
   remove port forwards and temp files.
 - The `prdiagnostics` build is CI-signed and not debuggable; never install a
@@ -52,3 +60,9 @@ Procedures that worked, and traps that cost time.
   language (`UpdateReleaseLocalizationTest`).
 - Local release-like builds need the public InnerTube key, a placeholder canvas
   URL and a throwaway keystore.
+
+## Instrumented tests without touching saved data
+
+- Start the AVD with `-read-only -no-snapshot-save` and keep its window. Install
+  both debug APKs with `install -r` over the old build: this also checks the
+  real database upgrade, and every change is gone when the emulator closes.

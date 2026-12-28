@@ -4,6 +4,9 @@ import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.domain.LibrarySort
 import com.luc4n3x.levyra.domain.LibrarySortDirection
 import com.luc4n3x.levyra.domain.Track
+import java.text.CollationKey
+import java.text.Collator
+import java.util.Locale
 
 data class LocalLibraryEntry(
     val track: Track,
@@ -43,6 +46,120 @@ data class LocalFolderGroup(
     val tracks: List<Track>
 )
 
+data class LocalFolderNode(
+    val group: LocalFolderGroup,
+    val parentKey: String?,
+    val childKeys: List<String>,
+    val ownTracks: List<Track>
+)
+
+data class LocalFolderTree(
+    val nodes: Map<String, LocalFolderNode>,
+    val rootKeys: List<String>
+) {
+    fun roots(): List<LocalFolderGroup> = rootKeys.mapNotNull { nodes[it]?.group }
+
+    fun children(key: String): List<LocalFolderGroup> =
+        nodes[key]?.childKeys.orEmpty().mapNotNull { nodes[it]?.group }
+}
+
+data class LocalFolderRow(
+    val group: LocalFolderGroup,
+    val depth: Int,
+    val expanded: Boolean,
+    val ownTracks: List<Track>,
+    val parentKey: String?,
+    val tracksOnly: Boolean = false
+)
+
+internal inline fun <T> List<T>.pinnedFoldersFirst(pinnedKeys: Set<String>, key: (T) -> String): List<T> {
+    if (pinnedKeys.isEmpty() || size <= 1) return this
+    val (pinned, rest) = partition { key(it) in pinnedKeys }
+    return pinned + rest
+}
+
+fun LocalFolderTree.visibleRows(expandedKey: String?, pinnedKeys: Set<String> = emptySet()): List<LocalFolderRow> {
+    val open = generateSequence(expandedKey?.takeIf { it in nodes }) { nodes[it]?.parentKey }.toHashSet()
+    val rows = mutableListOf<LocalFolderRow>()
+    fun visit(key: String, depth: Int) {
+        val node = nodes[key] ?: return
+        val expanded = key in open
+        rows += LocalFolderRow(node.group, depth, expanded, node.ownTracks, node.parentKey)
+        if (!expanded) return
+        node.childKeys.pinnedFoldersFirst(pinnedKeys) { it }.forEach { visit(it, depth + 1) }
+        if (node.ownTracks.isNotEmpty()) {
+            rows += LocalFolderRow(node.group, depth, true, node.ownTracks, node.parentKey, tracksOnly = true)
+        }
+    }
+    rootKeys.pinnedFoldersFirst(pinnedKeys) { it }.forEach { visit(it, 0) }
+    return rows
+}
+
+internal fun localFolderParentKey(key: String): String? {
+    val volumeEnd = key.indexOf(':')
+    if (volumeEnd < 0) return null
+    val path = key.substring(volumeEnd + 1).trimEnd('/')
+    if ('/' !in path) return null
+    return key.substring(0, volumeEnd + 1) + path.substringBeforeLast('/') + "/"
+}
+
+internal fun localFolderTree(
+    folders: List<LocalFolderGroup>,
+    names: LocalNameOrder = LocalNameOrder()
+): LocalFolderTree {
+    val drafts = LinkedHashMap<String, LocalFolderDraft>()
+    folders.forEach { folder ->
+        val draft = drafts.getOrPut(folder.key) { LocalFolderDraft(folder.key, folder.name, folder.path, folder.volumeName) }
+        draft.name = folder.name
+        draft.path = folder.path
+        draft.own += folder.tracks
+        var childKey = folder.key
+        var childPath = folder.path
+        while (true) {
+            val parentKey = localFolderParentKey(childKey) ?: break
+            val parentPath = childPath.trimEnd('/').substringBeforeLast('/') + "/"
+            val parent = drafts.getOrPut(parentKey) {
+                LocalFolderDraft(parentKey, localFolderName(parentPath), parentPath, folder.volumeName)
+            }
+            if (!parent.children.add(childKey)) break
+            childKey = parentKey
+            childPath = parentPath
+        }
+    }
+    val order = names.by<LocalFolderDraft> { it.name }
+    val nodes = HashMap<String, LocalFolderNode>()
+    fun build(draft: LocalFolderDraft): LocalFolderNode {
+        nodes[draft.key]?.let { return it }
+        val children = draft.children.mapNotNull(drafts::get).sortedWith(order).map(::build)
+        val tracks = draft.own + children.flatMap { it.group.tracks }
+        val node = LocalFolderNode(
+            group = LocalFolderGroup(
+                key = draft.key,
+                name = draft.name,
+                path = draft.path,
+                volumeName = draft.volumeName,
+                durationMs = tracks.sumOf { it.durationMs.coerceAtLeast(0L) },
+                tracks = tracks
+            ),
+            parentKey = localFolderParentKey(draft.key)?.takeIf { it in drafts },
+            childKeys = children.map { it.group.key },
+            ownTracks = draft.own.toList()
+        )
+        nodes[draft.key] = node
+        return node
+    }
+    val roots = drafts.values
+        .filter { draft -> localFolderParentKey(draft.key) == null }
+        .sortedWith(compareBy<LocalFolderDraft> { it.volumeName }.then(order))
+    roots.forEach(::build)
+    return LocalFolderTree(nodes = nodes, rootKeys = roots.map { it.key })
+}
+
+private class LocalFolderDraft(val key: String, var name: String, var path: String, val volumeName: String) {
+    val own = mutableListOf<Track>()
+    val children = linkedSetOf<String>()
+}
+
 data class LocalLibraryCatalog(
     val songs: List<Track> = emptyList(),
     val albums: List<LocalAlbumGroup> = emptyList(),
@@ -51,7 +168,8 @@ data class LocalLibraryCatalog(
     val mediaByUri: Map<String, LocalMediaEntity> = emptyMap(),
     val totalCount: Int = 0,
     val levyraDownloadCount: Int = 0,
-    val hiddenDuplicateCount: Int = 0
+    val hiddenDuplicateCount: Int = 0,
+    val folderTree: LocalFolderTree = LocalFolderTree(emptyMap(), emptyList())
 )
 
 internal fun localMediaIdentityKey(track: Track): String? =
@@ -98,7 +216,8 @@ fun LocalMediaEntity.toLocalTrack(): Track {
         year = year.takeIf { it > 0 }?.toString().orEmpty(),
         albumArtist = albumArtist,
         trackNumber = trackNumber,
-        discNumber = discNumber
+        discNumber = discNumber,
+        genre = genre.trim()
     )
 }
 
@@ -108,6 +227,7 @@ fun buildLocalLibraryCatalog(
     direction: LibrarySortDirection = LibrarySortDirection.Ascending
 ): LocalLibraryCatalog {
     if (rows.isEmpty()) return LocalLibraryCatalog()
+    val names = LocalNameOrder()
     val visible = preferredLocalCopies(rows)
     val entries = visible.map { row ->
         LocalLibraryEntry(
@@ -140,7 +260,7 @@ fun buildLocalLibraryCatalog(
     }
 
     val albums = entries.groupBy { it.albumKey }.map { (key, group) ->
-        val ordered = group.sortedWith(albumTrackOrder).map { it.track }
+        val ordered = group.sortedWith(names.albumTrack).map { it.track }
         LocalAlbumGroup(
             key = key,
             title = albumTitles[key].orEmpty(),
@@ -150,10 +270,10 @@ fun buildLocalLibraryCatalog(
             durationMs = ordered.sumOf { it.durationMs.coerceAtLeast(0L) },
             tracks = ordered
         )
-    }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
+    }.sortedWith(names.by { it.title })
 
     val artists = entries.groupBy { it.artistKey }.map { (key, group) ->
-        val ordered = group.sortedWith(titleOrder).map { it.track }
+        val ordered = group.sortedWith(names.title).map { it.track }
         LocalArtistGroup(
             key = key,
             name = artistNames[key].orEmpty(),
@@ -161,10 +281,10 @@ fun buildLocalLibraryCatalog(
             albumCount = group.mapTo(hashSetOf()) { it.albumKey }.size,
             tracks = ordered
         )
-    }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+    }.sortedWith(names.by { it.name })
 
     val folders = entries.groupBy { it.folderKey }.map { (key, group) ->
-        val ordered = group.sortedWith(albumTrackOrder).map { it.track }
+        val ordered = group.sortedWith(names.albumTrack).map { it.track }
         LocalFolderGroup(
             key = key,
             name = folderNames[key].orEmpty(),
@@ -173,47 +293,52 @@ fun buildLocalLibraryCatalog(
             durationMs = ordered.sumOf { it.durationMs.coerceAtLeast(0L) },
             tracks = ordered
         )
-    }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.path })
+    }.sortedWith(names.by { it.path })
 
     return LocalLibraryCatalog(
-        songs = sortLocalSongs(entries, sort, direction),
+        songs = sortLocalSongs(entries, sort, direction, names),
         albums = albums,
         artists = artists,
         folders = folders,
         mediaByUri = visible.associateBy { it.contentUri },
         totalCount = entries.size,
         levyraDownloadCount = entries.count { it.isLevyraDownload },
-        hiddenDuplicateCount = rows.size - visible.size
+        hiddenDuplicateCount = rows.size - visible.size,
+        folderTree = localFolderTree(folders, names)
     )
 }
 
 internal fun sortLocalSongs(
     entries: List<LocalLibraryEntry>,
     sort: LibrarySort,
-    direction: LibrarySortDirection
+    direction: LibrarySortDirection,
+    names: LocalNameOrder = LocalNameOrder()
 ): List<Track> {
     val comparator = when (sort) {
-        LibrarySort.Recent -> compareBy<LocalLibraryEntry> { it.dateAddedMs }.then(titleOrder)
-        LibrarySort.Title -> titleOrder
-        LibrarySort.Artist -> artistOrder.then(titleOrder)
-        LibrarySort.Album -> albumNameOrder.then(albumTrackOrder)
-        LibrarySort.Duration -> compareBy<LocalLibraryEntry> { it.track.durationMs }.then(titleOrder)
+        LibrarySort.Recent -> compareBy<LocalLibraryEntry> { it.dateAddedMs }.then(names.title)
+        LibrarySort.Title -> names.title
+        LibrarySort.Artist -> names.artist.then(names.title)
+        LibrarySort.Album -> names.album.then(names.albumTrack)
+        LibrarySort.Duration -> compareBy<LocalLibraryEntry> { it.track.durationMs }.then(names.title)
     }
     val ordered = entries.sortedWith(comparator)
     return (if (direction == LibrarySortDirection.Descending) ordered.asReversed() else ordered).map { it.track }
 }
 
-private val artistOrder: Comparator<LocalLibraryEntry> =
-    compareBy(String.CASE_INSENSITIVE_ORDER) { entry: LocalLibraryEntry -> entry.track.artist }
+internal class LocalNameOrder(locale: Locale = Locale.getDefault()) {
+    private val collator = Collator.getInstance(locale).apply { strength = Collator.SECONDARY }
+    private val keys = HashMap<String, CollationKey>()
 
-private val albumNameOrder: Comparator<LocalLibraryEntry> =
-    compareBy(String.CASE_INSENSITIVE_ORDER) { entry: LocalLibraryEntry -> entry.track.album }
+    val title = by<LocalLibraryEntry> { it.track.title }
+    val artist = by<LocalLibraryEntry> { it.track.artist }
+    val album = by<LocalLibraryEntry> { it.track.album }
+    val albumTrack: Comparator<LocalLibraryEntry> = compareBy<LocalLibraryEntry> { entry ->
+        entry.discNumber.takeIf { it > 0 } ?: 1
+    }
+        .thenBy { entry -> entry.trackNumber.takeIf { it > 0 } ?: Int.MAX_VALUE }
+        .then(title)
 
-private val titleOrder: Comparator<LocalLibraryEntry> =
-    compareBy(String.CASE_INSENSITIVE_ORDER) { entry: LocalLibraryEntry -> entry.track.title }
+    fun <T> by(name: (T) -> String): Comparator<T> = compareBy { item -> key(name(item)) }
 
-private val albumTrackOrder: Comparator<LocalLibraryEntry> = compareBy<LocalLibraryEntry> { entry ->
-    entry.discNumber.takeIf { it > 0 } ?: 1
+    private fun key(name: String): CollationKey = keys.getOrPut(name) { collator.getCollationKey(name) }
 }
-    .thenBy { entry -> entry.trackNumber.takeIf { it > 0 } ?: Int.MAX_VALUE }
-    .then(titleOrder)

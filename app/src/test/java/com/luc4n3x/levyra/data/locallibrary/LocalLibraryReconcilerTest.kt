@@ -1,6 +1,7 @@
 package com.luc4n3x.levyra.data.locallibrary
 
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -96,6 +97,99 @@ class LocalLibraryReconcilerTest {
     }
 
     @Test
+    fun aHiddenFileStillOnTheDeviceIsNotMovedToItsNewCopy() {
+        val hidden = row(id = 3, mediaId = 30, title = "Song", size = 4_000_000L, path = "Music/Hidden/")
+            .copy(levyraTrackId = "download")
+        val copy = row(mediaId = 31, title = "Song", size = 4_000_000L, path = "Music/Copy/")
+
+        val plan = planLocalLibraryReconcile(
+            listOf(hidden),
+            listOf(copy),
+            setOf("external_primary"),
+            fullScan = false,
+            now = 9L,
+            hidden = listOf(hidden)
+        )
+
+        assertEquals(0, plan.movedCount)
+        assertEquals(listOf(3L), plan.missingIds)
+        assertEquals("", plan.inserts.single().levyraTrackId)
+    }
+
+    @Test
+    fun aHiddenCopyKeepsAMoveAmbiguous() {
+        fun song(id: Long, mediaId: Long, path: String) =
+            row(id = id, mediaId = mediaId, title = "Song", size = 4_000_000L, path = path)
+        val deleted = song(id = 3, mediaId = 30, path = "Music/Old/").copy(levyraTrackId = "download")
+        val indexedHidden = song(id = 4, mediaId = 31, path = "Music/Hidden/")
+        val newHidden = song(id = 0, mediaId = 32, path = "Music/Hidden/")
+        val copy = song(id = 0, mediaId = 33, path = "Music/Copy/")
+        fun plan(existing: List<LocalMediaEntity>, hidden: LocalMediaEntity) = planLocalLibraryReconcile(
+            existing, listOf(copy), setOf("external_primary"), fullScan = false, now = 9L, hidden = listOf(hidden)
+        )
+
+        listOf(
+            plan(listOf(deleted, indexedHidden), indexedHidden),
+            plan(listOf(deleted), newHidden)
+        ).forEach { plan ->
+            assertEquals(0, plan.movedCount)
+            assertEquals(listOf(33L), plan.inserts.map { it.mediaStoreId })
+            assertEquals("", plan.inserts.single().levyraTrackId)
+        }
+    }
+
+    @Test
+    fun aHiddenCopyOnAnotherVolumeDoesNotBlockAMove() {
+        val old = row(id = 3, mediaId = 30, title = "Song", size = 4_000_000L, path = "Music/Old/")
+            .copy(levyraTrackId = "download")
+        val moved = row(mediaId = 31, title = "Song", size = 4_000_000L, path = "Music/New/")
+        val hidden = row(mediaId = 32, title = "Song", size = 4_000_000L, path = "Music/Hidden/", volume = "1a2b-3c4d")
+
+        val plan = planLocalLibraryReconcile(
+            listOf(old), listOf(moved), setOf("external_primary", "1a2b-3c4d"),
+            fullScan = true, now = 9L, hidden = listOf(hidden)
+        )
+
+        assertEquals(1, plan.movedCount)
+        assertTrue(plan.deleteIds.isEmpty())
+        assertEquals(3L, plan.updates.single().id)
+        assertEquals("download", plan.updates.single().levyraTrackId)
+    }
+
+    @Test
+    fun aFileMovedIntoAHiddenFolderIsNotPublished() {
+        val old = row(id = 3, mediaId = 30, title = "Song", size = 4_000_000L, path = "Music/Old/")
+        val hidden = row(mediaId = 31, title = "Song", size = 4_000_000L, path = "Music/Hidden/")
+
+        val plan = planLocalLibraryReconcile(
+            listOf(old), emptyList(), setOf("external_primary"), fullScan = false, now = 9L, hidden = listOf(hidden)
+        )
+
+        assertTrue(plan.inserts.isEmpty())
+        assertTrue(plan.updates.isEmpty())
+        assertEquals(listOf(3L), plan.missingIds)
+    }
+
+    @Test
+    fun fullScanKeepsTheIdentityOfAHiddenFileUntilItIsRestored() {
+        val file = row(id = 3, mediaId = 30, title = "Song")
+        val known = file.copy(levyraTrackId = "download")
+        val volumes = setOf("external_primary")
+
+        val whileHidden = planLocalLibraryReconcile(
+            listOf(known), emptyList(), volumes, fullScan = true, now = 9L, hidden = listOf(file)
+        )
+        assertTrue(whileHidden.deleteIds.isEmpty())
+        assertEquals(listOf(3L), whileHidden.missingIds)
+
+        val restored = planLocalLibraryReconcile(
+            listOf(known.copy(available = false)), listOf(file.copy(id = 0L)), volumes, fullScan = false, now = 10L
+        )
+        assertEquals("download", restored.updates.single().levyraTrackId)
+        assertTrue(restored.updates.single().available)
+    }
+
+    @Test
     fun ambiguousCopiesAreNotMergedIntoAMove() {
         val existing = listOf(row(id = 3, mediaId = 30, title = "Song", size = 4_000_000L))
         val scanned = listOf(
@@ -159,6 +253,22 @@ class LocalLibraryReconcilerTest {
         assertFalse(localFolderAllowed("external_primary:recordings/", excluded))
         assertFalse(localFolderAllowed("external_primary:recordings/2024/", excluded))
         assertTrue(localFolderAllowed("external_primary:music/", excluded))
+    }
+
+    @Test
+    fun excludingTheStorageRootKeepsItsSubfolders() {
+        val excluded = setOf(localFolderKey("external_primary", ""))
+
+        assertFalse(localFolderAllowed("external_primary:", excluded))
+        assertTrue(localFolderAllowed("external_primary:music/", excluded))
+    }
+
+    @Test
+    fun namesFollowTheAlphabetOfTheLocale() {
+        val sorted = listOf("Яр", "Їжак", "дах", "Ірис", "Євшан", "Авто", "Ґанок")
+            .sortedWith(LocalNameOrder(Locale.forLanguageTag("uk")).by { it })
+
+        assertEquals(listOf("Авто", "Ґанок", "дах", "Євшан", "Ірис", "Їжак", "Яр"), sorted)
     }
 
     @Test

@@ -70,6 +70,22 @@ class OfflineExportPipelineTest {
     }
 
     @Test
+    fun attestedOfflineAudioMatchesWhatThePipelineAccepts() {
+        val attested = "https://rr3---sn-example.googlevideo.com/videoplayback?itag=140&" +
+            "mime=audio%2Fmp4&gir=yes&clen=3168361&c=WEB_REMIX&pot=token-value"
+        val withoutToken = "https://rr3---sn-example.googlevideo.com/videoplayback?itag=140&" +
+            "mime=audio%2Fmp4&gir=yes&clen=3168361&ratebypass=yes&c=TVHTML5"
+        val muxedAttested = "https://rr3---sn-example.googlevideo.com/videoplayback?itag=18&" +
+            "mime=video%2Fmp4&clen=15857332&pot=token-value"
+
+        assertTrue(isAttestedOfflineAudio(attested))
+        assertFalse(isAttestedOfflineAudio(withoutToken))
+        assertFalse(isAttestedOfflineAudio(muxedAttested))
+        assertTrue(isAllowedOfflineYoutubeSource("", "YouTube Android Reel", withoutToken))
+        assertFalse(isAllowedOfflineYoutubeSource("", "LevyraExtractor", withoutToken))
+    }
+
+    @Test
     fun pipelineUsesMedia3CacheWriterAndYoutubeAwareDataSource() {
         val source = Files.readString(sourceFile("player/offline/OfflineExportPipeline.kt"))
 
@@ -86,7 +102,7 @@ class OfflineExportPipelineTest {
         val source = Files.readString(sourceFile("player/offline/work/OfflineExportWorker.kt"))
 
         assertTrue(source.contains("previousProgress = taskDao.byKey(taskKey)?.progress?.coerceIn(1, 99) ?: 1"))
-        assertTrue(source.contains("\"RUNNING\", previousProgress"))
+        assertTrue(source.contains("markRunningUnlessCancelled(taskKey, workId, previousProgress"))
         assertTrue(source.contains("var persistedProgress = previousProgress"))
         assertTrue(source.contains("OfflineExportPipeline("))
         assertFalse(source.contains("\"RUNNING\", 1, \"\""))

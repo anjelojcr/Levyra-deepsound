@@ -81,6 +81,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
@@ -330,7 +331,7 @@ internal fun LevyraLibraryScreen(
         mutableStateOf(if (deviceOnly) LibraryCategory.Device.name else LibraryCategory.Overview.name)
     }
     var categoryName by categoryNameState
-    if (!deviceOnly && com.luc4n3x.levyra.ui.theme.LevyraIsAtelier && !qobuzTools) {
+    if (com.luc4n3x.levyra.ui.theme.LevyraIsAtelier && !deviceOnly && !qobuzTools) {
         BackHandler(enabled = backEnabled && !atelierOnShelf) { atelierOnShelf = true }
         when {
             atelierOnShelf -> atelierShelf { atelierOnShelf = false }
@@ -339,7 +340,7 @@ internal fun LevyraLibraryScreen(
         }
         return
     }
-    if (!deviceOnly && com.luc4n3x.levyra.ui.theme.LevyraIsQobuz && !qobuzTools) {
+    if (com.luc4n3x.levyra.ui.theme.LevyraIsQobuz && !deviceOnly && !qobuzTools) {
         if (browse == null) {
             LibraryCatalogLoading()
         } else {
@@ -566,6 +567,13 @@ private fun LevyraLibraryBrowseScreen(
                 direction == LibrarySortDirection.Ascending,
             selectedPinnedFolderKey = selectedPinnedLocalFolderKey
         )
+    }
+    val localFolderTree = remember(state.localLibrary.catalog, localTab, localQualityFilter, localFilterNowMs) {
+        if (localTab == LocalLibraryTab.Folders) {
+            state.localLibrary.catalog.folderTreeFor(localQualityFilter, localFilterNowMs)
+        } else {
+            state.localLibrary.catalog.folderTree
+        }
     }
     val localParentLeadingItems = if (deviceOnly) {
         DEVICE_LIBRARY_PARENT_LEADING_ITEMS - 1
@@ -1604,6 +1612,7 @@ private fun LevyraLibraryBrowseScreen(
                     nowMs = localFilterNowMs,
                     expandedGroupKey = expandedLocalGroupKey,
                     onExpandGroup = { expandedLocalGroupKey = it },
+                    folderTree = localFolderTree,
                     query = query,
                     currentTrack = state.currentTrack,
                     isPlaying = state.isPlaying,
@@ -2513,6 +2522,21 @@ internal fun LevyraPlaylistDetailScreen(
             }
         }
 
+        if (!reorderMode) {
+            val scrollbarLabels = remember(visibleItems, trackSort) { playlistScrollbarLabels(visibleItems, trackSort) }
+            LevyraExpressiveScrollbar(
+                state = playlistListState,
+                label = { key -> scrollbarLabels[key] },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .then(if (searchActive) Modifier.imePadding() else Modifier)
+                    .padding(
+                        top = topBarHeight,
+                        bottom = if (selectionActive) 220.dp else levyraTabContentBottomPadding(state.currentTrack != null)
+                    )
+            )
+        }
+
         ImmersiveMediaTopBar(
             title = playlist.name,
             colors = colors,
@@ -2653,6 +2677,9 @@ internal fun LevyraPlaylistDetailScreen(
     }
 
     changeMatchTrack?.let { target ->
+        DisposableEffect(Unit) {
+            onDispose { viewModel.cancelPlaylistReplacementSearch() }
+        }
         com.luc4n3x.levyra.ui.playlistimport.PlaylistChangeMatchSheet(
             track = target,
             onSearch = { query, origin, onResult -> viewModel.searchPlaylistReplacements(target, query, origin, onResult) },

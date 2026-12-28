@@ -8,7 +8,7 @@
 
 # Levyra
 
-**A music player for Android, Android TV, Windows and Linux that plays what you stream and what you already own.**
+**A music player for Android, Android TV, Windows, Linux and macOS that plays what you stream and what you already own.**
 
 Play streamed tracks and local files from one library, with offline downloads and synced lyrics. You don't need a Levyra account, and there are no ads or telemetry.
 
@@ -50,7 +50,7 @@ Offline downloads save to your storage as standard audio files with embedded met
 
 YouTube Music sign-in is optional. Connecting your account adds personal mixes and two-way playlist sync, and your imported music stays on your device if you sign out later. On Android, you can also import playlists from Spotify, Apple Music, Deezer or local files.
 
-Android, Windows and Linux share a Kotlin and Compose Multiplatform codebase. You can customize almost every part of the interface, including ten extra Android skins, nine Player Deck styles, a 10-band or parametric EQ with AutoEQ headphone profiles, and Studios for the theme, mini player, navigation bar and widgets.
+Android, Windows, Linux and macOS share a Kotlin and Compose Multiplatform codebase. The macOS version, for Apple silicon and Intel, is new and joins Releases with the version after 3.2.13. You can customize almost every part of the interface, including ten extra Android skins, nine Player Deck styles, a 10-band or parametric EQ with AutoEQ headphone profiles, and Studios for the theme, mini player, navigation bar and widgets.
 
 I maintain the project independently alongside contributors who translate the app into 47 languages, report bugs, test builds and suggest ideas.
 
@@ -102,7 +102,7 @@ I maintain the project independently alongside contributors who translate the ap
 <p>
   <a href="docs/assets/showcase/readme/desktop-studio.webp"><picture>
     <source media="(max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse)" srcset="docs/assets/showcase/readme/desktop-studio-mobile.webp?v=m3-cards-4">
-    <img src="docs/assets/showcase/readme/desktop-studio.webp?v=m3-cards-4" width="900" alt="Levyra Desktop app for Windows and Linux.">
+    <img src="docs/assets/showcase/readme/desktop-studio.webp?v=m3-cards-4" width="900" alt="Levyra Desktop app for Windows, Linux and macOS.">
   </picture></a>
 </p>
 
@@ -113,7 +113,7 @@ I maintain the project independently alongside contributors who translate the ap
 ### Playback & audio
 
 - Optional 320 kbps track matching and **lossless FLAC** streaming
-- Native playback with Media3 and ExoPlayer on Android and libVLC on Windows and Linux
+- Native playback with Media3 and ExoPlayer on Android and libVLC on Windows, Linux and macOS
 - Gapless playback, crossfade, pitch and speed control and A-B section loop
 - **AutoMix** beta on Android, with beat-matched transitions planned from on-device tempo and key detection
 - Experimental **PureDirect** USB DAC output on Android, which sends decoded PCM to the DAC at the source sample rate without the Android mixer
@@ -150,11 +150,11 @@ I maintain the project independently alongside contributors who translate the ap
 - Android Auto, home screen widgets, Quick Settings tile, HyperOS 3 Super Island lyrics and OriginOS Atomic Island
 - Android TV mode in the same APK, with side navigation, a full-screen player and a visible focus ring for the remote. It turns on by itself on a TV, and Settings can set it to Always or Never.
 - Desktop always-on-top mini player, `levyra://` deep links, global media keys and MPRIS
-- In-app updates on Android GitHub builds and SHA-256 verified updates on Windows
+- In-app updates on Android GitHub builds and SHA-256 verified updates on Windows and macOS
 
 ## Translations
 
-Contributors have translated Levyra into **47 languages** across Android, Windows and Linux. If you spot a mistranslation or want to help with your language, you can edit translations in your browser on Crowdin without any Git setup. The [localization guide](docs/LOCALIZATION.md) covers the details.
+Contributors have translated Levyra into **47 languages** across Android, Windows, Linux and macOS. If you spot a mistranslation or want to help with your language, you can edit translations in your browser on Crowdin without any Git setup. The [localization guide](docs/LOCALIZATION.md) covers the details.
 
 <div align="center">
   <a href="https://crowdin.com/project/levyra"><picture>
@@ -174,7 +174,7 @@ Contributors have translated Levyra into **47 languages** across Android, Window
 
 Contributions are welcome for bug fixes, documentation, translations, accessibility, and new features. Start with the [First Steps guide](.github/CONTRIBUTING.md), check the [contributor roadmap](https://levyra.dpdns.org/docs/roadmap/#open-to-contributors), and open an [issue](https://github.com/LUC4N3X/Levyra-deepsound/issues) before larger or architectural changes. Report security vulnerabilities privately through the [security policy](.github/SECURITY.md).
 
-The Android app in `app/` requires JDK 17, and the Desktop app in `desktop/` requires JDK 21. See [desktop/README.md](desktop/README.md) for Windows and Linux setup, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for codebase structure, and the [project documentation](https://levyra.dpdns.org/docs/) for developer guides.
+The Android app in `app/` requires JDK 17, and the Desktop app in `desktop/` requires JDK 21. See [desktop/README.md](desktop/README.md) for Windows, Linux and macOS setup, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for codebase structure, and the [project documentation](https://levyra.dpdns.org/docs/) for developer guides.
 
 ```bash
 ./gradlew :app:assembleDebug
@@ -188,6 +188,7 @@ Thanks to everyone who helped build and translate Levyra.
 <p align="center">
   <a href="https://github.com/LUC4N3X" title="LUC4N3X"><img src="docs/assets/contributors/luc4n3x.svg?v=2" width="48" height="48" alt="LUC4N3X"></a>
   <a href="https://github.com/Boy-Offi9" title="Boy-Offi9"><img src="docs/assets/contributors/boy-offi9.svg?v=2" width="48" height="48" alt="Boy-Offi9"></a>
+  <a href="https://github.com/qwerty70020" title="qwerty70020"><img src="docs/assets/contributors/qwerty70020.svg?v=2" width="48" height="48" alt="qwerty70020"></a>
   <a href="https://github.com/mvanhorn" title="mvanhorn"><img src="docs/assets/contributors/mvanhorn.svg?v=2" width="48" height="48" alt="mvanhorn"></a>
   <a href="https://github.com/anandparmar" title="anandparmar"><img src="docs/assets/contributors/anandparmar.svg?v=2" width="48" height="48" alt="anandparmar"></a>
   <a href="https://github.com/Kefir2105" title="Kefir2105"><img src="docs/assets/contributors/kefir2105.svg?v=2" width="48" height="48" alt="Kefir2105"></a>
@@ -202,7 +203,7 @@ Thanks to everyone who helped build and translate Levyra.
 
 ## Support development
 
-Every feature ships free for Android, Windows and Linux, with no ads or paywalls. If you use this player every day and want to support ongoing development, you can sponsor the project or leave a one-time donation below.
+Every feature ships free for Android, Windows, Linux and macOS, with no ads or paywalls. If you use this player every day and want to support ongoing development, you can sponsor the project or leave a one-time donation below.
 
 <p align="center">
   <a href="https://github.com/sponsors/LUC4N3X"><picture><source media="(prefers-color-scheme: light) and (max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse) and (prefers-color-scheme: light)" srcset="docs/assets/levyra-support-sponsors-mobile-light.svg?v=m3-support-1"><source media="(max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse)" srcset="docs/assets/levyra-support-sponsors-mobile.svg?v=m3-support-1"><source media="(prefers-color-scheme: light)" srcset="docs/assets/levyra-support-sponsors-light.svg?v=m3-support-1"><img src="docs/assets/levyra-support-sponsors.svg?v=m3-support-1" alt="Sponsor LUC4N3X on GitHub Sponsors"></picture></a><a href="https://ko-fi.com/luc4n3x"><picture><source media="(prefers-color-scheme: light) and (max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse) and (prefers-color-scheme: light)" srcset="docs/assets/levyra-support-kofi-mobile-light.svg?v=m3-support-1"><source media="(max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse)" srcset="docs/assets/levyra-support-kofi-mobile.svg?v=m3-support-1"><source media="(prefers-color-scheme: light)" srcset="docs/assets/levyra-support-kofi-light.svg?v=m3-support-1"><img src="docs/assets/levyra-support-kofi.svg?v=m3-support-1" alt="Support Levyra on Ko-fi"></picture></a><a href="https://buymeacoffee.com/luc4n3x"><picture><source media="(prefers-color-scheme: light) and (max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse) and (prefers-color-scheme: light)" srcset="docs/assets/levyra-support-bmac-mobile-light.svg?v=m3-support-1"><source media="(max-width: 600px), (max-width: 1100px) and (hover: none) and (pointer: coarse)" srcset="docs/assets/levyra-support-bmac-mobile.svg?v=m3-support-1"><source media="(prefers-color-scheme: light)" srcset="docs/assets/levyra-support-bmac-light.svg?v=m3-support-1"><img src="docs/assets/levyra-support-bmac.svg?v=m3-support-1" alt="Support Levyra on Buy Me a Coffee"></picture></a>

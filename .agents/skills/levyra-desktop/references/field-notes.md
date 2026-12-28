@@ -1,6 +1,6 @@
 # Levyra desktop field notes
 
-- Every APK feature or fix also ships on Windows and Linux in the same PR
+- Every APK feature or fix also ships on Windows, Linux, and macOS in the same PR
   (`desktop/core` for data, `desktop/app` for UI). State any platform limit in
   the PR.
 - Shared i18n under `ui/i18n/**` must not import Android-only types, or desktop
@@ -77,3 +77,116 @@
   without its Matroska demuxer and without an error. The manifest sets
   `CMAKE_INSTALL_LIBDIR=lib`, and CI fails if a required VLC plugin is missing.
 - The in-app update check is off in Flatpak; updates come from the next bundle.
+- `awaitApplication` builds its recomposer from the caller's coroutine context,
+  and windows compose under it. `runBlocking(DesktopMotionScale())` therefore
+  reaches every desktop animation; `DesktopMotionScaleTest` checks a real
+  window when a display is present.
+
+## Local files screen (PR #1679, 2026-12)
+
+- The desktop `LevyraStrings` constructor sits at the JVM limit of 245
+  parameters. Add a label as a getter in the class body that reads the shared
+  strings, as `filterFolders` does.
+- An `ImageComposeScene` preview needs a `Surface` around the screen. Without
+  it the default content color is black and dark theme text disappears.
+
+## Collection history and navigation (PR #1704, 2026-12)
+
+- A collection history snapshot taken while it was still loading has no job
+  behind it. `CatalogController.back()` restarts that load.
+- `DestinationTrail` keeps the screen Now Playing was opened from, so a visit to
+  another screen and back still collapses the player.
+
+## Listening time (2026-12)
+
+- Playback writes to `LibraryStore` can throw when the disk refuses them. In
+  `shutdown()` an unguarded write skipped the session save and left the player
+  open.
+- `library.json` keeps one history entry per track, so repeated plays live in
+  `listeningEvents`. That list is capped, so a missing event proves nothing: a
+  history entry counts at full track length only when it is not `tracked` and is
+  newer than the last event of that track.
+- Stream recovery reopens the same song, so it keeps the running event; only a
+  new start may call `recordPlayback`. During a crossfade the clock stays on the
+  outgoing song, so the total matches real time.
+- A launched write can still be queued when the next song starts, and
+  `shutdown()` cancels it. Finished plays wait in `unsavedListens` until a write
+  succeeds, and `shutdown()` writes what is left.
+- On macOS never call `InetAddress.getLocalHost()`: a `.local` name goes through
+  multicast DNS, which can block startup for tens of seconds and opens the "find
+  devices on local networks" prompt over the window. Use `localHostName()`.
+- macOS runners coalesce timers, so tests with 100 ms margins fail there. CI sets
+  `kern.timer.coalescing_enabled=0` before the desktop tests.
+- macOS Keychain access goes through `/usr/bin/security`, with secrets on stdin.
+  The app is ad-hoc signed, so its code hash changes on every update and an
+  item owned by the app itself would ask for the password after each one.
+- Never add a `RelayPlatform` id. The host signs it in the handshake and older
+  clients read an unknown id as `other`, so they reject the signature and cannot
+  connect. A Mac keeps `other`, which shows the computer icon.
+- To press a media key in a macOS test, build the `NSEvent` through ctypes and
+  post its `CGEvent`. The same event posted from JavaScript for Automation
+  returned no error and never reached the app.
+- Set `apple.awt.fullWindowContent` in the `init` of `SwingWindow`, before the
+  native window exists. Compose creates that window in `pack()` and applies the
+  size and position after it, so changing the property from the content makes AWT
+  report the still tiny frame in between, and on some starts the window stays at
+  80x66 in the right position. Waiting for `isVisible` before adding the
+  `NSToolbar` did not fix it. The smoke test starts the app 20 times to catch it.
+- The Mac app supports macOS 11, but the runners are newer. Check when a system
+  tool first shipped before a script uses it: `lockf` arrived in macOS 13, so the
+  updater locks with `shlock`, which is there from macOS 11.
+- `WindowDraggableArea` reads the pointer when it handles the press. On a slow
+  Mac a scripted drag has already moved by then, so pause after the mouse down.
+- System play, pause and stop go through `PlaybackController.play`, `pause` and
+  `stopFromSystem`. They route to the Relay device first; `stop()` is local only,
+  and Relay has no stop command, so a remote stop is a pause.
+- When the keyring holds the key of an existing Relay file and does not answer,
+  the store keeps its values in memory for that run and leaves the file alone.
+  Writing after the key comes back replaced the saved identity and unpaired every
+  device. A new install without a keyring uses the key file instead.
+
+- A dragged window follows the pointer, so `detectTapGestures` sees each drag as a tap.
+  Two drags within 300 ms zoomed the macOS window until the title bar compared
+  the window position at both presses (PR #1717).
+
+## Local YouTube decoder (2026-12)
+
+- `LocalStreamDecoder` matched the synced registry on 45 of 45 real player
+  scripts, cold and from its disk cache. Preparing a new player takes about
+  2 s on a desktop PC, so `keepReady` does it in the background and the previous
+  player keeps answering. A caller never waits: not ready means remote.
+- The local self-test accepts a wrong value that looks right. Before a player is
+  used, its probe results are compared with the remote decoder. A mismatch keeps
+  the remote decoder and is remembered on disk; an unreachable remote is asked
+  again at the next refresh.
+- With `api.pipepipe.dev` blocked and no local decoder, public tracks still
+  played: VISIONOS and ANDROID_VR URLs carried no `n`. The decoder is a safety
+  net for clients that need `n` or `sig`, not a fix for a visible failure.
+- Made-for-kids videos did not resolve on desktop with or without it: VISIONOS
+  answers `UNPLAYABLE` and the extractor returns no direct audio URL.
+- A file built on Ubuntu 24.04 can need glibc 2.38. Building in `ubuntu:22.04`
+  keeps the requirement at 2.35.
+- The analyzer regexes are quadratic on one very long identifier. Pad fake
+  player scripts with spaced text, or the test hits the 7 s limit.
+
+## Fedora smoke job flakes (2026-12)
+
+- Both happen with the package built from `main` in a Fedora 43 container, so
+  compare the failing step before blaming a change.
+- Quit hang, 3 in 147 launch and quit loops: `exit()` runs the libGLX handler,
+  which waits for the X11 display lock while its owner is frozen by the JVM exit
+  safepoint. `Runtime.halt` takes the same path and does not avoid it.
+- `Timeout during pause`, 5 in 60 full smoke runs. Cause not found yet.
+
+## Tests that write to a temporary folder (PR #1717, 2026-12)
+
+- `UncaughtExceptionsBeforeTest` blames the wrong test. The real error is under
+  `Suppressed` in the HTML report that CI uploads, and it comes from an earlier test.
+- A test that runs work on `Dispatchers.Default` must end with `cancelAndJoin()`.
+  With `cancel()` alone the folder can be deleted while a store is still saving.
+
+## Startup cleanup of partial downloads (PR #1717, 2026-12)
+
+- The sweep may only trust a download list that names every download. A corrupt or empty
+  list is moved to `.invalid`, and the next download saves a new list that decodes fine but
+  misses the older ones, so the sweep stays off while an `.invalid` copy exists.

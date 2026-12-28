@@ -69,11 +69,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import com.luc4n3x.levyra.data.ArtworkFetchPriority
+import com.luc4n3x.levyra.data.LevyraArtworkCache
+import com.luc4n3x.levyra.ui.artwork.SEAMLESS_ARTWORK_CROSSFADE_MS
 import com.luc4n3x.levyra.domain.LevyraCanvasQuality
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.feature.motion.MotionArtwork
 import com.luc4n3x.levyra.ui.MotionArtworkLayer
 import com.luc4n3x.levyra.ui.MotionArtworkPresentation
+import com.luc4n3x.levyra.ui.artwork.BlurredArtwork
 import com.luc4n3x.levyra.ui.artwork.LivingArtworkColors
 import com.luc4n3x.levyra.ui.artwork.SeamlessArtworkImage
 import com.luc4n3x.levyra.ui.components.LevyraLoadingIndicator
@@ -94,9 +101,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.BlurredEdgeTreatment
 import com.luc4n3x.levyra.ui.theme.LocalLevyraVisualCapabilities
+import com.luc4n3x.levyra.viewmodel.PlayerPlaybackTick
+import kotlinx.coroutines.flow.StateFlow
 
 private val AuraInk = Color.White
 private val AuraInkSoft = Color.White.copy(alpha = 0.64f)
@@ -127,14 +134,14 @@ internal fun PlayerAuraDeck(
     isDownloaded: Boolean,
     isPlaying: Boolean,
     isResolving: Boolean,
-    positionMs: Long,
+    playbackTick: StateFlow<PlayerPlaybackTick>,
     durationMs: Long,
     labels: PlayerControlLabels,
     animated: Boolean,
     showVolume: Boolean,
     onCollapse: () -> Unit,
     onMore: () -> Unit,
-    onArtistClick: (Int) -> Unit,
+    onArtistClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
     onSeek: (Float) -> Unit,
@@ -186,12 +193,14 @@ internal fun PlayerAuraDeck(
                 modifier = headlineModifier
             )
             Spacer(Modifier.height(14.dp))
-            AuraLine(
-                fraction = if (durationMs > 0L) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
-                enabled = durationMs > 0L,
-                onCommit = onSeek
-            )
-            AuraTimes(positionMs = positionMs, durationMs = durationMs)
+            WithPlaybackTick(playbackTick) { tick ->
+                AuraLine(
+                    fraction = if (durationMs > 0L) (tick.positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
+                    enabled = durationMs > 0L,
+                    onCommit = onSeek
+                )
+                AuraTimes(positionMs = tick.positionMs, durationMs = durationMs)
+            }
             Spacer(Modifier.height(10.dp))
             AuraTransport(
                 isPlaying = isPlaying,
@@ -224,13 +233,24 @@ private fun AuraStaticArtwork(artworkUrl: String) {
         android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         if (canBlur) {
-            SeamlessArtworkImage(
-                url = artworkUrl,
+            val context = LocalContext.current
+            val backdrop = remember(context, artworkUrl) {
+                ImageRequest.Builder(context)
+                    .data(LevyraArtworkCache.large(artworkUrl))
+                    .apply { extras.set(ArtworkFetchPriority, true) }
+                    .crossfade(SEAMLESS_ARTWORK_CROSSFADE_MS)
+                    .build()
+            }
+            BlurredArtwork(
+                model = backdrop,
+                radius = 80.dp,
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = 0.72f }
-                    .blur(80.dp, BlurredEdgeTreatment.Rectangle)
-            ) {}
+                    .graphicsLayer {
+                        alpha = 0.72f
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }
+            )
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
         }
         SeamlessArtworkImage(
@@ -282,7 +302,7 @@ private fun AuraHeadline(
     isFavorite: Boolean,
     isDownloaded: Boolean,
     animated: Boolean,
-    onArtistClick: (Int) -> Unit,
+    onArtistClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDownload: () -> Unit,
     onMore: () -> Unit,

@@ -84,7 +84,7 @@ internal fun PlayerExpressiveDeck(
     compact: Boolean,
     scrollable: Boolean,
     gutter: Dp,
-    onArtistClick: (Int) -> Unit,
+    onArtistClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onShuffle: () -> Unit,
     onPrevious: () -> Unit,
@@ -92,7 +92,8 @@ internal fun PlayerExpressiveDeck(
     onNext: () -> Unit,
     onRepeat: () -> Unit,
     modifier: Modifier = Modifier,
-    headlineModifier: Modifier = Modifier
+    headlineModifier: Modifier = Modifier,
+    motionActive: Boolean = true
 ) {
     val metrics = expressiveDeckMetrics(compact)
     Column(
@@ -119,7 +120,8 @@ internal fun PlayerExpressiveDeck(
             val side = minOf(maxWidth, maxHeight)
             val artworkShape = rememberLevyraArtworkMorphShape(
                 playing = rememberSteadyPlaying(track, isPlaying, isResolving),
-                animated = animated
+                animated = animated,
+                motionActive = motionActive
             )
             slots.stage(
                 track,
@@ -306,7 +308,7 @@ private fun ExpressiveHeadline(
     isFavorite: Boolean,
     animated: Boolean,
     compact: Boolean,
-    onArtistClick: (Int) -> Unit,
+    onArtistClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {

@@ -73,6 +73,7 @@ import com.luc4n3x.levyra.domain.isExcludableArtist
 import androidx.compose.runtime.key
 import com.luc4n3x.levyra.ui.components.LevyraPlayPauseGlyph
 import com.luc4n3x.levyra.ui.artwork.ArtworkBackdropWash
+import com.luc4n3x.levyra.ui.artwork.BlurredArtwork
 import com.luc4n3x.levyra.ui.components.LevyraAdaptiveDockSurface
 import com.luc4n3x.levyra.ui.components.LocalDockMorph
 import com.luc4n3x.levyra.ui.components.dockMorphHeight
@@ -483,7 +484,8 @@ import com.luc4n3x.levyra.data.ArtworkCropPolicy
 import com.luc4n3x.levyra.domain.ArtworkCropMode
 import com.luc4n3x.levyra.ui.i18n.VisualCraftText
 import com.luc4n3x.levyra.ui.i18n.visualCraftCopy
-import com.luc4n3x.levyra.ui.splash.startupAnimationSettingItem
+import com.luc4n3x.levyra.ui.settings.MOTION_CUSTOM_SEARCH_IDS
+import com.luc4n3x.levyra.ui.settings.motionSettingItems
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.TouchApp
@@ -3002,6 +3004,7 @@ fun LevyraApp(
                                         end = { velocity -> settleExpansion(velocity, false) }
                                     )
                                     val miniStudio = skinMiniSettings(miniPlayerStudio.settings)
+                                    val miniMotionActive by remember { derivedStateOf { playerExpansion.value < PlayerExpansionExpanded } }
                                     if (miniStudio.style == MiniPlayerStyle.Original) {
                                         MiniPlayer(
                                             model = miniModel,
@@ -3010,7 +3013,8 @@ fun LevyraApp(
                                             artworkHidden = { false },
                                             playbackActions = miniPlaybackActions,
                                             expansionActions = miniExpansionActions,
-                                            fixedAccents = rememberPlayerFixedAccents(state.interfaceSettings)
+                                            fixedAccents = rememberPlayerFixedAccents(state.interfaceSettings),
+                                            motionActive = miniMotionActive
                                         )
                                     } else {
                                         StyledMiniPlayer(
@@ -3023,7 +3027,8 @@ fun LevyraApp(
                                             playbackActions = miniPlaybackActions,
                                             expansionActions = miniExpansionActions,
                                             glass = dockGlass,
-                                            link = dockLink.takeIf { miniStudio.style == MiniPlayerStyle.Connected }
+                                            link = dockLink.takeIf { miniStudio.style == MiniPlayerStyle.Connected },
+                                            motionActive = miniMotionActive
                                         )
                                     }
                                 }
@@ -3201,7 +3206,27 @@ fun LevyraApp(
                                 drag = onExpansionDrag,
                                 dragEnd = { velocity -> settleExpansion(velocity, true) }
                             ),
-                            motionSuspended = state.showAlbum || state.showArtist || (state.showLyrics && lyricsLandscapeActive)
+                            motionSuspended = com.luc4n3x.levyra.ui.player.playerMotionSuspended(
+                                playerAboveDetail = playerAboveDetail,
+                                showLyrics = state.showLyrics,
+                                showQueue = state.showQueue,
+                                showAmbient = state.showAmbient,
+                                showLyricsStudio = state.showLyricsStudio,
+                                showThemeStudio = state.showThemeStudio,
+                                showHomeStudio = state.showHomeStudio,
+                                showJam = state.showJam,
+                                showRecognition = state.showRecognition,
+                                showYourSound = state.showYourSound,
+                                showListeningInsights = state.showListeningInsights,
+                                showListeningRecap = state.showListeningRecap,
+                                showDownloadsFolder = showDownloadsFolder,
+                                showAlbum = state.showAlbum,
+                                showArtist = state.showArtist,
+                                openPlaylist = state.openPlaylist != null,
+                                playlistHitPreview = state.playlistHitPreview != null,
+                                moodJourneyOpen = moodJourneyOpen,
+                                musicExperienceOpen = musicExperience != null
+                            )
                         )
                     }
                 }
@@ -3242,6 +3267,8 @@ fun LevyraApp(
                     val onboardingArtwork by viewModel.onboardingArtwork.collectAsStateWithLifecycle()
                     OnboardingOverlay(
                         selectedLanguageCode = state.languageCode,
+                        loadDraft = viewModel::onboardingDraft,
+                        onDraft = viewModel::saveOnboardingDraft,
                         artwork = onboardingArtwork,
                         youtubeMusic = youtubeMusicState,
                         onRequestArtistArtwork = viewModel::loadOnboardingArtwork,
@@ -15366,14 +15393,13 @@ private fun PlayerImmersiveBackdrop(
                         .crossfade(false)
                         .build()
                 }
-                AsyncImage(
+                BlurredArtwork(
                     model = ambientImageRequest,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    radius = 46.dp,
                     colorFilter = ambientColorFilter,
                     modifier = Modifier
                         .fillMaxSize()
-                        .blur(52.dp)
+                        .clipToBounds()
                         .graphicsLayer {
                             scaleX = 1.12f
                             scaleY = 1.12f
@@ -16679,10 +16705,11 @@ private fun PlayerScreen(
     val track = state.currentTrack
     if (track != null && track.isStoryPost()) {
         val posts by viewModel.storyPosts.collectAsStateWithLifecycle()
+        val tick by viewModel.playbackTick.collectAsStateWithLifecycle()
         StoryPostPlayer(
             post = posts.firstOrNull { it.trackId == track.id }, track = track,
             isPlaying = state.isPlaying, isVideoMode = state.isVideoMode,
-            positionMs = state.positionMs, durationMs = state.durationMs,
+            positionMs = tick.positionMs, durationMs = state.durationMs,
             onTogglePlay = viewModel::togglePlay, onSeek = viewModel::seekTo,
             onPrevious = viewModel::previous, onNext = viewModel::next,
             onCollapse = collapseActions.collapse, onShowVideo = viewModel::showStoryPostVideo,
@@ -17428,6 +17455,7 @@ private fun SettingsOverlay(
         onDispose { batteryLifecycleOwner.lifecycle.removeObserver(observer) }
     }
     var downloadsAdvancedOpen by rememberSaveable { mutableStateOf(false) }
+    var motionCustomOpen by rememberSaveable { mutableStateOf(false) }
     val hubEntrance = remember { Animatable(if (animationsEnabled) 0f else 1f) }
     LaunchedEffect(Unit) { hubEntrance.animateTo(1f, tween(durationMillis = 720, easing = LinearEasing)) }
     val hubEntranceEnabled = !SkinChrome.active && !LevyraIsAtelier && !LevyraIsQobuz && !com.luc4n3x.levyra.ui.theme.LevyraIsMono
@@ -17591,6 +17619,7 @@ private fun SettingsOverlay(
                                     onOpenYoutubeMusic()
                                 } else {
                                     if (result.id in DOWNLOADS_ADVANCED_SEARCH_IDS) downloadsAdvancedOpen = true
+                                    if (result.id in MOTION_CUSTOM_SEARCH_IDS) motionCustomOpen = true
                                     settingsSearchFocusTitle = result.title
                                     activeCategory = result.categoryId
                                 }
@@ -17795,17 +17824,15 @@ private fun SettingsOverlay(
                                 )
                             }
                             })
-                            item {
-                                SettingsToggle(
-                                    icon = Icons.Rounded.Bolt,
-                                    title = strings.animations,
-                                    subtitle = strings.animationsSubtitle,
-                                    checked = animationsEnabled,
-                                    onCheckedChange = onAnimations
-                                )
-                            }
-                            startupAnimationSettingItem(strings, interfaceSettings, onInterfaceSettings)
-                            listEntranceSettingItems(strings, interfaceSettings, onInterfaceSettings)
+                            motionSettingItems(
+                                strings = strings,
+                                animationsEnabled = animationsEnabled,
+                                interfaceSettings = interfaceSettings,
+                                customOpen = motionCustomOpen,
+                                onCustomOpen = { motionCustomOpen = it },
+                                onAnimations = onAnimations,
+                                onInterfaceSettings = onInterfaceSettings
+                            )
                             tvModeSettingItem(strings, interfaceSettings, tvModeSettingShown, onInterfaceSettings)
                             item {
                                 SettingsChoiceRow(

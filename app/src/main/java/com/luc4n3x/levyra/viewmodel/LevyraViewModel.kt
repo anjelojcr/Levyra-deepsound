@@ -130,8 +130,8 @@ import com.luc4n3x.levyra.domain.PlaylistHitPreview
 import com.luc4n3x.levyra.domain.nextInCycle
 import com.luc4n3x.levyra.player.VideoFrameDropMonitor
 import com.luc4n3x.levyra.domain.artistCredits
-import com.luc4n3x.levyra.domain.artistDisplayCandidates
 import com.luc4n3x.levyra.domain.artistIdentityKey
+import com.luc4n3x.levyra.domain.isNavigableArtistName
 import com.luc4n3x.levyra.domain.artistIdentityMatches
 import com.luc4n3x.levyra.domain.ChartsCatalog
 import com.luc4n3x.levyra.domain.DownloadedTrack
@@ -203,6 +203,7 @@ import com.luc4n3x.levyra.domain.Mood
 import com.luc4n3x.levyra.domain.MoodEngine
 import com.luc4n3x.levyra.domain.OnboardingArtist
 import com.luc4n3x.levyra.domain.OnboardingArtists
+import com.luc4n3x.levyra.domain.OnboardingDraft
 import com.luc4n3x.levyra.domain.MixLabCandidate
 import com.luc4n3x.levyra.domain.MusicVideoPlaybackPreference
 import com.luc4n3x.levyra.domain.withPairedArtTrackAudio
@@ -278,7 +279,7 @@ import com.luc4n3x.levyra.player.PlaybackWarmup
 import com.luc4n3x.levyra.player.SponsorBlockSkipOnceTracker
 import com.luc4n3x.levyra.player.queuePrefetchPrimeBytes
 import com.luc4n3x.levyra.player.queue.PersistentQueueEngine
-import com.luc4n3x.levyra.data.locallibrary.LOCAL_MEDIA_TRACK_ID_PREFIX
+import com.luc4n3x.levyra.data.locallibrary.confirmedLocalTrackIds
 import com.luc4n3x.levyra.data.locallibrary.LocalLibraryRepository
 import com.luc4n3x.levyra.feature.relay.RelayCommand
 import com.luc4n3x.levyra.feature.relay.RelayLibraryPage
@@ -296,6 +297,7 @@ import com.luc4n3x.levyra.data.locallibrary.LocalScanMode
 import com.luc4n3x.levyra.data.locallibrary.PreferredLocalAudio
 import com.luc4n3x.levyra.data.locallibrary.buildLocalLibraryCatalog
 import com.luc4n3x.levyra.data.locallibrary.isPreferredLocalSubstitute
+import com.luc4n3x.levyra.data.locallibrary.isRejectedPreferredLocalStream
 import com.luc4n3x.levyra.data.locallibrary.rejectPreferredLocalStream
 import com.luc4n3x.levyra.data.locallibrary.toLocalTrack
 import com.luc4n3x.levyra.data.locallibrary.withoutPreferredLocalStream
@@ -507,7 +509,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
         override fun adopt(tracks: List<Track>, session: RelaySession) = adoptRelaySession(tracks, session)
 
-        override fun release(): RelaySession? = releaseRelaySession()
+        override fun release(maxQueue: Int): RelaySession? = releaseRelaySession(maxQueue)
 
         override fun resume() {
             if (!_state.value.isPlaying && _state.value.currentTrack != null) togglePlayLocal()
@@ -1132,6 +1134,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         artistRepository,
         repository,
         database,
+        lookupGenre = { track -> officialMetadata.appleGenre(track) },
         refreshListeningPulse = { refreshListeningPulse() },
         playFrom = { tracks, track -> playFrom(tracks, track) },
         playDownloaded = { download -> playDownloaded(download) }
@@ -2026,8 +2029,8 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     private fun warmPersistentOrbit(tracks: List<Track>, limit: Int, persist: Boolean = false) {
         val limited = tracks.take(limit.coerceAtLeast(1))
         val appContext = getApplication<Application>().applicationContext
+        val languageCode = _state.value.languageCode
         viewModelScope.launch(Dispatchers.IO) {
-            val languageCode = _state.value.languageCode
             if (persist) preferences.savePersonalOrbitTracks(limited, languageCode)
             if (limited.isNotEmpty()) LevyraArtworkCache.cachePersistent(appContext, limited, limited.size)
         }
@@ -2270,7 +2273,13 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun openAmbient() {
         if (_state.value.showAmbient) return
-        _state.update { it.copy(showAmbient = true) }
+        val position = livePlaybackPositionMs()
+        _state.update {
+            it.copy(
+                showAmbient = true,
+                activeLyric = lyricsEngine.currentLine(position, it.lyrics)
+            )
+        }
     }
 
     fun closeAmbient() {
@@ -2303,8 +2312,10 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         reference: Track,
         query: String,
         origin: com.luc4n3x.levyra.nexus.playlistimport.CandidateOrigin,
-        onResult: (List<Pair<com.luc4n3x.levyra.nexus.playlistimport.MatchEvaluation, Track>>) -> Unit
+        onResult: (Result<List<Pair<com.luc4n3x.levyra.nexus.playlistimport.MatchEvaluation, Track>>>) -> Unit
     ) = playlistLibrary.searchPlaylistReplacements(reference, query, origin, onResult)
+
+    fun cancelPlaylistReplacementSearch() = playlistLibrary.cancelReplacementSearch()
 
     fun playlistShareLink(playlist: com.luc4n3x.levyra.domain.Playlist): String? = playlistLibrary.playlistShareLink(playlist)
 
@@ -2447,7 +2458,6 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         queueEngine.setShuffle(state.shuffle)
         val repeatMode = RepeatMode.entries.getOrElse(state.repeatMode) { RepeatMode.Off }
         queueEngine.setRepeatMode(repeatMode)
-        player.setRepeatOne(repeatMode == RepeatMode.One)
         if (desiredIds != localIds) {
             val tracks = state.queue.map(::fromJamTrack)
             queueEngine.replace(
@@ -2518,13 +2528,12 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             is RelayCommand.Repeat -> {
                 val mode = RepeatMode.entries.getOrElse(command.mode.ordinal) { RepeatMode.Off }
                 queueEngine.setRepeatMode(mode)
-                player.setRepeatOne(mode == RepeatMode.One)
                 refreshQueuePrefetch()
             }
             is RelayCommand.Jump -> if (command.index in current.queue.indices) queueEngine.select(command.index)?.let(::startResolve)
             is RelayCommand.Remove -> if (command.index in current.queue.indices) removeFromQueueLocal(command.index)
             is RelayCommand.Enqueue -> {
-                val tracks = command.tracks.map(::trackFromRelay)
+                val tracks = command.tracksFor(current.queue.map(::relayTrackOf)).map(::trackFromRelay)
                 if (tracks.isNotEmpty()) {
                     if (command.next) queueEngine.playNext(tracks) else queueEngine.addLast(tracks)
                     refreshQueuePrefetch()
@@ -2541,17 +2550,16 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         val repeatMode = RepeatMode.entries.getOrElse(session.repeat.ordinal) { RepeatMode.Off }
         queueEngine.setShuffle(session.shuffle)
         queueEngine.setRepeatMode(repeatMode)
-        player.setRepeatOne(repeatMode == RepeatMode.One)
         queueEngine.replace(tracks, index, positionMs = position, keepPlaybackModes = true, radioEnabled = false)
         pendingSeekMs = position
         startResolve(tracks[index], startPaused = !session.playing)
     }
 
-    private fun releaseRelaySession(): RelaySession? {
+    private fun releaseRelaySession(maxQueue: Int): RelaySession? {
         val current = _state.value
         val track = current.currentTrack ?: return null
         if (track.isLiveRadio() || current.isResolving || current.queue.isEmpty() ||
-            current.queue.size > RelayPlayerState.MAX_QUEUE || current.queueCurrentIndex !in current.queue.indices
+            current.queue.size > maxQueue || current.queueCurrentIndex !in current.queue.indices
         ) return null
         val playing = player.playWhenReady || current.isPlaying
         val session = RelaySession(
@@ -2902,7 +2910,6 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         if (jamController.rejectGuestLocalMutation()) return
         val mode = queueEngine.state.value.repeatMode.nextInCycle()
         queueEngine.setRepeatMode(mode)
-        player.setRepeatOne(mode == RepeatMode.One)
         refreshQueuePrefetch()
     }
 
@@ -3753,6 +3760,10 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         _termsRequired.value = false
     }
 
+    fun onboardingDraft(): OnboardingDraft = preferences.onboardingDraft()
+
+    fun saveOnboardingDraft(draft: OnboardingDraft) = preferences.setOnboardingDraft(draft)
+
     fun completeOnboarding(name: String, tasteIds: Set<String>, languageCode: String) {
         onboardingArtworkJobs.values.forEach(Job::cancel)
         onboardingArtworkJobs.clear()
@@ -3762,6 +3773,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         preferences.setLanguageCode(normalizedLanguage)
         preferences.setUserName(name.trim())
         preferences.setOnboarded(tasteIds)
+        preferences.setOnboardingDraft(OnboardingDraft())
         preferences.setYoutubeMusicIntroSeen()
         _state.update { it.copy(showOnboarding = false, youtubeMusicIntroPending = false, userName = name.trim()) }
         applyLanguageContent(normalizedLanguage, refreshRemote = true)
@@ -4324,6 +4336,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         resolver.setHighQualityAudioMode(snapshot.highQualityAudioMode)
         resolver.setQobuzEnabled(snapshot.qobuzEnabled)
         _qobuzEnabled.value = snapshot.qobuzEnabled
+        PlaybackService.clearPreparedQueueNext()
         withContext(Dispatchers.IO) {
             queueEngine.restore(
                 fallbackTracks = emptyList(),
@@ -4540,6 +4553,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun restartOnboarding() {
+        preferences.setOnboardingDraft(OnboardingDraft())
         _state.update { it.copy(showSettings = false, showOnboarding = true) }
     }
 
@@ -4609,21 +4623,10 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 }
         }
         viewModelScope.launch {
-            localLibrary.availableMedia
-                .map { rows ->
-                    rows.mapTo(HashSet()) { row -> row.levyraTrackId.ifEmpty { LOCAL_MEDIA_TRACK_ID_PREFIX + row.identityKey } }
-                }
+            confirmedLocalTrackIds(localLibrary.status, localLibrary::readAvailableTrackIds)
                 .flowOn(Dispatchers.Default)
-                .combine(localLibrary.status) { localIds, status -> localIds.takeIf { status.completedIdle() } }
-                .filterNotNull()
-                .distinctUntilChanged()
                 .collect(::pruneMissingLocalSpeedDialPins)
         }
-    }
-
-    private fun LocalLibraryStatus.completedIdle(): Boolean {
-        val result = lastResult ?: return false
-        return permissionGranted && !scanning && lastScanAt > 0L && !result.failed && !result.permissionDenied
     }
 
     private fun localScanMessage(status: LocalLibraryStatus): String {
@@ -4932,7 +4935,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         localLibrary.startMediaStoreObserver()
         refreshLocalLibraryAccess()
         updateWidget()
-        if (keepPlaying && _state.value.lyrics.isEmpty()) currentTrack?.let(lyricsController::fetch)
+        lyricsController.enterLocalMode(currentTrack.takeIf { keepPlaying })
     }
 
     private fun cancelOnlineWorkForLocalMode() {
@@ -5600,11 +5603,11 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         _state.update {
             it.copy(
                 lyricsTranslationEnabled = value,
-                lyricsTranslationState = LyricsTranslationState.DISABLED
+                lyricsTranslationState = if (value) LyricsTranslationState.PENDING else LyricsTranslationState.DISABLED
             )
         }
         _state.value.currentTrack?.let { track ->
-            lyricsController.fetch(track)
+            lyricsController.applyTranslationSetting(track)
             lyricsController.prefetchAround(track)
         }
     }
@@ -6085,72 +6088,22 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun playerArtistHits(track: Track, resolveArtwork: Boolean): List<ArtistHit> {
         if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled() || track.isLiveRadio()) return emptyList()
-        val (credits, displayCandidates) = withContext(Dispatchers.Default) {
-            val structured = artistCredits(track.artist, track.artistBrowseIds)
-            structured to if (structured.size >= 2) emptyList() else artistDisplayCandidates(track.artist)
-        }
-
-        if (credits.size >= 2) {
-            val fallbacks = credits.map { credit ->
-                ArtistHit(
-                    name = credit.name,
-                    subscribers = "",
-                    thumbnailUrl = "",
-                    accentStart = track.accentStart,
-                    accentEnd = track.accentEnd,
-                    browseId = credit.browseId
-                )
-            }
-            if (!resolveArtwork) return fallbacks
-
-            return coroutineScope {
-                fallbacks.map { fallback ->
-                    async {
-                        if (!isNavigableArtistName(fallback.name)) {
-                            fallback
-                        } else {
-                            val resolved = runCatchingPreservingCancellation {
-                                if (fallback.browseId.isNotBlank()) {
-                                    artistRepository.artistHit(fallback.browseId, fallback.name)
-                                } else {
-                                    artistRepository.artistHitFor(fallback.name)
-                                }
-                            }.getOrNull()
-                            resolved?.copy(
-                                name = fallback.name,
-                                browseId = fallback.browseId.ifBlank { resolved.browseId }
-                            ) ?: fallback
-                        }
-                    }
-                }.awaitAll()
-            }
-        }
-
-        if (!resolveArtwork || displayCandidates.size < 2) return emptyList()
-
-        val exactCombinedArtist = runCatchingPreservingCancellation {
-            artistRepository.artistHitFor(track.artist)
-        }.getOrNull()
-        if (exactCombinedArtist != null && artistIdentityMatches(exactCombinedArtist.name, track.artist)) {
-            return emptyList()
-        }
-
-        val resolved = coroutineScope {
-            displayCandidates.map { name ->
-                async {
+        return withContext(Dispatchers.Default) {
+            resolvePlayerArtistHits(
+                track = track,
+                resolveArtwork = resolveArtwork,
+                findByBrowseId = { browseId, name ->
+                    runCatchingPreservingCancellation {
+                        artistRepository.artistHit(browseId, name)
+                    }.getOrNull()
+                },
+                findByName = { name ->
                     runCatchingPreservingCancellation {
                         artistRepository.artistHitFor(name)
                     }.getOrNull()
-                        ?.takeIf { hit -> artistIdentityMatches(hit.name, name) }
-                        ?.copy(name = name)
                 }
-            }.awaitAll()
+            )
         }
-        if (resolved.any { it == null }) return emptyList()
-
-        val hits = resolved.filterNotNull()
-            .distinctBy { hit -> hit.browseId.ifBlank { artistIdentityKey(hit.name) } }
-        return hits.takeIf { it.size == displayCandidates.size } ?: emptyList()
     }
 
     fun openArtistFromPlayer(track: Track) {
@@ -7649,6 +7602,11 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     private fun scheduleOfflineAutoAdvanceRetry(track: Track, requestId: Long) {
         streamRecoveryJob?.cancel()
         streamRecoveryJob = viewModelScope.launch {
+            val downloaded = if (_state.value.isVideoMode) null else queueEngine.nextWhere(preferredLocalAudio::isOnDevice)
+            if (downloaded != null && requestId == playRequestId) {
+                startResolve(downloaded, autoRetryWhenOffline = true)
+                return@launch
+            }
             while (isActive && requestId == playRequestId && !hasInternetCapableNetwork()) {
                 delay(5_000L)
             }
@@ -7662,7 +7620,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         val entity = withContext(Dispatchers.IO) {
             runCatching { downloadedTracksDao.byTrackId(track.id) }.getOrNull()
         } ?: return null
-        if (entity.uri.isBlank()) return null
+        if (entity.uri.isBlank() || isRejectedPreferredLocalStream(entity.uri.trim())) return null
         val uri = android.net.Uri.parse(entity.uri)
         val readable = withContext(Dispatchers.IO) {
             runCatching {
@@ -7863,7 +7821,8 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             canonicalAlbumUrl = apple.canonicalAlbumUrl.ifBlank { canonicalAlbumUrl },
             explicit = explicit || apple.explicit,
             metadataProvider = apple.provider.ifBlank { metadataProvider },
-            metadataConfidence = maxOf(metadataConfidence, officialMetadataConfidence(apple.score))
+            metadataConfidence = maxOf(metadataConfidence, officialMetadataConfidence(apple.score)),
+            genre = genre.ifBlank { apple.genres.firstOrNull { it.isNotBlank() }.orEmpty().trim() }
         )
     }
 
@@ -9201,18 +9160,16 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             var lastBackgroundUiUpdateMs = 0L
             var lastQueueUpdateMs = 0L
             var lastPlaybackSaveMs = 0L
+            var nextUiTickMs = 0L
             while (isActive && !exitingApplication) {
                 val snapshot = _state.value
                 val current = snapshot.currentTrack
-                val duration = current?.let { effectiveDuration(it) } ?: player.durationMs
-
                 val sponsorMediaKey = current?.id
-                if (
+                val checkSponsorSegments =
                     snapshot.sponsorBlockEnabled &&
                     sponsorSegments.isNotEmpty() &&
-                    sponsorMediaKey != null &&
                     player.isPlaying
-                ) {
+                if (checkSponsorSegments && sponsorMediaKey != null) {
                     sponsorSkipTracker
                         .planSkip(sponsorMediaKey, player.positionMs, sponsorSegments)
                         ?.let(player::seekTo)
@@ -9232,7 +9189,20 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                     viewModelScope.launch { contextDjStore.recordPlay(recordedTrack) }
                 }
 
+                val fastAmbientLyrics = snapshot.showAmbient && player.isPlaying
                 val nowElapsed = android.os.SystemClock.elapsedRealtime()
+                if (nowElapsed < nextUiTickMs) {
+                    if (fastAmbientLyrics) {
+                        val active = lyricsEngine.currentLine(livePlaybackPositionMs(), snapshot.lyrics)
+                        if (snapshot.activeLyric != active) {
+                            _state.update { it.copy(activeLyric = active) }
+                        }
+                    }
+                    delay(minOf(50L, nextUiTickMs - nowElapsed))
+                    continue
+                }
+                nextUiTickMs = nowElapsed + 500L
+                val duration = current?.let { effectiveDuration(it) } ?: player.durationMs
                 if (listeningSession.listenSessionTrack != null && player.isPlaying && listeningSession.listenTickElapsedMs > 0L) {
                     val delta = nowElapsed - listeningSession.listenTickElapsedMs
                     if (delta in 1..2_000L) listeningSession.listenSessionAccumulatedMs += delta
@@ -9244,18 +9214,31 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 if (player.isRendering) playbackFailureGuard.onHealthyPlayback()
                 val position = livePlaybackPositionMs()
                 val buffered = (player.bufferedPositionMs / 1_000L) * 1_000L
-                val active = lyricsEngine.currentLine(position, snapshot.lyrics)
+                val clampedBuffered = buffered.coerceAtLeast(position)
+                val active = if (snapshot.showAmbient) {
+                    lyricsEngine.currentLine(position, snapshot.lyrics)
+                } else {
+                    snapshot.activeLyric
+                }
                 val playbackStateChanged = snapshot.isPlaying != player.isPlaying
-                val shouldPublishUi = snapshot.selectedTab == LevyraTab.Player ||
-                    snapshot.showLyrics ||
-                    nowElapsed - lastBackgroundUiUpdateMs >= 1_000L ||
+                val valuesChanged = snapshot.positionMs != position ||
+                    snapshot.bufferedPositionMs != clampedBuffered ||
+                    snapshot.durationMs != duration ||
                     playbackStateChanged ||
-                    snapshot.durationMs != duration
+                    snapshot.activeLyric != active
+                val shouldPublishUi = valuesChanged && (
+                    snapshot.selectedTab == LevyraTab.Player ||
+                        snapshot.showLyrics ||
+                        snapshot.showAmbient ||
+                        nowElapsed - lastBackgroundUiUpdateMs >= 1_000L ||
+                        playbackStateChanged ||
+                        snapshot.durationMs != duration
+                    )
                 if (shouldPublishUi) {
                     _state.update {
                         it.copy(
                             positionMs = position,
-                            bufferedPositionMs = buffered.coerceAtLeast(position),
+                            bufferedPositionMs = clampedBuffered,
                             durationMs = duration,
                             isPlaying = player.isPlaying,
                             activeLyric = active
@@ -9276,7 +9259,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 if (playbackStateChanged) {
                     updateWidget()
                 }
-                delay(if (snapshot.showLyrics) 50L else 500L)
+                delay(if (checkSponsorSegments || fastAmbientLyrics) 50L else 500L)
             }
         }
     }
@@ -9718,6 +9701,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 playlistTracks = signalSnapshot.playlists.flatMap { it.tracks },
                 followedArtists = signalSnapshot.followedArtists.map { it.name }
             )
+            ensureActive()
             personalOrbit.listeningSignals = signals
             personalOrbit.reloadPool()
             withContext(Dispatchers.Main) { refreshSmartOrbit() }
@@ -9878,6 +9862,10 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         motionArtwork.close()
         radio.cancelLevyraMix()
         listeningSession.cancelListeningDna()
+        personalOrbit.listeningSignals = null
+        _state.update {
+            LevyraUiState(speedDialPins = it.speedDialPins, interfaceSettings = it.interfaceSettings)
+        }
         super.onCleared()
     }
 

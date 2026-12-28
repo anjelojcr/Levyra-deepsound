@@ -143,6 +143,7 @@ class LevyraPlayer(context: Context) {
     private var ignoreEndedFromManualStop = false
     private var completionClaimed = false
     private var recoveryInFlight = false
+    private var recoveringLiveRadioId: String? = null
     private var recoveryAttempts = 0
     private var invalidVideoRecoveryJob: Job? = null
     private var videoFrameWatchdogJob: Job? = null
@@ -216,11 +217,13 @@ class LevyraPlayer(context: Context) {
                     if (queuedFileUri != null && playingUri.isNotBlank() && playingUri != queuedFileUri) return
                     loadedVideoMode = mediaItem.mediaMetadata.extras
                         ?.getBoolean(PlaybackService.EXTRA_VIDEO_MODE, false) == true
-                    loadedTrack = when {
-                        playingUri.isBlank() -> queueTrack
-                        loadedVideoMode -> queueTrack.copy(videoStreamUrl = playingUri)
-                        else -> queueTrack.copy(streamUrl = playingUri)
-                    }
+                    loadedTrack = queueTrack.withPlayingUrls(
+                        playingUri = playingUri,
+                        videoMode = loadedVideoMode,
+                        splitVideoUrl = mediaItem.mediaMetadata.extras
+                            ?.getString(PlaybackService.EXTRA_VIDEO_URL)
+                            .orEmpty()
+                    )
                     val previousStreamIdentity = loadedStreamIdentity
                     loadedStreamIdentity = streamIdentity(mediaItem, loadedVideoMode)
                     if (previousStreamIdentity != loadedStreamIdentity) {
@@ -282,7 +285,7 @@ class LevyraPlayer(context: Context) {
                     if (VideoDecoderFallback.Shared.consumeRecoveredControllerError(error)) return
                     if (ignoreEndedFromManualStop || connected.mediaItemCount == 0) return
                     if (PlaybackService.gentleWakeRuntimeStateFlow.value.active) return
-                    val track = loadedTrack ?: return
+                    val track = loadedTrack?.takeUnless { recoveryInFlight && it.id == recoveringLiveRadioId } ?: return
                     val message = cleanError(error)
                     if (isLocalPlayback(track) || track.isPersonalCollectionTrack()) {
                         recoveryInFlight = false
@@ -342,6 +345,7 @@ class LevyraPlayer(context: Context) {
         if (recoveryInFlight || recoveryAttempts >= 3) return false
         val callback = onRecoverableStreamError ?: return false
         recoveryInFlight = true
+        recoveringLiveRadioId = track.id.takeIf { track.isLiveRadio() }
         recoveryAttempts++
         val playWhenReadyBeforeError = active.playWhenReady
         sponsorJob?.cancel()
@@ -394,7 +398,6 @@ class LevyraPlayer(context: Context) {
             val track = loadedTrack?.takeIf { it.isLiveRadio() } ?: return@launch
             liveRadioStallJob = null
             Timber.w("live radio stalled while buffering for %d ms", LIVE_RADIO_STALL_TIMEOUT_MS)
-            current.stop()
             if (!startStreamRecovery(current, track, LIVE_RADIO_STALL_MESSAGE)) {
                 failLoadedStream(current, LIVE_RADIO_STALL_MESSAGE)
             }
@@ -444,12 +447,13 @@ class LevyraPlayer(context: Context) {
             pendingPlayback = PendingPlayback(track, safeStartPositionMs, videoMode, true)
             return
         }
+        val sameTrack = isLoadedTrack(track)
+        if (sameTrack && completionClaimed) seekTo(0L)
         ignoreEndedFromManualStop = false
         completionClaimed = false
         recoveryInFlight = false
         recoveryAttempts = 0
         applyPlaybackParameters(active)
-        val sameTrack = isLoadedTrack(track)
         if (!sameTrack || loadedStreamIdentity != identity || loadedVideoMode != videoMode) {
             replaceSource(
                 track = track,
@@ -614,6 +618,7 @@ class LevyraPlayer(context: Context) {
         val safePositionMs = positionMs.coerceAtLeast(0L)
         pendingStartPositionMs = null
         lastSeekAtMs = System.currentTimeMillis()
+        completionClaimed = false
         val active = controller
         if (active != null) {
             active.seekTo(safePositionMs)
@@ -667,10 +672,6 @@ class LevyraPlayer(context: Context) {
                 active.javaClass.getMethod("setSkipSilenceEnabled", Boolean::class.javaPrimitiveType).invoke(active, enabled)
             }
         }
-    }
-
-    fun setRepeatOne(one: Boolean) {
-        controller?.repeatMode = if (one) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
     }
 
     fun release() {
@@ -900,6 +901,12 @@ class LevyraPlayer(context: Context) {
         val videoMode: Boolean,
         val playWhenReady: Boolean
     )
+}
+
+internal fun Track.withPlayingUrls(playingUri: String, videoMode: Boolean, splitVideoUrl: String): Track = when {
+    playingUri.isBlank() -> this
+    videoMode -> copy(streamUrl = playingUri, videoStreamUrl = splitVideoUrl.ifBlank { playingUri })
+    else -> copy(streamUrl = playingUri)
 }
 
 private const val MAX_ERROR_CAUSE_DEPTH = 8

@@ -39,6 +39,11 @@ Verified lessons from resolver, catalog and provider work.
   back. Shared-account services need explicit owner approval.
 - Live lossless tests run with `am instrument` on the device, never
   `connectedAndroidTest`, which uninstalls the app.
+- A played track goes back into the queue and the visible lists with its old
+  `playbackManifest` (issue #1677). Queue copies have a blank `streamUrl`, so a
+  manifest alone never proves a usable stream: check the URL and `isFresh()`
+  too. Provider URLs have no `expire=` parameter, so only the manifest knows
+  when they expire. A failure after expiry must not quarantine the source.
 
 ## Regional catalogs
 - YouTube Music mood/genre `params` are identical in every language; titles are
@@ -64,12 +69,67 @@ Verified lessons from resolver, catalog and provider work.
 
 ## Stream verification
 - IOS-client https URLs without a GVS PO token answer 206 for the first
-  ~1 MB and 403 for anything later, including `bytes=0-`, which is what
-  ExoPlayer requests. The Android probe therefore reads the last 8 KB when the
-  URL carries `clen`; desktop already probes at 1 MiB.
+  part of the file and 403 for anything later, including `bytes=0-`, which is what
+  ExoPlayer requests. The Android and desktop probes therefore read the last
+  8 KB when the URL carries `clen`.
+- The tail 403 follows the guest `visitorData`, not the video or the User-Agent.
+  14 of 14 fresh visitors on 2026-12-23 were all-or-nothing across three videos,
+  and 4 of them were gated on VISIONOS. The app persists the visitor, so a gated
+  user fails on every track (issue #1655). With a confirmed gated visitor the
+  VISIONOS `hlsManifestUrl` still served every sampled segment on three videos,
+  so video mode must reject the direct URL during resolution to reach it.
+- Measured again on 2026-12-25: 14 of 49 usable fresh visitors were gated on
+  VISIONOS, with no difference between visitors issued to WEB and to VISIONOS. One
+  gated visitor failed 39 of 40 songs while a clean one served all 40. About 1
+  song in 40 is exempt and answers 206 for a gated visitor too, so a single
+  confirmed song does not prove that the visitor is clean. `ConfirmedStreamClients`
+  therefore skips later probes only after two different songs are confirmed.
+- `responseContext.visitorData` changes text in the first one or two player
+  responses but keeps the same visitor ID, which is the first 17 characters. The
+  gate follows the ID. Compare visitors with `visitorIdentity`, never by the
+  whole string.
+- VISIONOS sends no PO token, so it has its own visitor (`directSession`). Replacing
+  the shared visitor would also discard the BotGuard runtime that YouTube Music
+  Web needs to rescue the same song. A gated visitor is not a client failure: do
+  not lower the client score unless three replacements in a row are gated.
+- The cut is not a fixed 1 MB. One gated visitor got 206 at 1 MiB and 403 at
+  2 MiB on a 4 MB audio stream, and 206 at 16 MiB and 403 at 32 MiB on a 108 MB
+  video. Only the tail is a reliable probe.
+- With that same gated visitor the YouTube Web SABR URLs answered 403 on a phone
+  for all three videos, and they won the client race before VISIONOS returned
+  its HLS manifest. In video mode SABR is the last resort, used only when no
+  other client returns a stream.
+- Audio and video of one session are gated together. 16 sessions on 2026-12-23,
+  4 of them gated, had no mixed result across two audio formats, the highest and
+  the lowest video of three tracks. One audio probe per client is enough, and a
+  confirmed client can skip it for a while.
+- The VISIONOS HLS master lists one video-only playlist per resolution and a
+  separate audio playlist. Media3 plays the two merged, so they feed the normal
+  quality ladder. Dubbed tracks mark no audio as DEFAULT, so pick the original
+  from `YT-EXT-XTAGS` instead of leaving the choice to the player.
+- A client race that uses blocking `execute()` waits for the losers, because
+  `coroutineScope` cannot finish before them. With `Call.await()` the same phone
+  went from 858 and 1157 ms to about 250 ms on two tracks.
+- A probe that gets 429 or 5xx says nothing about the URL. Skip the stream for that
+  attempt and do not quarantine or cache it (`StreamProbeVerdict.Unavailable`).
+- Skip the video probe only after a confirmed audio probe. A timeout, or an attested
+  link accepted without a request, proves nothing about the session. The extractor
+  mixes streams from several clients, so it always probes the video too.
+- POST with a `range=` query parameter, `youtubei.googleapis.com` and `cpn` make
+  no difference to that 403.
 - Pass the request's network scope to `YoutubeRateLimitCooldown`. A late
   response from the previous network must not reset or replace the current
   cooldown.
+
+## Client health score (PR #1685)
+- `ClientHealth.failures` is the only penalty for TRANSIENT failures (timeouts,
+  408 and 5xx). They add no block and no streak, so halving `failures` alone lets
+  a client that times out on every other track score 99 instead of 50.
+- An accepted stream halves successes and failures together once the history
+  passes 40 entries. The ratio survives, and a client at 0 successes and 59
+  failures is back to 50% after 20 accepted streams instead of 59.
+- A resolved stream is not an accepted one. Only `acceptClientStream` may shorten
+  the history.
 
 ## QuickJS cipher runtime
 - QuickJS-NG `JSInterruptHandler` takes `JSContext *`, and stack overflow
@@ -132,6 +192,11 @@ Verified lessons from resolver, catalog and provider work.
 - The offline resolver still finds a complete M4A audio stream from YouTube Music
   Web with a `pot` parameter. `isAllowedOfflineYoutubeSource` accepts a Reel
   source or a `pot`-attested audio-only MP4 on a trusted googlevideo host.
+- The offline resolver races must close only on what that gate accepts, through
+  `isAttestedOfflineAudio`. Closing on any complete MP4 let the `ratebypass`
+  extractor stream or a muxed URL cancel the `pot` Web Music client after 2.5 s,
+  and the pipeline then rejected it at 4%. Reuse of a provided stream checks
+  `isAllowedOfflineExportSource` for the same reason.
 - A single open-ended request for a `pot` audio URL is paced by googlevideo:
   2.7 MB took about 53 s through the continuous prefetch. The same kind of source
   fetched as 1 MB `range` chunks over 4 connections finished 3.5 MB in about 4 s
@@ -152,3 +217,64 @@ Verified lessons from resolver, catalog and provider work.
   when the journal still covers the whole file. Range writers open the staged
   file without CREATE, so a cleanup delete fails the range instead of
   recreating an empty file.
+
+- 2026-12-20, lossless sources checked live: Arcod moved its stream URL from `api.arcod.xyz/v2/stream/play` to `relay.arcod.xyz/stream`, so a strict URL check reported `MALFORMED_RESPONSE` while the service worked. Jumo rotated its API paths and now answers them with its HTML home page, so it is detached from both provider lists and its code stays. When a source returns `MALFORMED_RESPONSE` on every track, read the raw response before calling it dead.
+- 2026-12-20, segmented lossless relay (`LoudlStreams`): the original TIDAL manifest host answered HTTP 500 after 5 to 7 s on 14 of 15 calls, beyond the 4 s lossless lane, so `TidalAudioProvider` asks `loudl.top` first and keeps the old host as fallback. `/api/download` returns one bearer and one `v` cache key per segment, valid about 13 minutes, and session ids look like `tidal:<track>`. The manifest therefore holds plain segment URLs and an OkHttp interceptor signs each request and renews an expired session. Cronet bypasses OkHttp interceptors, so that host must use the OkHttp path, and libvlc cannot send headers per segment, so desktop playback goes through `DesktopDashRelay`. Only 16-bit FLAC is served there. A provider that fails validation looks like a slow source: check the selected provider name in a live run, never only that some FLAC played. A saved track keeps the `file://` manifest URL but loses its `playbackManifest`, so `withoutPreferredLocalStream()` drops that URL and the track is resolved again. The relay attempt has its own budget, 2.5 s for playback and 15 s for downloads, and a timeout starts the cooldown. Signed requests go through `LoudlStreams.callFactory`, which refuses redirects without changing the other streaming hosts.
+- 2026-12-27, `loudl.top` User-Agent: the operator saw `okhttp/5.5.1` on robots.txt, `/api/download` and the segment probes, and our player string only on playback segments. `TidalNetwork` sets no User-Agent, and a grant renewal built inside the interceptor starts a new `Request` without the player's headers. `LoudlStreams.intercept` now stamps `LoudlStreams.USER_AGENT` on every loudl request, renewals included, so resolver, probes, offline downloads, playback and desktop all identify the same way.
+
+## Playlist search failures (issue #1686, 2026-12)
+
+- `PlaylistImportCatalog.search` throws `IOException` when both online branches fail, so an outage stays distinct from an empty catalog. Every caller has to handle it. `viewModelScope` has no exception handler, and the replacement search in `PlaylistLibraryController` closed the app this way.
+- The search retries and waits for the backoff. Up to 3.2.12 it kept running after the sheet closed, so the failure could arrive on another screen. The last screen in a crash report may not be the one that started the work. The sheet now cancels the search when it leaves the screen.
+
+## Artist page first paint (issue #1714, 2026-12)
+
+- The artist `browse` response already holds the header, top songs and releases
+  and arrives in 0.3-0.5 s. Everything else on the page is optional: publish the
+  profile right after it and never make the first paint wait for another request.
+- The first preview used to await a portrait lookup through `searchEverything`,
+  whose client chain allows 14 s per profile and 35 s in total. One slow or
+  throttled search kept the page on its spinner with the data already downloaded.
+- The artist-filtered search returns the same portrait as the overview search
+  (8 of 8 artists checked live), so the lookup uses `postSearchFast`. A child of
+  `coroutineScope` in a blocking call still delays the parent after `cancel()`,
+  so the parallel lookup keeps its short timeout. When it fails (`null`, not a
+  missing match) the full page is published first and only then `postSearch`
+  retries with the long timeouts, so only the photo waits.
+- Artists opened by name go through `profileFor`, which has to pass `onPreview`
+  too. Desktop publishes the same early page from `CatalogRepository.collection`.
+- The artist page never holds every song. Android queue and download actions read
+  the whole catalog through `allArtistSongs`, desktop through
+  `CatalogRepository.artistSongs`; both follow the songs shelf `VL` playlist up to
+  500 songs (YouTube caps that playlist at 150). Desktop starts with the shown
+  songs and adds the others only while most started songs are still in the queue.
+- A Relay host publishes its state every 500 ms, later than the song list can
+  arrive. Wait on the state flow (`RelayEngine.awaitRemote`), without a deadline,
+  until its queue shows what was just sent; playing or clearing something else, or
+  leaving the device, ends the wait. A fixed deadline loses songs on slow Wi-Fi.
+- Each Relay device declares how many queue songs it accepts (`max` in `state` and
+  `release`, 500 now); a peer that declares nothing accepts 300 and silently cuts
+  longer lists, so size what you send with `maxQueue` instead of the constant.
+  `Enqueue` lists in `continues` the songs it follows: the host drops it when its
+  queue no longer holds most of them, because another controller can replace the
+  music before the next state, and takes only what fits. Drop the songs already
+  queued before counting the room, on both sides, and keep the rest off a device
+  the action did not start on. With `mix` a shuffled
+  desktop queue spreads the songs among the upcoming ones. Judge readiness on the
+  current link's snapshot, because the engine keeps the old one while it
+  reconnects. Frames stay at 1 MiB, because older versions drop the link above
+  it: `encode` leaves out the artwork and album of a queue that does not fit and
+  shortens the names, except those of `local:` songs, which the other device
+  matches by title and artist. A sent command can be lost with the link, so
+  the sender waits for the songs in the next state and sends them again; the
+  host ignores repeats. A host without `max` cannot check `continues`: it gets
+  the whole artist in one command, never a second one. Android
+  mixes every `addLast` while shuffled. Never remix with `Shuffle(false)` then
+  `Shuffle(true)`: it brings back songs that already played.
+- In `OfflineDownloadController` a cancelled job can still be finishing when the
+  same song starts again. The new job joins the old one even when it is
+  cancelled too (`ATOMIC` plus `NonCancellable`), and a job writes
+  `CANCELLED` only while it owns the song and the record is still active. It
+  publishes a finished or failed result, and moves the final file, only if it
+  was not cancelled. Files of a deleted download go away when its job completes,
+  and at the next start every `.part` file no record claims is removed.
