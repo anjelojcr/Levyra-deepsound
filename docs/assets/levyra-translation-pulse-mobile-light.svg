@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="514" viewBox="0 0 720 514" role="img" aria-label="Levyra localization coverage: 99% across 47 languages">
-  <title>Levyra localization coverage: 99% across 47 languages</title>
-  <desc>English: 100%, Italiano: 98%, Español: 99%, Français: 98%, Deutsch: 98%, Português (Portugal): 99%, Português (Brasil): 99%, Nederlands: 98%, Polski: 100%, Română: 99%, Ελληνικά: 100%, Svenska: 99%, Dansk: 98%, Čeština: 100%, Slovenčina: 100%, Hrvatski: 100%, Српски: 100%, Shqip: 100%, Български: 100%, Magyar: 100%, Suomi: 100%, Eesti: 100%, Norsk bokmål: 99%, Català: 99%, Українська: 100%, Русский: 100%, Қазақша: 100%, Türkçe: 100%, العربية: 100%, فارسی: 100%, 简体中文: 100%, 繁體中文: 99%, 日本語: 100%, 한국어: 100%, हिन्दी: 100%, বাংলা: 100%, اردو: 100%, தமிழ்: 100%, తెలుగు: 100%, मराठी: 100%, ગુજરાતી: 100%, Bahasa Indonesia: 98%, Bahasa Melayu: 99%, Tiếng Việt: 100%, ไทย: 100%, Filipino: 94%, עברית: 100%</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="514" viewBox="0 0 720 514" role="img" aria-label="Levyra localization coverage: 97% across 47 languages">
+  <title>Levyra localization coverage: 97% across 47 languages</title>
+  <desc>English: 100%, Italiano: 96%, Español: 99%, Français: 95%, Deutsch: 95%, Português (Portugal): 96%, Português (Brasil): 96%, Nederlands: 95%, Polski: 97%, Română: 96%, Ελληνικά: 97%, Svenska: 96%, Dansk: 95%, Čeština: 97%, Slovenčina: 97%, Hrvatski: 97%, Српски: 97%, Shqip: 97%, Български: 97%, Magyar: 97%, Suomi: 97%, Eesti: 97%, Norsk bokmål: 96%, Català: 96%, Українська: 97%, Русский: 97%, Қазақша: 97%, Türkçe: 97%, العربية: 97%, فارسی: 97%, 简体中文: 97%, 繁體中文: 96%, 日本語: 97%, 한국어: 97%, हिन्दी: 97%, বাংলা: 97%, اردو: 97%, தமிழ்: 97%, తెలుగు: 97%, मराठी: 97%, ગુજરાતી: 97%, Bahasa Indonesia: 96%, Bahasa Melayu: 96%, Tiếng Việt: 97%, ไทย: 97%, Filipino: 91%, עברית: 97%</desc>
   <style>
     text { font-family: Roboto,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; }
     .eyebrow { fill: #295498; font-size: 12px; font-weight: 700; letter-spacing: 1.6px; }
@@ -16,9 +16,9 @@
   <path d="M 70.00 12.00 H 630.00 A 74 74 0 0 1 704.00 86.00 V 120.00 A 46 46 0 0 1 658.00 166.00 H 90.00 A 74 74 0 0 1 16.00 92.00 V 66.00 A 54 54 0 0 1 70.00 12.00 Z" fill="#F2F7FF" stroke="#D0E0FA" stroke-width="1"/>
   <text x="52" y="52" class="eyebrow">LOCAL EVERYWHERE</text>
   <text x="50" y="114" class="hero">47 languages</text>
-  <text x="52" y="144" class="meta">Five writing systems · 4,018+ app strings</text>
+  <text x="52" y="144" class="meta">Five writing systems · 4,136+ app strings</text>
   <path d="M 614.16 52.29 A 9.98 9.98 0 0 1 633.84 52.29 A 9.98 9.98 0 0 1 650.87 62.13 A 9.98 9.98 0 0 1 660.71 79.16 A 9.98 9.98 0 0 1 660.71 98.84 A 9.98 9.98 0 0 1 650.87 115.87 A 9.98 9.98 0 0 1 633.84 125.71 A 9.98 9.98 0 0 1 614.16 125.71 A 9.98 9.98 0 0 1 597.13 115.87 A 9.98 9.98 0 0 1 587.29 98.84 A 9.98 9.98 0 0 1 587.29 79.16 A 9.98 9.98 0 0 1 597.13 62.13 A 9.98 9.98 0 0 1 614.16 52.29 Z" fill="#C8DCFD"/>
-  <text x="624" y="86" text-anchor="middle" class="status">99%</text>
+  <text x="624" y="86" text-anchor="middle" class="status">97%</text>
   <text x="624" y="101" text-anchor="middle" class="status-sub">COMPLETE</text>
   <path d="M 63.00 178.00 H 657.00 A 47 47 0 0 1 704.00 225.00 V 225.00 A 47 47 0 0 1 657.00 272.00 H 48.00 A 32 32 0 0 1 16.00 240.00 V 225.00 A 47 47 0 0 1 63.00 178.00 Z" fill="#E1ECFF"/>
   <text x="46" y="217" fill="#132C54" class="tile-label">LATIN</text>
