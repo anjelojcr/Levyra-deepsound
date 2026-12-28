@@ -187,6 +187,7 @@ Thanks to everyone who helped build and translate Levyra.
 <!-- LEVYRA-CONTRIBUTORS:START -->
 <p align="center">
   <a href="https://github.com/LUC4N3X" title="LUC4N3X"><img src="docs/assets/contributors/luc4n3x.svg?v=2" width="48" height="48" alt="LUC4N3X"></a>
+  <a href="https://github.com/anjelojcr" title="anjelojcr"><img src="docs/assets/contributors/anjelojcr.svg?v=2" width="48" height="48" alt="anjelojcr"></a>
   <a href="https://github.com/Boy-Offi9" title="Boy-Offi9"><img src="docs/assets/contributors/boy-offi9.svg?v=2" width="48" height="48" alt="Boy-Offi9"></a>
   <a href="https://github.com/qwerty70020" title="qwerty70020"><img src="docs/assets/contributors/qwerty70020.svg?v=2" width="48" height="48" alt="qwerty70020"></a>
   <a href="https://github.com/mvanhorn" title="mvanhorn"><img src="docs/assets/contributors/mvanhorn.svg?v=2" width="48" height="48" alt="mvanhorn"></a>
@@ -197,7 +198,6 @@ Thanks to everyone who helped build and translate Levyra.
   <a href="https://github.com/apps/dependabot" title="dependabot[bot]"><img src="docs/assets/contributors/dependabot--bot.svg?v=2" width="48" height="48" alt="dependabot[bot]"></a>
   <a href="https://hosted.weblate.org/projects/levyra/android/" title="Weblate"><img src="docs/assets/contributors/weblate.svg?v=2" width="48" height="48" alt="Weblate"></a>
   <a href="https://github.com/apps/coderabbitai" title="CodeRabbit"><img src="docs/assets/contributors/coderabbitai--bot.svg?v=2" width="48" height="48" alt="CodeRabbit"></a>
-  <a href="https://github.com/apps/greptile-apps" title="Greptile"><img src="docs/assets/contributors/greptile-apps--bot.svg?v=2" width="48" height="48" alt="Greptile"></a>
 </p>
 <!-- LEVYRA-CONTRIBUTORS:END -->
 
