@@ -70,6 +70,15 @@ internal fun rememberLocalFileDeleteHandler(viewModel: LibraryViewModel): (Track
         }
     }
 
+    fun resumeAfterPermission(uri: String?) {
+        if (pending != null && pending?.contentUri == uri) {
+            delete()
+        } else {
+            pending = uri?.let { viewModel.state.value.localLibrary.catalog.mediaByUri[it] }
+            failed = pending == null
+        }
+    }
+
     val systemDelete = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         val uri = systemUri
         systemUri = null
@@ -80,12 +89,13 @@ internal fun rememberLocalFileDeleteHandler(viewModel: LibraryViewModel): (Track
             pending = null
             runDeletion { repository.audioDeleted(uri) }
         } else {
-            delete()
+            resumeAfterPermission(uri)
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val uri = systemUri
         systemUri = null
-        if (granted) delete() else failed = true
+        if (granted) resumeAfterPermission(uri) else failed = true
     }
 
     val target = pending

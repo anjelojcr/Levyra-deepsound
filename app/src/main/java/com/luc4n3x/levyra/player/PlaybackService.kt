@@ -2960,13 +2960,12 @@ class PlaybackService : MediaLibraryService() {
                 !hasInternetCapableNetwork() && !PreferredLocalAudio.get(this).isOnDevice(track)
             ) {
                 releasePlaybackWakeLock()
-                Timber.d("Background queue auto-advance waiting for network")
-                delay(5_000L)
+                getSystemService(ConnectivityManager::class.java).waitForPlaybackNetwork()
                 attempts = 0
                 continue
             }
             acquirePlaybackWakeLock()
-            val resolved = runCatching { resolveQueueTrack(track) }
+            val resolved = com.luc4n3x.levyra.data.runCatchingPreservingCancellation { resolveQueueTrack(track) }
                 .onFailure { Timber.w(it, "Background queue resolution failed") }
                 .getOrNull()
             if (resolved != null) return resolved
@@ -5258,15 +5257,16 @@ class PlaybackService : MediaLibraryService() {
         track: com.luc4n3x.levyra.domain.Track,
         request: PlaybackRecoveryRequest
     ): Boolean {
-        if (isLocalPlaybackTrack(track) || PreferredLocalAudio.get(this).isOnDevice(track)) return true
+        if (isLocalPlaybackTrack(track) || PreferredLocalAudio.get(this).isOnDevice(track) ||
+            hasCompletePlaybackCache(track, videoMode = false)
+        ) return true
         while (isRecoveryRequestCurrent(request) && isPlaybackRecoveryExpected() && !isStickyRestoreExpired()) {
             if (hasInternetCapableNetwork()) {
                 acquirePlaybackWakeLock()
                 return true
             }
             releasePlaybackWakeLock()
-            Timber.d("Sticky playback restore waiting for network")
-            delay(5_000L)
+            getSystemService(ConnectivityManager::class.java).waitForPlaybackNetwork()
         }
         return false
     }

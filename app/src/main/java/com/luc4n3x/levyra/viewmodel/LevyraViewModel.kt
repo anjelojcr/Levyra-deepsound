@@ -139,6 +139,7 @@ import com.luc4n3x.levyra.domain.ExploreCatalog
 import com.luc4n3x.levyra.domain.ExploreCategory
 import com.luc4n3x.levyra.ui.i18n.LEGAL_TERMS_VERSION
 import com.luc4n3x.levyra.ui.i18n.legalTermsRequired
+import com.luc4n3x.levyra.player.waitForPlaybackNetwork
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.ui.i18n.LevyraLiveRadioCatalog
 import com.luc4n3x.levyra.ui.i18n.playlistImportFailureMessage
@@ -7570,7 +7571,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 bufferedPositionMs = 0L,
                 durationMs = track.durationMs,
                 currentTrack = track.copy(streamUrl = ""),
-                playerError = if (retryWhenOnline) null else cleanPlaybackError(error)
+                playerError = if (retryWhenOnline) LevyraStrings.forCode(it.languageCode).offline else cleanPlaybackError(error)
             )
         }
         if (retryWhenOnline) {
@@ -7609,8 +7610,9 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 startResolve(downloaded, autoRetryWhenOffline = true)
                 return@launch
             }
+            val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java)
             while (isActive && requestId == playRequestId && !hasInternetCapableNetwork()) {
-                delay(5_000L)
+                connectivity.waitForPlaybackNetwork()
             }
             if (!isActive || requestId != playRequestId) return@launch
             startResolve(track, autoRetryWhenOffline = true)
@@ -9158,6 +9160,8 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         }
 
     private fun startTicker() {
+        val changes = Channel<Unit>(Channel.CONFLATED)
+        player.onPlaybackChanged = { changes.trySend(Unit) }
         viewModelScope.launch {
             var lastBackgroundUiUpdateMs = 0L
             var lastQueueUpdateMs = 0L
@@ -9261,7 +9265,11 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 if (playbackStateChanged) {
                     updateWidget()
                 }
-                delay(if (checkSponsorSegments || fastAmbientLyrics) 50L else 500L)
+                when {
+                    checkSponsorSegments || fastAmbientLyrics -> delay(50L)
+                    player.isPlaying || snapshot.isResolving -> delay(500L)
+                    else -> withTimeoutOrNull(5_000L) { changes.receive() }
+                }
             }
         }
     }

@@ -66,7 +66,6 @@ import com.luc4n3x.levyra.data.locallibrary.LocalAlbumGroup
 import com.luc4n3x.levyra.data.locallibrary.LocalArtistGroup
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.data.locallibrary.LocalFolderGroup
-import com.luc4n3x.levyra.data.locallibrary.LocalFolderTree
 import com.luc4n3x.levyra.data.locallibrary.LocalLibraryCatalog
 import com.luc4n3x.levyra.data.locallibrary.matchesFullTagQuery
 import com.luc4n3x.levyra.data.locallibrary.pinnedFoldersFirst
@@ -149,7 +148,7 @@ internal fun LazyListScope.localLibrarySection(
     nowMs: Long,
     expandedGroupKey: String?,
     onExpandGroup: (String?) -> Unit,
-    folderTree: LocalFolderTree,
+    visible: LocalLibraryCatalog,
     query: String,
     currentTrack: Track?,
     isPlaying: Boolean,
@@ -159,7 +158,6 @@ internal fun LazyListScope.localLibrarySection(
     storyPosts: StoryPostLibrarySection,
     compactHeader: Boolean = false,
     layout: LibraryLayout,
-    visibleSongs: List<Track>,
     pinnedFolderKeys: Set<String> = emptySet(),
     selectedPinnedFolderKey: String? = null,
     onSelectPinnedFolder: (String?) -> Unit = {}
@@ -167,7 +165,7 @@ internal fun LazyListScope.localLibrarySection(
     item(key = "local-actions", contentType = "local-actions") {
         LocalLibraryActions(
             library, callbacks, compactHeader,
-            if (tab == LocalLibraryTab.Songs) visibleSongs else library.catalog.songs
+            visible.songs
         )
     }
     item(key = "local-tabs", contentType = "local-tabs") {
@@ -240,7 +238,7 @@ internal fun LazyListScope.localLibrarySection(
         LocalLibraryTab.Songs -> {
             localSongItems(
                 layout = layout,
-                tracks = visibleSongs,
+                tracks = visible.songs,
                 currentTrack = currentTrack,
                 isPlaying = isPlaying,
                 favoriteIds = favoriteIds,
@@ -250,9 +248,7 @@ internal fun LazyListScope.localLibrarySection(
             )
         }
         LocalLibraryTab.Albums -> items(
-            library.catalog.albums
-                .filterLocalAlbums(query, library.catalog.mediaByUri)
-                .mapNotNull { it.filteredByLocalQuality(effectiveQualityFilter, library.catalog.mediaByUri, nowMs) },
+            visible.albums,
             key = { "local-album-${it.key}" },
             contentType = { "local-group" }
         ) { album ->
@@ -274,9 +270,7 @@ internal fun LazyListScope.localLibrarySection(
             )
         }
         LocalLibraryTab.Artists -> items(
-            library.catalog.artists
-                .filterLocalArtists(query, library.catalog.mediaByUri)
-                .mapNotNull { it.filteredByLocalQuality(effectiveQualityFilter, library.catalog.mediaByUri, nowMs) },
+            visible.artists,
             key = { "local-artist-${it.key}" },
             contentType = { "local-group" }
         ) { artist ->
@@ -304,7 +298,7 @@ internal fun LazyListScope.localLibrarySection(
         }
         LocalLibraryTab.Folders -> if (normalizeLibraryText(query).isEmpty()) {
             localFolderTreeItems(
-                tree = folderTree,
+                tree = visible.folderTree,
                 catalog = library.catalog,
                 pinnedFolderKeys = pinnedFolderKeys,
                 expandedKey = expandedGroupKey,
@@ -317,9 +311,7 @@ internal fun LazyListScope.localLibrarySection(
             )
         } else items(
             orderFoldersWithPinnedFirst(
-                library.catalog.folders
-                    .filterLocalFolders(query, library.catalog.mediaByUri)
-                    .mapNotNull { it.filteredByLocalQuality(effectiveQualityFilter, library.catalog.mediaByUri, nowMs) },
+                visible.folders,
                 pinnedFolderKeys
             ),
             key = { "local-folder-${it.key}" },
@@ -624,7 +616,8 @@ internal fun localLibraryAlphabetIndex(
     query: String,
     nowMs: Long,
     songsAlphabetical: Boolean,
-    selectedPinnedFolderKey: String? = null
+    selectedPinnedFolderKey: String? = null,
+    visible: LocalLibraryCatalog? = null
 ): LocalLibraryAlphabetIndex {
     if (
         !library.permissionGranted ||
@@ -635,21 +628,11 @@ internal fun localLibraryAlphabetIndex(
     ) {
         return LocalLibraryAlphabetIndex()
     }
-    val availableFilters = localLibraryQualityFilters(library.catalog.mediaByUri.values, nowMs)
-    val effectiveFilter = qualityFilter.takeIf { it in availableFilters } ?: LocalLibraryQualityFilter.All
+    val rows = visible ?: library.catalog.visibleLocalCatalog(tab, query, qualityFilter, nowMs, selectedPinnedFolderKey)
     val labels = when (tab) {
-        LocalLibraryTab.Songs -> library.catalog.songs
-            .filterLocalTracks(query, library.catalog.mediaByUri)
-            .filterByLocalQuality(effectiveFilter, library.catalog.mediaByUri, nowMs)
-            .map(Track::title)
-        LocalLibraryTab.Albums -> library.catalog.albums
-            .filterLocalAlbums(query, library.catalog.mediaByUri)
-            .mapNotNull { it.filteredByLocalQuality(effectiveFilter, library.catalog.mediaByUri, nowMs) }
-            .map(LocalAlbumGroup::title)
-        LocalLibraryTab.Artists -> library.catalog.artists
-            .filterLocalArtists(query, library.catalog.mediaByUri)
-            .mapNotNull { it.filteredByLocalQuality(effectiveFilter, library.catalog.mediaByUri, nowMs) }
-            .map(LocalArtistGroup::name)
+        LocalLibraryTab.Songs -> rows.songs.map(Track::title)
+        LocalLibraryTab.Albums -> rows.albums.map(LocalAlbumGroup::title)
+        LocalLibraryTab.Artists -> rows.artists.map(LocalArtistGroup::name)
         LocalLibraryTab.Folders, LocalLibraryTab.Posts -> emptyList()
     }
     val targets = buildList {
@@ -1101,6 +1084,38 @@ internal fun List<LocalFolderGroup>.filterLocalFolders(
         normalizeLibraryText(group.name).contains(clean) ||
             normalizeLibraryText(group.path).contains(clean) ||
             group.tracks.any { mediaByUri[it.streamUrl]?.matchesFullTagQuery(query) == true }
+    }
+}
+
+internal fun LocalLibraryCatalog.visibleLocalCatalog(
+    tab: LocalLibraryTab,
+    query: String,
+    qualityFilter: LocalLibraryQualityFilter,
+    nowMs: Long,
+    pinnedFolderKey: String?
+): LocalLibraryCatalog {
+    if (tab == LocalLibraryTab.Posts) return this
+    if (tab == LocalLibraryTab.Songs) return copy(songs = visibleLocalSongs(query, qualityFilter, nowMs, pinnedFolderKey))
+    val filter = qualityFilter.takeIf { it in localLibraryQualityFilters(mediaByUri.values, nowMs) }
+        ?: LocalLibraryQualityFilter.All
+    val searching = normalizeLibraryText(query).isNotEmpty()
+    if (!searching && filter == LocalLibraryQualityFilter.All) return this
+    return when (tab) {
+        LocalLibraryTab.Albums -> {
+            val groups = albums.filterLocalAlbums(query, mediaByUri).mapNotNull { it.filteredByLocalQuality(filter, mediaByUri, nowMs) }
+            copy(albums = groups, songs = groups.flatMap { it.tracks })
+        }
+        LocalLibraryTab.Artists -> {
+            val groups = artists.filterLocalArtists(query, mediaByUri).mapNotNull { it.filteredByLocalQuality(filter, mediaByUri, nowMs) }
+            copy(artists = groups, songs = groups.flatMap { it.tracks })
+        }
+        LocalLibraryTab.Folders -> if (!searching) {
+            copy(folderTree = folderTreeFor(filter, nowMs), songs = songs.filterByLocalQuality(filter, mediaByUri, nowMs))
+        } else {
+            val groups = folders.filterLocalFolders(query, mediaByUri).mapNotNull { it.filteredByLocalQuality(filter, mediaByUri, nowMs) }
+            copy(folders = groups, songs = groups.flatMap { it.tracks })
+        }
+        else -> this
     }
 }
 

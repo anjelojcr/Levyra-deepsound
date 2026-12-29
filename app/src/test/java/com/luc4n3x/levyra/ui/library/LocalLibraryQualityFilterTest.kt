@@ -90,6 +90,17 @@ class LocalLibraryQualityFilterTest {
     }
 
     @Test
+    fun groupedPlaybackUsesOnlyMatchingSongsAndNeverFallsBackOnEmptySearch() {
+        for (tab in listOf(LocalLibraryTab.Albums, LocalLibraryTab.Artists, LocalLibraryTab.Folders)) {
+            val filtered = folderCatalog.visibleLocalCatalog(tab, "", LocalLibraryQualityFilter.Lossless, DAY_MS, null)
+            assertEquals(tab.name, listOf("content://media/one.flac"), filtered.songs.map { it.streamUrl })
+            val empty = folderCatalog.visibleLocalCatalog(tab, "no matching audio", LocalLibraryQualityFilter.All, DAY_MS, null)
+            assertTrue(tab.name, empty.songs.isEmpty())
+            assertSame(folderCatalog, folderCatalog.visibleLocalCatalog(tab, "", LocalLibraryQualityFilter.All, DAY_MS, null))
+        }
+    }
+
+    @Test
     fun staleFolderAndUnsupportedQualityKeepTheLegacySongList() {
         assertEquals(folderCatalog.songs, folderCatalog.visibleLocalSongs(
             "", LocalLibraryQualityFilter.Recent, DAY_MS * 60L, "missing-folder"

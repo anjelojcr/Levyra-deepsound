@@ -557,7 +557,7 @@ class LevyraBackupManager(private val context: Context) {
         writer.write("]")
     }
 
-    private fun readArchiveEntries(uri: Uri): Map<String, ByteArray> {
+    private fun readArchiveEntries(uri: Uri): MutableMap<String, ByteArray> {
         val input = appContext.contentResolver.openInputStream(uri)
             ?: throw IOException("Impossibile leggere il backup")
         val entries = mutableMapOf<String, ByteArray>()
@@ -579,7 +579,11 @@ class LevyraBackupManager(private val context: Context) {
                         coverEntryCount += 1
                         if (coverEntryCount > MAX_PLAYLIST_COVER_ENTRIES) throw IOException("Backup non valido: troppe cover playlist")
                     }
-                    val entryLimit = vaultEntryLimit(entry.name)
+                    val entryLimit = minOf(
+                        vaultEntryLimit(entry.name),
+                        MAX_TOTAL_BYTES - totalBytes,
+                        if (isPlaylistCover) MAX_PLAYLIST_COVER_TOTAL_BYTES - coverBytesTotal else Long.MAX_VALUE
+                    )
                     if (entry.size > entryLimit) throw IOException("Backup troppo grande")
                     val bytes = readZipEntry(zip, entryLimit)
                     if (isPlaylistCover) {
@@ -596,7 +600,7 @@ class LevyraBackupManager(private val context: Context) {
         return entries
     }
 
-    private suspend fun vaultSnapshot(entries: Map<String, ByteArray>): VaultSnapshot {
+    private suspend fun vaultSnapshot(entries: MutableMap<String, ByteArray>): VaultSnapshot {
         val manifestBytes = entries[MANIFEST_ENTRY] ?: throw IOException("Manifest del backup mancante")
         val manifest = JSONObject(manifestBytes.toString(Charsets.UTF_8))
         val format = manifest.optInt("formatVersion", 0)
@@ -613,22 +617,22 @@ class LevyraBackupManager(private val context: Context) {
             throw IOException("Backup non valido: sezioni mancanti ${missing.sorted().joinToString(", ")}")
         }
         validateSectionChecksums(entries, manifest)
-        val settingsBytes = entries[SETTINGS_ENTRY] ?: throw IOException("Dati impostazioni del backup mancanti")
+        val settingsBytes = entries.remove(SETTINGS_ENTRY) ?: throw IOException("Dati impostazioni del backup mancanti")
         val settingsJson = JSONObject(settingsBytes.toString(Charsets.UTF_8))
-        val queueJson = entries[QUEUE_ENTRY].toJsonObject()
+        val organization = entries.remove(ORGANIZATION_ENTRY).toJsonObject()
         return VaultSnapshot(
             settings = parseSettings(settingsJson),
-            favorites = entries[FAVORITES_ENTRY].toJsonArray().toTrackList(),
-            followedArtists = parseFollowedArtists(entries[FOLLOWED_ARTISTS_ENTRY].toJsonArray()),
-            savedPlaylists = entries[SAVED_PLAYLISTS_ENTRY]?.let { parseSavedPlaylists(it.toJsonArray()) },
-            playlistSyncs = entries[PLAYLIST_SYNC_ENTRY]?.toJsonArray(),
-            excludedArtists = parseExcludedArtists(entries[ORGANIZATION_ENTRY].toJsonObject()),
-            playlistTags = parsePlaylistTags(entries[ORGANIZATION_ENTRY].toJsonObject()),
-            playlists = parsePlaylists(entries[PLAYLISTS_ENTRY].toJsonArray(), entries),
-            history = parseHistory(entries[HISTORY_ENTRY].toJsonArray()),
-            downloads = parseDownloads(entries[DOWNLOADS_ENTRY].toJsonArray()),
-            queue = parseQueueBackup(queueJson),
-            lyricsFonts = entries[LYRICS_FONTS_ENTRY]?.toJsonArray()?.let { parseLyricsFontBackup(it, entries) },
+            favorites = entries.remove(FAVORITES_ENTRY).toJsonArray().toTrackList(),
+            followedArtists = parseFollowedArtists(entries.remove(FOLLOWED_ARTISTS_ENTRY).toJsonArray()),
+            savedPlaylists = entries.remove(SAVED_PLAYLISTS_ENTRY)?.let { parseSavedPlaylists(it.toJsonArray()) },
+            playlistSyncs = entries.remove(PLAYLIST_SYNC_ENTRY)?.toJsonArray(),
+            excludedArtists = parseExcludedArtists(organization),
+            playlistTags = parsePlaylistTags(organization),
+            playlists = parsePlaylists(entries.remove(PLAYLISTS_ENTRY).toJsonArray(), entries),
+            history = parseHistory(entries.remove(HISTORY_ENTRY).toJsonArray()),
+            downloads = parseDownloads(entries.remove(DOWNLOADS_ENTRY).toJsonArray()),
+            queue = parseQueueBackup(entries.remove(QUEUE_ENTRY).toJsonObject()),
+            lyricsFonts = entries.remove(LYRICS_FONTS_ENTRY)?.toJsonArray()?.let { parseLyricsFontBackup(it, entries) },
             momentsAndNotes = settingsJson.optJSONObject("momentsAndNotes")?.let(::parseMomentsAndNotes)
         )
     }

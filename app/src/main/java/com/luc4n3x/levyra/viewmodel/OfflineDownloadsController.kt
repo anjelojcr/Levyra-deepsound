@@ -172,19 +172,19 @@ internal class OfflineDownloadsController(
                     !uri.startsWith("content:", ignoreCase = true) || uri.startsWith("content://${MediaStore.AUTHORITY}/")
                 }
                 downloadedTracksDao.observeAll().collectLatest { entities ->
-                    val mapped = withContext(Dispatchers.IO) {
-                        entities.mapNotNull { entity ->
+                    val (mapped, bytes, ids) = withContext(Dispatchers.IO) {
+                        var total = 0L
+                        val trackIds = hashSetOf<String>()
+                        val downloads = entities.mapNotNull { entity ->
                             ensureActive()
-                            downloadedMediaSize(entity.uri)?.let { size -> entity.toDownloadedTrack(size) }
+                            val size = downloadedMediaSize(entity.uri) ?: return@mapNotNull null
+                            total += size.coerceAtLeast(0L)
+                            if (entity.trackId.isNotBlank()) trackIds.add(entity.trackId)
+                            entity.toDownloadedTrack(size)
                         }
+                        Triple(downloads, total, trackIds)
                     }
-                    uiState.update {
-                        it.copy(
-                            downloads = mapped,
-                            downloadStorageBytes = mapped.sumOf { item -> item.sizeBytes.coerceAtLeast(0L) },
-                            downloadedTrackIds = mapped.map { item -> item.trackId }.filter(String::isNotBlank).toSet()
-                        )
-                    }
+                    uiState.update { it.copy(downloads = mapped, downloadStorageBytes = bytes, downloadedTrackIds = ids) }
                 }
             }
         }

@@ -44,6 +44,10 @@ internal suspend fun ConnectivityManager.awaitInternetReconnect(timeoutMs: Long,
         null
     }
 
+internal suspend fun ConnectivityManager?.waitForPlaybackNetwork() {
+    if (this?.awaitInternetNetwork(30_000L) == null) kotlinx.coroutines.delay(5_000L)
+}
+
 internal suspend fun ConnectivityManager.awaitInternetNetwork(timeoutMs: Long): Boolean? {
     val available = CompletableDeferred<Unit>()
     val callback = object : ConnectivityManager.NetworkCallback() {

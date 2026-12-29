@@ -1192,7 +1192,7 @@ class PersistentQueueEngine internal constructor(
 
     private fun schedulePositionPersist(snapshot: PlaybackQueueSnapshot) {
         if (!queuePersistenceAllowed(transientPlaybackActive)) return
-        positionPersistJob?.cancel()
+        if (positionPersistJob?.isActive == true) return
         positionPersistJob = scope.launch {
             delay(1_500L)
             persistMutex.withLock {

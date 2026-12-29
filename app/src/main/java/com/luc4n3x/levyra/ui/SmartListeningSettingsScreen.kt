@@ -1401,7 +1401,7 @@ private fun GentleWakeSourceSelector(
                     selected = true,
                     fallbackIcon = Icons.Rounded.AutoAwesome,
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {}
+                    onClick = null
                 )
             }
             GentleWakeSourceType.PLAYLIST -> {
@@ -1595,7 +1595,7 @@ private fun SourceOptionCard(
     selected: Boolean,
     fallbackIcon: ImageVector,
     modifier: Modifier = Modifier.width(210.dp),
-    onClick: () -> Unit
+    onClick: (() -> Unit)?
 ) {
     Row(
         modifier = modifier
@@ -1606,11 +1606,11 @@ private fun SourceOptionCard(
                 color = if (selected) LevyraOrange else LevyraAdaptiveBorder,
                 shape = RoundedCornerShape(18.dp)
             )
-            .semantics {
-                role = Role.RadioButton
-                this.selected = selected
-            }
-            .clickable(onClick = onClick)
+            .then(
+                if (onClick == null) Modifier else Modifier
+                    .semantics { this.selected = selected }
+                    .clickable(role = Role.RadioButton, onClick = onClick)
+            )
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)

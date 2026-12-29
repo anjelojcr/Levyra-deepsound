@@ -18,9 +18,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,6 +32,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QueueSpaceEngineTest {
+
+    @Test
+    fun continuousPlaybackPersistsRecentProgressWithoutWaitingForPause() = runBlocking {
+        val storage = FakeQueueSpaceStorage()
+        storage.put(persisted("gym", listOf(track("g1")), currentIndex = 0, positionMs = 0L))
+        storage.activeId = "gym"
+        val engine = PersistentQueueEngine(storage, Dispatchers.Default)
+        engine.restore(emptyList(), -1, 0L)
+        withTimeout(5_000L) {
+            var position = 0L
+            while (storage.positionUpdates.isEmpty()) {
+                position += 1_000L
+                engine.updatePosition(position)
+                delay(400L)
+            }
+        }
+        val restored = PersistentQueueEngine(storage, ManualDispatcher()).restore(emptyList(), -1, 0L)
+        assertTrue(restored.positionMs >= 2_000L)
+        assertEquals("g1", restored.currentTrack?.id)
+    }
 
     @Test
     fun restoreLoadsTheActiveSpace() = runBlocking {

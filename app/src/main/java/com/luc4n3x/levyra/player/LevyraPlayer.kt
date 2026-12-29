@@ -121,6 +121,7 @@ internal fun shouldRunVideoFrameWatchdog(
 
 @UnstableApi
 class LevyraPlayer(context: Context) {
+    var onPlaybackChanged: (() -> Unit)? = null
     var onCompletion: (() -> Unit)? = null
     var onError: ((String) -> Unit)? = null
     var onRecoverableStreamError: ((Track, Long, Boolean, Boolean, String) -> Unit)? = null
@@ -208,7 +209,21 @@ class LevyraPlayer(context: Context) {
             }
             controller = connected
             PlaybackService.setUiRecoveryAvailable(true)
+            onPlaybackChanged?.invoke()
             connected.addListener(object : Player.Listener {
+                override fun onEvents(player: Player, events: Player.Events) {
+                    onPlaybackChanged?.invoke()
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) {
+                        loadedTrack?.let(::startSponsorBlockMonitor)
+                    } else {
+                        sponsorJob?.cancel()
+                        sponsorJob = null
+                    }
+                }
+
                 override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                     val queueTrack = queueEngine.state.value.currentTrack ?: return
                     if (mediaItem?.mediaId != LevyraMediaItemFactory.metadataOnly(queueTrack).mediaId) return
@@ -798,6 +813,7 @@ class LevyraPlayer(context: Context) {
         }
         val mediaKey = track.id
         sponsorSkipTracker.bind(mediaKey)
+        if (!isRendering) return
         sponsorJob = scope.launch {
             while (isActive) {
                 if (isPlaying) {

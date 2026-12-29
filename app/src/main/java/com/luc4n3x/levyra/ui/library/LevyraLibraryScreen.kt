@@ -550,7 +550,22 @@ private fun LevyraLibraryBrowseScreen(
         if (category == LibraryCategory.Device) selectedKeys = emptySet()
     }
     val localFilterNowMs = remember(state.localLibrary.catalog.mediaByUri) { System.currentTimeMillis() }
+    val showLocalToolbar = localTab == LocalLibraryTab.Songs && state.localLibrary.permissionGranted &&
+        state.localLibrary.catalog.totalCount > 0
+    val deviceCatalog = remember(
+        category, localTab, state.localLibrary.catalog, query, localQualityFilter, localFilterNowMs,
+        selectedPinnedLocalFolderKey, state.interfaceSettings.pinnedLocalFolders
+    ) {
+        if (category == LibraryCategory.Device) state.localLibrary.catalog.visibleLocalCatalog(
+            localTab, query, localQualityFilter, localFilterNowMs,
+            selectedPinnedLocalFolderKey?.takeIf { it in state.interfaceSettings.pinnedLocalFolders }
+        ) else state.localLibrary.catalog
+    }
+    val visibleDeviceSongs = if (category == LibraryCategory.Device && showLocalToolbar) {
+        deviceCatalog.songs
+    } else emptyList()
     val localAlphabetIndex = remember(
+        category, deviceCatalog,
         state.localLibrary,
         localTab,
         localQualityFilter,
@@ -560,7 +575,7 @@ private fun LevyraLibraryBrowseScreen(
         direction,
         selectedPinnedLocalFolderKey
     ) {
-        localLibraryAlphabetIndex(
+        if (category != LibraryCategory.Device) LocalLibraryAlphabetIndex() else localLibraryAlphabetIndex(
             library = state.localLibrary,
             tab = localTab,
             qualityFilter = localQualityFilter,
@@ -568,32 +583,13 @@ private fun LevyraLibraryBrowseScreen(
             nowMs = localFilterNowMs,
             songsAlphabetical = sort == LibrarySort.Title &&
                 direction == LibrarySortDirection.Ascending,
-            selectedPinnedFolderKey = selectedPinnedLocalFolderKey
+            selectedPinnedFolderKey = selectedPinnedLocalFolderKey,
+            visible = deviceCatalog
         )
     }
-    val localFolderTree = remember(state.localLibrary.catalog, localTab, localQualityFilter, localFilterNowMs) {
-        if (localTab == LocalLibraryTab.Folders) {
-            state.localLibrary.catalog.folderTreeFor(localQualityFilter, localFilterNowMs)
-        } else {
-            state.localLibrary.catalog.folderTree
-        }
-    }
-    val showLocalToolbar = localTab == LocalLibraryTab.Songs && state.localLibrary.permissionGranted &&
-        state.localLibrary.catalog.totalCount > 0
     val localParentLeadingItems = DEVICE_LIBRARY_PARENT_LEADING_ITEMS -
         (if (deviceOnly) 1 else 0) - (if (showLocalToolbar) 0 else 1)
     val localColumns = localSongColumns(localTab, layout)
-    val visibleDeviceSongs = remember(
-        category, showLocalToolbar, state.localLibrary.catalog, query, localQualityFilter, localFilterNowMs,
-        selectedPinnedLocalFolderKey, state.interfaceSettings.pinnedLocalFolders
-    ) {
-        if (category == LibraryCategory.Device && showLocalToolbar) {
-            state.localLibrary.catalog.visibleLocalSongs(
-                query, localQualityFilter, localFilterNowMs,
-                selectedPinnedLocalFolderKey?.takeIf { it in state.interfaceSettings.pinnedLocalFolders }
-            )
-        } else emptyList()
-    }
     val localContentStartIndex = remember(
         state.localLibrary,
         localFilterNowMs,
@@ -1637,7 +1633,7 @@ private fun LevyraLibraryBrowseScreen(
                     nowMs = localFilterNowMs,
                     expandedGroupKey = expandedLocalGroupKey,
                     onExpandGroup = { expandedLocalGroupKey = it },
-                    folderTree = localFolderTree,
+                    visible = deviceCatalog,
                     query = query,
                     currentTrack = state.currentTrack,
                     isPlaying = state.isPlaying,
@@ -1652,7 +1648,6 @@ private fun LevyraLibraryBrowseScreen(
                     ),
                     compactHeader = deviceOnly,
                     layout = layout,
-                    visibleSongs = visibleDeviceSongs,
                     pinnedFolderKeys = state.interfaceSettings.pinnedLocalFolders,
                     selectedPinnedFolderKey = selectedPinnedLocalFolderKey,
                     onSelectPinnedFolder = { selectedPinnedLocalFolderKey = it }
