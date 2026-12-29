@@ -18,6 +18,21 @@ class OfflineAudioCopyTest {
     @get:Rule val files = TemporaryFolder()
 
     @Test
+    fun duplicateDetectionChecksBytesAcrossBlocksAndRespectsCancellation() {
+        val original = ByteArray(140_003) { it.toByte() }
+        val track = files.newFile("music.flac").apply { writeBytes(original) }
+        assertTrue(track.matchesDeviceAudio(original.inputStream(), EmptyCoroutineContext))
+        val other = original.copyOf().apply { this[lastIndex] = 5 }
+        assertFalse(track.matchesDeviceAudio(other.inputStream(), EmptyCoroutineContext))
+        assertFalse(track.matchesDeviceAudio(original.copyOf(100).inputStream(), EmptyCoroutineContext))
+        assertFalse(track.matchesDeviceAudio((original + 1.toByte()).inputStream(), EmptyCoroutineContext))
+        assertThrows(CancellationException::class.java) {
+            track.matchesDeviceAudio(original.inputStream(), Job().apply { cancel() })
+        }
+        assertArrayEquals(original, track.readBytes())
+    }
+
+    @Test
     fun onlyOffersKnownPrivateAudioFormats() {
         val folder = "file:///data/user/0/app/files/offline_audio"
         listOf("m4a", "mp3", "aac", "wav", "ogg", "opus", "webm", "flac").forEach {

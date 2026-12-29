@@ -1494,4 +1494,12 @@
     <string name="core_local_delete_file">حذف من الجهاز</string>
     <string name="core_local_delete_warning">سيُحذف الملف الصوتي نهائيًا من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="core_local_delete_failed">تعذر حذف الملف. ربما تغير أو تم رفض الوصول إليه.</string>
+    <string name="core_smart_power_saving">توفير الطاقة الذكي</string>
+    <string name="core_smart_power_saving_summary">تحميل صوت أقل مسبقًا عند استخدام البطارية.</string>
+    <string name="core_adaptive_local_playback">التشغيل التكيفي</string>
+    <string name="core_adaptive_local_playback_summary">استخدام الأغنية نفسها من الجهاز عند انقطاع الاتصال.</string>
+    <string name="core_duplicate_device_copy">توجد نسخة مطابقة في Music/Levyra. هل تريد حفظ نسخة أخرى؟</string>
+    <string name="core_storage_panel">التخزين</string>
+    <string name="core_storage_cache">ذاكرة التخزين المؤقت</string>
+    <string name="core_internal_space_free">المساحة الداخلية المتاحة</string>
 </resources>

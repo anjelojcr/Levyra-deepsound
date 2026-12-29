@@ -1482,4 +1482,12 @@
     <string name="core_local_delete_file">Șterge de pe dispozitiv</string>
     <string name="core_local_delete_warning">Fișierul audio va fi șters definitiv de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
     <string name="core_local_delete_failed">Fișierul nu a putut fi șters. Este posibil să fi fost modificat sau accesul a fost refuzat.</string>
+    <string name="core_smart_power_saving">Economisire inteligentă</string>
+    <string name="core_smart_power_saving_summary">Preîncarcă mai puțin sunet pe baterie.</string>
+    <string name="core_adaptive_local_playback">Redare adaptivă</string>
+    <string name="core_adaptive_local_playback_summary">Folosește aceeași melodie de pe dispozitiv dacă se pierde conexiunea.</string>
+    <string name="core_duplicate_device_copy">Există deja o copie identică în Music/Levyra. Salvezi alta?</string>
+    <string name="core_storage_panel">Stocare</string>
+    <string name="core_storage_cache">Memorie cache</string>
+    <string name="core_internal_space_free">Spațiu intern liber</string>
 </resources>

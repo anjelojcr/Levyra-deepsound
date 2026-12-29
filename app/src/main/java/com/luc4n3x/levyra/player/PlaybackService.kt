@@ -2969,6 +2969,9 @@ class PlaybackService : MediaLibraryService() {
                 .onFailure { Timber.w(it, "Background queue resolution failed") }
                 .getOrNull()
             if (resolved != null) return resolved
+            if (attempts == 0 && LevyraPreferences(this).adaptiveLocalPlayback()) {
+                PreferredLocalAudio.get(this).playableMatch(track, streamFailed = true)?.let { return it }
+            }
             if (attempts >= ONLINE_RECOVERY_DELAYS_MS.lastIndex) return null
             delay(ONLINE_RECOVERY_DELAYS_MS[attempts])
             attempts++

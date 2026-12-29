@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Poista laitteelta</string>
     <string name="core_local_delete_warning">Äänitiedosto poistetaan tältä laitteelta pysyvästi. Tätä toimintoa ei voi kumota.</string>
     <string name="core_local_delete_failed">Tiedostoa ei voitu poistaa. Se on voinut muuttua tai käyttö estettiin.</string>
+    <string name="core_smart_power_saving">Älykäs virransäästö</string>
+    <string name="core_smart_power_saving_summary">Esilataa vähemmän ääntä akkuvirralla.</string>
+    <string name="core_adaptive_local_playback">Mukautuva toisto</string>
+    <string name="core_adaptive_local_playback_summary">Käytä samaa kappaletta laitteelta, jos yhteys katkeaa.</string>
+    <string name="core_duplicate_device_copy">Kansiossa Music/Levyra on jo sama kopio. Tallennetaanko toinen?</string>
+    <string name="core_storage_panel">Tallennustila</string>
+    <string name="core_storage_cache">Välimuisti</string>
+    <string name="core_internal_space_free">Vapaa sisäinen tila</string>
 </resources>

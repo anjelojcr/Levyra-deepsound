@@ -6,6 +6,9 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -15,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luc4n3x.levyra.domain.DownloadedTrack
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.player.offline.canSaveOfflineAudio
@@ -45,7 +49,25 @@ internal class DeviceCopies(
 }
 
 @Composable
-internal fun rememberDeviceCopies(viewModel: LevyraViewModel, downloads: List<DownloadedTrack>, strings: LevyraStrings): DeviceCopies {
+internal fun rememberDeviceCopies(
+    viewModel: LevyraViewModel,
+    downloads: List<DownloadedTrack>,
+    strings: LevyraStrings
+): DeviceCopies {
+    val pendingCopies by viewModel.pendingDeviceCopies.collectAsStateWithLifecycle()
+    val duplicate = pendingCopies.firstOrNull()
+    if (duplicate != null) {
+        val cancel = { viewModel.confirmDeviceCopy(duplicate, false) }
+        AlertDialog(
+            onDismissRequest = cancel,
+            title = { Text(strings.saveToDevice) },
+            text = { Text(duplicate.title + "\n\n" + strings.value("duplicateDeviceCopy")) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.confirmDeviceCopy(duplicate, true) }) { Text(strings.saveToDevice) }
+            },
+            dismissButton = { TextButton(onClick = cancel) { Text(strings.cancel) } }
+        )
+    }
     val context = LocalContext.current
     var pendingUri by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingId by rememberSaveable { mutableStateOf(0L) }

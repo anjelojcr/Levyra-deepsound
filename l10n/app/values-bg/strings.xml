@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Изтриване от устройството</string>
     <string name="core_local_delete_warning">Аудиофайлът ще бъде изтрит окончателно от това устройство. Това действие не може да бъде отменено.</string>
     <string name="core_local_delete_failed">Файлът не може да бъде изтрит. Възможно е да е променен или достъпът да е отказан.</string>
+    <string name="core_smart_power_saving">Умно пестене на енергия</string>
+    <string name="core_smart_power_saving_summary">Зареждай предварително по-малко звук на батерия.</string>
+    <string name="core_adaptive_local_playback">Адаптивно възпроизвеждане</string>
+    <string name="core_adaptive_local_playback_summary">При прекъсване на връзката използвай същата песен от устройството.</string>
+    <string name="core_duplicate_device_copy">В Music/Levyra вече има идентично копие. Запазване на още едно?</string>
+    <string name="core_storage_panel">Хранилище</string>
+    <string name="core_storage_cache">Кеш</string>
+    <string name="core_internal_space_free">Свободна вътрешна памет</string>
 </resources>

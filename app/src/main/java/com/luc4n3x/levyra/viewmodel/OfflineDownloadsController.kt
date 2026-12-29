@@ -91,6 +91,8 @@ internal class OfflineDownloadsController(
     private val downloadRefreshGeneration = MutableStateFlow(0L)
     private val _downloadQualityPicker = MutableStateFlow<DownloadQualityPickerState?>(null)
     val downloadQualityPicker: StateFlow<DownloadQualityPickerState?> = _downloadQualityPicker.asStateFlow()
+    private val _pendingDeviceCopies = MutableStateFlow<List<DownloadedTrack>>(emptyList())
+    val pendingDeviceCopies = _pendingDeviceCopies.asStateFlow()
     private val _pendingBatchCancel = MutableStateFlow<BatchDownload?>(null)
     val pendingBatchCancel: StateFlow<BatchDownload?> = _pendingBatchCancel.asStateFlow()
     private var downloadQualityProbeJob: Job? = null
@@ -643,7 +645,13 @@ internal class OfflineDownloadsController(
         }
     }
 
-    fun saveToDevice(download: DownloadedTrack) {
+    fun confirmDeviceCopy(download: DownloadedTrack, confirmed: Boolean) {
+        val pending = _pendingDeviceCopies.value
+        if (pending.firstOrNull() != download || !_pendingDeviceCopies.compareAndSet(pending, pending.drop(1))) return
+        if (confirmed) saveToDevice(download, allowDuplicate = true)
+    }
+
+    fun saveToDevice(download: DownloadedTrack, allowDuplicate: Boolean = false) {
         scope.launch {
             if (!copyingUris.add(download.uri)) return@launch
             val state = uiState.value
@@ -655,9 +663,14 @@ internal class OfflineDownloadsController(
                         val row = checkNotNull(downloadedTracksDao.byId(download.id))
                         check(row.uri == download.uri && row.trackId == download.trackId && row.savedAt == download.savedAt)
                         offlineExporter.saveDeviceCopy(
-                            offlinePlaybackTrack(download), download.sizeBytes, state.downloadSettings.folderMode
+                            offlinePlaybackTrack(download), download.sizeBytes, state.downloadSettings.folderMode, allowDuplicate
                         )
                     }
+                }
+                if (folder == null) {
+                    uiState.update { it.copy(offlineExportMessage = null) }
+                    _pendingDeviceCopies.update { if (download in it) it else it + download }
+                    return@launch
                 }
                 strings.formatOfflineExportSaved(download.title, download.embeddedMetadata, folder)
             } catch (error: CancellationException) {

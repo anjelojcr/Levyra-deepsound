@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Van apparaat verwijderen</string>
     <string name="core_local_delete_warning">Het audiobestand wordt permanent van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="core_local_delete_failed">Het bestand kon niet worden verwijderd. Het is mogelijk gewijzigd of de toegang is geweigerd.</string>
+    <string name="core_smart_power_saving">Slim besparen</string>
+    <string name="core_smart_power_saving_summary">Laad minder audio vooraf op accuvoeding.</string>
+    <string name="core_adaptive_local_playback">Adaptief afspelen</string>
+    <string name="core_adaptive_local_playback_summary">Gebruik hetzelfde nummer op het apparaat als de verbinding wegvalt.</string>
+    <string name="core_duplicate_device_copy">Er staat al een identieke kopie in Music/Levyra. Nog een kopie opslaan?</string>
+    <string name="core_storage_panel">Opslag</string>
+    <string name="core_storage_cache">Cache</string>
+    <string name="core_internal_space_free">Vrije interne ruimte</string>
 </resources>

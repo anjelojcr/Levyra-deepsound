@@ -1486,4 +1486,12 @@
     <string name="core_local_delete_file">Smazat ze zařízení</string>
     <string name="core_local_delete_warning">Zvukový soubor bude z tohoto zařízení trvale smazán. Tuto akci nelze vrátit zpět.</string>
     <string name="core_local_delete_failed">Soubor se nepodařilo smazat. Mohl se změnit nebo byl odepřen přístup.</string>
+    <string name="core_smart_power_saving">Chytrá úspora energie</string>
+    <string name="core_smart_power_saving_summary">Při napájení z baterie načítat méně zvuku předem.</string>
+    <string name="core_adaptive_local_playback">Adaptivní přehrávání</string>
+    <string name="core_adaptive_local_playback_summary">Při výpadku připojení použít stejnou skladbu ze zařízení.</string>
+    <string name="core_duplicate_device_copy">V Music/Levyra již existuje stejná kopie. Uložit další?</string>
+    <string name="core_storage_panel">Úložiště</string>
+    <string name="core_storage_cache">Mezipaměť</string>
+    <string name="core_internal_space_free">Volné vnitřní místo</string>
 </resources>

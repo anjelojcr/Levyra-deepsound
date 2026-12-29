@@ -1474,4 +1474,12 @@
     <string name="core_local_delete_file">端末から削除</string>
     <string name="core_local_delete_warning">音声ファイルはこの端末から完全に削除されます。この操作は取り消せません。</string>
     <string name="core_local_delete_failed">ファイルを削除できませんでした。変更されたか、アクセスが拒否された可能性があります。</string>
+    <string name="core_smart_power_saving">スマート省電力</string>
+    <string name="core_smart_power_saving_summary">バッテリー使用時に音声の先読みを減らします。</string>
+    <string name="core_adaptive_local_playback">自動切り替え再生</string>
+    <string name="core_adaptive_local_playback_summary">接続に失敗した場合は端末にある同じ曲を使います。</string>
+    <string name="core_duplicate_device_copy">Music/Levyra に同じコピーがあります。もう一つ保存しますか？</string>
+    <string name="core_storage_panel">ストレージ</string>
+    <string name="core_storage_cache">キャッシュ</string>
+    <string name="core_internal_space_free">内部ストレージの空き容量</string>
 </resources>

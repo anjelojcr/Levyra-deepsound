@@ -349,6 +349,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_UI_HOME_COVER_PHOTO_VERSION] = normalizedInterface.homeCoverPhotoVersion
             mutable[KEY_UI_PINNED_LOCAL_FOLDERS] = normalizedInterface.pinnedLocalFolders
             mutable[KEY_UI_ULTRA_LITE_MODE] = normalizedInterface.ultraLiteMode
+            mutable[KEY_UI_ADAPTIVE_LOCAL_PLAYBACK] = normalizedInterface.adaptiveLocalPlayback
+            mutable[KEY_UI_SMART_POWER_SAVING] = normalizedInterface.smartPowerSaving
             mutable[KEY_UI_CACHE_LIMIT_MB] = normalizedInterface.cacheLimitMb
             mutable[KEY_UI_APP_WALLPAPER_PRESET] = normalizedInterface.appWallpaperPreset.storageId
             mutable[KEY_UI_APP_WALLPAPER_PATH] = normalizedInterface.appWallpaperPath
@@ -547,6 +549,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
     }
 
     fun preferLocalAudio(): Boolean = read { it[KEY_PREFER_LOCAL_AUDIO] ?: false }
+    fun adaptiveLocalPlayback(): Boolean = read { it[KEY_UI_ADAPTIVE_LOCAL_PLAYBACK] ?: false }
+    fun smartPowerSaving(): Boolean = read { it[KEY_UI_SMART_POWER_SAVING] ?: false }
 
     fun setPreferLocalAudio(value: Boolean) {
         write { it[KEY_PREFER_LOCAL_AUDIO] = value }
@@ -660,6 +664,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_UI_HOME_COVER_PHOTO_VERSION] = normalized.homeCoverPhotoVersion
             it[KEY_UI_PINNED_LOCAL_FOLDERS] = normalized.pinnedLocalFolders
             it[KEY_UI_ULTRA_LITE_MODE] = normalized.ultraLiteMode
+            it[KEY_UI_ADAPTIVE_LOCAL_PLAYBACK] = normalized.adaptiveLocalPlayback
+            it[KEY_UI_SMART_POWER_SAVING] = normalized.smartPowerSaving
             it[KEY_UI_CACHE_LIMIT_MB] = normalized.cacheLimitMb
             it[KEY_UI_APP_WALLPAPER_PRESET] = normalized.appWallpaperPreset.storageId
             it[KEY_UI_APP_WALLPAPER_PATH] = normalized.appWallpaperPath
@@ -1258,6 +1264,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             homeCoverPhotoVersion = preferences[KEY_UI_HOME_COVER_PHOTO_VERSION] ?: 0L,
             pinnedLocalFolders = preferences[KEY_UI_PINNED_LOCAL_FOLDERS].orEmpty(),
             ultraLiteMode = preferences[KEY_UI_ULTRA_LITE_MODE] ?: false,
+            adaptiveLocalPlayback = preferences[KEY_UI_ADAPTIVE_LOCAL_PLAYBACK] ?: false,
+            smartPowerSaving = preferences[KEY_UI_SMART_POWER_SAVING] ?: false,
             cacheLimitMb = preferences[KEY_UI_CACHE_LIMIT_MB] ?: 0,
             appWallpaperPreset = com.luc4n3x.levyra.domain.AppWallpaperPreset.from(preferences[KEY_UI_APP_WALLPAPER_PRESET]),
             appWallpaperPath = preferences[KEY_UI_APP_WALLPAPER_PATH].orEmpty(),
@@ -2064,6 +2072,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_UI_HOME_COVER_PHOTO_VERSION = longPreferencesKey("ui_home_cover_photo_version")
         val KEY_UI_PINNED_LOCAL_FOLDERS = stringSetPreferencesKey("ui_pinned_local_folders")
         val KEY_UI_ULTRA_LITE_MODE = booleanPreferencesKey("ui_ultra_lite_mode")
+        val KEY_UI_ADAPTIVE_LOCAL_PLAYBACK = booleanPreferencesKey("ui_adaptive_local_playback")
+        val KEY_UI_SMART_POWER_SAVING = booleanPreferencesKey("ui_smart_power_saving")
         val KEY_UI_CACHE_LIMIT_MB = intPreferencesKey("ui_cache_limit_mb")
         val KEY_UI_APP_WALLPAPER_PRESET = stringPreferencesKey("ui_app_wallpaper_preset")
         val KEY_UI_APP_WALLPAPER_PATH = stringPreferencesKey("ui_app_wallpaper_path")

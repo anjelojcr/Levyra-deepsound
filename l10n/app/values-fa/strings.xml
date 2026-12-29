@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">حذف از دستگاه</string>
     <string name="core_local_delete_warning">فایل صوتی برای همیشه از این دستگاه حذف می‌شود. این کار قابل بازگشت نیست.</string>
     <string name="core_local_delete_failed">حذف فایل ممکن نشد. ممکن است تغییر کرده باشد یا دسترسی رد شده باشد.</string>
+    <string name="core_smart_power_saving">ذخیره هوشمند انرژی</string>
+    <string name="core_smart_power_saving_summary">هنگام استفاده از باتری صدای کمتری از قبل بارگیری شود.</string>
+    <string name="core_adaptive_local_playback">پخش تطبیقی</string>
+    <string name="core_adaptive_local_playback_summary">اگر اتصال قطع شد، از همان آهنگ روی دستگاه استفاده کن.</string>
+    <string name="core_duplicate_device_copy">یک نسخه یکسان در Music/Levyra موجود است. نسخه دیگری ذخیره شود؟</string>
+    <string name="core_storage_panel">فضای ذخیره‌سازی</string>
+    <string name="core_storage_cache">حافظه پنهان</string>
+    <string name="core_internal_space_free">فضای داخلی آزاد</string>
 </resources>

@@ -1482,4 +1482,12 @@
     <string name="core_local_delete_file">Избриши са уређаја</string>
     <string name="core_local_delete_warning">Аудио-датотека ће бити трајно избрисана са овог уређаја. Ова радња се не може опозвати.</string>
     <string name="core_local_delete_failed">Датотека није могла да се избрише. Можда је промењена или је приступ одбијен.</string>
+    <string name="core_smart_power_saving">Паметна уштеда енергије</string>
+    <string name="core_smart_power_saving_summary">Унапред учитај мање звука на батерији.</string>
+    <string name="core_adaptive_local_playback">Прилагодљива репродукција</string>
+    <string name="core_adaptive_local_playback_summary">Ако веза не ради, користи исту песму са уређаја.</string>
+    <string name="core_duplicate_device_copy">У Music/Levyra већ постоји иста копија. Сачувати још једну?</string>
+    <string name="core_storage_panel">Складиште</string>
+    <string name="core_storage_cache">Кеш</string>
+    <string name="core_internal_space_free">Слободан унутрашњи простор</string>
 </resources>

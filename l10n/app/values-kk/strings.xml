@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Құрылғыдан жою</string>
     <string name="core_local_delete_warning">Аудиофайл осы құрылғыдан біржола жойылады. Бұл әрекетті кері қайтару мүмкін емес.</string>
     <string name="core_local_delete_failed">Файлды жою мүмкін болмады. Ол өзгерген болуы мүмкін немесе кіруге тыйым салынған.</string>
+    <string name="core_smart_power_saving">Ақылды қуат үнемдеу</string>
+    <string name="core_smart_power_saving_summary">Батареямен жұмыс істегенде аудионы азырақ алдын ала жүктеу.</string>
+    <string name="core_adaptive_local_playback">Бейімделетін ойнату</string>
+    <string name="core_adaptive_local_playback_summary">Байланыс үзілсе, құрылғыдағы сол әнді ойнату.</string>
+    <string name="core_duplicate_device_copy">Music/Levyra ішінде дәл осындай көшірме бар. Тағы біреуін сақтау керек пе?</string>
+    <string name="core_storage_panel">Жад</string>
+    <string name="core_storage_cache">Кэш</string>
+    <string name="core_internal_space_free">Бос ішкі жад</string>
 </resources>

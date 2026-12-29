@@ -1,6 +1,7 @@
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 package com.luc4n3x.levyra.player.offline
 
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
@@ -1753,12 +1754,42 @@ class OfflineAudioExporter(
             LevyraDownloadDestination.Public -> saveToMusicCollection(staged, resolved, container)
         }
 
-    internal suspend fun saveDeviceCopy(track: Track, sizeBytes: Long, folderMode: LevyraDownloadFolderMode): String {
+    private suspend fun hasDeviceCopy(input: File, folder: String): Boolean {
+        val job = currentCoroutineContext()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val music = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
+            val dir = File(music, folder.substringAfter('/'))
+            return dir.listFiles()?.any { file ->
+                file.isFile && file.length() == input.length() &&
+                    file.inputStream().use { input.matchesDeviceAudio(it, job) }
+            } == true
+        }
+        val resolver = context.contentResolver
+        val collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val columns = arrayOf(MediaStore.Audio.Media._ID)
+        val filter = "${MediaStore.MediaColumns.SIZE} = ? AND ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
+        val args = arrayOf(input.length().toString(), "${Environment.DIRECTORY_MUSIC}/Levyra/%")
+        resolver.query(collection, columns, filter, args, null)?.use { rows ->
+            while (rows.moveToNext()) {
+                val uri = ContentUris.withAppendedId(collection, rows.getLong(0))
+                if (resolver.openInputStream(uri)?.use { input.matchesDeviceAudio(it, job) } == true) return true
+            }
+        }
+        return false
+    }
+
+    internal suspend fun saveDeviceCopy(
+        track: Track,
+        sizeBytes: Long,
+        folderMode: LevyraDownloadFolderMode,
+        allowDuplicate: Boolean
+    ): String? {
         require(canSaveOfflineAudio(track.streamUrl))
         val input = audioStore.deviceCopySource(track.streamUrl, sizeBytes)
         val container = personalCollectionContainers.getValue(input.extension)
         verifyAudioFile(input, container)
         val folder = musicDestinationLabel(track, folderMode)
+        if (!allowDuplicate && hasDeviceCopy(input, folder)) return null
         val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             saveScoped(input, track, container, folder)
         } else {

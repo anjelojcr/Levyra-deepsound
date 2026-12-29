@@ -662,6 +662,7 @@ class PlayerViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::pla
     fun addToPlaylist(playlistId: String, track: Track) = root.addToPlaylist(playlistId, track)
     fun addToQueue(track: Track) = root.addToQueue(track)
     fun closePlayer() = root.closePlayer()
+    fun cancelOfflineRetry() = root.cancelOfflineRetry()
     fun createPlaylist(name: String, firstTrack: Track? = null) = root.createPlaylist(name, firstTrack)
     fun cycleSpeed() = root.cycleSpeed()
     fun advanceSectionLoop() = root.advanceSectionLoop()

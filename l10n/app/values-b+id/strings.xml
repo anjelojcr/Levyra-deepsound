@@ -1474,4 +1474,12 @@
     <string name="core_local_delete_file">Hapus dari perangkat</string>
     <string name="core_local_delete_warning">File audio akan dihapus permanen dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="core_local_delete_failed">File tidak dapat dihapus. File mungkin telah berubah atau akses ditolak.</string>
+    <string name="core_smart_power_saving">Hemat daya cerdas</string>
+    <string name="core_smart_power_saving_summary">Kurangi pramuat audio saat memakai baterai.</string>
+    <string name="core_adaptive_local_playback">Pemutaran adaptif</string>
+    <string name="core_adaptive_local_playback_summary">Gunakan lagu yang sama di perangkat jika koneksi gagal.</string>
+    <string name="core_duplicate_device_copy">Salinan identik sudah ada di Music/Levyra. Simpan satu lagi?</string>
+    <string name="core_storage_panel">Penyimpanan</string>
+    <string name="core_storage_cache">Cache</string>
+    <string name="core_internal_space_free">Ruang internal kosong</string>
 </resources>

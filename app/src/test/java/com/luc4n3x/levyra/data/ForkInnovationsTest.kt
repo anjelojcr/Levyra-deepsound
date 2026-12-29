@@ -1,5 +1,7 @@
 package com.luc4n3x.levyra.data
 
+import com.luc4n3x.levyra.data.locallibrary.useOfflineLibrary
+import com.luc4n3x.levyra.player.limitBackgroundPrefetch
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.data.locallibrary.LocalFolderGroup
 import com.luc4n3x.levyra.data.locallibrary.analyzeLocalLibraryDoctor
@@ -179,6 +181,30 @@ class ForkInnovationsTest {
         val created = aiOutcome.action as AssistantAction.CreatePlaylist
         assertEquals("Noche", created.name)
         assertEquals(listOf("local:1", "fav-1"), created.tracks.map { it.id })
+    }
+
+    @Test
+    fun adaptiveOptionsAreOptInAndSurviveBackup() {
+        val legacy = backupInterfaceSettingsFromJson(JSONObject())
+        assertFalse(legacy.adaptiveLocalPlayback)
+        assertFalse(legacy.smartPowerSaving)
+        val updated = legacy.copy(smartPowerSaving = true, adaptiveLocalPlayback = true)
+        val restored = backupInterfaceSettingsFromJson(backupInterfaceSettingsToJson(updated))
+        assertTrue(restored.smartPowerSaving)
+        assertTrue(restored.adaptiveLocalPlayback)
+        assertEquals(legacy, restored.copy(smartPowerSaving = false, adaptiveLocalPlayback = false))
+    }
+
+    @Test
+    fun savingRespectsChargingAndNetworkFallbackRequiresConsent() {
+        assertFalse(limitBackgroundPrefetch(false, false, true))
+        assertFalse(limitBackgroundPrefetch(true, true, false))
+        assertTrue(limitBackgroundPrefetch(true, false, false))
+        assertTrue(limitBackgroundPrefetch(true, true, true))
+        assertFalse(useOfflineLibrary(false, false, true))
+        assertFalse(useOfflineLibrary(true, true, false))
+        assertTrue(useOfflineLibrary(true, false, false))
+        assertTrue(useOfflineLibrary(true, true, true))
     }
 
     @Test

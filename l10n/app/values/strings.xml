@@ -1601,4 +1601,12 @@
     <string name="core_local_delete_file">Delete from device</string>
     <string name="core_local_delete_warning">The audio file will be permanently deleted from this device. This cannot be undone.</string>
     <string name="core_local_delete_failed">Could not delete the file. It may have changed or access was denied.</string>
+    <string name="core_smart_power_saving">Smart power saving</string>
+    <string name="core_smart_power_saving_summary">Preload less audio on battery power.</string>
+    <string name="core_adaptive_local_playback">Adaptive playback</string>
+    <string name="core_adaptive_local_playback_summary">Use matching music on your device if the connection fails.</string>
+    <string name="core_duplicate_device_copy">An identical copy is already in Music/Levyra. Save another copy?</string>
+    <string name="core_storage_panel">Storage</string>
+    <string name="core_storage_cache">Cache</string>
+    <string name="core_internal_space_free">Free internal space</string>
 </resources>

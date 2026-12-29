@@ -162,6 +162,24 @@ internal fun SettingsGroupCollector.homeCoverAndStartupSettingsItems(
             )
         }
     }
+    item {
+        SettingsToggle(
+            icon = Icons.Rounded.Bolt,
+            title = strings.value("smartPowerSaving"),
+            subtitle = strings.value("smartPowerSavingSummary"),
+            checked = interfaceSettings.smartPowerSaving,
+            onCheckedChange = { onInterfaceSettings(interfaceSettings.copy(smartPowerSaving = it)) }
+        )
+    }
+    item {
+        SettingsToggle(
+            icon = Icons.Rounded.Storage,
+            title = strings.value("adaptiveLocalPlayback"),
+            subtitle = strings.value("adaptiveLocalPlaybackSummary"),
+            checked = interfaceSettings.adaptiveLocalPlayback,
+            onCheckedChange = { onInterfaceSettings(interfaceSettings.copy(adaptiveLocalPlayback = it)) }
+        )
+    }
     val forkCopy = strings.forkInnovationsCopy()
     item {
         SettingsToggle(

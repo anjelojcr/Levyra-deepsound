@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">சாதனத்திலிருந்து நீக்கு</string>
     <string name="core_local_delete_warning">ஒலிக் கோப்பு இந்தச் சாதனத்திலிருந்து நிரந்தரமாக நீக்கப்படும். இந்தச் செயலைச் செயல்தவிர்க்க முடியாது.</string>
     <string name="core_local_delete_failed">கோப்பை நீக்க முடியவில்லை. அது மாற்றப்பட்டிருக்கலாம் அல்லது அணுகல் மறுக்கப்பட்டிருக்கலாம்.</string>
+    <string name="core_smart_power_saving">ஸ்மார்ட் மின்சேமிப்பு</string>
+    <string name="core_smart_power_saving_summary">பேட்டரியில் இயங்கும்போது குறைவான ஒலியை முன்பே ஏற்றவும்.</string>
+    <string name="core_adaptive_local_playback">தகவமைப்பு இயக்கம்</string>
+    <string name="core_adaptive_local_playback_summary">இணைப்பு துண்டிக்கப்பட்டால் சாதனத்திலுள்ள அதே பாடலைப் பயன்படுத்தவும்.</string>
+    <string name="core_duplicate_device_copy">Music/Levyra இல் ஒரே மாதிரியான நகல் உள்ளது. மற்றொன்றைச் சேமிக்கவா?</string>
+    <string name="core_storage_panel">சேமிப்பகம்</string>
+    <string name="core_storage_cache">தற்காலிக சேமிப்பு</string>
+    <string name="core_internal_space_free">காலியான உள் இடம்</string>
 </resources>

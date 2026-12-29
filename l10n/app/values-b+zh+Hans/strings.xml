@@ -1474,4 +1474,12 @@
     <string name="core_local_delete_file">从设备删除</string>
     <string name="core_local_delete_warning">音频文件将从此设备中永久删除。此操作无法撤销。</string>
     <string name="core_local_delete_failed">无法删除文件。文件可能已更改，或访问被拒绝。</string>
+    <string name="core_smart_power_saving">智能省电</string>
+    <string name="core_smart_power_saving_summary">使用电池时减少音频预加载。</string>
+    <string name="core_adaptive_local_playback">自适应播放</string>
+    <string name="core_adaptive_local_playback_summary">连接失败时播放设备上的同一首歌。</string>
+    <string name="core_duplicate_device_copy">Music/Levyra 中已有相同的副本。要再保存一份吗？</string>
+    <string name="core_storage_panel">存储空间</string>
+    <string name="core_storage_cache">缓存</string>
+    <string name="core_internal_space_free">内部可用空间</string>
 </resources>

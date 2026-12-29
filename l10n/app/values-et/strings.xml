@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Kustuta seadmest</string>
     <string name="core_local_delete_warning">Helifail kustutatakse sellest seadmest jäädavalt. Seda toimingut ei saa tagasi võtta.</string>
     <string name="core_local_delete_failed">Faili ei saanud kustutada. See võib olla muutunud või juurdepääs keelati.</string>
+    <string name="core_smart_power_saving">Nutikas energiasääst</string>
+    <string name="core_smart_power_saving_summary">Akutoitel eellaaditakse vähem heli.</string>
+    <string name="core_adaptive_local_playback">Kohanduv esitus</string>
+    <string name="core_adaptive_local_playback_summary">Ühenduse katkemisel kasuta sama lugu seadmest.</string>
+    <string name="core_duplicate_device_copy">Kaustas Music/Levyra on juba identne koopia. Kas salvestada veel üks?</string>
+    <string name="core_storage_panel">Salvestusruum</string>
+    <string name="core_storage_cache">Vahemälu</string>
+    <string name="core_internal_space_free">Vaba sisemälu</string>
 </resources>

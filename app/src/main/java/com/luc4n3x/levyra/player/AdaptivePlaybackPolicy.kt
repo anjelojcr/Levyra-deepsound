@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
+import com.luc4n3x.levyra.data.LevyraPreferences
 import com.luc4n3x.levyra.domain.PlaybackBufferMode
 import com.luc4n3x.levyra.domain.PlaybackBufferSettings
 import com.luc4n3x.levyra.isMemoryConstrainedDevice
@@ -15,6 +16,7 @@ import kotlin.math.roundToInt
 
 class AdaptivePlaybackPolicy(context: Context) {
     private val appContext = context.applicationContext
+    private val preferences by lazy { LevyraPreferences(appContext) }
     private val activityManager = appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     private val connectivityManager = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private val batteryManager = appContext.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
@@ -32,7 +34,8 @@ class AdaptivePlaybackPolicy(context: Context) {
         val capabilities = network?.let(connectivityManager::getNetworkCapabilities)
         val unmetered = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
         val fastTransport = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true || capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
-        val constrained = lowRam || powerSave || (!charging && battery <= 20)
+        val saving = limitBackgroundPrefetch(preferences.smartPowerSaving(), charging, powerSave)
+        val constrained = saving || lowRam || powerSave || (!charging && battery <= 20)
         val resolveCount = when {
             videoMode -> 1
             constrained -> 1
@@ -48,7 +51,7 @@ class AdaptivePlaybackPolicy(context: Context) {
         )
         return PlaybackPrefetchPlan(
             resolveCount = resolveCount,
-            primeCount = primeCount,
+            primeCount = if (saving && (!unmetered || powerSave || battery <= 20)) 0 else primeCount,
             concurrency = if (!constrained && (charging || !aggressiveOem) && unmetered && fastTransport) 2 else 1,
             primeBytes = primeBytes(videoMode, constrained, unmetered, fastAndCharging = fastTransport && charging),
             staggerMs = if (constrained) 120L else if (unmetered) 30L else 70L,
@@ -83,6 +86,9 @@ class AdaptivePlaybackPolicy(context: Context) {
         return listOf("xiaomi", "redmi", "poco", "honor", "huawei", "samsung").any(value::contains)
     }
 }
+
+internal fun limitBackgroundPrefetch(enabled: Boolean, charging: Boolean, powerSave: Boolean): Boolean =
+    enabled && (!charging || powerSave)
 
 data class PlaybackPrefetchPlan(
     val resolveCount: Int,

@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Cihazdan sil</string>
     <string name="core_local_delete_warning">Ses dosyası bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="core_local_delete_failed">Dosya silinemedi. Değiştirilmiş olabilir veya erişim reddedilmiş olabilir.</string>
+    <string name="core_smart_power_saving">Akıllı güç tasarrufu</string>
+    <string name="core_smart_power_saving_summary">Pille çalışırken daha az ses önceden yüklenir.</string>
+    <string name="core_adaptive_local_playback">Uyarlanabilir çalma</string>
+    <string name="core_adaptive_local_playback_summary">Bağlantı kesilirse cihazdaki aynı şarkıyı kullan.</string>
+    <string name="core_duplicate_device_copy">Music/Levyra içinde aynı kopya zaten var. Bir kopya daha kaydedilsin mi?</string>
+    <string name="core_storage_panel">Depolama</string>
+    <string name="core_storage_cache">Önbellek</string>
+    <string name="core_internal_space_free">Boş dahili alan</string>
 </resources>

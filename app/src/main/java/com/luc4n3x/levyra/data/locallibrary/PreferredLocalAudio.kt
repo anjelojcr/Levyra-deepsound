@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.core.content.ContextCompat
 import androidx.room.InvalidationTracker
 import com.luc4n3x.levyra.data.LevyraPreferences
+import com.luc4n3x.levyra.data.network.LevyraNetworkIntelligence
 import com.luc4n3x.levyra.data.collections.isPersonalCollectionTrack
 import com.luc4n3x.levyra.data.hqaudio.RetiredAudioProviders
 import com.luc4n3x.levyra.data.local.LevyraDatabase
@@ -56,12 +57,12 @@ class PreferredLocalAudio private constructor(context: Context) {
         ContextCompat.checkSelfPermission(appContext, LocalMediaStoreScanner.requiredPermission()) ==
             PackageManager.PERMISSION_GRANTED
 
-    suspend fun playableMatch(track: Track, isVideoMode: Boolean = false): Track? {
+    suspend fun playableMatch(track: Track, isVideoMode: Boolean = false, streamFailed: Boolean = false): Track? {
         if (isVideoMode || PlaybackService.remotePlaybackStateFlow.value.connected) return null
         val online = track.withoutPreferredLocalStream()
         if (!eligibleForPreferredLocalAudio(online)) return null
         return withContext(Dispatchers.IO) {
-            runCatchingPreservingCancellation { downloadedCopy(online) ?: localTrackFor(online) }
+            runCatchingPreservingCancellation { downloadedCopy(online) ?: localTrackFor(online, streamFailed) }
                 .onFailure { Timber.w(it, "Preferred local audio lookup failed") }
                 .getOrNull()
         }
@@ -96,8 +97,9 @@ class PreferredLocalAudio private constructor(context: Context) {
         return track.withPreferredLocalStream(uri)
     }
 
-    private suspend fun localTrackFor(track: Track): Track? {
-        if (!enabled() || !hasPermission()) return null
+    private suspend fun localTrackFor(track: Track, streamFailed: Boolean): Track? {
+        if (!enabled() && !useOfflineLibrary(preferences.adaptiveLocalPlayback(), LevyraNetworkIntelligence.internetAvailable.value, streamFailed)) return null
+        if (!hasPermission()) return null
         observeLibraryChanges()
         refreshLibraryOnce()
         val key = decisionKey(track)
@@ -220,6 +222,9 @@ private fun Track.isRestoredLosslessManifest(): Boolean =
 
 private fun substitutionKey(track: Track): String =
     listOf(track.id, track.source, track.streamUrl).joinToString("\u001f")
+
+internal fun useOfflineLibrary(adaptive: Boolean, internetAvailable: Boolean, streamFailed: Boolean): Boolean =
+    adaptive && (!internetAvailable || streamFailed)
 
 internal fun eligibleForPreferredLocalAudio(track: Track): Boolean {
     if (track.title.isBlank() || track.source.equals(OFFLINE_SOURCE, ignoreCase = true)) return false

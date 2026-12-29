@@ -1166,6 +1166,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         }
     )
     val downloadQualityPicker: StateFlow<DownloadQualityPickerState?> = offlineDownloads.downloadQualityPicker
+    val pendingDeviceCopies = offlineDownloads.pendingDeviceCopies
     val pendingBatchCancel: StateFlow<BatchDownload?> = offlineDownloads.pendingBatchCancel
     private val favoritesController = FavoritesController(
         scope = viewModelScope,
@@ -6592,6 +6593,9 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun saveToDevice(download: DownloadedTrack) = offlineDownloads.saveToDevice(download)
 
+    fun confirmDeviceCopy(download: DownloadedTrack, confirmed: Boolean) =
+        offlineDownloads.confirmDeviceCopy(download, confirmed)
+
     fun deleteDownload(download: DownloadedTrack) = offlineDownloads.deleteDownload(download)
 
     fun deleteTrackDownload(trackId: String) = offlineDownloads.deleteTrackDownload(trackId)
@@ -7533,6 +7537,14 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             if (!isCurrentPlaybackRequest(requestId)) return
+            if (error is java.io.IOException && !requestedVideoMode && preferences.adaptiveLocalPlayback()) {
+                val local = preferredLocalAudio.playableMatch(track, streamFailed = true)
+                if (!isCurrentPlaybackRequest(requestId)) return
+                if (local != null) {
+                    startPlayback(preserveEditorialArtwork(track, local), request)
+                    return
+                }
+            }
             publishResolveFailure(track, error, request, autoRetryWhenOffline)
         }
     }
@@ -7600,6 +7612,13 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         val network = connectivity.activeNetwork ?: return false
         val capabilities = connectivity.getNetworkCapabilities(network) ?: return false
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    fun cancelOfflineRetry() {
+        val state = _state.value
+        if (state.playerError != LevyraStrings.forCode(state.languageCode).offline || state.isPlaying) return
+        streamRecoveryJob?.cancel()
+        _state.update { it.copy(playerError = null) }
     }
 
     private fun scheduleOfflineAutoAdvanceRetry(track: Track, requestId: Long) {

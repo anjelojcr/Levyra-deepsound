@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">ઉપકરણમાંથી કાઢી નાખો</string>
     <string name="core_local_delete_warning">ઑડિયો ફાઇલ આ ઉપકરણમાંથી કાયમ માટે કાઢી નાખવામાં આવશે. આ ક્રિયા પૂર્વવત્ કરી શકાતી નથી.</string>
     <string name="core_local_delete_failed">ફાઇલ કાઢી શકાઈ નહીં. તે બદલાઈ હોઈ શકે છે અથવા ઍક્સેસ નકારવામાં આવ્યો છે.</string>
+    <string name="core_smart_power_saving">સ્માર્ટ ઊર્જા બચત</string>
+    <string name="core_smart_power_saving_summary">બેટરી પર ચાલતી વખતે ઓછો ઑડિયો અગાઉથી લોડ કરો.</string>
+    <string name="core_adaptive_local_playback">અનુકૂળ પ્લેબેક</string>
+    <string name="core_adaptive_local_playback_summary">કનેક્શન તૂટે તો ઉપકરણ પર એ જ ગીત વગાડો.</string>
+    <string name="core_duplicate_device_copy">Music/Levyra માં સરખી નકલ છે. બીજી નકલ સાચવવી છે?</string>
+    <string name="core_storage_panel">સ્ટોરેજ</string>
+    <string name="core_storage_cache">કૅશ</string>
+    <string name="core_internal_space_free">ખાલી આંતરિક જગ્યા</string>
 </resources>

@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Törlés az eszközről</string>
     <string name="core_local_delete_warning">A hangfájl véglegesen törlődik erről az eszközről. Ez a művelet nem vonható vissza.</string>
     <string name="core_local_delete_failed">A fájl nem törölhető. Lehet, hogy megváltozott, vagy a hozzáférés megtagadva.</string>
+    <string name="core_smart_power_saving">Intelligens energiatakarékosság</string>
+    <string name="core_smart_power_saving_summary">Akkumulátorról kevesebb hangot töltsön be előre.</string>
+    <string name="core_adaptive_local_playback">Adaptív lejátszás</string>
+    <string name="core_adaptive_local_playback_summary">Kapcsolati hiba esetén az eszközön lévő azonos dalt használja.</string>
+    <string name="core_duplicate_device_copy">A Music/Levyra már tartalmaz azonos másolatot. Ment még egyet?</string>
+    <string name="core_storage_panel">Tárhely</string>
+    <string name="core_storage_cache">Gyorsítótár</string>
+    <string name="core_internal_space_free">Szabad belső tárhely</string>
 </resources>

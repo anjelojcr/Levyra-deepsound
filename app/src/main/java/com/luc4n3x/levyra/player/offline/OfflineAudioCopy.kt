@@ -1,11 +1,33 @@
 package com.luc4n3x.levyra.player.offline
 
+import java.io.DataInputStream
+import java.io.EOFException
 import java.io.File
+import java.io.InputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.nio.file.Files
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.ensureActive
+
+internal fun File.matchesDeviceAudio(other: InputStream, context: CoroutineContext): Boolean {
+    val candidate = DataInputStream(other)
+    val expected = ByteArray(64 * 1024)
+    val actual = ByteArray(expected.size)
+    inputStream().use { source ->
+        while (true) {
+            context.ensureActive()
+            val count = source.read(expected)
+            if (count < 0) return candidate.read() < 0
+            try {
+                candidate.readFully(actual, 0, count)
+            } catch (_: EOFException) {
+                return false
+            }
+            if (!expected.contentEquals(actual)) return false
+        }
+    }
+}
 
 internal fun File.writeOfflineCopy(output: OutputStream, context: CoroutineContext) {
     val expected = length()

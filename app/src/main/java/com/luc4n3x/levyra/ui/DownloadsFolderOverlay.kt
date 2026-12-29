@@ -110,6 +110,7 @@ internal fun DownloadsFolderOverlay(
                     }
                 }
             }
+            item(key = "download-storage") { DownloadStoragePanel(state.downloadStorageBytes) }
             item(key = "download-health-entry") { DownloadHealthEntry() }
             if (hasTransfers) {
                 item(key = "dlfolder-queue-title", contentType = "downloads-section-title") {

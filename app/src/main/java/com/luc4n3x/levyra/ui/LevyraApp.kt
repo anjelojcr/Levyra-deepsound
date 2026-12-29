@@ -16783,7 +16783,11 @@ private fun PlayerScreen(
             )
         },
         errorContent = {
-            PlayerError(state.playerError)
+            if (state.playerError == strings.offline && !state.jam.isActive) {
+                OfflinePlayerStatus(viewModel::togglePlay, viewModel::cancelOfflineRetry)
+            } else {
+                PlayerError(state.playerError)
+            }
         },
         playlistDialogContent = {
             playlistTarget?.let { target ->

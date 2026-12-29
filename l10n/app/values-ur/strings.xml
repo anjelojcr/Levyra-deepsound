@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">آلے سے حذف کریں</string>
     <string name="core_local_delete_warning">آڈیو فائل اس آلے سے مستقل طور پر حذف ہو جائے گی۔ یہ عمل واپس نہیں کیا جا سکتا۔</string>
     <string name="core_local_delete_failed">فائل حذف نہیں ہو سکی۔ ممکن ہے یہ تبدیل ہو گئی ہو یا رسائی مسترد کر دی گئی ہو۔</string>
+    <string name="core_smart_power_saving">اسمارٹ توانائی بچت</string>
+    <string name="core_smart_power_saving_summary">بیٹری پر کم آڈیو پہلے سے لوڈ کریں۔</string>
+    <string name="core_adaptive_local_playback">موافقت پذیر پلے بیک</string>
+    <string name="core_adaptive_local_playback_summary">کنکشن ختم ہونے پر ڈیوائس سے وہی گانا چلائیں۔</string>
+    <string name="core_duplicate_device_copy">Music/Levyra میں پہلے ہی یکساں نقل موجود ہے۔ ایک اور محفوظ کریں؟</string>
+    <string name="core_storage_panel">اسٹوریج</string>
+    <string name="core_storage_cache">کیش</string>
+    <string name="core_internal_space_free">اندرونی خالی جگہ</string>
 </resources>

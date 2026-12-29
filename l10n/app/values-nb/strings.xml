@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Slett fra enheten</string>
     <string name="core_local_delete_warning">Lydfilen slettes permanent fra denne enheten. Denne handlingen kan ikke angres.</string>
     <string name="core_local_delete_failed">Filen kunne ikke slettes. Den kan ha blitt endret, eller tilgang ble nektet.</string>
+    <string name="core_smart_power_saving">Smart strømsparing</string>
+    <string name="core_smart_power_saving_summary">Last inn mindre lyd på forhånd ved batteridrift.</string>
+    <string name="core_adaptive_local_playback">Adaptiv avspilling</string>
+    <string name="core_adaptive_local_playback_summary">Bruk samme sang fra enheten hvis forbindelsen svikter.</string>
+    <string name="core_duplicate_device_copy">Det finnes allerede en identisk kopi i Music/Levyra. Lagre en til?</string>
+    <string name="core_storage_panel">Lagring</string>
+    <string name="core_storage_cache">Hurtigbuffer</string>
+    <string name="core_internal_space_free">Ledig intern plass</string>
 </resources>

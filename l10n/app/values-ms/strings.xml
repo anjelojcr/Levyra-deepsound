@@ -1474,4 +1474,12 @@
     <string name="core_local_delete_file">Padam daripada peranti</string>
     <string name="core_local_delete_warning">Fail audio akan dipadamkan secara kekal daripada peranti ini. Tindakan ini tidak boleh dibuat asal.</string>
     <string name="core_local_delete_failed">Fail tidak dapat dipadamkan. Fail mungkin telah berubah atau akses ditolak.</string>
+    <string name="core_smart_power_saving">Penjimatan kuasa pintar</string>
+    <string name="core_smart_power_saving_summary">Pramuat kurang audio apabila menggunakan bateri.</string>
+    <string name="core_adaptive_local_playback">Main balik adaptif</string>
+    <string name="core_adaptive_local_playback_summary">Gunakan lagu yang sama pada peranti jika sambungan gagal.</string>
+    <string name="core_duplicate_device_copy">Salinan yang sama sudah ada dalam Music/Levyra. Simpan satu lagi?</string>
+    <string name="core_storage_panel">Storan</string>
+    <string name="core_storage_cache">Cache</string>
+    <string name="core_internal_space_free">Ruang dalaman kosong</string>
 </resources>

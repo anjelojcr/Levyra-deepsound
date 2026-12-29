@@ -1474,4 +1474,12 @@
     <string name="core_local_delete_file">ลบออกจากอุปกรณ์</string>
     <string name="core_local_delete_warning">ไฟล์เสียงจะถูกลบออกจากอุปกรณ์นี้อย่างถาวร การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
     <string name="core_local_delete_failed">ไม่สามารถลบไฟล์ได้ ไฟล์อาจถูกเปลี่ยนแปลงหรือถูกปฏิเสธการเข้าถึง</string>
+    <string name="core_smart_power_saving">ประหยัดพลังงานอัจฉริยะ</string>
+    <string name="core_smart_power_saving_summary">โหลดเสียงล่วงหน้าน้อยลงเมื่อใช้แบตเตอรี่</string>
+    <string name="core_adaptive_local_playback">การเล่นแบบปรับอัตโนมัติ</string>
+    <string name="core_adaptive_local_playback_summary">ใช้เพลงเดียวกันบนอุปกรณ์เมื่อขาดการเชื่อมต่อ</string>
+    <string name="core_duplicate_device_copy">มีสำเนาที่เหมือนกันใน Music/Levyra แล้ว ต้องการบันทึกอีกชุดไหม</string>
+    <string name="core_storage_panel">พื้นที่เก็บข้อมูล</string>
+    <string name="core_storage_cache">แคช</string>
+    <string name="core_internal_space_free">พื้นที่ว่างภายใน</string>
 </resources>

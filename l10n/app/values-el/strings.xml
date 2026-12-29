@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Διαγραφή από τη συσκευή</string>
     <string name="core_local_delete_warning">Το αρχείο ήχου θα διαγραφεί οριστικά από αυτή τη συσκευή. Αυτή η ενέργεια δεν αναιρείται.</string>
     <string name="core_local_delete_failed">Δεν ήταν δυνατή η διαγραφή του αρχείου. Μπορεί να έχει αλλάξει ή να απορρίφθηκε η πρόσβαση.</string>
+    <string name="core_smart_power_saving">Έξυπνη εξοικονόμηση</string>
+    <string name="core_smart_power_saving_summary">Προφόρτωση λιγότερου ήχου με μπαταρία.</string>
+    <string name="core_adaptive_local_playback">Προσαρμοστική αναπαραγωγή</string>
+    <string name="core_adaptive_local_playback_summary">Χρήση του ίδιου τραγουδιού από τη συσκευή αν χαθεί η σύνδεση.</string>
+    <string name="core_duplicate_device_copy">Υπάρχει ήδη ίδιο αντίγραφο στο Music/Levyra. Αποθήκευση άλλου;</string>
+    <string name="core_storage_panel">Αποθήκευση</string>
+    <string name="core_storage_cache">Κρυφή μνήμη</string>
+    <string name="core_internal_space_free">Ελεύθερος εσωτερικός χώρος</string>
 </resources>

@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">ডিভাইস থেকে মুছুন</string>
     <string name="core_local_delete_warning">অডিও ফাইলটি এই ডিভাইস থেকে স্থায়ীভাবে মুছে ফেলা হবে। এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
     <string name="core_local_delete_failed">ফাইলটি মোছা যায়নি। এটি পরিবর্তিত হয়ে থাকতে পারে অথবা অ্যাক্সেস প্রত্যাখ্যান করা হয়েছে।</string>
+    <string name="core_smart_power_saving">স্মার্ট বিদ্যুৎ সাশ্রয়</string>
+    <string name="core_smart_power_saving_summary">ব্যাটারিতে চলার সময় কম অডিও আগাম লোড করুন।</string>
+    <string name="core_adaptive_local_playback">অভিযোজিত প্লেব্যাক</string>
+    <string name="core_adaptive_local_playback_summary">সংযোগ বিচ্ছিন্ন হলে ডিভাইসের একই গানটি চালান।</string>
+    <string name="core_duplicate_device_copy">Music/Levyra-তে হুবহু একই কপি আছে। আরেকটি সংরক্ষণ করবেন?</string>
+    <string name="core_storage_panel">স্টোরেজ</string>
+    <string name="core_storage_cache">ক্যাশ</string>
+    <string name="core_internal_space_free">খালি অভ্যন্তরীণ স্থান</string>
 </resources>

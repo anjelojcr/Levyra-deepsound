@@ -111,6 +111,8 @@ private fun MutableList<SettingsSearchEntry>.appearanceEntries(strings: LevyraSt
     entry("design.home_cover_rotate_button", homeCover.showRotateButtonTitle, homeCover.showRotateButtonSubtitle, "hide show rotate button portada boton cambio ocultar", categories.design)
     val forkCopy = strings.forkInnovationsCopy()
     entry("design.home_cover_sources", homeCover.sourcesTitle, homeCover.sourcesSubtitle, "sources filter youtube playlists albums downloads favorites local fuentes portada", categories.design)
+    entry("design.smart_power", strings.value("smartPowerSaving"), strings.value("smartPowerSavingSummary"), "battery power ahorro", categories.design)
+    entry("design.adaptive_local", strings.value("adaptiveLocalPlayback"), strings.value("adaptiveLocalPlaybackSummary"), "offline local adaptive", categories.design)
     entry("design.ultra_lite", forkCopy.ultraLiteTitle, forkCopy.ultraLiteSubtitle, "ultra lite battery saver smooth fast lightweight ahorro bateria ligero", categories.design)
     val wallpaperCopy = strings.appWallpaperCopy()
     entry("design.cache_limit", forkCopy.cacheLimitTitle, forkCopy.cacheLimitSubtitle, "limit storage mb clean clear liberar espacio limite", categories.design)

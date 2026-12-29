@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Radera från enheten</string>
     <string name="core_local_delete_warning">Ljudfilen raderas permanent från den här enheten. Det går inte att ångra den här åtgärden.</string>
     <string name="core_local_delete_failed">Filen kunde inte raderas. Den kan ha ändrats eller åtkomst nekades.</string>
+    <string name="core_smart_power_saving">Smart energisparläge</string>
+    <string name="core_smart_power_saving_summary">Förladda mindre ljud vid batteridrift.</string>
+    <string name="core_adaptive_local_playback">Adaptiv uppspelning</string>
+    <string name="core_adaptive_local_playback_summary">Spela samma låt från enheten om anslutningen bryts.</string>
+    <string name="core_duplicate_device_copy">En identisk kopia finns redan i Music/Levyra. Spara en till?</string>
+    <string name="core_storage_panel">Lagring</string>
+    <string name="core_storage_cache">Cache</string>
+    <string name="core_internal_space_free">Ledigt internt utrymme</string>
 </resources>

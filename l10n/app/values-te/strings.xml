@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">పరికరం నుండి తొలగించు</string>
     <string name="core_local_delete_warning">ఆడియో ఫైల్ ఈ పరికరం నుండి శాశ్వతంగా తొలగించబడుతుంది. ఈ చర్యను రద్దు చేయడం సాధ్యం కాదు.</string>
     <string name="core_local_delete_failed">ఫైల్‌ను తొలగించలేకపోయాము. అది మారి ఉండవచ్చు లేదా యాక్సెస్ నిరాకరించబడి ఉండవచ్చు.</string>
+    <string name="core_smart_power_saving">స్మార్ట్ విద్యుత్ ఆదా</string>
+    <string name="core_smart_power_saving_summary">బ్యాటరీపై నడిచేటప్పుడు తక్కువ ఆడియో ముందుగా లోడ్ చేయండి.</string>
+    <string name="core_adaptive_local_playback">అనుకూల ప్లేబ్యాక్</string>
+    <string name="core_adaptive_local_playback_summary">కనెక్షన్ పోతే పరికరంలో ఉన్న అదే పాటను వాడండి.</string>
+    <string name="core_duplicate_device_copy">Music/Levyra లో అదే కాపీ ఉంది. మరో కాపీని సేవ్ చేయాలా?</string>
+    <string name="core_storage_panel">స్టోరేజ్</string>
+    <string name="core_storage_cache">కాష్</string>
+    <string name="core_internal_space_free">ఖాళీ అంతర్గత స్థలం</string>
 </resources>

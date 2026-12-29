@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Suprimeix del dispositiu</string>
     <string name="core_local_delete_warning">El fitxer d’àudio se suprimirà permanentment d’aquest dispositiu. Aquesta acció no es pot desfer.</string>
     <string name="core_local_delete_failed">No s’ha pogut suprimir el fitxer. Pot haver canviat o s’ha denegat l’accés.</string>
+    <string name="core_smart_power_saving">Estalvi intel·ligent</string>
+    <string name="core_smart_power_saving_summary">Precarrega menys àudio quan fas servir la bateria.</string>
+    <string name="core_adaptive_local_playback">Reproducció adaptativa</string>
+    <string name="core_adaptive_local_playback_summary">Utilitza la mateixa cançó del dispositiu si falla la connexió.</string>
+    <string name="core_duplicate_device_copy">Ja hi ha una còpia idèntica a Music/Levyra. En vols desar una altra?</string>
+    <string name="core_storage_panel">Emmagatzematge</string>
+    <string name="core_storage_cache">Memòria cau</string>
+    <string name="core_internal_space_free">Espai intern lliure</string>
 </resources>

@@ -1,225 +1,223 @@
-# Levyra 3.2.13.3
+# Levyra 3.2.14
 
 ## Highlights
 
-Levyra saves your place during continuous playback. After a connection loss, automatic playback can use a network callback to resume when the connection returns.
+Search Settings for Smart power saving to reduce audio preloading on battery power. Adaptive playback looks for a matching song on the device if the connection fails. Both options start off.
 
-## Device library
+## Downloads
 
-Play all and Shuffle follow the search and quality filters in Albums, Artists and Folders. The song list and its alphabetical index use the same results.
+Open Storage in Downloads or Offline to check your downloads, cache, free internal space and connection status. Save to device now asks before writing another identical copy to Music/Levyra.
 
-If Android recreates the screen during a file permission request, Levyra asks you to confirm the file again before deleting it.
+## Playback
 
-## Playback and memory
-
-The player checks progress less often while paused. Backup restoration releases sections as it reads them, after verifying their checksums. The built-in alarm tone appears as information.
+When automatic playback is waiting for a connection, retry or cancel without clearing the queue.
 
 ## Validation
 
-The Android regression tests cover continuous playback, filtered queues and the previous song list behavior.
+Android regression tests cover the two playback preferences, older settings backups and byte comparisons during export.
 
 ## Versioning
 
-- Version name: `3.2.13.3`
-- Version code: `3021303`
+- Version name: `3.2.14`
+- Version code: `3021400`
 
 ## Upgrade notes
 
-Install the signed ARM64 update over 3.2.13.2 from this fork. Keep the existing app installed to retain private downloads and settings.
+Install this ARM64 update over 3.2.13.3 from the same fork to keep private downloads and settings.
 
 ## Final note
 
-This update keeps the existing storage paths and playback preferences.
+Local playback needs access to music on the device.
 
 <!-- levyra-highlights
 {
   "en": [
-    "Play all and Shuffle follow your filters in albums, artists and folders on the device.",
-    "Levyra saves your position during playback and checks less often while paused."
-  ],
-  "it": [
-    "Riproduci tutto e Riproduzione casuale rispettano i filtri in album, artisti e cartelle del dispositivo.",
-    "Levyra salva la posizione durante la riproduzione e riduce i controlli in pausa."
+    "Smart power saving. Preload less audio on battery power.",
+    "Adaptive playback. Use matching music on your device if the connection fails."
   ],
   "es": [
-    "En Dispositivo, Reproducir todo y Mezclar respetan los filtros de álbumes, artistas y carpetas.",
-    "Levyra guarda la posición mientras escuchas música y hace menos comprobaciones en pausa."
+    "Ahorro inteligente. Precarga menos audio cuando usas la batería.",
+    "Reproducción adaptativa. Usa la canción del dispositivo si falla la conexión."
+  ],
+  "it": [
+    "Risparmio intelligente. Precarica meno audio quando usi la batteria.",
+    "Riproduzione adattiva. Usa il brano sul dispositivo se la connessione non funziona."
   ],
   "fr": [
-    "Sur l’appareil, Tout lire et Lecture aléatoire respectent les filtres des albums, artistes et dossiers.",
-    "Levyra enregistre la position de lecture et espace les vérifications en pause."
+    "Économie intelligente. Précharge moins de son sur batterie.",
+    "Lecture adaptative. Utilise le même titre sur l’appareil si la connexion échoue."
   ],
   "de": [
-    "Auf dem Gerät berücksichtigen Alle abspielen und Zufallswiedergabe die Filter für Alben, Künstler und Ordner.",
-    "Levyra speichert die Wiedergabeposition beim Hören und prüft sie in Pausen seltener."
+    "Intelligentes Energiesparen. Im Akkubetrieb weniger Audio vorladen.",
+    "Adaptive Wiedergabe. Bei Verbindungsproblemen den passenden Titel vom Gerät abspielen."
   ],
   "pt": [
-    "No dispositivo, Reproduzir tudo e Aleatório respeitam os filtros de álbuns, artistas e pastas.",
-    "A Levyra guarda a posição durante a reprodução e faz menos verificações em pausa."
+    "Poupança inteligente. Pré-carrega menos áudio ao usar a bateria.",
+    "Reprodução adaptativa. Usa a mesma música no dispositivo se a ligação falhar."
   ],
   "pt-BR": [
-    "No dispositivo, Reproduzir tudo e Aleatório respeitam os filtros de álbuns, artistas e pastas.",
-    "O Levyra salva a posição durante a reprodução e faz menos verificações durante a pausa."
+    "Economia inteligente. Pré-carrega menos áudio ao usar a bateria.",
+    "Reprodução adaptativa. Usa a mesma música no dispositivo se a conexão falhar."
   ],
   "nl": [
-    "Alles afspelen en Willekeurig volgen de filters voor albums, artiesten en mappen op je apparaat.",
-    "Levyra bewaart de afspeelpositie tijdens het luisteren en controleert minder vaak tijdens pauzes."
+    "Slim besparen. Laad minder audio vooraf op accuvoeding.",
+    "Adaptief afspelen. Gebruik hetzelfde nummer op het apparaat als de verbinding wegvalt."
   ],
   "pl": [
-    "Odtwórz wszystko i Odtwarzaj losowo uwzględniają filtry albumów, wykonawców i folderów na urządzeniu.",
-    "Levyra zapisuje pozycję odtwarzania podczas słuchania i rzadziej ją sprawdza w czasie pauzy."
+    "Inteligentne oszczędzanie. Wczytuj mniej dźwięku z wyprzedzeniem na baterii.",
+    "Odtwarzanie adaptacyjne. Przy awarii połączenia użyj tego samego utworu z urządzenia."
   ],
   "ro": [
-    "Redarea integrală și cea aleatorie respectă filtrele pentru albume, artiști și dosare de pe dispozitiv.",
-    "Levyra salvează poziția în timpul redării și face mai puține verificări în pauză."
+    "Economisire inteligentă. Preîncarcă mai puțin sunet pe baterie.",
+    "Redare adaptivă. Folosește aceeași melodie de pe dispozitiv dacă se pierde conexiunea."
   ],
   "el": [
-    "Η αναπαραγωγή όλων και η τυχαία σειρά τηρούν τα φίλτρα άλμπουμ, καλλιτεχνών και φακέλων της συσκευής.",
-    "Το Levyra αποθηκεύει τη θέση αναπαραγωγής και κάνει λιγότερους ελέγχους στην παύση."
+    "Έξυπνη εξοικονόμηση. Προφόρτωση λιγότερου ήχου με μπαταρία.",
+    "Προσαρμοστική αναπαραγωγή. Χρήση του ίδιου τραγουδιού από τη συσκευή αν χαθεί η σύνδεση."
   ],
   "sv": [
-    "Spela alla och Blanda följer filtren för album, artister och mappar på enheten.",
-    "Levyra sparar positionen under uppspelning och gör färre kontroller vid paus."
+    "Smart energisparläge. Förladda mindre ljud vid batteridrift.",
+    "Adaptiv uppspelning. Spela samma låt från enheten om anslutningen bryts."
   ],
   "da": [
-    "Afspil alle og Bland følger filtrene for album, kunstnere og mapper på enheden.",
-    "Levyra gemmer positionen under afspilning og tjekker sjældnere under pauser."
+    "Smart strømbesparelse. Forudindlæs mindre lyd på batteri.",
+    "Adaptiv afspilning. Brug samme sang fra enheden, hvis forbindelsen svigter."
   ],
   "cs": [
-    "Přehrát vše a Náhodně respektují filtry alb, interpretů a složek v zařízení.",
-    "Levyra při přehrávání ukládá pozici a během pauzy ji kontroluje méně často."
+    "Chytrá úspora energie. Při napájení z baterie načítat méně zvuku předem.",
+    "Adaptivní přehrávání. Při výpadku připojení použít stejnou skladbu ze zařízení."
   ],
   "sk": [
-    "Prehrať všetko a Náhodne rešpektujú filtre albumov, interpretov a priečinkov v zariadení.",
-    "Levyra počas prehrávania ukladá pozíciu a počas prestávky ju kontroluje menej často."
+    "Inteligentná úspora energie. Pri napájaní z batérie načítať menej zvuku vopred.",
+    "Adaptívne prehrávanie. Pri výpadku pripojenia použiť rovnakú skladbu zo zariadenia."
   ],
   "hr": [
-    "Reproduciraj sve i Nasumično poštuju filtre albuma, izvođača i mapa na uređaju.",
-    "Levyra sprema položaj tijekom reprodukcije i rjeđe ga provjerava tijekom stanke."
+    "Pametna ušteda energije. Unaprijed učitaj manje zvuka na bateriji.",
+    "Prilagodljiva reprodukcija. Ako veza ne radi, koristi istu pjesmu s uređaja."
   ],
   "sr": [
-    "Репродукција свих песама и насумична репродукција прате филтере албума, извођача и фасцикли на уређају.",
-    "Levyra чува положај током репродукције и ређе га проверава током паузе."
+    "Паметна уштеда енергије. Унапред учитај мање звука на батерији.",
+    "Прилагодљива репродукција. Ако веза не ради, користи исту песму са уређаја."
   ],
   "sq": [
-    "Luaj të gjitha dhe Përziej ndjekin filtrat e albumeve, artistëve dhe dosjeve në pajisje.",
-    "Levyra ruan pozicionin gjatë luajtjes dhe bën më pak kontrolle gjatë pauzës."
+    "Kursim inteligjent. Parangarko më pak audio kur përdor baterinë.",
+    "Luajtje adaptive. Përdor të njëjtën këngë në pajisje nëse lidhja dështon."
   ],
   "bg": [
-    "Възпроизвеждането на всички песни и разбъркването спазват филтрите за албуми, изпълнители и папки на устройството.",
-    "Levyra запазва позицията по време на възпроизвеждане и прави по-малко проверки при пауза."
+    "Умно пестене на енергия. Зареждай предварително по-малко звук на батерия.",
+    "Адаптивно възпроизвеждане. При прекъсване на връзката използвай същата песен от устройството."
   ],
   "hu": [
-    "Az összes lejátszása és a keverés követi az eszköz albumainak, előadóinak és mappáinak szűrőit.",
-    "A Levyra lejátszás közben menti a pozíciót, szünetben pedig ritkábban ellenőrzi."
+    "Intelligens energiatakarékosság. Akkumulátorról kevesebb hangot töltsön be előre.",
+    "Adaptív lejátszás. Kapcsolati hiba esetén az eszközön lévő azonos dalt használja."
   ],
   "fi": [
-    "Toista kaikki ja Sekoita käyttävät laitteen albumien, esittäjien ja kansioiden suodattimia.",
-    "Levyra tallentaa kohdan toiston aikana ja tekee vähemmän tarkistuksia tauolla."
+    "Älykäs virransäästö. Esilataa vähemmän ääntä akkuvirralla.",
+    "Mukautuva toisto. Käytä samaa kappaletta laitteelta, jos yhteys katkeaa."
   ],
   "et": [
-    "Esita kõik ja Juhuesitus arvestavad seadme albumite, esitajate ja kaustade filtritega.",
-    "Levyra salvestab esituse ajal asukoha ja kontrollib seda pausi ajal harvem."
+    "Nutikas energiasääst. Akutoitel eellaaditakse vähem heli.",
+    "Kohanduv esitus. Ühenduse katkemisel kasuta sama lugu seadmest."
   ],
   "nb": [
-    "Spill av alle og Bland følger filtrene for album, artister og mapper på enheten.",
-    "Levyra lagrer posisjonen under avspilling og sjekker sjeldnere i pauser."
+    "Smart strømsparing. Last inn mindre lyd på forhånd ved batteridrift.",
+    "Adaptiv avspilling. Bruk samme sang fra enheten hvis forbindelsen svikter."
   ],
   "ca": [
-    "Reprodueix-ho tot i Barreja respecten els filtres d’àlbums, artistes i carpetes del dispositiu.",
-    "Levyra desa la posició durant la reproducció i fa menys comprovacions en pausa."
+    "Estalvi intel·ligent. Precarrega menys àudio quan fas servir la bateria.",
+    "Reproducció adaptativa. Utilitza la mateixa cançó del dispositiu si falla la connexió."
   ],
   "uk": [
-    "Відтворення всіх композицій і перемішування враховують фільтри альбомів, виконавців і папок на пристрої.",
-    "Levyra зберігає позицію під час відтворення й рідше перевіряє її під час паузи."
+    "Розумне енергозбереження. Завантажувати менше аудіо наперед під час роботи від батареї.",
+    "Адаптивне відтворення. Якщо зникне зв’язок, використати ту саму пісню з пристрою."
   ],
   "ru": [
-    "Воспроизведение всех треков и перемешивание учитывают фильтры альбомов, исполнителей и папок на устройстве.",
-    "Levyra сохраняет позицию при воспроизведении и реже проверяет её во время паузы."
+    "Умное энергосбережение. Загружать меньше аудио заранее при работе от батареи.",
+    "Адаптивное воспроизведение. При сбое соединения использовать ту же песню с устройства."
   ],
   "kk": [
-    "Барлығын ойнату және араластыру құрылғыдағы альбом, орындаушы және қалта сүзгілерін ескереді.",
-    "Levyra ойнату кезінде орынды сақтайды және үзіліс кезінде сирек тексереді."
+    "Ақылды қуат үнемдеу. Батареямен жұмыс істегенде аудионы азырақ алдын ала жүктеу.",
+    "Бейімделетін ойнату. Байланыс үзілсе, құрылғыдағы сол әнді ойнату."
   ],
   "tr": [
-    "Tümünü çal ve Karıştır, cihazdaki albüm, sanatçı ve klasör filtrelerini dikkate alır.",
-    "Levyra çalma sırasında konumu kaydeder ve duraklatıldığında daha az kontrol yapar."
+    "Akıllı güç tasarrufu. Pille çalışırken daha az ses önceden yüklenir.",
+    "Uyarlanabilir çalma. Bağlantı kesilirse cihazdaki aynı şarkıyı kullan."
   ],
   "ar": [
-    "يراعي تشغيل الكل والتشغيل العشوائي فلاتر الألبومات والفنانين والمجلدات على الجهاز.",
-    "يحفظ Levyra موضع التشغيل أثناء الاستماع ويقلل عمليات التحقق عند الإيقاف المؤقت."
+    "توفير الطاقة الذكي. تحميل صوت أقل مسبقًا عند استخدام البطارية.",
+    "التشغيل التكيفي. استخدام الأغنية نفسها من الجهاز عند انقطاع الاتصال."
   ],
   "fa": [
-    "پخش همه و پخش تصادفی فیلترهای آلبوم، هنرمند و پوشه را در دستگاه رعایت می‌کنند.",
-    "Levyra هنگام پخش موقعیت را ذخیره می‌کند و در زمان مکث کمتر بررسی می‌کند."
+    "ذخیره هوشمند انرژی. هنگام استفاده از باتری صدای کمتری از قبل بارگیری شود.",
+    "پخش تطبیقی. اگر اتصال قطع شد، از همان آهنگ روی دستگاه استفاده کن."
   ],
   "zh": [
-    "在设备上，全部播放和随机播放会遵循专辑、艺人和文件夹的筛选条件。",
-    "Levyra 会在播放时保存进度，并在暂停时减少检查次数。"
+    "智能省电. 使用电池时减少音频预加载。",
+    "自适应播放. 连接失败时播放设备上的同一首歌。"
   ],
   "zh-Hant": [
-    "在裝置上，全部播放和隨機播放會套用專輯、藝人和資料夾的篩選條件。",
-    "Levyra 會在播放時儲存進度，並在暫停時減少檢查次數。"
+    "智慧省電. 使用電池時減少音訊預載。",
+    "調適性播放. 連線失敗時播放裝置上的同一首歌。"
   ],
   "ja": [
-    "端末内のアルバム、アーティスト、フォルダの絞り込み条件が全曲再生とシャッフルに反映されます。",
-    "Levyra は再生中に再生位置を保存し、一時停止中の確認回数を減らします。"
+    "スマート省電力. バッテリー使用時に音声の先読みを減らします。",
+    "自動切り替え再生. 接続に失敗した場合は端末にある同じ曲を使います。"
   ],
   "ko": [
-    "기기의 앨범, 아티스트, 폴더 필터가 전체 재생과 셔플에 적용됩니다.",
-    "Levyra는 재생 중에 위치를 저장하고 일시 정지 중에는 확인 횟수를 줄입니다."
+    "스마트 절전. 배터리 사용 시 오디오 사전 로드를 줄입니다.",
+    "적응형 재생. 연결이 끊기면 기기에 있는 같은 곡을 재생합니다."
   ],
   "hi": [
-    "डिवाइस पर सभी गाने चलाने और शफ़ल करने पर एल्बम, कलाकार और फ़ोल्डर के फ़िल्टर लागू होते हैं।",
-    "Levyra गाना चलते समय उसकी स्थिति सहेजता है और विराम के दौरान कम बार जाँच करता है।"
+    "स्मार्ट ऊर्जा बचत. बैटरी पर कम ऑडियो पहले से लोड करें।",
+    "अनुकूली प्लेबैक. कनेक्शन टूटने पर डिवाइस पर मौजूद वही गाना चलाएँ।"
   ],
   "bn": [
-    "ডিভাইসে সব গান চালানো ও শাফলের সময় অ্যালবাম, শিল্পী ও ফোল্ডারের ফিল্টার প্রযোজ্য হয়।",
-    "Levyra গান চলার সময় অবস্থান সংরক্ষণ করে এবং বিরতির সময় কমবার পরীক্ষা করে।"
+    "স্মার্ট বিদ্যুৎ সাশ্রয়. ব্যাটারিতে চলার সময় কম অডিও আগাম লোড করুন।",
+    "অভিযোজিত প্লেব্যাক. সংযোগ বিচ্ছিন্ন হলে ডিভাইসের একই গানটি চালান।"
   ],
   "ur": [
-    "ڈیوائس پر سب چلانے اور شفل کرنے میں البم، فنکار اور فولڈر کے فلٹر لاگو ہوتے ہیں۔",
-    "Levyra پلے بیک کے دوران مقام محفوظ کرتا ہے اور وقفے میں کم بار جانچتا ہے۔"
+    "اسمارٹ توانائی بچت. بیٹری پر کم آڈیو پہلے سے لوڈ کریں۔",
+    "موافقت پذیر پلے بیک. کنکشن ختم ہونے پر ڈیوائس سے وہی گانا چلائیں۔"
   ],
   "ta": [
-    "சாதனத்தில் அனைத்தையும் இயக்கும்போதும் கலக்கும்போதும் ஆல்பம், கலைஞர், கோப்புறை வடிகட்டிகள் பொருந்தும்.",
-    "Levyra இயக்கத்தின்போது இடத்தைச் சேமித்து இடைநிறுத்தத்தில் குறைவாகச் சரிபார்க்கிறது."
+    "ஸ்மார்ட் மின்சேமிப்பு. பேட்டரியில் இயங்கும்போது குறைவான ஒலியை முன்பே ஏற்றவும்.",
+    "தகவமைப்பு இயக்கம். இணைப்பு துண்டிக்கப்பட்டால் சாதனத்திலுள்ள அதே பாடலைப் பயன்படுத்தவும்."
   ],
   "te": [
-    "పరికరంలో అన్నీ ప్లే చేసినప్పుడు లేదా షఫుల్ చేసినప్పుడు ఆల్బమ్, కళాకారుడు, ఫోల్డర్ ఫిల్టర్లు వర్తిస్తాయి.",
-    "Levyra ప్లే చేస్తున్నప్పుడు స్థానాన్ని సేవ్ చేస్తుంది, పాజ్ చేసినప్పుడు తక్కువసార్లు తనిఖీ చేస్తుంది."
+    "స్మార్ట్ విద్యుత్ ఆదా. బ్యాటరీపై నడిచేటప్పుడు తక్కువ ఆడియో ముందుగా లోడ్ చేయండి.",
+    "అనుకూల ప్లేబ్యాక్. కనెక్షన్ పోతే పరికరంలో ఉన్న అదే పాటను వాడండి."
   ],
   "mr": [
-    "डिव्हाइसवर सर्व गाणी वाजवताना आणि शफल करताना अल्बम, कलाकार आणि फोल्डरचे फिल्टर लागू होतात.",
-    "Levyra गाणे सुरू असताना स्थान जतन करते आणि विरामात कमी वेळा तपासते."
+    "स्मार्ट ऊर्जा बचत. बॅटरीवर चालताना कमी ऑडिओ आधी लोड करा.",
+    "अनुकूल प्लेबॅक. कनेक्शन तुटल्यास डिव्हाइसवरील तेच गाणे वापरा."
   ],
   "gu": [
-    "ઉપકરણ પર બધાં ગીતો વગાડતી વખતે અને શફલ કરતી વખતે આલ્બમ, કલાકાર અને ફોલ્ડરના ફિલ્ટર લાગુ થાય છે.",
-    "Levyra પ્લેબેક દરમિયાન સ્થાન સાચવે છે અને વિરામ દરમિયાન ઓછી વાર તપાસે છે."
+    "સ્માર્ટ ઊર્જા બચત. બેટરી પર ચાલતી વખતે ઓછો ઑડિયો અગાઉથી લોડ કરો.",
+    "અનુકૂળ પ્લેબેક. કનેક્શન તૂટે તો ઉપકરણ પર એ જ ગીત વગાડો."
   ],
   "id": [
-    "Putar semua dan Acak mengikuti filter album, artis, dan folder di perangkat.",
-    "Levyra menyimpan posisi saat musik diputar dan lebih jarang memeriksanya saat dijeda."
+    "Hemat daya cerdas. Kurangi pramuat audio saat memakai baterai.",
+    "Pemutaran adaptif. Gunakan lagu yang sama di perangkat jika koneksi gagal."
   ],
   "ms": [
-    "Main semua dan Kocok mengikut penapis album, artis dan folder pada peranti.",
-    "Levyra menyimpan kedudukan semasa main balik dan mengurangkan semakan semasa jeda."
+    "Penjimatan kuasa pintar. Pramuat kurang audio apabila menggunakan bateri.",
+    "Main balik adaptif. Gunakan lagu yang sama pada peranti jika sambungan gagal."
   ],
   "vi": [
-    "Phát tất cả và Phát ngẫu nhiên áp dụng bộ lọc cho album, nghệ sĩ và thư mục trên thiết bị.",
-    "Levyra lưu vị trí khi phát và giảm số lần kiểm tra khi tạm dừng."
+    "Tiết kiệm pin thông minh. Tải trước ít âm thanh hơn khi dùng pin.",
+    "Phát thích ứng. Dùng bài hát tương ứng trên thiết bị khi mất kết nối."
   ],
   "th": [
-    "เล่นทั้งหมดและสุ่มเล่นจะใช้ตัวกรองอัลบั้ม ศิลปิน และโฟลเดอร์ในอุปกรณ์",
-    "Levyra บันทึกตำแหน่งขณะเล่นและตรวจสอบน้อยลงเมื่อหยุดชั่วคราว"
+    "ประหยัดพลังงานอัจฉริยะ. โหลดเสียงล่วงหน้าน้อยลงเมื่อใช้แบตเตอรี่",
+    "การเล่นแบบปรับอัตโนมัติ. ใช้เพลงเดียวกันบนอุปกรณ์เมื่อขาดการเชื่อมต่อ"
   ],
   "fil": [
-    "Sinusunod ng I-play lahat at Shuffle ang mga filter ng album, artist at folder sa device.",
-    "Sine-save ng Levyra ang posisyon habang tumutugtog at mas madalang itong sinusuri kapag naka-pause."
+    "Matalinong pagtitipid ng baterya. Bawasan ang paunang pag-load ng audio kapag naka-baterya.",
+    "Umaangkop na pag-play. Gamitin ang parehong kanta sa device kapag nawalan ng koneksyon."
   ],
   "he": [
-    "נגינת הכול וערבוב מכבדים את מסנני האלבומים, האמנים והתיקיות במכשיר.",
-    "Levyra שומרת את מיקום ההשמעה בזמן הנגינה ומבצעת פחות בדיקות בהשהיה."
+    "חיסכון חכם בחשמל. טעינה מראש של פחות שמע בשימוש בסוללה.",
+    "נגינה מסתגלת. אם החיבור נכשל, יש להשתמש באותו שיר מהמכשיר."
   ]
 }
 -->

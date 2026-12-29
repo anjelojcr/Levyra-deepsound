@@ -1486,4 +1486,12 @@
     <string name="core_local_delete_file">Удалить с устройства</string>
     <string name="core_local_delete_warning">Аудиофайл будет навсегда удалён с этого устройства. Это действие нельзя отменить.</string>
     <string name="core_local_delete_failed">Не удалось удалить файл. Возможно, он изменился или доступ был запрещён.</string>
+    <string name="core_smart_power_saving">Умное энергосбережение</string>
+    <string name="core_smart_power_saving_summary">Загружать меньше аудио заранее при работе от батареи.</string>
+    <string name="core_adaptive_local_playback">Адаптивное воспроизведение</string>
+    <string name="core_adaptive_local_playback_summary">При сбое соединения использовать ту же песню с устройства.</string>
+    <string name="core_duplicate_device_copy">В Music/Levyra уже есть идентичная копия. Сохранить ещё одну?</string>
+    <string name="core_storage_panel">Хранилище</string>
+    <string name="core_storage_cache">Кеш</string>
+    <string name="core_internal_space_free">Свободно во внутренней памяти</string>
 </resources>

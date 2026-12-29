@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Burahin sa device</string>
     <string name="core_local_delete_warning">Permanenteng mabubura ang audio file sa device na ito. Hindi ito maibabalik.</string>
     <string name="core_local_delete_failed">Hindi mabura ang file. Maaaring nabago ito o tinanggihan ang access.</string>
+    <string name="core_smart_power_saving">Matalinong pagtitipid ng baterya</string>
+    <string name="core_smart_power_saving_summary">Bawasan ang paunang pag-load ng audio kapag naka-baterya.</string>
+    <string name="core_adaptive_local_playback">Umaangkop na pag-play</string>
+    <string name="core_adaptive_local_playback_summary">Gamitin ang parehong kanta sa device kapag nawalan ng koneksyon.</string>
+    <string name="core_duplicate_device_copy">May kaparehong kopya na sa Music/Levyra. Mag-save pa ng isa?</string>
+    <string name="core_storage_panel">Storage</string>
+    <string name="core_storage_cache">Cache</string>
+    <string name="core_internal_space_free">Bakanteng internal na espasyo</string>
 </resources>

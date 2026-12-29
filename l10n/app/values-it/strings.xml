@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Elimina dal dispositivo</string>
     <string name="core_local_delete_warning">Il file audio verrà eliminato definitivamente da questo dispositivo. Questa azione non può essere annullata.</string>
     <string name="core_local_delete_failed">Impossibile eliminare il file. Potrebbe essere cambiato oppure l’accesso è stato negato.</string>
+    <string name="core_smart_power_saving">Risparmio intelligente</string>
+    <string name="core_smart_power_saving_summary">Precarica meno audio quando usi la batteria.</string>
+    <string name="core_adaptive_local_playback">Riproduzione adattiva</string>
+    <string name="core_adaptive_local_playback_summary">Usa il brano sul dispositivo se la connessione non funziona.</string>
+    <string name="core_duplicate_device_copy">Esiste già una copia identica in Music/Levyra. Salvarne un’altra?</string>
+    <string name="core_storage_panel">Archiviazione</string>
+    <string name="core_storage_cache">Cache</string>
+    <string name="core_internal_space_free">Spazio interno libero</string>
 </resources>

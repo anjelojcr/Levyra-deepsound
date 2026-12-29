@@ -310,6 +310,8 @@ data class LevyraInterfaceSettings(
     val homeCoverPhotoVersion: Long = 0L,
     val pinnedLocalFolders: Set<String> = emptySet(),
     val ultraLiteMode: Boolean = false,
+    val smartPowerSaving: Boolean = false,
+    val adaptiveLocalPlayback: Boolean = false,
     val cacheLimitMb: Int = 0,
     val appWallpaperPreset: AppWallpaperPreset = AppWallpaperPreset.None,
     val appWallpaperPath: String = "",

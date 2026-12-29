@@ -1474,4 +1474,12 @@
     <string name="core_local_delete_file">Xóa khỏi thiết bị</string>
     <string name="core_local_delete_warning">Tệp âm thanh sẽ bị xóa vĩnh viễn khỏi thiết bị này. Không thể hoàn tác thao tác này.</string>
     <string name="core_local_delete_failed">Không thể xóa tệp. Tệp có thể đã thay đổi hoặc quyền truy cập bị từ chối.</string>
+    <string name="core_smart_power_saving">Tiết kiệm pin thông minh</string>
+    <string name="core_smart_power_saving_summary">Tải trước ít âm thanh hơn khi dùng pin.</string>
+    <string name="core_adaptive_local_playback">Phát thích ứng</string>
+    <string name="core_adaptive_local_playback_summary">Dùng bài hát tương ứng trên thiết bị khi mất kết nối.</string>
+    <string name="core_duplicate_device_copy">Đã có bản sao giống hệt trong Music/Levyra. Lưu thêm một bản?</string>
+    <string name="core_storage_panel">Bộ nhớ</string>
+    <string name="core_storage_cache">Bộ nhớ đệm</string>
+    <string name="core_internal_space_free">Dung lượng trống bên trong</string>
 </resources>

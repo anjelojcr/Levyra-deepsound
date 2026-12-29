@@ -1478,4 +1478,12 @@
     <string name="core_local_delete_file">Fshi nga pajisja</string>
     <string name="core_local_delete_warning">Skedari audio do të fshihet përgjithmonë nga kjo pajisje. Ky veprim nuk mund të zhbëhet.</string>
     <string name="core_local_delete_failed">Skedari nuk mund të fshihej. Mund të ketë ndryshuar ose qasja është refuzuar.</string>
+    <string name="core_smart_power_saving">Kursim inteligjent</string>
+    <string name="core_smart_power_saving_summary">Parangarko më pak audio kur përdor baterinë.</string>
+    <string name="core_adaptive_local_playback">Luajtje adaptive</string>
+    <string name="core_adaptive_local_playback_summary">Përdor të njëjtën këngë në pajisje nëse lidhja dështon.</string>
+    <string name="core_duplicate_device_copy">Një kopje identike ndodhet në Music/Levyra. Të ruhet një tjetër?</string>
+    <string name="core_storage_panel">Hapësira</string>
+    <string name="core_storage_cache">Memoria e përkohshme</string>
+    <string name="core_internal_space_free">Hapësira e lirë e brendshme</string>
 </resources>

@@ -1657,6 +1657,9 @@ private fun LevyraLibraryBrowseScreen(
                     val activeBatches = visibleDownloadBatches(state.downloadBatches)
                     val hasTransfers = activeBatches.isNotEmpty() || state.downloadQueue.isNotEmpty()
                     val offlineCollections = browse.offlineCollections
+                    item(key = "offline-storage") {
+                        com.luc4n3x.levyra.ui.DownloadStoragePanel(state.downloadStorageBytes)
+                    }
                     if (catalog.offlineItems.isNotEmpty()) {
                         item(key = "offline-hero", contentType = "offline-hero") {
                             val covers = remember(visibleOffline) {

@@ -1482,4 +1482,12 @@
     <string name="core_local_delete_file">מחיקה מהמכשיר</string>
     <string name="core_local_delete_warning">קובץ השמע יימחק לצמיתות ממכשיר זה. לא ניתן לבטל פעולה זו.</string>
     <string name="core_local_delete_failed">לא ניתן למחוק את הקובץ. ייתכן שהוא השתנה או שהגישה נדחתה.</string>
+    <string name="core_smart_power_saving">חיסכון חכם בחשמל</string>
+    <string name="core_smart_power_saving_summary">טעינה מראש של פחות שמע בשימוש בסוללה.</string>
+    <string name="core_adaptive_local_playback">נגינה מסתגלת</string>
+    <string name="core_adaptive_local_playback_summary">אם החיבור נכשל, יש להשתמש באותו שיר מהמכשיר.</string>
+    <string name="core_duplicate_device_copy">כבר יש עותק זהה בתיקייה Music/Levyra. לשמור עותק נוסף?</string>
+    <string name="core_storage_panel">אחסון</string>
+    <string name="core_storage_cache">מטמון</string>
+    <string name="core_internal_space_free">שטח פנימי פנוי</string>
 </resources>
