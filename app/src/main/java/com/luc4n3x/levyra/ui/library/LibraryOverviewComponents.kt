@@ -92,6 +92,7 @@ import com.luc4n3x.levyra.ui.components.LevyraSectionHeader
 import com.luc4n3x.levyra.ui.components.levyraPressable
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
+import com.luc4n3x.levyra.ui.i18n.spotifyLibraryCopy
 import com.luc4n3x.levyra.ui.selection.TrackSelectionActions
 import com.luc4n3x.levyra.ui.selection.TrackSelectionBar
 import com.luc4n3x.levyra.ui.selection.listBottomPadding
@@ -295,7 +296,9 @@ internal fun LibraryToolbar(
                 IconButton(onClick = onLayout) {
                     Icon(
                         if (layout == LibraryLayout.List) Icons.Rounded.GridView else Icons.AutoMirrored.Rounded.ViewList,
-                        contentDescription = strings.options,
+                        contentDescription = spotifyLibraryCopy(strings.code).let {
+                            if (layout == LibraryLayout.List) it.gridView else it.listView
+                        },
                         tint = colors.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )

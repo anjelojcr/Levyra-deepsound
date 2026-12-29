@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -89,6 +91,7 @@ fun LibraryScreen(
     onResumeCancelledDownloads: () -> Unit,
     onDeleteCancelledDownloads: () -> Unit,
     onRetryDownload: (String) -> Unit,
+    onSaveDownload: (DownloadRecord) -> Unit,
     onDeleteDownload: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -356,6 +359,7 @@ fun LibraryScreen(
                         },
                         onCancel = { onCancelDownload(record.id) },
                         onRetry = { onRetryDownload(record.id) },
+                        onSave = { onSaveDownload(record) },
                         onDelete = { onDeleteDownload(record.id) }
                     )
                 }
@@ -562,6 +566,7 @@ private fun DownloadLibraryRow(
     onPlay: () -> Unit,
     onCancel: () -> Unit,
     onRetry: () -> Unit,
+    onSave: () -> Unit,
     onDelete: () -> Unit
 ) {
     val strings = LocalStrings.current
@@ -648,8 +653,26 @@ private fun DownloadLibraryRow(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(strings.playAll)
                     }
-                    IconButton(onClick = onDelete) {
-                        Icon(imageVector = LevyraIcons.Trash, contentDescription = strings.downloadRemove, modifier = Modifier.size(19.dp))
+                    val shared = SharedStrings.forCode(strings.languageCode)
+                    var expanded by remember(record.id) { mutableStateOf(false) }
+                    Box {
+                        IconButton(onClick = { expanded = true }) {
+                            Icon(LevyraIcons.More, contentDescription = shared.options)
+                        }
+                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                            DropdownMenuItem(
+                                text = { Text(shared.saveToDevice) },
+                                enabled = record.isPlayable,
+                                onClick = {
+                                    expanded = false
+                                    onSave()
+                                }
+                            )
+                            DropdownMenuItem(text = { Text(strings.downloadRemove) }, onClick = {
+                                expanded = false
+                                onDelete()
+                            })
+                        }
                     }
                 }
 

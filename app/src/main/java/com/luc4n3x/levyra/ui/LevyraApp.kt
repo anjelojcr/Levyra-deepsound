@@ -565,6 +565,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
+import com.luc4n3x.levyra.ui.library.LocalDeviceCopies
+import com.luc4n3x.levyra.ui.library.rememberDeviceCopies
 import com.luc4n3x.levyra.ui.components.LocalLevyraSectionOverline
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -2448,6 +2450,7 @@ fun LevyraApp(
         LocalTrackSelectionChromeHeight provides selectionChromeHeight,
         LocalLevyraVisualCapabilities provides visualCapabilities,
         LocalLevyraStrings provides currentStrings,
+        LocalDeviceCopies provides rememberDeviceCopies(viewModel, state.downloads, currentStrings),
         LocalCollectionQuickActions provides remember { CollectionQuickActions { collectionQuickTarget = it } },
         LocalLevyraHaptics provides rememberLevyraHaptics(state.interfaceSettings.hapticFeedback),
         LocalLayoutDirection provides layoutDirection,
@@ -4302,6 +4305,7 @@ fun LevyraApp(
                     },
                     onToggleFavorite = { viewModel.toggleFavorite(target) },
                     onDownload = { viewModel.exportTrack(target) },
+                    onSaveToDevice = LocalDeviceCopies.current?.actionForTrack(target),
                     onDeleteDownload = { download?.let(viewModel::deleteDownload) },
                     onKeepOffline = download?.takeIf { it.ownership == DownloadOwnership.SMART_OFFLINE }?.let {
                         { viewModel.exportTrack(target) }

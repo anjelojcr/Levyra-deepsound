@@ -310,9 +310,11 @@ internal fun AtelierLibraryScreen(
     val headerHeight = with(LocalDensity.current) { headerHeightPx.toDp() }
     val bottomPadding = levyraTabContentBottomPadding(state.currentTrack != null) + 16.dp
     val currentId = state.currentTrack?.id
+    val deviceCopies = LocalDeviceCopies.current
     val menuFor: (AtelierLibraryEntry) -> List<AtelierLibraryMenuItem> = { entry ->
         atelierLibraryMenu(
             entry = entry,
+            deviceCopies = deviceCopies,
             state = latestState,
             strings = strings,
             viewModel = viewModel,
@@ -572,6 +574,7 @@ private fun AtelierLibraryDialogs(
 }
 
 private fun atelierLibraryMenu(
+    deviceCopies: DeviceCopies?,
     entry: AtelierLibraryEntry,
     state: LevyraUiState,
     strings: LevyraStrings,
@@ -580,6 +583,10 @@ private fun atelierLibraryMenu(
     onDeletePlaylist: (Playlist) -> Unit,
     onDeleteDownload: (DownloadedTrack) -> Unit
 ): List<AtelierLibraryMenuItem> = buildList {
+    fun addDownloadActions(download: DownloadedTrack, save: (() -> Unit)?) {
+        save?.let { add(AtelierLibraryMenuItem(strings.saveToDevice, it)) }
+        add(AtelierLibraryMenuItem(strings.deleteDownload) { onDeleteDownload(download) })
+    }
     when (entry) {
         is AtelierLibraryEntry.PlaylistEntry -> {
             val playlist = entry.playlist
@@ -627,7 +634,7 @@ private fun atelierLibraryMenu(
             add(AtelierLibraryMenuItem(strings.openArtist) { viewModel.openArtist(track) })
             val download = libraryDownloadForTrack(track, state.downloads)
             if (download != null) {
-                add(AtelierLibraryMenuItem(strings.deleteDownload) { onDeleteDownload(download) })
+                addDownloadActions(download, deviceCopies?.actionForTrack(track))
             } else {
                 add(AtelierLibraryMenuItem(strings.download) { viewModel.exportTrack(track) })
             }
@@ -641,7 +648,7 @@ private fun atelierLibraryMenu(
             if (download.ownership == DownloadOwnership.SMART_OFFLINE) {
                 add(AtelierLibraryMenuItem(strings.download) { viewModel.exportTrack(track) })
             }
-            add(AtelierLibraryMenuItem(strings.deleteDownload) { onDeleteDownload(download) })
+            addDownloadActions(download, deviceCopies?.actionFor(download))
         }
     }
 }

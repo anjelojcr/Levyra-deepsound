@@ -185,7 +185,9 @@ internal fun MonoLibraryTrackRow(
     onDeleteDownload: (() -> Unit)?,
     onRemoveFromPlaylist: (() -> Unit)?,
     onChangeMatch: (() -> Unit)?,
-    modifier: Modifier
+    modifier: Modifier,
+    deleteLabel: String? = null,
+    onSaveToDevice: (() -> Unit)? = null
 ) {
     val strings = LocalLevyraStrings.current
     val subtitle = remember(track.artist, track.album, metadata) {
@@ -259,9 +261,10 @@ internal fun MonoLibraryTrackRow(
                     onQueue?.let { item(strings.addToQueue, Icons.AutoMirrored.Rounded.QueueMusic, MonoDesign.text, it) }
                     onAddToPlaylist?.let { item(strings.addToPlaylist, Icons.AutoMirrored.Rounded.PlaylistAdd, MonoDesign.text, it) }
                     onEditTags?.let { item(strings.localEditTags, Icons.Rounded.Edit, MonoDesign.text, it) }
+                    onSaveToDevice?.let { item(strings.saveToDevice, Icons.Rounded.Download, MonoDesign.text, it) }
                     onKeepOffline?.let { item(strings.saveOffline, Icons.Rounded.DownloadDone, MonoDesign.text, it) }
                     if (onDeleteDownload != null) {
-                        item(strings.deleteDownload, Icons.Rounded.Delete, MonoDesign.error, onDeleteDownload)
+                        item(deleteLabel ?: strings.deleteDownload, Icons.Rounded.Delete, MonoDesign.error, onDeleteDownload)
                     } else if (!isDownloaded && downloadProgress == null) {
                         item(strings.download, Icons.Rounded.Download, MonoDesign.text, onDownload)
                     }

@@ -1,0 +1,71 @@
+package com.luc4n3x.levyra.ui.library
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.luc4n3x.levyra.domain.DownloadedTrack
+import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.player.offline.canSaveOfflineAudio
+import com.luc4n3x.levyra.ui.i18n.LevyraStrings
+import com.luc4n3x.levyra.viewmodel.LevyraViewModel
+
+internal val LocalDeviceCopies = compositionLocalOf<DeviceCopies?> { null }
+
+internal class DeviceCopies(
+    private val downloads: List<DownloadedTrack>,
+    private val save: (DownloadedTrack) -> Unit
+) {
+    private val byTrackId = downloads.asReversed().associateBy { it.trackId }
+
+    fun actionForTrack(track: Track): (() -> Unit)? {
+        val download = when {
+            track.streamUrl.startsWith("file:") -> downloads.firstOrNull { it.uri == track.streamUrl }
+            track.streamUrl.startsWith("content:") || track.id.isBlank() -> null
+            else -> byTrackId[track.id]
+        }
+        return actionFor(download)
+    }
+
+    fun actionFor(download: DownloadedTrack?): (() -> Unit)? {
+        if (download == null || download.sizeBytes <= 0 || !canSaveOfflineAudio(download.uri)) return null
+        return { save(download) }
+    }
+}
+
+@Composable
+internal fun rememberDeviceCopies(viewModel: LevyraViewModel, downloads: List<DownloadedTrack>, strings: LevyraStrings): DeviceCopies {
+    val context = LocalContext.current
+    var pendingUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingId by rememberSaveable { mutableStateOf(0L) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val target = downloads.firstOrNull { it.id == pendingId && it.uri == pendingUri }
+        pendingUri = null
+        if (granted && target != null) viewModel.saveToDevice(target)
+        else Toast.makeText(context, strings.saveToDeviceFailed, Toast.LENGTH_LONG).show()
+    }
+    return remember(viewModel, downloads, context) {
+        DeviceCopies(downloads) { download ->
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+            ) {
+                if (pendingUri == null) {
+                    pendingUri = download.uri
+                    pendingId = download.id
+                    permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                }
+            } else viewModel.saveToDevice(download)
+        }
+    }
+}

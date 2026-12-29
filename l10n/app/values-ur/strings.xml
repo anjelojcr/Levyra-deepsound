@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">کلائنٹ کی صحت اور حالیہ کوششیں، URLs کے ساتھ اور ٹوکن ہٹا دیے گئے۔</string>
     <string name="core_save">محفوظ کریں۔</string>
     <string name="core_save_artwork">آرٹ ورک کو محفوظ کریں۔</string>
+    <string name="core_save_to_device">ڈیوائس پر محفوظ کریں</string>
+    <string name="core_save_to_device_failed">فائل ڈیوائس پر محفوظ نہیں ہو سکی۔</string>
     <string name="core_save_offline">آف لائن محفوظ کریں۔</string>
     <string name="core_save_selection">اس انتخاب کو محفوظ کریں۔</string>
     <string name="core_saved">محفوظ کیا گیا۔</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s نتیجہ</item>
         <item quantity="other">%1$s نتائج</item>
     </plurals>
+    <string name="core_local_delete_file">آلے سے حذف کریں</string>
+    <string name="core_local_delete_warning">آڈیو فائل اس آلے سے مستقل طور پر حذف ہو جائے گی۔ یہ عمل واپس نہیں کیا جا سکتا۔</string>
+    <string name="core_local_delete_failed">فائل حذف نہیں ہو سکی۔ ممکن ہے یہ تبدیل ہو گئی ہو یا رسائی مسترد کر دی گئی ہو۔</string>
 </resources>

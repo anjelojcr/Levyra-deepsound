@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">وضعیت کلاینت‌ها و تلاش‌های اخیر، بدون URL و توکن</string>
     <string name="core_save">ذخیره</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">ذخیره در دستگاه</string>
+    <string name="core_save_to_device_failed">ذخیره فایل در دستگاه ممکن نشد.</string>
     <string name="core_save_offline">ذخیره برای آفلاین</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">ذخیره شد</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">حذف از دستگاه</string>
+    <string name="core_local_delete_warning">فایل صوتی برای همیشه از این دستگاه حذف می‌شود. این کار قابل بازگشت نیست.</string>
+    <string name="core_local_delete_failed">حذف فایل ممکن نشد. ممکن است تغییر کرده باشد یا دسترسی رد شده باشد.</string>
 </resources>

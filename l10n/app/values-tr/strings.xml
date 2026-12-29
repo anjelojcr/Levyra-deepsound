@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">URL\'ler ve belirteçler çıkarılmış istemci durumu ve son denemeler</string>
     <string name="core_save">Kaydet</string>
     <string name="core_save_artwork">Kapağı kaydet</string>
+    <string name="core_save_to_device">Cihaza kaydet</string>
+    <string name="core_save_to_device_failed">Dosya cihaza kaydedilemedi.</string>
     <string name="core_save_offline">Çevrimdışı kaydet</string>
     <string name="core_save_selection">Bu seçimi kaydet</string>
     <string name="core_saved">Kaydedildi</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s sonuç</item>
         <item quantity="other">%1$s sonuç</item>
     </plurals>
+    <string name="core_local_delete_file">Cihazdan sil</string>
+    <string name="core_local_delete_warning">Ses dosyası bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="core_local_delete_failed">Dosya silinemedi. Değiştirilmiş olabilir veya erişim reddedilmiş olabilir.</string>
 </resources>

@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Klientstatus og seneste forsøg uden webadresser og tokens</string>
     <string name="core_save">Gem</string>
     <string name="core_save_artwork">Gem cover</string>
+    <string name="core_save_to_device">Gem på enheden</string>
+    <string name="core_save_to_device_failed">Filen kunne ikke gemmes på enheden.</string>
     <string name="core_save_offline">Gem offline</string>
     <string name="core_save_selection">Gem dette udvalg</string>
     <string name="core_saved">Gemt</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s resultat</item>
         <item quantity="other">%1$s resultater</item>
     </plurals>
+    <string name="core_local_delete_file">Slet fra enheden</string>
+    <string name="core_local_delete_warning">Lydfilen slettes permanent fra denne enhed. Denne handling kan ikke fortrydes.</string>
+    <string name="core_local_delete_failed">Filen kunne ikke slettes. Den kan være ændret, eller adgang blev nægtet.</string>
 </resources>

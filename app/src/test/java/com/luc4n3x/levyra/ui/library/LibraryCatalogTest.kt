@@ -6,6 +6,7 @@ import com.luc4n3x.levyra.domain.LibrarySortDirection
 import com.luc4n3x.levyra.domain.Playlist
 import com.luc4n3x.levyra.domain.Track
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -159,6 +160,28 @@ class LibraryCatalogTest {
         assertEquals(1, catalog.tracks.size)
         assertEquals(2, catalog.offlineItems.size)
         assertEquals(setOf(1L, 2L), catalog.offlineItems.map { it.download.id }.toSet())
+    }
+
+    @Test
+    fun saveToDeviceUsesTheSelectedPrivateVersionAndLeavesSmartOwnershipAlone() {
+        val song = track("same-song")
+        val low = downloaded(1L, song, "low.m4a").copy(
+            uri = "file:///data/user/0/app/files/offline_audio/low.m4a", sizeBytes = 10
+        )
+        val high = low.copy(
+            id = 2L, uri = "file:///data/user/0/app/files/offline_audio/high.flac",
+            ownership = com.luc4n3x.levyra.domain.DownloadOwnership.SMART_OFFLINE
+        )
+        val copies = mutableListOf<DownloadedTrack>()
+        val actions = DeviceCopies(listOf(low, high)) { copies.add(it) }
+        actions.actionFor(high)!!.invoke()
+        actions.actionForTrack(song.copy(streamUrl = high.uri))!!.invoke()
+        actions.actionFor(low)!!.invoke()
+        assertEquals(listOf(high, high, low), copies)
+        assertNull(actions.actionFor(low.copy(sizeBytes = 0)))
+        assertNull(actions.actionFor(low.copy(uri = "content://media/external/audio/media/7")))
+        assertNull(actions.actionForTrack(song.copy(streamUrl = "file:///Music/other.m4a")))
+        assertNull(actions.actionForTrack(song.copy(id = "different-id")))
     }
 
     @Test

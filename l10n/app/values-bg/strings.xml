@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Състояние на клиентите и скорошни опити, без URL адреси и токени</string>
     <string name="core_save">Запази</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Запазване на устройството</string>
+    <string name="core_save_to_device_failed">Файлът не можа да бъде запазен на устройството.</string>
     <string name="core_save_offline">Запази офлайн</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Запазено</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Изтриване от устройството</string>
+    <string name="core_local_delete_warning">Аудиофайлът ще бъде изтрит окончателно от това устройство. Това действие не може да бъде отменено.</string>
+    <string name="core_local_delete_failed">Файлът не може да бъде изтрит. Възможно е да е променен или достъпът да е отказан.</string>
 </resources>

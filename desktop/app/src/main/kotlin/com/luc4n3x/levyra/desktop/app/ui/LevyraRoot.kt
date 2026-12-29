@@ -107,6 +107,7 @@ import com.luc4n3x.levyra.desktop.core.model.Track
 import com.luc4n3x.levyra.domain.PlaylistTrackSort
 import com.luc4n3x.levyra.domain.withPlaylistTrackSort
 import com.luc4n3x.levyra.desktop.core.storage.LibraryData
+import com.luc4n3x.levyra.desktop.core.storage.saveToDevice
 import com.luc4n3x.levyra.desktop.player.VlcNativeLocator
 import java.awt.Desktop
 import java.io.File
@@ -114,6 +115,7 @@ import java.nio.file.Path
 import javax.swing.JFileChooser
 import javax.swing.JOptionPane
 import javax.swing.filechooser.FileNameExtensionFilter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -1054,6 +1056,22 @@ private fun LibraryHost(
         onResumeCancelledDownloads = { model.changeDownloads { retryCancelled() } },
         onDeleteCancelledDownloads = { model.changeDownloads { deleteCancelled() } },
         onRetryDownload = model.downloadController::retry,
+        onSaveDownload = { record ->
+            scope.launch {
+                val shared = SharedStrings.forCode(strings.languageCode)
+                try {
+                    val selected = chooseDirectory()
+                    if (selected.isNotBlank()) {
+                        val copy = record.saveToDevice(model.paths.downloadsDirectory, Path.of(selected))
+                        model.notify(shared.formatOfflineExportSaved(copy.fileName.toString(), false, selected))
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    model.notify(shared.saveToDeviceFailed)
+                }
+            }
+        },
         onDeleteDownload = model.downloadController::delete
     )
 }

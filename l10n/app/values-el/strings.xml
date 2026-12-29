@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Κατάσταση πελατών και πρόσφατες προσπάθειες, χωρίς URL και διακριτικά</string>
     <string name="core_save">Αποθήκευση</string>
     <string name="core_save_artwork">Αποθήκευση εξωφύλλου</string>
+    <string name="core_save_to_device">Αποθήκευση στη συσκευή</string>
+    <string name="core_save_to_device_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου στη συσκευή.</string>
     <string name="core_save_offline">Αποθήκευση offline</string>
     <string name="core_save_selection">Αποθήκευση επιλογής</string>
     <string name="core_saved">Αποθηκεύτηκε</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s αποτέλεσμα</item>
         <item quantity="other">%1$s αποτελέσματα</item>
     </plurals>
+    <string name="core_local_delete_file">Διαγραφή από τη συσκευή</string>
+    <string name="core_local_delete_warning">Το αρχείο ήχου θα διαγραφεί οριστικά από αυτή τη συσκευή. Αυτή η ενέργεια δεν αναιρείται.</string>
+    <string name="core_local_delete_failed">Δεν ήταν δυνατή η διαγραφή του αρχείου. Μπορεί να έχει αλλάξει ή να απορρίφθηκε η πρόσβαση.</string>
 </resources>

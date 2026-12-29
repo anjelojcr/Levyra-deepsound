@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Stanje klijenata i nedavni pokušaji, bez URL-ova i tokena</string>
     <string name="core_save">Spremi</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Spremi na uređaj</string>
+    <string name="core_save_to_device_failed">Datoteku nije moguće spremiti na uređaj.</string>
     <string name="core_save_offline">Spremi za izvanmrežno</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Spremljeno</string>
@@ -1477,4 +1479,7 @@
         <item quantity="few">%1$s results</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Izbriši s uređaja</string>
+    <string name="core_local_delete_warning">Audiodatoteka će biti trajno izbrisana s ovog uređaja. Ova se radnja ne može poništiti.</string>
+    <string name="core_local_delete_failed">Datoteku nije moguće izbrisati. Možda je promijenjena ili je pristup odbijen.</string>
 </resources>

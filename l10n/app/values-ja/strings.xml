@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">URLとトークンを除去したクライアント状態と最近の試行履歴</string>
     <string name="core_save">保存</string>
     <string name="core_save_artwork">アートワークを保存</string>
+    <string name="core_save_to_device">デバイスに保存</string>
+    <string name="core_save_to_device_failed">ファイルをデバイスに保存できませんでした。</string>
     <string name="core_save_offline">オフライン保存</string>
     <string name="core_save_selection">この選曲を保存</string>
     <string name="core_saved">保存済み</string>
@@ -1469,4 +1471,7 @@
     <plurals name="core_search_results">
         <item quantity="other">%1$s 件の結果</item>
     </plurals>
+    <string name="core_local_delete_file">端末から削除</string>
+    <string name="core_local_delete_warning">音声ファイルはこの端末から完全に削除されます。この操作は取り消せません。</string>
+    <string name="core_local_delete_failed">ファイルを削除できませんでした。変更されたか、アクセスが拒否された可能性があります。</string>
 </resources>

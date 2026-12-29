@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">已移除网址和令牌的客户端状态与近期尝试记录</string>
     <string name="core_save">保存</string>
     <string name="core_save_artwork">保存封面</string>
+    <string name="core_save_to_device">保存到设备</string>
+    <string name="core_save_to_device_failed">无法将文件保存到设备。</string>
     <string name="core_save_offline">离线保存</string>
     <string name="core_save_selection">保存此精选</string>
     <string name="core_saved">已保存</string>
@@ -1469,4 +1471,7 @@
     <plurals name="core_search_results">
         <item quantity="other">%1$s 个结果</item>
     </plurals>
+    <string name="core_local_delete_file">从设备删除</string>
+    <string name="core_local_delete_warning">音频文件将从此设备中永久删除。此操作无法撤销。</string>
+    <string name="core_local_delete_failed">无法删除文件。文件可能已更改，或访问被拒绝。</string>
 </resources>

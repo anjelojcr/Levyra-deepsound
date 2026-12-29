@@ -36,6 +36,7 @@ import com.luc4n3x.levyra.desktop.app.ui.components.LevyraChip
 import com.luc4n3x.levyra.desktop.app.ui.components.ScrollableColumn
 import com.luc4n3x.levyra.desktop.app.ui.components.TrackActions
 import com.luc4n3x.levyra.desktop.app.ui.components.TrackRow
+import com.luc4n3x.levyra.desktop.app.ui.components.TrackRowAction
 import com.luc4n3x.levyra.desktop.app.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.desktop.app.ui.i18n.LocalStrings
 import com.luc4n3x.levyra.desktop.app.ui.icons.LevyraIcons
@@ -103,7 +104,8 @@ private fun LocalMusicContent(
     val opened = remember(index, navigator.tab, navigator.openKey, shared) {
         index.openCollection(navigator.tab, navigator.openKey, shared)
     }.takeUnless { searching }
-    val list = LocalMusicList(index, navigator, shared, actions, scope)
+    val deleteFile = rememberLocalFileDeleteHandler(state.folders, onRescan)
+    val list = LocalMusicList(index, navigator, shared, actions, scope, deleteFile)
 
     ScrollableColumn(
         contentPadding = PaddingValues(horizontal = 32.dp, vertical = 24.dp),
@@ -167,7 +169,8 @@ private class LocalMusicList(
     val navigator: LocalMusicNavigator,
     val shared: SharedStrings,
     val actions: TrackActions,
-    val scope: CoroutineScope
+    val scope: CoroutineScope,
+    val onDeleteFile: (LocalTrack) -> Unit
 ) {
     fun play(position: Int = 0, tracks: () -> List<LocalTrack>) {
         scope.launch {
@@ -353,6 +356,7 @@ private fun LazyListScope.localTrackItems(
             onEnqueue = { actions.onEnqueue(track) },
             onToggleFavorite = { actions.onToggleFavorite(track) },
             onAddToPlaylist = { actions.onAddToPlaylist(track) },
+            extraAction = TrackRowAction(list.shared.localDeleteFile) { list.onDeleteFile(local) },
             position = if (local.trackNumber > 0) local.trackNumber else index + 1
         )
     }

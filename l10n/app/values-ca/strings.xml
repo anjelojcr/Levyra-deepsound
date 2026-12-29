@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Estat dels clients i intents recents, sense URL ni testimonis</string>
     <string name="core_save">Desa</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Desa al dispositiu</string>
+    <string name="core_save_to_device_failed">No s’ha pogut desar el fitxer al dispositiu.</string>
     <string name="core_save_offline">Desa sense connexió</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Desat</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Suprimeix del dispositiu</string>
+    <string name="core_local_delete_warning">El fitxer d’àudio se suprimirà permanentment d’aquest dispositiu. Aquesta acció no es pot desfer.</string>
+    <string name="core_local_delete_failed">No s’ha pogut suprimir el fitxer. Pot haver canviat o s’ha denegat l’accés.</string>
 </resources>

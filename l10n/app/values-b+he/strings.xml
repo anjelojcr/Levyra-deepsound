@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">מצב הלקוח וניסיונות אחרונים, ללא כתובות URL ואסימונים</string>
     <string name="core_save">שמירה</string>
     <string name="core_save_artwork">שמירת העטיפה</string>
+    <string name="core_save_to_device">שמירה במכשיר</string>
+    <string name="core_save_to_device_failed">לא ניתן לשמור את הקובץ במכשיר.</string>
     <string name="core_save_offline">שמירה לאופליין</string>
     <string name="core_save_selection">שמירת הבחירה הזו</string>
     <string name="core_saved">נשמר</string>
@@ -1477,4 +1479,7 @@
         <item quantity="two">%1$s תוצאות</item>
         <item quantity="other">%1$s תוצאות</item>
     </plurals>
+    <string name="core_local_delete_file">מחיקה מהמכשיר</string>
+    <string name="core_local_delete_warning">קובץ השמע יימחק לצמיתות ממכשיר זה. לא ניתן לבטל פעולה זו.</string>
+    <string name="core_local_delete_failed">לא ניתן למחוק את הקובץ. ייתכן שהוא השתנה או שהגישה נדחתה.</string>
 </resources>

@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Stav klientů a poslední pokusy bez adres URL a tokenů</string>
     <string name="core_save">Uložit</string>
     <string name="core_save_artwork">Uložit obal</string>
+    <string name="core_save_to_device">Uložit do zařízení</string>
+    <string name="core_save_to_device_failed">Soubor se nepodařilo uložit do zařízení.</string>
     <string name="core_save_offline">Uložit offline</string>
     <string name="core_save_selection">Uložit tento výběr</string>
     <string name="core_saved">Uloženo</string>
@@ -1481,4 +1483,7 @@
         <item quantity="many">%1$s výsledků</item>
         <item quantity="other">%1$s výsledků</item>
     </plurals>
+    <string name="core_local_delete_file">Smazat ze zařízení</string>
+    <string name="core_local_delete_warning">Zvukový soubor bude z tohoto zařízení trvale smazán. Tuto akci nelze vrátit zpět.</string>
+    <string name="core_local_delete_failed">Soubor se nepodařilo smazat. Mohl se změnit nebo byl odepřen přístup.</string>
 </resources>

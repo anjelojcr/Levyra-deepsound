@@ -49,7 +49,7 @@ class LibraryDownloadsTest {
                         onCancelDownloads = { downloads = DownloadData(downloads.records.map { it.copy(status = DownloadStatus.CANCELLED) }) },
                         onResumeCancelledDownloads = { downloads = DownloadData(downloads.records.map { it.copy(status = DownloadStatus.QUEUED) }) },
                         onDeleteCancelledDownloads = { downloads = DownloadData() },
-                        onRetryDownload = {}, onDeleteDownload = {}
+                        onSaveDownload = {}, onRetryDownload = {}, onDeleteDownload = {}
                     )
                 }
             }

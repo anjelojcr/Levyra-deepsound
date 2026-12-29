@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Kliendi olek ja hiljutised katsed ilma URL-ide ja märkideta</string>
     <string name="core_save">Salvesta</string>
     <string name="core_save_artwork">Salvesta kaanepilt</string>
+    <string name="core_save_to_device">Salvesta seadmesse</string>
+    <string name="core_save_to_device_failed">Faili ei saanud seadmesse salvestada.</string>
     <string name="core_save_offline">Salvesta võrguühenduseta</string>
     <string name="core_save_selection">Salvesta see valik</string>
     <string name="core_saved">Salvestatud</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s tulemus</item>
         <item quantity="other">%1$s tulemust</item>
     </plurals>
+    <string name="core_local_delete_file">Kustuta seadmest</string>
+    <string name="core_local_delete_warning">Helifail kustutatakse sellest seadmest jäädavalt. Seda toimingut ei saa tagasi võtta.</string>
+    <string name="core_local_delete_failed">Faili ei saanud kustutada. See võib olla muutunud või juurdepääs keelati.</string>
 </resources>

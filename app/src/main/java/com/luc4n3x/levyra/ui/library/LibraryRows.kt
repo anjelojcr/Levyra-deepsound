@@ -70,6 +70,7 @@ import coil3.compose.AsyncImage
 import com.luc4n3x.levyra.domain.playableTrackCount
 import com.luc4n3x.levyra.domain.totalDurationMs
 import com.luc4n3x.levyra.domain.Playlist
+import com.luc4n3x.levyra.domain.DownloadedTrack
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.ui.components.LevyraArtistAvatar
 import com.luc4n3x.levyra.ui.components.LevyraRowText
@@ -112,10 +113,18 @@ internal fun LibraryTrackRow(
     onDeleteDownload: (() -> Unit)? = null,
     onRemoveFromPlaylist: (() -> Unit)? = null,
     onChangeMatch: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showArtwork: Boolean = true,
+    deleteLabel: String? = null,
+    downloadToSave: DownloadedTrack? = null
 ) {
-    if (com.luc4n3x.levyra.ui.theme.LevyraIsAtelier) return com.luc4n3x.levyra.ui.media.AtelierLibraryTrackRow(track, selected, selectionActive, isCurrent, isPlaying, isFavorite, isDownloaded, downloadProgress, metadata, onClick, onLongClick, onFavorite, onDownload, onQueue, onAddToPlaylist, onEditTags, onKeepOffline, onDeleteDownload, onRemoveFromPlaylist, onChangeMatch, modifier)
-    if (com.luc4n3x.levyra.ui.theme.LevyraIsMono) return com.luc4n3x.levyra.ui.media.MonoLibraryTrackRow(track, selected, selectionActive, isCurrent, isPlaying, isFavorite, isDownloaded, downloadProgress, metadata, onClick, onLongClick, onFavorite, onDownload, onQueue, onAddToPlaylist, onEditTags, onKeepOffline, onDeleteDownload, onRemoveFromPlaylist, onChangeMatch, modifier)
+    val onSaveToDevice = when {
+        downloadToSave != null -> LocalDeviceCopies.current?.actionFor(downloadToSave)
+        isDownloaded && onDeleteDownload == null && downloadProgress == null -> LocalDeviceCopies.current?.actionForTrack(track)
+        else -> null
+    }
+    if (showArtwork && com.luc4n3x.levyra.ui.theme.LevyraIsAtelier) return com.luc4n3x.levyra.ui.media.AtelierLibraryTrackRow(track, selected, selectionActive, isCurrent, isPlaying, isFavorite, isDownloaded, downloadProgress, metadata, onClick, onLongClick, onFavorite, onDownload, onQueue, onAddToPlaylist, onEditTags, onKeepOffline, onDeleteDownload, onRemoveFromPlaylist, onChangeMatch, modifier, deleteLabel, onSaveToDevice)
+    if (showArtwork && com.luc4n3x.levyra.ui.theme.LevyraIsMono) return com.luc4n3x.levyra.ui.media.MonoLibraryTrackRow(track, selected, selectionActive, isCurrent, isPlaying, isFavorite, isDownloaded, downloadProgress, metadata, onClick, onLongClick, onFavorite, onDownload, onQueue, onAddToPlaylist, onEditTags, onKeepOffline, onDeleteDownload, onRemoveFromPlaylist, onChangeMatch, modifier, deleteLabel, onSaveToDevice)
     val strings = LocalLevyraStrings.current
     var menuExpanded by remember { mutableStateOf(false) }
     Row(
@@ -128,7 +137,7 @@ internal fun LibraryTrackRow(
             .padding(start = LevyraCardDesign.RowHorizontalPadding, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        if (showArtwork) Box(contentAlignment = Alignment.Center) {
             LibraryArtwork(
                 url = track.largeThumbnailUrl.ifBlank { track.thumbnailUrl },
                 fallbackUrl = com.luc4n3x.levyra.domain.LevyraPersonalOrbit.youtubeFallbackArtwork(track).orEmpty(),
@@ -154,8 +163,11 @@ internal fun LibraryTrackRow(
                 }
             }
         }
-        Spacer(Modifier.width(LevyraCardDesign.RowTextGap))
+        if (showArtwork) Spacer(Modifier.width(LevyraCardDesign.RowTextGap))
         Column(modifier = Modifier.weight(1f)) {
+            if (!showArtwork && isPlaying) {
+                Icon(Icons.Rounded.GraphicEq, contentDescription = strings.playing, tint = LevyraCyan, modifier = Modifier.size(20.dp))
+            }
             LevyraRowText(
                 title = track.title,
                 explicit = track.explicit,
@@ -245,6 +257,16 @@ internal fun LibraryTrackRow(
                             }
                         )
                     }
+                    if (onSaveToDevice != null) {
+                        DropdownMenuItem(
+                            text = { Text(strings.saveToDevice) },
+                            leadingIcon = { Icon(Icons.Rounded.Download, contentDescription = null) },
+                            onClick = {
+                                menuExpanded = false
+                                onSaveToDevice()
+                            }
+                        )
+                    }
                     if (onKeepOffline != null) {
                         DropdownMenuItem(
                             text = { Text(strings.saveOffline) },
@@ -257,7 +279,7 @@ internal fun LibraryTrackRow(
                     }
                     if (onDeleteDownload != null) {
                         DropdownMenuItem(
-                            text = { Text(strings.deleteDownload, color = LevyraPink) },
+                            text = { Text(deleteLabel ?: strings.deleteDownload, color = LevyraPink) },
                             leadingIcon = {
                                 Icon(Icons.Rounded.Delete, contentDescription = null, tint = LevyraPink)
                             },

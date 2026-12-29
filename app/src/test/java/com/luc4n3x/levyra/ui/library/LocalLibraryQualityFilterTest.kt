@@ -2,6 +2,7 @@ package com.luc4n3x.levyra.ui.library
 
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.data.locallibrary.buildLocalLibraryCatalog
+import com.luc4n3x.levyra.data.locallibrary.matchesDeleteTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -75,6 +76,48 @@ class LocalLibraryQualityFilterTest {
     fun withoutAFilterOrAMatchTheWholeFolderTreeStaysVisible() {
         assertSame(folderCatalog.folderTree, folderCatalog.folderTreeFor(LocalLibraryQualityFilter.All, DAY_MS * 60L))
         assertSame(folderCatalog.folderTree, folderCatalog.folderTreeFor(LocalLibraryQualityFilter.Recent, DAY_MS * 60L))
+    }
+
+    @Test
+    fun selectAllUsesTheVisibleFolderAndQualityFilter() {
+        val visible = folderCatalog.visibleLocalSongs(
+            "", LocalLibraryQualityFilter.Lossless, DAY_MS * 60L, "external_primary:music/rips/"
+        )
+        assertEquals(listOf("content://media/one.flac"), visible.map { it.streamUrl })
+        assertTrue(folderCatalog.visibleLocalSongs(
+            "no matching audio", LocalLibraryQualityFilter.All, DAY_MS * 60L, null
+        ).isEmpty())
+    }
+
+    @Test
+    fun staleFolderAndUnsupportedQualityKeepTheLegacySongList() {
+        assertEquals(folderCatalog.songs, folderCatalog.visibleLocalSongs(
+            "", LocalLibraryQualityFilter.Recent, DAY_MS * 60L, "missing-folder"
+        ))
+    }
+
+    @Test
+    fun gridPairsSongsAndKeepsTheLastOddSongReachable() {
+        val columns = localSongColumns(LocalLibraryTab.Songs, LibraryLayout.Grid)
+        assertEquals(listOf(0, 0, 1, 1, 2), (0..4).map { it / columns })
+        assertEquals(1, localSongColumns(LocalLibraryTab.Songs, LibraryLayout.List))
+        assertEquals(1, localSongColumns(LocalLibraryTab.Albums, LibraryLayout.Grid))
+        assertEquals(1, localSongColumns(LocalLibraryTab.Artists, LibraryLayout.Grid))
+    }
+
+    @Test
+    fun deletionRequiresTheSameAvailableFileAsTheConfirmation() {
+        val target = media()
+        assertTrue(target.copy(lastSeenAt = 42L).matchesDeleteTarget(target))
+        listOf(
+            target.copy(available = false),
+            target.copy(identityKey = "replacement"),
+            target.copy(contentUri = "content://media/other"),
+            target.copy(displayName = "other.mp3"),
+            target.copy(folderKey = "other"),
+            target.copy(sizeBytes = target.sizeBytes + 1),
+            target.copy(dateModifiedMs = target.dateModifiedMs + 1000)
+        ).forEach { assertFalse(it.matchesDeleteTarget(target)) }
     }
 
     private val folderCatalog = buildLocalLibraryCatalog(

@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Kesihatan klien dan percubaan terkini, tanpa URL dan token</string>
     <string name="core_save">Simpan</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Simpan pada peranti</string>
+    <string name="core_save_to_device_failed">Fail tidak dapat disimpan pada peranti.</string>
     <string name="core_save_offline">Simpan untuk luar talian</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Disimpan</string>
@@ -1469,4 +1471,7 @@
     <plurals name="core_search_results">
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Padam daripada peranti</string>
+    <string name="core_local_delete_warning">Fail audio akan dipadamkan secara kekal daripada peranti ini. Tindakan ini tidak boleh dibuat asal.</string>
+    <string name="core_local_delete_failed">Fail tidak dapat dipadamkan. Fail mungkin telah berubah atau akses ditolak.</string>
 </resources>

@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Asiakkaan tila ja viimeisimmät yritykset ilman URL-osoitteita tai tunnisteita</string>
     <string name="core_save">Tallenna</string>
     <string name="core_save_artwork">Tallenna kansikuva</string>
+    <string name="core_save_to_device">Tallenna laitteelle</string>
+    <string name="core_save_to_device_failed">Tiedostoa ei voitu tallentaa laitteelle.</string>
     <string name="core_save_offline">Tallenna offline-tilaan</string>
     <string name="core_save_selection">Tallenna tämä valinta</string>
     <string name="core_saved">Tallennettu</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s tulos</item>
         <item quantity="other">%1$s tulosta</item>
     </plurals>
+    <string name="core_local_delete_file">Poista laitteelta</string>
+    <string name="core_local_delete_warning">Äänitiedosto poistetaan tältä laitteelta pysyvästi. Tätä toimintoa ei voi kumota.</string>
+    <string name="core_local_delete_failed">Tiedostoa ei voitu poistaa. Se on voinut muuttua tai käyttö estettiin.</string>
 </resources>

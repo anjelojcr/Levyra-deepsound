@@ -13,6 +13,7 @@ import com.luc4n3x.levyra.data.local.DownloadedTracksDao
 import com.luc4n3x.levyra.data.local.OfflineDownloadTasksDao
 import com.luc4n3x.levyra.data.locallibrary.downloadArtworkModel
 import com.luc4n3x.levyra.data.runCatchingPreservingCancellation
+import com.luc4n3x.levyra.data.LevyraVaultOperationMutex
 import com.luc4n3x.levyra.domain.BatchDownload
 import com.luc4n3x.levyra.domain.BatchDownloadKind
 import com.luc4n3x.levyra.domain.DownloadOwnership
@@ -33,6 +34,7 @@ import com.luc4n3x.levyra.feature.jam.JamRole
 import com.luc4n3x.levyra.player.offline.DownloadQualityProbe
 import com.luc4n3x.levyra.player.offline.DownloadQualityTier
 import com.luc4n3x.levyra.player.offline.OfflineAudioExporter
+import com.luc4n3x.levyra.player.offline.isOfflineStorageExhausted
 import com.luc4n3x.levyra.player.offline.work.OfflineDownloadBatchRef
 import com.luc4n3x.levyra.player.offline.work.OfflineExportWorker
 import com.luc4n3x.levyra.ui.download.deliveredQuality
@@ -60,6 +62,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -94,6 +97,7 @@ internal class OfflineDownloadsController(
     var lastDownloadQualityProbe: CachedDownloadQualityProbe? = null
     private val batchEnqueueJobs = java.util.concurrent.ConcurrentHashMap<String, Job>()
     private val selectionEnqueueJobs: MutableSet<Job> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private val copyingUris = mutableSetOf<String>()
     private val activeDownloadKeys = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val activeDownloadTitles = ConcurrentHashMap<String, String>()
     private val activeDownloadTracks = ConcurrentHashMap<String, Track>()
@@ -636,6 +640,34 @@ internal class OfflineDownloadsController(
                 Timber.e(error, "Offline export work failed")
                 handleOfflineExportFailure(host.cleanUserError(error), downloadKey)
             }
+        }
+    }
+
+    fun saveToDevice(download: DownloadedTrack) {
+        scope.launch {
+            if (!copyingUris.add(download.uri)) return@launch
+            val state = uiState.value
+            val strings = LevyraStrings.forCode(state.languageCode)
+            val message = try {
+                uiState.update { it.copy(offlineExportMessage = strings.localTagSaving) }
+                val folder = withContext(Dispatchers.IO) {
+                    LevyraVaultOperationMutex.withLock {
+                        val row = checkNotNull(downloadedTracksDao.byId(download.id))
+                        check(row.uri == download.uri && row.trackId == download.trackId && row.savedAt == download.savedAt)
+                        offlineExporter.saveDeviceCopy(
+                            offlinePlaybackTrack(download), download.sizeBytes, state.downloadSettings.folderMode
+                        )
+                    }
+                }
+                strings.formatOfflineExportSaved(download.title, download.embeddedMetadata, folder)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (isOfflineStorageExhausted(error)) strings.offlineStorageFull else strings.saveToDeviceFailed
+            } finally {
+                copyingUris.remove(download.uri)
+            }
+            uiState.update { it.copy(offlineExportMessage = message) }
         }
     }
 

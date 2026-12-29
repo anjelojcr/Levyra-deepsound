@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">ক্লায়েন্টের অবস্থা ও সাম্প্রতিক চেষ্টা, URL ও টোকেন বাদে</string>
     <string name="core_save">সংরক্ষণ করুন</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">ডিভাইসে সংরক্ষণ করুন</string>
+    <string name="core_save_to_device_failed">ডিভাইসে ফাইলটি সংরক্ষণ করা যায়নি।</string>
     <string name="core_save_offline">অফলাইনে সংরক্ষণ করুন</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">সংরক্ষিত</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">ডিভাইস থেকে মুছুন</string>
+    <string name="core_local_delete_warning">অডিও ফাইলটি এই ডিভাইস থেকে স্থায়ীভাবে মুছে ফেলা হবে। এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
+    <string name="core_local_delete_failed">ফাইলটি মোছা যায়নি। এটি পরিবর্তিত হয়ে থাকতে পারে অথবা অ্যাক্সেস প্রত্যাখ্যান করা হয়েছে।</string>
 </resources>

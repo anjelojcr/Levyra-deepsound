@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Kliensállapot és legutóbbi próbálkozások, URL-ek és tokenek nélkül</string>
     <string name="core_save">Mentés</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Mentés az eszközre</string>
+    <string name="core_save_to_device_failed">Nem sikerült menteni a fájlt az eszközre.</string>
     <string name="core_save_offline">Mentés offline</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Mentve</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Törlés az eszközről</string>
+    <string name="core_local_delete_warning">A hangfájl véglegesen törlődik erről az eszközről. Ez a művelet nem vonható vissza.</string>
+    <string name="core_local_delete_failed">A fájl nem törölhető. Lehet, hogy megváltozott, vagy a hozzáférés megtagadva.</string>
 </resources>

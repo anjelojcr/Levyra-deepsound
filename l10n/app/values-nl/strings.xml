@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Clientstatus en recente pogingen, zonder URL\'s en tokens</string>
     <string name="core_save">Opslaan</string>
     <string name="core_save_artwork">Hoes opslaan</string>
+    <string name="core_save_to_device">Opslaan op apparaat</string>
+    <string name="core_save_to_device_failed">Het bestand kon niet op het apparaat worden opgeslagen.</string>
     <string name="core_save_offline">Offline opslaan</string>
     <string name="core_save_selection">Deze selectie opslaan</string>
     <string name="core_saved">Opgeslagen</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s resultaat</item>
         <item quantity="other">%1$s resultaten</item>
     </plurals>
+    <string name="core_local_delete_file">Van apparaat verwijderen</string>
+    <string name="core_local_delete_warning">Het audiobestand wordt permanent van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="core_local_delete_failed">Het bestand kon niet worden verwijderd. Het is mogelijk gewijzigd of de toegang is geweigerd.</string>
 </resources>

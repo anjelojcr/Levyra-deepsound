@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Стање клијената и недавни покушаји, без URL адреса и токена</string>
     <string name="core_save">Сачувај</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Сачувај на уређају</string>
+    <string name="core_save_to_device_failed">Датотеку није могуће сачувати на уређају.</string>
     <string name="core_save_offline">Сачувај офлајн</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Сачувано</string>
@@ -1477,4 +1479,7 @@
         <item quantity="few">%1$s results</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Избриши са уређаја</string>
+    <string name="core_local_delete_warning">Аудио-датотека ће бити трајно избрисана са овог уређаја. Ова радња се не може опозвати.</string>
+    <string name="core_local_delete_failed">Датотека није могла да се избрише. Можда је промењена или је приступ одбијен.</string>
 </resources>

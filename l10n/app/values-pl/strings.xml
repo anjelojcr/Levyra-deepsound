@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Stan klientów i ostatnie próby, bez adresów URL i tokenów</string>
     <string name="core_save">Zapisz</string>
     <string name="core_save_artwork">Zapisz okładkę</string>
+    <string name="core_save_to_device">Zapisz na urządzeniu</string>
+    <string name="core_save_to_device_failed">Nie udało się zapisać pliku na urządzeniu.</string>
     <string name="core_save_offline">Zapisz offline</string>
     <string name="core_save_selection">Zapisz ten wybór</string>
     <string name="core_saved">Zapisano</string>
@@ -1481,4 +1483,7 @@
         <item quantity="many">%1$s wyników</item>
         <item quantity="other">%1$s wyników</item>
     </plurals>
+    <string name="core_local_delete_file">Usuń z urządzenia</string>
+    <string name="core_local_delete_warning">Plik audio zostanie trwale usunięty z tego urządzenia. Tej czynności nie można cofnąć.</string>
+    <string name="core_local_delete_failed">Nie udało się usunąć pliku. Mógł zostać zmieniony lub odmówiono dostępu.</string>
 </resources>

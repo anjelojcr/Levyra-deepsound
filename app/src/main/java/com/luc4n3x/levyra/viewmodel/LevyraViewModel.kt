@@ -6589,6 +6589,8 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun confirmDownloadQuality() = offlineDownloads.confirmDownloadQuality()
 
+    fun saveToDevice(download: DownloadedTrack) = offlineDownloads.saveToDevice(download)
+
     fun deleteDownload(download: DownloadedTrack) = offlineDownloads.deleteDownload(download)
 
     fun deleteTrackDownload(trackId: String) = offlineDownloads.deleteTrackDownload(trackId)

@@ -198,6 +198,7 @@ Thanks to everyone who helped build and translate Levyra.
   <a href="https://github.com/apps/dependabot" title="dependabot[bot]"><img src="docs/assets/contributors/dependabot--bot.svg?v=2" width="48" height="48" alt="dependabot[bot]"></a>
   <a href="https://hosted.weblate.org/projects/levyra/android/" title="Weblate"><img src="docs/assets/contributors/weblate.svg?v=2" width="48" height="48" alt="Weblate"></a>
   <a href="https://github.com/apps/coderabbitai" title="CodeRabbit"><img src="docs/assets/contributors/coderabbitai--bot.svg?v=2" width="48" height="48" alt="CodeRabbit"></a>
+  <a href="https://github.com/apps/greptile-apps" title="Greptile"><img src="docs/assets/contributors/greptile-apps--bot.svg?v=2" width="48" height="48" alt="Greptile"></a>
 </p>
 <!-- LEVYRA-CONTRIBUTORS:END -->
 

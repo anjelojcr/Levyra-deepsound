@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">URLs અને ટોકન્સ દૂર કરીને ક્લાયન્ટનું સ્વાસ્થ્ય અને તાજેતરના પ્રયાસો</string>
     <string name="core_save">સાચવો</string>
     <string name="core_save_artwork">આર્ટવર્ક સાચવો</string>
+    <string name="core_save_to_device">ડિવાઇસ પર સાચવો</string>
+    <string name="core_save_to_device_failed">ડિવાઇસ પર ફાઇલ સાચવી શકાઈ નથી.</string>
     <string name="core_save_offline">ઑફલાઇન સાચવો</string>
     <string name="core_save_selection">આ પસંદગી સાચવો</string>
     <string name="core_saved">સાચવેલ</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s પરિણામ</item>
         <item quantity="other">%1$s પરિણામો</item>
     </plurals>
+    <string name="core_local_delete_file">ઉપકરણમાંથી કાઢી નાખો</string>
+    <string name="core_local_delete_warning">ઑડિયો ફાઇલ આ ઉપકરણમાંથી કાયમ માટે કાઢી નાખવામાં આવશે. આ ક્રિયા પૂર્વવત્ કરી શકાતી નથી.</string>
+    <string name="core_local_delete_failed">ફાઇલ કાઢી શકાઈ નહીં. તે બદલાઈ હોઈ શકે છે અથવા ઍક્સેસ નકારવામાં આવ્યો છે.</string>
 </resources>

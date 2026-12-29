@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Stato dei client e ultimi tentativi, con URL e token rimossi</string>
     <string name="core_save">Salva</string>
     <string name="core_save_artwork">Salva copertina</string>
+    <string name="core_save_to_device">Salva sul dispositivo</string>
+    <string name="core_save_to_device_failed">Impossibile salvare il file sul dispositivo.</string>
     <string name="core_save_offline">Salva offline</string>
     <string name="core_save_selection">Salva questa selezione</string>
     <string name="core_saved">Salvato</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s risultato</item>
         <item quantity="other">%1$s risultati</item>
     </plurals>
+    <string name="core_local_delete_file">Elimina dal dispositivo</string>
+    <string name="core_local_delete_warning">Il file audio verrà eliminato definitivamente da questo dispositivo. Questa azione non può essere annullata.</string>
+    <string name="core_local_delete_failed">Impossibile eliminare il file. Potrebbe essere cambiato oppure l’accesso è stato negato.</string>
 </resources>

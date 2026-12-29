@@ -418,6 +418,10 @@ private fun personalCollectionContainer(contentType: String, path: String): Audi
 internal fun personalCollectionDownloadExtension(contentType: String, path: String): String? =
     personalCollectionContainer(contentType.substringBefore(';').trim().lowercase(Locale.US), path)?.extension
 
+internal fun canSaveOfflineAudio(uri: String): Boolean =
+    isOfflineAudioStoreUri(uri) && uri.substringAfterLast('.') in personalCollectionContainers &&
+        uri.substringAfter("/files/$OFFLINE_AUDIO_DIRECTORY/").let { it.isNotBlank() && '/' !in it && '%' !in it }
+
 internal fun isMp4AudioExportUrl(url: String): Boolean {
     val clean = url.trim().lowercase(Locale.US)
     val path = clean.substringBefore('?').substringBefore('#')
@@ -1749,6 +1753,20 @@ class OfflineAudioExporter(
             LevyraDownloadDestination.Public -> saveToMusicCollection(staged, resolved, container)
         }
 
+    internal suspend fun saveDeviceCopy(track: Track, sizeBytes: Long, folderMode: LevyraDownloadFolderMode): String {
+        require(canSaveOfflineAudio(track.streamUrl))
+        val input = audioStore.deviceCopySource(track.streamUrl, sizeBytes)
+        val container = personalCollectionContainers.getValue(input.extension)
+        verifyAudioFile(input, container)
+        val folder = musicDestinationLabel(track, folderMode)
+        val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            saveScoped(input, track, container, folder)
+        } else {
+            saveLegacy(input, track, container, folder)
+        }
+        return saved.destinationLabel
+    }
+
     private suspend fun saveToMusicCollection(input: File, track: Track, container: AudioContainer): SavedAudioDestination {
         val customTree = settings.destinationTreeUri
         if (customTree.isNotBlank() && DownloadFolderAccess.canWrite(context, customTree)) {
@@ -1865,20 +1883,20 @@ class OfflineAudioExporter(
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private suspend fun saveScoped(input: File, track: Track, container: AudioContainer): SavedAudioDestination {
-        return SavedAudioDestination(
-            uri = saveScopedAudio(input, track, container),
-            destinationLabel = musicDestinationLabel(track)
-        )
-    }
+    private suspend fun saveScoped(
+        input: File,
+        track: Track,
+        container: AudioContainer,
+        folder: String = musicDestinationLabel(track)
+    ): SavedAudioDestination = SavedAudioDestination(saveScopedAudio(input, track, container, folder), folder)
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private suspend fun saveScopedAudio(input: File, track: Track, container: AudioContainer): Uri {
+    private suspend fun saveScopedAudio(input: File, track: Track, container: AudioContainer, folder: String): Uri {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, buildFileName(track, container.extension))
             put(MediaStore.MediaColumns.MIME_TYPE, container.mimeType)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, musicDestinationLabel(track))
+            put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
             put(MediaStore.MediaColumns.SIZE, input.length())
             put(MediaStore.Audio.Media.TITLE, track.title)
             put(MediaStore.Audio.Media.ARTIST, track.artist)
@@ -1894,7 +1912,7 @@ class OfflineAudioExporter(
             currentCoroutineContext().ensureActive()
             values.clear()
             values.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
+            if (resolver.update(uri, values, null, null) != 1) throw IOException("Unable to publish audio")
             return uri
         } catch (error: Throwable) {
             resolver.delete(uri, null, null)
@@ -1933,38 +1951,21 @@ class OfflineAudioExporter(
 
     private fun copyIntoContentUriWithStreams(uri: Uri, input: File, coroutineContext: CoroutineContext) {
         context.contentResolver.openOutputStream(uri, "w")?.use { output ->
-            input.inputStream().use { source ->
-                val buffer = ByteArray(COPY_BUFFER_BYTES)
-                while (true) {
-                    coroutineContext.ensureActive()
-                    val read = source.read(buffer)
-                    if (read < 0) break
-                    output.write(buffer, 0, read)
-                }
-                output.flush()
-            }
+            input.writeOfflineCopy(output, coroutineContext)
         } ?: throw IOException("Impossibile scrivere il file esportato")
     }
 
-    private suspend fun saveLegacy(input: File, track: Track, container: AudioContainer): SavedAudioDestination {
-        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), legacyRelativeSubdirectory(track)).apply { mkdirs() }
+    private suspend fun saveLegacy(
+        input: File,
+        track: Track,
+        container: AudioContainer,
+        folder: String = musicDestinationLabel(track)
+    ): SavedAudioDestination {
+        val music = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
+        val dir = File(music, folder.substringAfter('/')).apply { mkdirs() }
         if (!dir.exists()) throw IOException("Cartella musicale Levyra non disponibile")
-        val target = uniqueFile(dir, buildFileName(track, container.extension))
-        val coroutineContext = currentCoroutineContext()
+        val target = input.copyToMusicDirectory(dir, buildFileName(track, container.extension), currentCoroutineContext())
         try {
-            input.inputStream().use { source ->
-                FileOutputStream(target).use { output ->
-                    val buffer = ByteArray(COPY_BUFFER_BYTES)
-                    while (true) {
-                        coroutineContext.ensureActive()
-                        val read = source.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                    }
-                    output.flush()
-                }
-            }
-            coroutineContext.ensureActive()
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DATA, target.absolutePath)
                 put(MediaStore.MediaColumns.DISPLAY_NAME, target.name)
@@ -1981,7 +1982,7 @@ class OfflineAudioExporter(
             }.getOrElse {
                 Uri.fromFile(target)
             }
-            return SavedAudioDestination(uri, musicDestinationLabel(track))
+            return SavedAudioDestination(uri, folder)
         } catch (error: Throwable) {
             runCatching { target.delete() }
             throw error
@@ -2160,23 +2161,18 @@ class OfflineAudioExporter(
         if (!valid) throw IOException("Contenitore audio danneggiato o non riconosciuto")
     }
 
-    private fun musicDestinationLabel(track: Track): String {
-        val suffix = relativeFolderSuffix(track)
+    private fun musicDestinationLabel(track: Track, folderMode: LevyraDownloadFolderMode = settings.folderMode): String {
+        val suffix = relativeFolderSuffix(track, folderMode)
         return listOf(Environment.DIRECTORY_MUSIC, "Levyra", suffix).filter { it.isNotBlank() }.joinToString("/")
-    }
-
-    private fun legacyRelativeSubdirectory(track: Track): String {
-        val suffix = relativeFolderSuffix(track)
-        return listOf("Levyra", suffix).filter { it.isNotBlank() }.joinToString(File.separator)
     }
 
     private fun relativeFolderSegments(track: Track): List<String> =
         relativeFolderSuffix(track).split('/').filter(String::isNotBlank)
 
-    private fun relativeFolderSuffix(track: Track): String {
+    private fun relativeFolderSuffix(track: Track, folderMode: LevyraDownloadFolderMode = settings.folderMode): String {
         val artist = sanitize(track.artist).ifBlank { "Unknown Artist" }
         val album = sanitize(track.album).ifBlank { "Singles" }
-        return when (settings.folderMode) {
+        return when (folderMode) {
             LevyraDownloadFolderMode.Flat -> ""
             LevyraDownloadFolderMode.Artist -> artist
             LevyraDownloadFolderMode.ArtistAlbum -> "$artist/$album"
@@ -2207,7 +2203,7 @@ class OfflineAudioExporter(
 
     private fun buildFileName(track: Track, extension: String): String {
         val artist = sanitize(track.artist).ifBlank { "Unknown Artist" }
-        val title = sanitize(track.title).ifBlank { track.id.ifBlank { "Levyra Track" } }
+        val title = sanitize(track.title).ifBlank { sanitize(track.id).ifBlank { "Levyra Track" } }
         return "$artist - $title.$extension"
     }
 
@@ -2217,18 +2213,6 @@ class OfflineAudioExporter(
             .replace(Regex("\\s+"), " ")
             .take(120)
             .trim('.', ' ')
-    }
-
-    private fun uniqueFile(dir: File, name: String): File {
-        val base = name.substringBeforeLast('.', name)
-        val ext = name.substringAfterLast('.', "")
-        var candidate = File(dir, name)
-        var index = 2
-        while (candidate.exists()) {
-            candidate = File(dir, if (ext.isBlank()) "$base ($index)" else "$base ($index).$ext")
-            index++
-        }
-        return candidate
     }
 
     private fun cleanupWorkspace(workspace: File) {
@@ -2266,7 +2250,6 @@ class OfflineAudioExporter(
         private const val PROBE_CALL_TIMEOUT_MS = 4_000L
         private const val MIN_VALID_AUDIO_BYTES = 4L * 1024L
         private const val DOWNLOAD_BUFFER_BYTES = 1024 * 1024
-        private const val COPY_BUFFER_BYTES = 1024 * 1024
         private const val FILE_CHANNEL_CHUNK_BYTES = 32L * 1024L * 1024L
         private const val RANGE_RETRY_COUNT = 3
         private const val RANGE_RETRY_DELAY_MS = 120L

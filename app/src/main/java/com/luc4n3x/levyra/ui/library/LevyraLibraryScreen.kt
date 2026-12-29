@@ -546,6 +546,9 @@ private fun LevyraLibraryBrowseScreen(
         .firstOrNull { it.name == localQualityFilterName }
         ?: LocalLibraryQualityFilter.All
     var selectedPinnedLocalFolderKey by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(localTab, localQualityFilter, query, selectedPinnedLocalFolderKey) {
+        if (category == LibraryCategory.Device) selectedKeys = emptySet()
+    }
     val localFilterNowMs = remember(state.localLibrary.catalog.mediaByUri) { System.currentTimeMillis() }
     val localAlphabetIndex = remember(
         state.localLibrary,
@@ -575,10 +578,21 @@ private fun LevyraLibraryBrowseScreen(
             state.localLibrary.catalog.folderTree
         }
     }
-    val localParentLeadingItems = if (deviceOnly) {
-        DEVICE_LIBRARY_PARENT_LEADING_ITEMS - 1
-    } else {
-        DEVICE_LIBRARY_PARENT_LEADING_ITEMS
+    val showLocalToolbar = localTab == LocalLibraryTab.Songs && state.localLibrary.permissionGranted &&
+        state.localLibrary.catalog.totalCount > 0
+    val localParentLeadingItems = DEVICE_LIBRARY_PARENT_LEADING_ITEMS -
+        (if (deviceOnly) 1 else 0) - (if (showLocalToolbar) 0 else 1)
+    val localColumns = localSongColumns(localTab, layout)
+    val visibleDeviceSongs = remember(
+        category, showLocalToolbar, state.localLibrary.catalog, query, localQualityFilter, localFilterNowMs,
+        selectedPinnedLocalFolderKey, state.interfaceSettings.pinnedLocalFolders
+    ) {
+        if (category == LibraryCategory.Device && showLocalToolbar) {
+            state.localLibrary.catalog.visibleLocalSongs(
+                query, localQualityFilter, localFilterNowMs,
+                selectedPinnedLocalFolderKey?.takeIf { it in state.interfaceSettings.pinnedLocalFolders }
+            )
+        } else emptyList()
     }
     val localContentStartIndex = remember(
         state.localLibrary,
@@ -589,11 +603,11 @@ private fun LevyraLibraryBrowseScreen(
         localParentLeadingItems +
             localLibraryLeadingItemCount(state.localLibrary, localFilterNowMs, state.interfaceSettings.pinnedLocalFolders)
     }
-    val localActiveAlphabetLetter by remember(localAlphabetIndex, localContentStartIndex) {
+    val localActiveAlphabetLetter by remember(localAlphabetIndex, localContentStartIndex, localColumns) {
         derivedStateOf {
             localAlphabetIndex.targets
                 .lastOrNull { target ->
-                    localContentStartIndex + target.contentIndex <= listState.firstVisibleItemIndex
+                    localContentStartIndex + target.contentIndex / localColumns <= listState.firstVisibleItemIndex
                 }
                 ?.letter
                 ?: localAlphabetIndex.targets.firstOrNull()?.letter
@@ -724,8 +738,12 @@ private fun LevyraLibraryBrowseScreen(
             Toast.makeText(localM3uContext, message, Toast.LENGTH_LONG).show()
         }
     }
-    val localLibraryCallbacks = remember(viewModel, state.localLibrary.catalog.mediaByUri, contextDjPick) {
+    val requestLocalDelete = rememberLocalFileDeleteHandler(viewModel)
+    val localLibraryCallbacks = remember(viewModel, state.localLibrary.catalog.mediaByUri, contextDjPick, selectedKeys, requestLocalDelete) {
         LocalLibraryCallbacks(
+            selectedKeys = selectedKeys,
+            onSelect = { track -> selectedKeys = selectedKeys.toggle(track.streamUrl) },
+            onDeleteFile = requestLocalDelete,
             onPlay = viewModel::playLocalTracks,
             onAddToQueue = viewModel::addTracksToQueue,
             onToggleFavorite = viewModel::toggleFavorite,
@@ -789,7 +807,7 @@ private fun LevyraLibraryBrowseScreen(
         offlineFilter?.itemKeys?.toHashSet()?.let { keys -> sorted.filter { it.key in keys } } ?: sorted
     }
 
-    val selectedTracks = remember(category, selectedKeys, catalog, state.playlists) {
+    val selectedTracks = remember(category, selectedKeys, catalog, state.playlists, visibleDeviceSongs) {
         when (category) {
             LibraryCategory.Playlists -> state.playlists
                 .filter { "playlist:${it.id}" in selectedKeys }
@@ -803,7 +821,8 @@ private fun LevyraLibraryBrowseScreen(
             LibraryCategory.Offline -> catalog.offlineItems
                 .filter { it.key in selectedKeys }
                 .map { it.track }
-            LibraryCategory.Device, LibraryCategory.Collections -> emptyList()
+            LibraryCategory.Device -> return@remember visibleDeviceSongs.filter { it.streamUrl in selectedKeys }
+            LibraryCategory.Collections -> emptyList()
             LibraryCategory.Overview, LibraryCategory.Songs -> catalog.tracks.filter { libraryTrackKey(it) in selectedKeys }
         }.distinctBy(::libraryTrackKey)
     }
@@ -819,6 +838,11 @@ private fun LevyraLibraryBrowseScreen(
             catalog.offlineItems.filter { it.key in selectedKeys }.map { it.download }
         } else {
             selectedTracks.mapNotNull { libraryDownloadForTrack(it, state.downloads) }.distinctBy { it.id }
+        }
+    }
+    LaunchedEffect(category, visibleDeviceSongs) {
+        if (category == LibraryCategory.Device && selectedKeys.isNotEmpty()) {
+            selectedKeys = selectedKeys.intersect(visibleDeviceSongs.mapTo(hashSetOf()) { it.streamUrl })
         }
     }
     val selectionActive = selectedKeys.isNotEmpty()
@@ -1133,7 +1157,7 @@ private fun LevyraLibraryBrowseScreen(
                 category != LibraryCategory.Overview &&
                 category != LibraryCategory.Collections &&
                 (category != LibraryCategory.Playlists || state.playlists.isNotEmpty()) &&
-                !categoryEmpty
+                !categoryEmpty && (category != LibraryCategory.Device || showLocalToolbar)
             ) {
                 item(key = "library-toolbar") {
                     LibraryToolbar(
@@ -1154,7 +1178,8 @@ private fun LevyraLibraryBrowseScreen(
                                 LibraryCategory.Albums -> visibleAlbums.mapTo(linkedSetOf()) { "album:${it.key}" }
                                 LibraryCategory.Artists -> visibleArtists.mapTo(linkedSetOf()) { "artist:${it.key}" }
                                 LibraryCategory.Offline -> visibleOffline.mapTo(linkedSetOf()) { it.key }
-                                LibraryCategory.Device, LibraryCategory.Collections -> linkedSetOf()
+                                LibraryCategory.Device -> visibleDeviceSongs.mapTo(linkedSetOf()) { it.streamUrl }
+                                LibraryCategory.Collections -> linkedSetOf()
                                 LibraryCategory.Overview, LibraryCategory.Songs ->
                                     visibleTracks.mapTo(linkedSetOf(), ::libraryTrackKey)
                             }
@@ -1626,6 +1651,8 @@ private fun LevyraLibraryBrowseScreen(
                         callbacks = storyPostCallbacks
                     ),
                     compactHeader = deviceOnly,
+                    layout = layout,
+                    visibleSongs = visibleDeviceSongs,
                     pinnedFolderKeys = state.interfaceSettings.pinnedLocalFolders,
                     selectedPinnedFolderKey = selectedPinnedLocalFolderKey,
                     onSelectPinnedFolder = { selectedPinnedLocalFolderKey = it }
@@ -1807,6 +1834,7 @@ private fun LevyraLibraryBrowseScreen(
                                 onKeepOffline = item.download.takeIf { it.ownership == DownloadOwnership.SMART_OFFLINE }?.let {
                                     { viewModel.exportTrack(track) }
                                 },
+                                downloadToSave = item.download,
                                 onDeleteDownload = { pendingDownloadDelete = item.download },
                                 modifier = Modifier.animateItem()
                             )
@@ -1824,7 +1852,7 @@ private fun LevyraLibraryBrowseScreen(
                 index = localAlphabetIndex,
                 activeLetter = localActiveAlphabetLetter,
                 onJump = { contentIndex ->
-                    listState.requestScrollToItem(localContentStartIndex + contentIndex)
+                    listState.requestScrollToItem(localContentStartIndex + contentIndex / localColumns)
                 },
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
@@ -1861,14 +1889,19 @@ private fun LevyraLibraryBrowseScreen(
             LibrarySelectionBar(
                 count = selectedKeys.size,
                 canOperateTracks = selectedTracks.isNotEmpty(),
+                showFileActions = category != LibraryCategory.Device,
                 canDelete = when (category) {
                     LibraryCategory.Playlists -> selectedPlaylists.isNotEmpty()
                     LibraryCategory.Offline -> selectedDownloads.isNotEmpty()
+                    LibraryCategory.Device -> false
                     else -> selectedTracks.any { it.id in state.favoriteIds }
                 },
                 onClear = { selectedKeys = emptySet() },
                 onPlay = {
-                    selectedTracks.firstOrNull()?.let { viewModel.playFrom(selectedTracks, it) }
+                    selectedTracks.firstOrNull()?.let {
+                        if (category == LibraryCategory.Device) viewModel.playLocalTracks(selectedTracks, it)
+                        else viewModel.playFrom(selectedTracks, it)
+                    }
                     selectedKeys = emptySet()
                 },
                 onQueue = {

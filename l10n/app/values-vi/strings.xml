@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Tình trạng ứng dụng và các lần thử gần đây, đã loại bỏ URL và token</string>
     <string name="core_save">Lưu</string>
     <string name="core_save_artwork">Lưu ảnh bìa</string>
+    <string name="core_save_to_device">Lưu vào thiết bị</string>
+    <string name="core_save_to_device_failed">Không thể lưu tệp vào thiết bị.</string>
     <string name="core_save_offline">Lưu ngoại tuyến</string>
     <string name="core_save_selection">Lưu tuyển chọn này</string>
     <string name="core_saved">Đã lưu</string>
@@ -1469,4 +1471,7 @@
     <plurals name="core_search_results">
         <item quantity="other">%1$s kết quả</item>
     </plurals>
+    <string name="core_local_delete_file">Xóa khỏi thiết bị</string>
+    <string name="core_local_delete_warning">Tệp âm thanh sẽ bị xóa vĩnh viễn khỏi thiết bị này. Không thể hoàn tác thao tác này.</string>
+    <string name="core_local_delete_failed">Không thể xóa tệp. Tệp có thể đã thay đổi hoặc quyền truy cập bị từ chối.</string>
 </resources>

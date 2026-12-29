@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Estado de los clientes e intentos recientes, sin URL ni tokens</string>
     <string name="core_save">Guardar</string>
     <string name="core_save_artwork">Guardar portada</string>
+    <string name="core_save_to_device">Guardar en el dispositivo</string>
+    <string name="core_save_to_device_failed">No se pudo guardar el archivo en el dispositivo.</string>
     <string name="core_save_offline">Guardar sin conexión</string>
     <string name="core_save_selection">Guardar esta selección</string>
     <string name="core_saved">Guardado</string>
@@ -1591,4 +1593,7 @@
         <item quantity="one">%1$s resultado</item>
         <item quantity="other">%1$s resultados</item>
     </plurals>
+    <string name="core_local_delete_file">Eliminar del dispositivo</string>
+    <string name="core_local_delete_warning">El archivo de audio se eliminará permanentemente de este dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="core_local_delete_failed">No se pudo eliminar el archivo. Puede haber cambiado o se denegó el acceso.</string>
 </resources>

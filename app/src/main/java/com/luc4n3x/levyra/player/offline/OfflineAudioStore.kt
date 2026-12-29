@@ -7,6 +7,7 @@ import com.luc4n3x.levyra.data.local.LevyraDatabase
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
+import java.net.URI
 import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -72,6 +73,15 @@ internal class OfflineAudioStore(filesDir: File) {
             throw IOException("Offline audio commit changed the file length")
         }
         return target
+    }
+
+    fun deviceCopySource(rawUri: String, expectedBytes: Long): File {
+        require(isOfflineAudioStoreUri(rawUri))
+        val file = File(URI(rawUri))
+        require(file.parentFile == audioDirectory && !Files.isSymbolicLink(audioDirectory.toPath()))
+        require(!Files.isSymbolicLink(file.toPath()) && file.isFile)
+        check(expectedBytes > 0 && file.length() == expectedBytes)
+        return file
     }
 
     fun isAbsent(rawUri: String): Boolean {

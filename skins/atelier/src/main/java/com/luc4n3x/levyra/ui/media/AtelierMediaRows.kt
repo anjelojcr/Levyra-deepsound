@@ -248,7 +248,9 @@ internal fun AtelierLibraryTrackRow(
     onDeleteDownload: (() -> Unit)?,
     onRemoveFromPlaylist: (() -> Unit)?,
     onChangeMatch: (() -> Unit)?,
-    modifier: Modifier
+    modifier: Modifier,
+    deleteLabel: String? = null,
+    onSaveToDevice: (() -> Unit)? = null
 ) {
     val strings = LocalLevyraStrings.current
     val subtitle = remember(track.artist, track.album, metadata) {
@@ -287,7 +289,7 @@ internal fun AtelierLibraryTrackRow(
         } else {
             AtelierLibraryTrackMenu(
                 isFavorite, isDownloaded, downloadProgress, onClick, onFavorite, onDownload, onQueue, onAddToPlaylist,
-                onEditTags, onKeepOffline, onDeleteDownload, onRemoveFromPlaylist, onChangeMatch
+                onEditTags, onKeepOffline, onDeleteDownload, onRemoveFromPlaylist, onChangeMatch, deleteLabel, onSaveToDevice
             )
         }
     }
@@ -351,7 +353,9 @@ private fun AtelierLibraryTrackMenu(
     onKeepOffline: (() -> Unit)?,
     onDeleteDownload: (() -> Unit)?,
     onRemoveFromPlaylist: (() -> Unit)?,
-    onChangeMatch: (() -> Unit)?
+    onChangeMatch: (() -> Unit)?,
+    deleteLabel: String?,
+    onSaveToDevice: (() -> Unit)?
 ) {
     val strings = LocalLevyraStrings.current
     var expanded by remember { mutableStateOf(false) }
@@ -400,6 +404,13 @@ private fun AtelierLibraryTrackMenu(
                     onClick = { pick(action) }
                 )
             }
+            onSaveToDevice?.let { action ->
+                DropdownMenuItem(
+                    text = { Text(strings.saveToDevice) },
+                    leadingIcon = { Icon(Icons.Rounded.Download, null) },
+                    onClick = { pick(action) }
+                )
+            }
             onKeepOffline?.let { action ->
                 DropdownMenuItem(
                     text = { Text(strings.saveOffline) },
@@ -409,7 +420,7 @@ private fun AtelierLibraryTrackMenu(
             }
             if (onDeleteDownload != null) {
                 DropdownMenuItem(
-                    text = { Text(strings.deleteDownload, color = AtelierDesign.error) },
+                    text = { Text(deleteLabel ?: strings.deleteDownload, color = AtelierDesign.error) },
                     leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = AtelierDesign.error) },
                     onClick = { pick(onDeleteDownload) }
                 )

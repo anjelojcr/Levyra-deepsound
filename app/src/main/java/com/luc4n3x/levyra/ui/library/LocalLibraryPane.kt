@@ -67,7 +67,7 @@ import com.luc4n3x.levyra.data.locallibrary.LocalArtistGroup
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.data.locallibrary.LocalFolderGroup
 import com.luc4n3x.levyra.data.locallibrary.LocalFolderTree
-import com.luc4n3x.levyra.data.locallibrary.isSafeTagEditorFormat
+import com.luc4n3x.levyra.data.locallibrary.LocalLibraryCatalog
 import com.luc4n3x.levyra.data.locallibrary.matchesFullTagQuery
 import com.luc4n3x.levyra.data.locallibrary.pinnedFoldersFirst
 import com.luc4n3x.levyra.data.storypost.StoryPost
@@ -129,6 +129,9 @@ internal data class LocalLibraryCallbacks(
     val onGrantPermission: () -> Unit,
     val onToggleFolderHidden: (String, Boolean) -> Unit,
     val onEditTags: (Track) -> Unit,
+    val onDeleteFile: (Track) -> Unit,
+    val onSelect: (Track) -> Unit,
+    val selectedKeys: Set<String>,
     val onImportM3u: () -> Unit = {},
     val onToggleFolderPinned: (String) -> Unit = {},
     val onOpenDoctor: () -> Unit = {},
@@ -155,12 +158,17 @@ internal fun LazyListScope.localLibrarySection(
     callbacks: LocalLibraryCallbacks,
     storyPosts: StoryPostLibrarySection,
     compactHeader: Boolean = false,
+    layout: LibraryLayout,
+    visibleSongs: List<Track>,
     pinnedFolderKeys: Set<String> = emptySet(),
     selectedPinnedFolderKey: String? = null,
     onSelectPinnedFolder: (String?) -> Unit = {}
 ) {
     item(key = "local-actions", contentType = "local-actions") {
-        LocalLibraryActions(library, callbacks, compactHeader)
+        LocalLibraryActions(
+            library, callbacks, compactHeader,
+            if (tab == LocalLibraryTab.Songs) visibleSongs else library.catalog.songs
+        )
     }
     item(key = "local-tabs", contentType = "local-tabs") {
         LocalLibraryTabs(
@@ -230,14 +238,9 @@ internal fun LazyListScope.localLibrarySection(
     }
     when (tab) {
         LocalLibraryTab.Songs -> {
-            val baseSongs = activePinnedFolder?.tracks ?: library.catalog.songs
-            val songs = baseSongs
-                .filterLocalTracks(query, library.catalog.mediaByUri)
-                .filterByLocalQuality(effectiveQualityFilter, library.catalog.mediaByUri, nowMs)
-            localTrackItems(
-                keyPrefix = "local-song",
-                tracks = songs,
-                context = songs,
+            localSongItems(
+                layout = layout,
+                tracks = visibleSongs,
                 currentTrack = currentTrack,
                 isPlaying = isPlaying,
                 favoriteIds = favoriteIds,
@@ -357,44 +360,6 @@ internal fun LazyListScope.localLibrarySection(
                 modifier = Modifier.padding(top = 6.dp)
             )
         }
-    }
-}
-
-private fun LazyListScope.localTrackItems(
-    keyPrefix: String,
-    tracks: List<Track>,
-    context: List<Track>,
-    currentTrack: Track?,
-    isPlaying: Boolean,
-    favoriteIds: Set<String>,
-    unavailableUris: Set<String>,
-    mediaByUri: Map<String, LocalMediaEntity>,
-    callbacks: LocalLibraryCallbacks
-) {
-    items(tracks, key = { "$keyPrefix-${it.streamUrl}" }, contentType = { "local-track" }) { track ->
-        LibraryTrackRow(
-            track = track,
-            selected = false,
-            selectionActive = false,
-            isCurrent = currentTrack?.streamUrl == track.streamUrl,
-            isPlaying = isPlaying && currentTrack?.streamUrl == track.streamUrl,
-            isFavorite = track.id in favoriteIds,
-            isDownloaded = true,
-            downloadProgress = null,
-            metadata = if (track.streamUrl in unavailableUris) {
-                LocalLevyraStrings.current.localFileUnavailable
-            } else {
-                mediaByUri[track.streamUrl]?.localAudioSummary()
-            },
-            onClick = { callbacks.onPlay(context, track) },
-            onLongClick = { callbacks.onAddToQueue(listOf(track)) },
-            onFavorite = { callbacks.onToggleFavorite(track) },
-            onDownload = {},
-            onQueue = { callbacks.onAddToQueue(listOf(track)) },
-            onEditTags = mediaByUri[track.streamUrl]
-                ?.takeIf { it.isSafeTagEditorFormat() }
-                ?.let { { callbacks.onEditTags(track) } }
-        )
     }
 }
 
@@ -769,11 +734,11 @@ private const val LOCAL_ALPHABET_MIN_LETTERS = 5
 private fun LocalLibraryActions(
     library: LocalLibraryUiState,
     callbacks: LocalLibraryCallbacks,
-    compactHeader: Boolean
+    compactHeader: Boolean,
+    songs: List<Track>
 ) {
     val strings = LocalLevyraStrings.current
-    val songs = library.catalog.songs
-    val hasSongs = library.permissionGranted && songs.isNotEmpty()
+    val hasSongs = library.permissionGranted && library.catalog.songs.isNotEmpty()
     var showScanTools by rememberSaveable { mutableStateOf(false) }
     Surface(
         color = LevyraGlass,
@@ -792,6 +757,7 @@ private fun LocalLibraryActions(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FilledTonalButton(
+                        enabled = songs.isNotEmpty(),
                         onClick = { callbacks.onPlay(songs, songs.first()) },
                         modifier = Modifier
                             .weight(1f)
@@ -802,6 +768,7 @@ private fun LocalLibraryActions(
                         Text(strings.playAll, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     OutlinedButton(
+                        enabled = songs.isNotEmpty(),
                         onClick = {
                             val shuffled = songs.shuffled()
                             callbacks.onPlay(shuffled, shuffled.first())
@@ -1073,28 +1040,9 @@ internal fun LocalGroupTrackRow(
     callbacks: LocalLibraryCallbacks,
     modifier: Modifier = Modifier
 ) {
-    val media = mediaByUri[track.streamUrl]
-    LibraryTrackRow(
-        track = track,
-        selected = false,
-        selectionActive = false,
-        isCurrent = currentTrack?.streamUrl == track.streamUrl,
-        isPlaying = isPlaying && currentTrack?.streamUrl == track.streamUrl,
-        isFavorite = track.id in favoriteIds,
-        isDownloaded = true,
-        downloadProgress = null,
-        metadata = if (track.streamUrl in unavailableUris) {
-            LocalLevyraStrings.current.localFileUnavailable
-        } else {
-            media?.localAudioSummary()
-        },
-        onClick = { callbacks.onPlay(context, track) },
-        onLongClick = { callbacks.onAddToQueue(listOf(track)) },
-        onFavorite = { callbacks.onToggleFavorite(track) },
-        onDownload = {},
-        onQueue = { callbacks.onAddToQueue(listOf(track)) },
-        onEditTags = media?.takeIf { it.isSafeTagEditorFormat() }?.let { { callbacks.onEditTags(track) } },
-        modifier = modifier.padding(start = 16.dp)
+    LocalSongItem(
+        track, context, currentTrack, isPlaying, favoriteIds, unavailableUris, mediaByUri,
+        callbacks, LibraryLayout.List, modifier.padding(start = 16.dp)
     )
 }
 
@@ -1154,4 +1102,18 @@ internal fun List<LocalFolderGroup>.filterLocalFolders(
             normalizeLibraryText(group.path).contains(clean) ||
             group.tracks.any { mediaByUri[it.streamUrl]?.matchesFullTagQuery(query) == true }
     }
+}
+
+internal fun LocalLibraryCatalog.visibleLocalSongs(
+    query: String,
+    qualityFilter: LocalLibraryQualityFilter,
+    nowMs: Long,
+    pinnedFolderKey: String?
+): List<Track> {
+    val base = if (pinnedFolderKey != null && folders.any { it.key == pinnedFolderKey }) {
+        songs.filter { mediaByUri[it.streamUrl]?.folderKey == pinnedFolderKey }
+    } else songs
+    val effective = qualityFilter.takeIf { it in localLibraryQualityFilters(mediaByUri.values, nowMs) }
+        ?: LocalLibraryQualityFilter.All
+    return base.filterLocalTracks(query, mediaByUri).filterByLocalQuality(effective, mediaByUri, nowMs)
 }

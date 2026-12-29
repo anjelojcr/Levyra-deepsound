@@ -9,9 +9,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.luc4n3x.levyra.ui.library.LocalDeviceCopies
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -217,8 +222,28 @@ internal fun DownloadRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        IconButton(onClick = onDelete) {
-            Icon(Icons.Rounded.Delete, contentDescription = LocalLevyraStrings.current.remove, tint = LevyraMuted, modifier = Modifier.size(22.dp))
+        val save = LocalDeviceCopies.current?.actionFor(download)
+        if (save == null) {
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Rounded.Delete, contentDescription = strings.remove, tint = LevyraMuted, modifier = Modifier.size(22.dp))
+            }
+        } else {
+            var expanded by remember(download.id) { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { expanded = true }) {
+                    Icon(Icons.Rounded.MoreVert, contentDescription = strings.options, tint = LevyraMuted)
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    DropdownMenuItem(text = { Text(strings.saveToDevice) }, onClick = {
+                        expanded = false
+                        save()
+                    })
+                    DropdownMenuItem(text = { Text(strings.deleteDownload) }, onClick = {
+                        expanded = false
+                        onDelete()
+                    })
+                }
+            }
         }
     }
 }

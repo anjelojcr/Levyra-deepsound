@@ -1,12 +1,14 @@
 package com.luc4n3x.levyra.data.locallibrary
 
 import android.content.Context
+import android.content.IntentSender
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import androidx.room.withTransaction
+import com.luc4n3x.levyra.data.LevyraVaultOperationMutex
 import com.luc4n3x.levyra.data.local.DownloadEntity
 import com.luc4n3x.levyra.data.local.LevyraDatabase
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
@@ -17,6 +19,8 @@ import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -178,6 +182,26 @@ class LocalLibraryRepository internal constructor(
         val candidates = uris.filter { it.startsWith("content://", ignoreCase = true) }.distinct()
         if (candidates.isEmpty()) return emptySet()
         return candidates.chunked(SQL_CHUNK).flatMapTo(hashSetOf()) { dao.unavailableAmong(it) }
+    }
+
+    internal suspend fun deleteAudio(target: LocalMediaEntity): IntentSender? = withContext(Dispatchers.IO) {
+        scanMutex.withLock {
+            val current = checkNotNull(dao.byContentUri(target.contentUri))
+            check(current.matchesDeleteTarget(target))
+            deleteLocalAudio(appContext, current).also { sender ->
+                if (sender == null) audioDeleted(current.contentUri)
+            }
+        }
+    }
+
+    internal suspend fun audioDeleted(uri: String) = withContext(NonCancellable + Dispatchers.IO) {
+        try {
+            LevyraVaultOperationMutex.withLock {
+                database.downloadedTracksDao().deleteByUri(uri)
+            }
+        } finally {
+            requestScan(LocalScanMode.Full, force = true)
+        }
     }
 
     suspend fun saveTags(identityKey: String, edits: LocalTagEdits): LocalTagWriteResult = scanMutex.withLock {

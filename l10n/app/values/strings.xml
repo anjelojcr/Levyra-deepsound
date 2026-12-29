@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Client health and recent attempts, with URLs and tokens removed</string>
     <string name="core_save">Save</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Save to device</string>
+    <string name="core_save_to_device_failed">Could not save the file to the device.</string>
     <string name="core_save_offline">Save offline</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Saved</string>
@@ -1596,4 +1598,7 @@
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Delete from device</string>
+    <string name="core_local_delete_warning">The audio file will be permanently deleted from this device. This cannot be undone.</string>
+    <string name="core_local_delete_failed">Could not delete the file. It may have changed or access was denied.</string>
 </resources>

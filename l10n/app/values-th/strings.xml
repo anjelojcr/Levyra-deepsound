@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">สถานะไคลเอนต์และความพยายามล่าสุด โดยนำ URL และโทเคนออกแล้ว</string>
     <string name="core_save">บันทึก</string>
     <string name="core_save_artwork">บันทึกปก</string>
+    <string name="core_save_to_device">บันทึกลงในอุปกรณ์</string>
+    <string name="core_save_to_device_failed">บันทึกไฟล์ลงในอุปกรณ์ไม่ได้</string>
     <string name="core_save_offline">บันทึกออฟไลน์</string>
     <string name="core_save_selection">บันทึกรายการนี้</string>
     <string name="core_saved">บันทึกแล้ว</string>
@@ -1469,4 +1471,7 @@
     <plurals name="core_search_results">
         <item quantity="other">%1$s ผลลัพธ์</item>
     </plurals>
+    <string name="core_local_delete_file">ลบออกจากอุปกรณ์</string>
+    <string name="core_local_delete_warning">ไฟล์เสียงจะถูกลบออกจากอุปกรณ์นี้อย่างถาวร การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
+    <string name="core_local_delete_failed">ไม่สามารถลบไฟล์ได้ ไฟล์อาจถูกเปลี่ยนแปลงหรือถูกปฏิเสธการเข้าถึง</string>
 </resources>

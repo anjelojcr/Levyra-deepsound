@@ -161,6 +161,7 @@ internal fun LevyraTrackActionSheet(
     onDownload: () -> Unit,
     onDeleteDownload: () -> Unit,
     onKeepOffline: (() -> Unit)? = null,
+    onSaveToDevice: (() -> Unit)? = null,
     onOpenAlbum: () -> Unit,
     onOpenArtist: () -> Unit,
     onRemoveFromHistory: () -> Unit,
@@ -283,6 +284,13 @@ internal fun LevyraTrackActionSheet(
                 )
             }
             if (!localMode) {
+            if (isDownloaded && !isDownloading && onSaveToDevice != null) {
+                TrackActionRow(
+                    icon = Icons.Rounded.Download,
+                    label = strings.saveToDevice,
+                    onClick = { perform(onSaveToDevice) }
+                )
+            }
             if (isDownloaded && !isDownloading && onKeepOffline != null) {
                 TrackActionRow(
                     icon = Icons.Rounded.DownloadDone,

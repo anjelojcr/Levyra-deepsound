@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Kalagayan ng client at mga kamakailang pagtatangka, na inalis ang mga URL at token</string>
     <string name="core_save">I-save</string>
     <string name="core_save_artwork">I-save ang artwork</string>
+    <string name="core_save_to_device">I-save sa device</string>
+    <string name="core_save_to_device_failed">Hindi na-save ang file sa device.</string>
     <string name="core_save_offline">I-save offline</string>
     <string name="core_save_selection">I-save ang seleksyong ito</string>
     <string name="core_saved">Na-save</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s resulta</item>
         <item quantity="other">%1$s resulta</item>
     </plurals>
+    <string name="core_local_delete_file">Burahin sa device</string>
+    <string name="core_local_delete_warning">Permanenteng mabubura ang audio file sa device na ito. Hindi ito maibabalik.</string>
+    <string name="core_local_delete_failed">Hindi mabura ang file. Maaaring nabago ito o tinanggihan ang access.</string>
 </resources>

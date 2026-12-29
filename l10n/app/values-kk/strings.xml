@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Клиенттердің күйі және соңғы әрекеттер, URL мен токендерсіз</string>
     <string name="core_save">Сақтау</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Құрылғыға сақтау</string>
+    <string name="core_save_to_device_failed">Файлды құрылғыға сақтау мүмкін болмады.</string>
     <string name="core_save_offline">Офлайн сақтау</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Сақталды</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Құрылғыдан жою</string>
+    <string name="core_local_delete_warning">Аудиофайл осы құрылғыдан біржола жойылады. Бұл әрекетті кері қайтару мүмкін емес.</string>
+    <string name="core_local_delete_failed">Файлды жою мүмкін болмады. Ол өзгерген болуы мүмкін немесе кіруге тыйым салынған.</string>
 </resources>

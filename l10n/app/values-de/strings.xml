@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Clientstatus und letzte Versuche ohne URLs und Tokens</string>
     <string name="core_save">Speichern</string>
     <string name="core_save_artwork">Cover speichern</string>
+    <string name="core_save_to_device">Auf Gerät speichern</string>
+    <string name="core_save_to_device_failed">Die Datei konnte nicht auf dem Gerät gespeichert werden.</string>
     <string name="core_save_offline">Offline speichern</string>
     <string name="core_save_selection">Diese Auswahl speichern</string>
     <string name="core_saved">Gespeichert</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s Ergebnis</item>
         <item quantity="other">%1$s Ergebnisse</item>
     </plurals>
+    <string name="core_local_delete_file">Vom Gerät löschen</string>
+    <string name="core_local_delete_warning">Die Audiodatei wird dauerhaft von diesem Gerät gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="core_local_delete_failed">Die Datei konnte nicht gelöscht werden. Sie wurde möglicherweise geändert oder der Zugriff wurde verweigert.</string>
 </resources>

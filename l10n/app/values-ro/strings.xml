@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Starea clienților și încercările recente, fără URL-uri și tokenuri</string>
     <string name="core_save">Salvează</string>
     <string name="core_save_artwork">Salvează coperta</string>
+    <string name="core_save_to_device">Salvează pe dispozitiv</string>
+    <string name="core_save_to_device_failed">Fișierul nu a putut fi salvat pe dispozitiv.</string>
     <string name="core_save_offline">Salvează offline</string>
     <string name="core_save_selection">Salvează această selecție</string>
     <string name="core_saved">Salvat</string>
@@ -1477,4 +1479,7 @@
         <item quantity="few">%1$s rezultate</item>
         <item quantity="other">%1$s rezultate</item>
     </plurals>
+    <string name="core_local_delete_file">Șterge de pe dispozitiv</string>
+    <string name="core_local_delete_warning">Fișierul audio va fi șters definitiv de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
+    <string name="core_local_delete_failed">Fișierul nu a putut fi șters. Este posibil să fi fost modificat sau accesul a fost refuzat.</string>
 </resources>

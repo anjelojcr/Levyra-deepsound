@@ -522,6 +522,7 @@ private fun LazyListScope.personalCollectionTrackItems(
             onDownload = { onDownload(track) },
             onQueue = { onQueue(track) },
             onAddToPlaylist = { onAddToPlaylist(track) },
+            downloadToSave = download,
             onDeleteDownload = download?.let { stored -> { onDeleteDownload(stored) } },
             modifier = Modifier.animateItem()
         )

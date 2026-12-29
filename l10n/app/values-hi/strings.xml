@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">URL और टोकन हटाकर क्लाइंट स्थिति और हाल के प्रयास</string>
     <string name="core_save">सहेजें</string>
     <string name="core_save_artwork">आर्टवर्क सहेजें</string>
+    <string name="core_save_to_device">डिवाइस पर सेव करें</string>
+    <string name="core_save_to_device_failed">फ़ाइल डिवाइस पर सेव नहीं हो सकी।</string>
     <string name="core_save_offline">ऑफ़लाइन सहेजें</string>
     <string name="core_save_selection">यह चयन सहेजें</string>
     <string name="core_saved">सहेजा गया</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s परिणाम</item>
         <item quantity="other">%1$s परिणाम</item>
     </plurals>
+    <string name="core_local_delete_file">डिवाइस से मिटाएँ</string>
+    <string name="core_local_delete_warning">ऑडियो फ़ाइल इस डिवाइस से स्थायी रूप से मिटा दी जाएगी। यह कार्रवाई वापस नहीं की जा सकती।</string>
+    <string name="core_local_delete_failed">फ़ाइल मिटाई नहीं जा सकी। शायद यह बदल गई है या पहुँच अस्वीकार कर दी गई है।</string>
 </resources>

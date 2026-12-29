@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Klientstatus och senaste försök, utan webbadresser och token</string>
     <string name="core_save">Spara</string>
     <string name="core_save_artwork">Spara omslag</string>
+    <string name="core_save_to_device">Spara på enheten</string>
+    <string name="core_save_to_device_failed">Filen kunde inte sparas på enheten.</string>
     <string name="core_save_offline">Spara offline</string>
     <string name="core_save_selection">Spara det här urvalet</string>
     <string name="core_saved">Sparad</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s resultat</item>
         <item quantity="other">%1$s resultat</item>
     </plurals>
+    <string name="core_local_delete_file">Radera från enheten</string>
+    <string name="core_local_delete_warning">Ljudfilen raderas permanent från den här enheten. Det går inte att ångra den här åtgärden.</string>
+    <string name="core_local_delete_failed">Filen kunde inte raderas. Den kan ha ändrats eller åtkomst nekades.</string>
 </resources>

@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Состояние клиентов и последние попытки без URL-адресов и токенов</string>
     <string name="core_save">Сохранить</string>
     <string name="core_save_artwork">Сохранить обложку</string>
+    <string name="core_save_to_device">Сохранить на устройстве</string>
+    <string name="core_save_to_device_failed">Не удалось сохранить файл на устройстве.</string>
     <string name="core_save_offline">Сохранить офлайн</string>
     <string name="core_save_selection">Сохранить эту подборку</string>
     <string name="core_saved">Сохранено</string>
@@ -1481,4 +1483,7 @@
         <item quantity="many">%1$s результатов</item>
         <item quantity="other">%1$s результатов</item>
     </plurals>
+    <string name="core_local_delete_file">Удалить с устройства</string>
+    <string name="core_local_delete_warning">Аудиофайл будет навсегда удалён с этого устройства. Это действие нельзя отменить.</string>
+    <string name="core_local_delete_failed">Не удалось удалить файл. Возможно, он изменился или доступ был запрещён.</string>
 </resources>

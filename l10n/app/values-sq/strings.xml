@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Gjendja e klientëve dhe përpjekjet e fundit, pa URL dhe tokena</string>
     <string name="core_save">Ruaj</string>
     <string name="core_save_artwork">Save artwork</string>
+    <string name="core_save_to_device">Ruaj në pajisje</string>
+    <string name="core_save_to_device_failed">Skedari nuk mund të ruhej në pajisje.</string>
     <string name="core_save_offline">Ruaj jashtë linje</string>
     <string name="core_save_selection">Save this selection</string>
     <string name="core_saved">Ruajtur</string>
@@ -1473,4 +1475,7 @@
         <item quantity="one">%1$s result</item>
         <item quantity="other">%1$s results</item>
     </plurals>
+    <string name="core_local_delete_file">Fshi nga pajisja</string>
+    <string name="core_local_delete_warning">Skedari audio do të fshihet përgjithmonë nga kjo pajisje. Ky veprim nuk mund të zhbëhet.</string>
+    <string name="core_local_delete_failed">Skedari nuk mund të fshihej. Mund të ketë ndryshuar ose qasja është refuzuar.</string>
 </resources>

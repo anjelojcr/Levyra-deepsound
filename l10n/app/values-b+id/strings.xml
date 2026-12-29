@@ -1122,6 +1122,8 @@
     <string name="core_safe_diagnostics_subtitle">Kondisi klien dan upaya terbaru, tanpa URL dan token</string>
     <string name="core_save">Simpan</string>
     <string name="core_save_artwork">Simpan sampul</string>
+    <string name="core_save_to_device">Simpan ke perangkat</string>
+    <string name="core_save_to_device_failed">File tidak dapat disimpan ke perangkat.</string>
     <string name="core_save_offline">Simpan offline</string>
     <string name="core_save_selection">Simpan pilihan ini</string>
     <string name="core_saved">Tersimpan</string>
@@ -1469,4 +1471,7 @@
     <plurals name="core_search_results">
         <item quantity="other">%1$s hasil</item>
     </plurals>
+    <string name="core_local_delete_file">Hapus dari perangkat</string>
+    <string name="core_local_delete_warning">File audio akan dihapus permanen dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="core_local_delete_failed">File tidak dapat dihapus. File mungkin telah berubah atau akses ditolak.</string>
 </resources>
