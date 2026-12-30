@@ -1618,4 +1618,9 @@
     <string name="core_restore_audio">Restore audio</string>
     <string name="core_unreadable_audio">Files to review</string>
     <string name="core_expired_parts">Expired temporary files</string>
+    <string name="core_flow_description">Describe your mix</string>
+    <string name="core_flow_forgotten">Unplayed for 30 days</string>
+    <string name="core_flow_infinite">Infinite Flow · adapts to skips</string>
+    <string name="core_import_theme">Import theme</string>
+    <string name="core_export_theme">Export theme</string>
 </resources>

@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Palauta ääni</string>
     <string name="core_unreadable_audio">Tarkistettavat tiedostot</string>
     <string name="core_expired_parts">Vanhentuneet väliaikaistiedostot</string>
+    <string name="core_flow_description">Kuvaile miksaustasi</string>
+    <string name="core_flow_forgotten">Ei soitettu 30 päivään</string>
+    <string name="core_flow_infinite">Loputon Flow · huomioi ohitukset</string>
+    <string name="core_import_theme">Tuo teema</string>
+    <string name="core_export_theme">Vie teema</string>
 </resources>

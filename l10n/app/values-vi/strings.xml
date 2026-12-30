@@ -1491,4 +1491,9 @@
     <string name="core_restore_audio">Khôi phục âm thanh</string>
     <string name="core_unreadable_audio">Tệp cần kiểm tra</string>
     <string name="core_expired_parts">Tệp tạm đã hết hạn</string>
+    <string name="core_flow_description">Mô tả bản phối</string>
+    <string name="core_flow_forgotten">Chưa nghe trong 30 ngày</string>
+    <string name="core_flow_infinite">Flow vô tận · điều chỉnh theo bài bạn bỏ qua</string>
+    <string name="core_import_theme">Nhập chủ đề</string>
+    <string name="core_export_theme">Xuất chủ đề</string>
 </resources>

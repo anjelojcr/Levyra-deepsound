@@ -32,6 +32,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QueueSpaceEngineTest {
+    @Test
+    fun adaptiveFlowRespondsToSkipsWithoutChangingRepeatOrTheNextQueue() = runBlocking {
+        val songs = listOf(track("a").copy(artist = "A"), track("b").copy(artist = "A"), track("c").copy(artist = "C"))
+        val engine = restoredEngine("mix", songs)
+        engine.replace(songs, 0, adaptiveFlow = true)
+        assertEquals("c", engine.next(respectRepeatOne = false)?.id)
+        engine.setRepeatMode(RepeatMode.One)
+        assertEquals("c", engine.next()?.id)
+        engine.setRepeatMode(RepeatMode.Off)
+        repeat(100) {
+            val snapshot = engine.state.value
+            val predicted = snapshot.tracks[checkNotNull(engine.nextPlayableIndex(snapshot))]
+            assertEquals(predicted.id, engine.next()?.id)
+        }
+        assertEquals(RepeatMode.Off, engine.state.value.repeatMode)
+        assertEquals(emptyList<Int>(), engine.state.value.flowSkips)
+        engine.replace(songs, 0)
+        assertEquals("b", engine.next(respectRepeatOne = false)?.id)
+        assertEquals("c", engine.next()?.id)
+        assertEquals(null, engine.next())
+    }
+
 
     @Test
     fun continuousPlaybackPersistsRecentProgressWithoutWaitingForPause() = runBlocking {

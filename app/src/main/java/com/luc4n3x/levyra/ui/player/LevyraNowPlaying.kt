@@ -2849,6 +2849,10 @@ private fun NowPlayingDeckSheet(
             }
         },
         onDismiss = onDismiss,
+        onSavePreview = { draft ->
+            viewModel.applyPlayerDeck(draft)
+            hapticFeedback.perform(LevyraHapticAction.Confirm)
+        },
         showBackgroundFor = { mode -> deckPreviewLayout(mode).usesPlayerBackground() },
         showVolumeBarFor = { mode -> deckPreviewLayout(mode).offersVolumeBarToggle() },
         volumeBar = state.interfaceSettings.playerVolumeBar,

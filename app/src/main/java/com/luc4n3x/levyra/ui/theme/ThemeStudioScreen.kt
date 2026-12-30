@@ -163,6 +163,7 @@ internal fun LevyraThemeStudioOverlay(
     val presets = LevyraThemes.presets
     val defaultPresetId = LevyraThemes.defaultPresetId
     val dialogs = remember { ThemeStudioDialogState() }
+    val transfer = rememberThemeTransfer(customThemes) { dialogs.editing = it }
 
     val navigationBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val listState = rememberLazyListState()
@@ -289,6 +290,12 @@ internal fun LevyraThemeStudioOverlay(
                 }
             }
 
+            item(key = "theme-transfer") {
+                FilledTonalButton(
+                    onClick = transfer.importTheme,
+                    enabled = customThemes.size < LevyraCustomThemes.MAX_THEMES
+                ) { Text(strings.value("importTheme")) }
+            }
             if (customThemes.isNotEmpty()) {
                 item(key = "studio-custom-themes", contentType = "studio-theme-list") {
                     Column(verticalArrangement = Arrangement.spacedBy(ThemeRowGap)) {
@@ -306,6 +313,7 @@ internal fun LevyraThemeStudioOverlay(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier,
                                     onEdit = { dialogs.editing = theme },
+                                    onExport = { transfer.exportTheme(theme) },
                                     onDuplicate = { onDuplicateCustomTheme(theme.id, library[ThemeLibraryText.CopySuffix]) },
                                     onRename = { dialogs.renaming = theme },
                                     onDelete = { dialogs.deleting = theme },
@@ -460,6 +468,7 @@ private fun CustomThemeMenu(
     modifier: Modifier,
     canDuplicate: Boolean,
     onEdit: () -> Unit,
+    onExport: () -> Unit,
     onDuplicate: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit
@@ -474,6 +483,13 @@ private fun CustomThemeMenu(
                 text = { Text(copy[ThemeLibraryText.Edit]) },
                 leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
                 onClick = { open = false; onEdit() }
+            )
+            DropdownMenuItem(
+                text = { Text(LocalLevyraStrings.current.value("exportTheme")) },
+                onClick = {
+                    open = false
+                    onExport()
+                }
             )
             DropdownMenuItem(
                 text = { Text(copy[ThemeLibraryText.Duplicate]) },

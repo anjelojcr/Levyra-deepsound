@@ -1499,4 +1499,9 @@
     <string name="core_restore_audio">Vrati zvuk</string>
     <string name="core_unreadable_audio">Datoteke za provjeru</string>
     <string name="core_expired_parts">Istekle privremene datoteke</string>
+    <string name="core_flow_description">Opiši svoj miks</string>
+    <string name="core_flow_forgotten">Nije slušano 30 dana</string>
+    <string name="core_flow_infinite">Beskonačni Flow · prati preskakanja</string>
+    <string name="core_import_theme">Uvezi temu</string>
+    <string name="core_export_theme">Izvezi temu</string>
 </resources>

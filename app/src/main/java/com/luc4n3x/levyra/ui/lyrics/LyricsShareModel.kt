@@ -8,7 +8,8 @@ internal const val LYRICS_SHARE_MAX_LINES = 5
 internal enum class LyricsShareCardStyle {
     ARTWORK,
     GRADIENT,
-    MINIMAL
+    MINIMAL,
+    PURE_BLACK
 }
 
 internal enum class LyricsShareTextMode {

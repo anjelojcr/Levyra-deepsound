@@ -1491,4 +1491,9 @@
     <string name="core_restore_audio">กู้คืนเสียง</string>
     <string name="core_unreadable_audio">ไฟล์ที่ควรตรวจสอบ</string>
     <string name="core_expired_parts">ไฟล์ชั่วคราวที่หมดอายุ</string>
+    <string name="core_flow_description">อธิบายมิกซ์ของคุณ</string>
+    <string name="core_flow_forgotten">ไม่ได้ฟังมา 30 วัน</string>
+    <string name="core_flow_infinite">Flow ไม่สิ้นสุด · ปรับตามเพลงที่ข้าม</string>
+    <string name="core_import_theme">นำเข้าธีม</string>
+    <string name="core_export_theme">ส่งออกธีม</string>
 </resources>

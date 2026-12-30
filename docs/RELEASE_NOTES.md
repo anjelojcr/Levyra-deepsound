@@ -1,272 +1,319 @@
-# Levyra 3.3.2
+# Levyra 3.5.0
 
 ## Highlights
 
-Save several offline tracks to your device in one step. Existing copies are skipped.
+In Device or Offline, open Flow to describe a mix, choose a mood or find tracks you last played at least 30 days ago. Your seven-day summary shows listening time, plays and top picks.
 
-## Device library
+## Infinite Flow
 
-Browse by genre, compare duplicate recordings and review suggested title, artist and album corrections. File verification flags tracks that Android cannot open or read.
+Turn on Infinite Flow to keep a local mix playing. Skipping a song lowers the priority of similar tracks for the next few selections. The session uses your library and listening history on this device.
 
-Android 11 and later can move tracks to the system trash and restore accessible files before they expire. You can also remove expired temporary downloads after confirmation.
+## Personalization
 
-## Playback
+Try a player layout, background and volume bar in Player Deck before saving. Theme Studio exports a custom theme to JSON and opens imported themes as new drafts.
 
-Automatic retries wait for a validated connection. Flow reuses track keys and Your Sound briefly caches listening summaries. Automatic visuals respond to heat and phones with limited memory preload fewer covers.
+Share lyrics on a pure black card. In Widget Studio, choose a custom color with the full color picker. Copy sound settings between headphone profiles and edit each one independently.
 
 ## Validation
 
-Android tests cover file retention, duplicate grouping, metadata suggestions and listening summaries.
+Android tests cover queue transitions, local search, theme files, audio profiles and backup intervals.
 
 ## Versioning
 
-- Version name: `3.3.2`
-- Version code: `3030200`
+- Version name: `3.5.0`
+- Version code: `3050000`
 
 ## Upgrade notes
 
-Install this ARM64 update over 3.3.0 from the same fork. Keep the existing installation and its data.
+Install this Android ARM64 update over 3.3.2 from the same fork. Your existing backup schedule stays in place.
 
 ## Final note
 
-File verification reads the first audio sample timestamp. It does not remove any tracks.
+Automatic backups can now run every three days or every two weeks.
 
 <!-- levyra-highlights
 {
   "en": [
-    "Save to device · Skip duplicates",
-    "Genres · File verification · Files to review",
-    "Move to trash · Restore audio · Expired temporary files"
+    "Infinite Flow · adapts to skips · Describe your mix",
+    "Last 7 days · Unplayed for 30 days",
+    "Player Deck · Preview · Import theme · Export theme",
+    "Share lyrics · Pure black · Automatic backups"
   ],
   "es": [
-    "Guardar en el dispositivo · Evitar duplicados",
-    "Géneros · Verificación de archivos · Archivos por revisar",
-    "Mover a la papelera · Restaurar audio · Archivos temporales caducados"
+    "Flow infinito · se adapta a tus saltos · Describe tu mezcla",
+    "Últimos 7 días · Sin escuchar en 30 días",
+    "Player Deck · Vista previa · Importar tema · Exportar tema",
+    "Compartir letra · Negro puro · Copias automáticas"
   ],
   "it": [
-    "Salva sul dispositivo · Evita duplicati",
-    "Generi · Verifica file · File da controllare",
-    "Sposta nel cestino · Ripristina audio · File temporanei scaduti"
+    "Flow infinito · si adatta ai brani saltati · Descrivi il mix",
+    "Ultimi 7 giorni · Non ascoltati da 30 giorni",
+    "Player Deck · Anteprima · Importa tema · Esporta tema",
+    "Condividi testo · Nero puro · Backup automatici"
   ],
   "fr": [
-    "Enregistrer sur l’appareil · Éviter les doublons",
-    "Genres · Vérification des fichiers · Fichiers à vérifier",
-    "Mettre à la corbeille · Restaurer le son · Fichiers temporaires expirés"
+    "Flow infini · tient compte des titres passés · Décris ton mix",
+    "7 derniers jours · Sans écoute depuis 30 jours",
+    "Player Deck · Aperçu · Importer un thème · Exporter le thème",
+    "Partager les paroles · Noir absolu · Sauvegardes automatiques"
   ],
   "de": [
-    "Auf Gerät speichern · Duplikate überspringen",
-    "Genres · Dateiprüfung · Dateien zur Prüfung",
-    "In den Papierkorb verschieben · Audio wiederherstellen · Abgelaufene temporäre Dateien"
+    "Endloser Flow · berücksichtigt übersprungene Titel · Beschreibe deinen Mix",
+    "Letzte 7 Tage · Seit 30 Tagen nicht gehört",
+    "Player Deck · Vorschau · Design importieren · Design exportieren",
+    "Liedtext teilen · Reines Schwarz · Automatische Backups"
   ],
   "pt": [
-    "Guardar no dispositivo · Evitar duplicados",
-    "Géneros · Verificação de ficheiros · Ficheiros a verificar",
-    "Mover para o lixo · Restaurar áudio · Ficheiros temporários expirados"
+    "Flow infinito · adapta-se às faixas que saltas · Descreve a tua mistura",
+    "Últimos 7 dias · Sem ouvir há 30 dias",
+    "Player Deck · Pré-visualização · Importar tema · Exportar tema",
+    "Compartilhar letra · Preto puro · Backups automáticos"
   ],
   "pt-BR": [
-    "Salvar no dispositivo · Ignorar duplicatas",
-    "Gêneros · Verificação de arquivo · Arquivos para verificar",
-    "Mover para a lixeira · Restaurar áudio · Arquivos temporários expirados"
+    "Flow infinito · considera as faixas que você pula · Descreva seu mix",
+    "Últimos 7 dias · Sem ouvir há 30 dias",
+    "Player Deck · Visualização · Importar tema · Exportar tema",
+    "Compartilhar letra · Preto puro · Backups automáticos"
   ],
   "nl": [
-    "Opslaan op apparaat · Duplicaten overslaan",
-    "Genres · Bestandsverificatie · Te controleren bestanden",
-    "Naar prullenbak · Audio herstellen · Verlopen tijdelijke bestanden"
+    "Eindeloze Flow · houdt rekening met overslaan · Beschrijf je mix",
+    "Afgelopen 7 dagen · 30 dagen niet beluisterd",
+    "Player Deck · Voorbeeld · Thema importeren · Thema exporteren",
+    "Songtekst delen · Puur zwart · Automatische back-ups"
   ],
   "pl": [
-    "Zapisz na urządzeniu · Pomijaj duplikaty",
-    "Gatunki · Weryfikacja plików · Pliki do sprawdzenia",
-    "Przenieś do kosza · Przywróć dźwięk · Wygasłe pliki tymczasowe"
+    "Flow bez końca · uwzględnia pomijane utwory · Opisz swój miks",
+    "Ostatnie 7 dni · Nieodtwarzane od 30 dni",
+    "Player Deck · Podgląd · Importuj motyw · Eksportuj motyw",
+    "Udostępnij tekst · Czysta czerń · Automatyczne kopie zapasowe"
   ],
   "ro": [
-    "Salvează pe dispozitiv · Evită duplicatele",
-    "Genuri · Verificarea fișierelor · Fișiere de verificat",
-    "Mută în coș · Restaurează fișierul audio · Fișiere temporare expirate"
+    "Flow infinit · ține cont de piesele sărite · Descrie mixul",
+    "Ultimele 7 zile · Neascultate de 30 de zile",
+    "Player Deck · Previzualizare · Importă tema · Exportă tema",
+    "Distribuie versurile · Negru pur · Backupuri automate"
   ],
   "el": [
-    "Αποθήκευση στη συσκευή · Παράλειψη διπλότυπων",
-    "Είδη · Έλεγχος αρχείων · Αρχεία για έλεγχο",
-    "Μετακίνηση στον κάδο · Επαναφορά ήχου · Ληγμένα προσωρινά αρχεία"
+    "Ατελείωτο Flow · προσαρμόζεται στις παραλείψεις · Περίγραψε τη μίξη σου",
+    "Τελευταίες 7 ημέρες · Χωρίς ακρόαση για 30 ημέρες",
+    "Player Deck · Προεπισκόπηση · Εισαγωγή θέματος · Εξαγωγή θέματος",
+    "Κοινοποίηση στίχων · Καθαρό μαύρο · Αυτόματα αντίγραφα ασφαλείας"
   ],
   "sv": [
-    "Spara på enheten · Hoppa över dubbletter",
-    "Genrer · Filverifiering · Filer att granska",
-    "Flytta till papperskorgen · Återställ ljud · Utgångna temporära filer"
+    "Oändligt Flow · anpassas efter överhoppade låtar · Beskriv din mix",
+    "Senaste 7 dagarna · Inte spelade på 30 dagar",
+    "Player Deck · Förhandsvisning · Importera tema · Exportera tema",
+    "Dela låttext · Rent svart · Automatiska säkerhetskopior"
   ],
   "da": [
-    "Gem på enheden · Spring dubletter over",
-    "Genrer · Filverificering · Filer til kontrol",
-    "Flyt til papirkurven · Gendan lyd · Udløbne midlertidige filer"
+    "Uendeligt Flow · tilpasses efter oversprungne numre · Beskriv dit mix",
+    "Seneste 7 dage · Ikke spillet i 30 dage",
+    "Player Deck · Forhåndsvisning · Importér tema · Eksportér tema",
+    "Del sangtekst · Rent sort · Automatiske sikkerhedskopier"
   ],
   "cs": [
-    "Uložit do zařízení · Přeskočit duplicity",
-    "Žánry · Ověření souborů · Soubory ke kontrole",
-    "Přesunout do koše · Obnovit zvuk · Prošlé dočasné soubory"
+    "Nekonečný Flow · reaguje na přeskakování · Popiš svůj mix",
+    "Posledních 7 dní · Nepřehráno 30 dní",
+    "Player Deck · Náhled · Importovat motiv · Exportovat motiv",
+    "Sdílet text · Čistá černá · Automatické zálohy"
   ],
   "sk": [
-    "Uložiť do zariadenia · Preskakovať duplikáty",
-    "Žánre · Overenie súboru · Súbory na kontrolu",
-    "Presunúť do koša · Obnoviť zvuk · Dočasné súbory po platnosti"
+    "Nekonečný Flow · reaguje na preskakovanie · Opíš svoj mix",
+    "Posledných 7 dní · Neprehrané 30 dní",
+    "Player Deck · Preview · Importovať motív · Exportovať motív",
+    "Zdieľať text · Čistá čierna · Automatické zálohy"
   ],
   "hr": [
-    "Spremi na uređaj · Preskoči duplikate",
-    "Žanrovi · Provjera datoteke · Datoteke za provjeru",
-    "Premjesti u smeće · Vrati zvuk · Istekle privremene datoteke"
+    "Beskonačni Flow · prati preskakanja · Opiši svoj miks",
+    "Zadnjih 7 dana · Nije slušano 30 dana",
+    "Player Deck · Preview · Uvezi temu · Izvezi temu",
+    "Podijeli stihove · Čista crna · Automatske sigurnosne kopije"
   ],
   "sr": [
-    "Сачувај на уређају · Прескочи дупликате",
-    "Жанрови · Провера датотеке · Датотеке за проверу",
-    "Премести у отпад · Врати аудио · Истекле привремене датотеке"
+    "Бесконачни Flow · прати прескакања · Опиши свој микс",
+    "Последњих 7 дана · Није слушано 30 дана",
+    "Player Deck · Preview · Увези тему · Извези тему",
+    "Подели текст · Чиста црна · Automatske rezervne kopije"
   ],
   "sq": [
-    "Ruaj në pajisje · Kapërce dublikatat",
-    "Zhanret · Verifikimi i skedarit · Skedarë për kontroll",
-    "Kalo në kosh · Rikthe audion · Skedarë të përkohshëm të skaduar"
+    "Flow pa fund · përshtatet me këngët e kapërcyera · Përshkruaj miksin",
+    "7 ditët e fundit · Pa dëgjuar prej 30 ditësh",
+    "Player Deck · Preview · Importo temën · Eksporto temën",
+    "Ndaj tekstin · E zezë e pastër · Kopje rezervë automatike"
   ],
   "bg": [
-    "Запазване на устройството · Пропускане на дубликати",
-    "Жанрове · Проверка на файла · Файлове за проверка",
-    "Преместване в кошчето · Възстановяване на аудио · Временни файлове с изтекъл срок"
+    "Безкраен Flow · отчита пропуснатите песни · Опиши своя микс",
+    "Последните 7 дни · Неслушани от 30 дни",
+    "Player Deck · Preview · Импортиране на тема · Експортиране на тема",
+    "Сподели текста · Чисто черно · Автоматични резервни копия"
   ],
   "hu": [
-    "Mentés az eszközre · Duplikátumok kihagyása",
-    "Műfajok · Fájlellenőrzés · Ellenőrizendő fájlok",
-    "Áthelyezés a kukába · Hang visszaállítása · Lejárt ideiglenes fájlok"
+    "Végtelen Flow · figyeli az átugrásokat · Írd le a mixed",
+    "Utolsó 7 nap · 30 napja nem hallott számok",
+    "Player Deck · Preview · Téma importálása · Téma exportálása",
+    "Dalszöveg megosztása · Tiszta fekete · Automatikus biztonsági mentések"
   ],
   "fi": [
-    "Tallenna laitteelle · Ohita kaksoiskappaleet",
-    "Genret · Tiedostojen tarkistus · Tarkistettavat tiedostot",
-    "Siirrä roskakoriin · Palauta ääni · Vanhentuneet väliaikaistiedostot"
+    "Loputon Flow · huomioi ohitukset · Kuvaile miksaustasi",
+    "Viimeiset 7 päivää · Ei soitettu 30 päivään",
+    "Player Deck · Esikatselu · Tuo teema · Vie teema",
+    "Jaa sanoitukset · Puhdas musta · Automaattiset varmuuskopiot"
   ],
   "et": [
-    "Salvesta seadmesse · Jäta duplikaadid vahele",
-    "Žanrid · Failide kontrollimine · Kontrollitavad failid",
-    "Teisalda prügikasti · Taasta heli · Aegunud ajutised failid"
+    "Lõputu Flow · arvestab vahelejätmisi · Kirjelda oma miksi",
+    "Viimased 7 päeva · 30 päeva kuulamata",
+    "Player Deck · Eelvaade · Impordi kujundus · Ekspordi kujundus",
+    "Jaga laulusõnu · Tõeline must · Automaatsed varukoopiad"
   ],
   "nb": [
-    "Lagre på enheten · Hopp over duplikater",
-    "Sjangre · Filkontroll · Filer til kontroll",
-    "Flytt til papirkurven · Gjenopprett lyd · Utløpte midlertidige filer"
+    "Uendelig Flow · tilpasses sanger du hopper over · Beskriv miksen din",
+    "Siste 7 dager · Ikke spilt på 30 dager",
+    "Player Deck · Preview · Importer tema · Eksporter tema",
+    "Del sangtekst · Ren svart · Automatiske sikkerhetskopier"
   ],
   "ca": [
-    "Desa al dispositiu · Omet els duplicats",
-    "Gèneres · Verificació del fitxer · Fitxers per revisar",
-    "Mou a la paperera · Restaura l’àudio · Fitxers temporals caducats"
+    "Flow infinit · s’adapta als salts · Descriu la teva mescla",
+    "Últims 7 dies · Sense escoltar des de fa 30 dies",
+    "Player Deck · Preview · Importa un tema · Exporta el tema",
+    "Comparteix la lletra · Negre pur · Còpies automàtiques"
   ],
   "uk": [
-    "Зберегти на пристрої · Пропускати дублікати",
-    "Жанри · Перевірка файлів · Файли для перевірки",
-    "Перемістити до кошика · Відновити аудіо · Застарілі тимчасові файли"
+    "Нескінченний Flow · враховує пропуски · Опиши свій мікс",
+    "Останні 7 днів · Не слухали 30 днів",
+    "Player Deck · Попередній перегляд · Імпортувати тему · Експортувати тему",
+    "Поділитися текстом · Чистий чорний · Автоматичні резервні копії"
   ],
   "ru": [
-    "Сохранить на устройстве · Пропускать дубликаты",
-    "Жанры · Проверка файлов · Файлы для проверки",
-    "Переместить в корзину · Восстановить аудио · Устаревшие временные файлы"
+    "Бесконечный Flow · учитывает пропуски · Опиши свой микс",
+    "Последние 7 дней · Не слушали 30 дней",
+    "Player Deck · Предпросмотр · Импорт темы · Экспорт темы",
+    "Поделиться текстом · Чистый чёрный · Автоматические резервные копии"
   ],
   "kk": [
-    "Құрылғыға сақтау · Қайталанатындарды өткізу",
-    "Жанрлар · Файлды тексеру · Тексерілетін файлдар",
-    "Себетке жылжыту · Аудионы қалпына келтіру · Мерзімі өткен уақытша файлдар"
+    "Шексіз Flow · өткізіп жіберуді ескереді · Миксті сипаттаңыз",
+    "Соңғы 7 күн · 30 күн тыңдалмаған",
+    "Player Deck · Preview · Тақырыпты импорттау · Тақырыпты экспорттау",
+    "Мәтінмен бөлісу · Таза қара · Автоматты сақтық көшірмелер"
   ],
   "tr": [
-    "Cihaza kaydet · Yinelenenleri atla",
-    "Türler · Dosya doğrulama · İncelenecek dosyalar",
-    "Çöp kutusuna taşı · Sesi geri yükle · Süresi dolan geçici dosyalar"
+    "Sonsuz Flow · atlanan parçalara uyum sağlar · Karışımını tarif et",
+    "Son 7 gün · 30 gündür çalınmayanlar",
+    "Player Deck · Önizleme · Temayı içe aktar · Temayı dışa aktar",
+    "Şarkı sözlerini paylaş · Saf siyah · Otomatik yedekler"
   ],
   "ar": [
-    "حفظ على الجهاز · تجاهل المكرر",
-    "الأنواع الموسيقية · التحقق من الملف · ملفات تحتاج إلى مراجعة",
-    "نقل إلى سلة المهملات · استعادة الصوت · ملفات مؤقتة منتهية الصلاحية"
+    "Flow مستمر · يراعي المقاطع التي تتخطاها · صِف مزيجك",
+    "آخر 7 أيام · لم تُشغّل منذ 30 يومًا",
+    "Player Deck · معاينة · استيراد السمة · تصدير السمة",
+    "مشاركة الكلمات · أسود نقي · النسخ الاحتياطية التلقائية"
   ],
   "fa": [
-    "ذخیره در دستگاه · رد کردن موارد تکراری",
-    "ژانرها · بررسی فایل · فایل‌های نیازمند بررسی",
-    "انتقال به سطل زباله · بازیابی صدا · فایل‌های موقت منقضی‌شده"
+    "Flow بی‌پایان · با رد کردن آهنگ‌ها سازگار می‌شود · ترکیب خود را توصیف کنید",
+    "۷ روز گذشته · ۳۰ روز پخش نشده",
+    "Player Deck · Preview · درون‌ریزی پوسته · برون‌بری پوسته",
+    "اشتراک‌گذاری متن آهنگ · سیاه خالص · پشتیبان‌گیری خودکار"
   ],
   "zh": [
-    "保存到设备 · 跳过重复",
-    "音乐流派 · 文件验证 · 待检查的文件",
-    "移至回收站 · 恢复音频 · 已过期的临时文件"
+    "无限 Flow · 根据跳过的歌曲调整 · 描述你的混音",
+    "最近 7 天 · 已 30 天未播放",
+    "Player Deck · 预览 · 导入主题 · 导出主题",
+    "分享歌词 · 纯黑 · 自动备份"
   ],
   "zh-Hant": [
-    "儲存到裝置 · 略過重複項目",
-    "類型 · 檔案驗證 · 待檢查的檔案",
-    "移至垃圾桶 · 還原音訊 · 已過期的暫存檔"
+    "無限 Flow · 依跳過的歌曲調整 · 描述你的混音",
+    "最近 7 天 · 已 30 天未播放",
+    "Player Deck · Preview · 匯入主題 · 匯出主題",
+    "分享歌詞 · 純黑 · 自動備份"
   ],
   "ja": [
-    "デバイスに保存 · 重複をスキップ",
-    "ジャンル · ファイル検証 · 確認が必要なファイル",
-    "ゴミ箱に移動 · 音声を復元 · 期限切れの一時ファイル"
+    "無限 Flow · スキップに合わせて調整 · ミックスのイメージを入力",
+    "過去7日間 · 30日間再生していない曲",
+    "Player Deck · プレビュー · テーマを読み込む · テーマを書き出す",
+    "歌詞を共有 · 純黒 · 自動バックアップ"
   ],
   "ko": [
-    "기기에 저장 · 중복 건너뛰기",
-    "장르 · 파일 검증 · 확인할 파일",
-    "휴지통으로 이동 · 오디오 복원 · 만료된 임시 파일"
+    "무한 Flow · 건너뛴 곡에 맞춰 조정 · 원하는 믹스 설명",
+    "최근 7일 · 30일 동안 재생하지 않은 곡",
+    "Player Deck · 미리보기 · 테마 가져오기 · 테마 내보내기",
+    "가사 공유 · 순수 검정 · 자동 백업"
   ],
   "hi": [
-    "डिवाइस पर सेव करें · डुप्लिकेट छोड़ें",
-    "शैलियाँ · फ़ाइल सत्यापन · जाँच के लिए फ़ाइलें",
-    "ट्रैश में ले जाएँ · ऑडियो बहाल करें · समय सीमा पार कर चुकी अस्थायी फ़ाइलें"
+    "अनंत Flow · छोड़े गए गानों के अनुसार बदलता है · अपना मिक्स बताएँ",
+    "पिछले 7 दिन · 30 दिनों से नहीं सुने",
+    "Player Deck · पूर्वावलोकन · थीम आयात करें · थीम निर्यात करें",
+    "बोल शेयर करें · शुद्ध काला · स्वचालित बैकअप"
   ],
   "bn": [
-    "ডিভাইসে সংরক্ষণ করুন · নকল বাদ দিন",
-    "ধরন · ফাইল যাচাই · যাচাই করার ফাইল",
-    "ট্র্যাশে সরান · অডিও পুনরুদ্ধার করুন · মেয়াদোত্তীর্ণ অস্থায়ী ফাইল"
+    "অসীম Flow · এড়িয়ে যাওয়া গান অনুযায়ী বদলায় · আপনার মিক্সের বর্ণনা দিন",
+    "গত ৭ দিন · ৩০ দিন ধরে শোনা হয়নি",
+    "Player Deck · Preview · থিম আমদানি করুন · থিম রপ্তানি করুন",
+    "গানের কথা শেয়ার করুন · খাঁটি কালো · স্বয়ংক্রিয় ব্যাকআপ"
   ],
   "ur": [
-    "ڈیوائس پر محفوظ کریں · نقلیں چھوڑ دیں۔",
-    "انواع · فائل کی تصدیق · جانچ کے لیے فائلیں",
-    "کوڑے دان میں منتقل کریں · آڈیو بحال کریں · میعاد ختم شدہ عارضی فائلیں"
+    "لامحدود Flow · چھوڑے گئے گانوں کے مطابق بدلتا ہے · اپنا مکس بیان کریں",
+    "آخری 7 دن · ۳۰ دن سے نہیں سنے",
+    "پلیئر ڈیک · پیش نظارہ · تھیم درآمد کریں · تھیم برآمد کریں",
+    "بول شیئر کریں۔ · خالص سیاہ · خودکار بیک اپ"
   ],
   "ta": [
-    "சாதனத்தில் சேமி · நகல்களைத் தவிர்க்கவும்",
-    "வகைகள் · கோப்பு சரிபார்ப்பு · சரிபார்க்க வேண்டிய கோப்புகள்",
-    "குப்பைக்கு நகர்த்து · ஒலியை மீட்டமை · காலாவதியான தற்காலிக கோப்புகள்"
+    "முடிவற்ற Flow · தவிர்க்கும் பாடல்களுக்கு ஏற்ப மாறும் · உங்கள் கலவையை விவரிக்கவும்",
+    "கடந்த 7 நாட்கள் · 30 நாட்களாகக் கேட்காதவை",
+    "பிளேயர் டெக் · முன்னோட்டம் · தீமை இறக்குமதி செய் · தீமை ஏற்றுமதி செய்",
+    "பாடல் வரிகளைப் பகிரவும் · தூய கருப்பு · தானியங்கி காப்புப்பிரதிகள்"
   ],
   "te": [
-    "పరికరంలో సేవ్ చేయండి · నకిలీలను దాటవేయి",
-    "శైలులు · ఫైల్ ధృవీకరణ · తనిఖీ చేయాల్సిన ఫైళ్లు",
-    "ట్రాష్‌కు తరలించు · ఆడియోను పునరుద్ధరించు · గడువు ముగిసిన తాత్కాలిక ఫైళ్లు"
+    "అనంత Flow · దాటవేసిన పాటలకు అనుగుణంగా మారుతుంది · మీ మిక్స్‌ను వివరించండి",
+    "గత 7 రోజులు · 30 రోజులుగా విననివి",
+    "ప్లేయర్ డెక్ · ప్రివ్యూ · థీమ్ దిగుమతి · థీమ్ ఎగుమతి",
+    "సాహిత్యాన్ని భాగస్వామ్యం చేయండి · స్వచ్ఛమైన నలుపు · స్వయంచాలక బ్యాకప్‌లు"
   ],
   "mr": [
-    "डिव्हाइसवर सेव्ह करा · डुप्लिकेट वगळा",
-    "शैली · फाइल सत्यापन · तपासायच्या फाइल्स",
-    "कचरापेटीत हलवा · ऑडिओ पुनर्संचयित करा · मुदत संपलेल्या तात्पुरत्या फाइल्स"
+    "अखंड Flow · वगळलेल्या गाण्यांनुसार बदलतो · तुमच्या मिक्सचे वर्णन करा",
+    "शेवटचे ७ दिवस · ३० दिवस न ऐकलेली गाणी",
+    "प्लेअर डेक · पूर्वावलोकन · थीम आयात करा · थीम निर्यात करा",
+    "बोल शेअर करा · शुद्ध काळा · स्वयंचलित बॅकअप"
   ],
   "gu": [
-    "ડિવાઇસ પર સાચવો · ડુપ્લિકેટ્સ છોડો",
-    "શૈલીઓ · ફાઇલ ચકાસણી · તપાસવાની ફાઇલો",
-    "ટ્રૅશમાં ખસેડો · ઑડિયો પુનઃસ્થાપિત કરો · સમયસીમા સમાપ્ત થયેલી અસ્થાયી ફાઇલો"
+    "અનંત Flow · છોડેલાં ગીતો પ્રમાણે બદલાય છે · તમારા મિક્સનું વર્ણન કરો",
+    "છેલ્લા 7 દિવસ · ૩૦ દિવસથી સાંભળ્યાં નથી",
+    "પ્લેયર ડેક · પૂર્વાવલોકન · થીમ આયાત કરો · થીમ નિકાસ કરો",
+    "શેર ગીતો · શુદ્ધ કાળો · આપોઆપ બેકઅપ"
   ],
   "id": [
-    "Simpan ke perangkat · Lewati duplikat",
-    "Genre · Verifikasi berkas · File yang perlu diperiksa",
-    "Pindahkan ke sampah · Pulihkan audio · File sementara kedaluwarsa"
+    "Flow tanpa akhir · menyesuaikan lagu yang dilewati · Jelaskan campuran musikmu",
+    "7 hari terakhir · Tidak diputar selama 30 hari",
+    "Player Deck · Pratinjau · Impor tema · Ekspor tema",
+    "Bagikan lirik · Hitam murni · Cadangan otomatis"
   ],
   "ms": [
-    "Simpan pada peranti · Langkau pendua",
-    "Genre · Pengesahan fail · Fail untuk disemak",
-    "Alih ke tong sampah · Pulihkan audio · Fail sementara tamat tempoh"
+    "Flow tanpa henti · mengikut lagu yang dilangkau · Terangkan campuran anda",
+    "7 hari lepas · Tidak dimainkan selama 30 hari",
+    "Player Deck · Preview · Import tema · Eksport tema",
+    "Kongsi lirik · Hitam tulen · Sandaran automatik"
   ],
   "vi": [
-    "Lưu vào thiết bị · Bỏ qua bản trùng",
-    "Thể loại · Xác minh tệp · Tệp cần kiểm tra",
-    "Chuyển vào thùng rác · Khôi phục âm thanh · Tệp tạm đã hết hạn"
+    "Flow vô tận · điều chỉnh theo bài bạn bỏ qua · Mô tả bản phối",
+    "7 ngày qua · Chưa nghe trong 30 ngày",
+    "Player Deck · Xem trước · Nhập chủ đề · Xuất chủ đề",
+    "Chia sẻ lời bài hát · Đen tuyệt đối · Sao lưu tự động"
   ],
   "th": [
-    "บันทึกลงในอุปกรณ์ · ข้ามรายการซ้ำ",
-    "แนวเพลง · การตรวจสอบไฟล์ · ไฟล์ที่ควรตรวจสอบ",
-    "ย้ายไปถังขยะ · กู้คืนเสียง · ไฟล์ชั่วคราวที่หมดอายุ"
+    "Flow ไม่สิ้นสุด · ปรับตามเพลงที่ข้าม · อธิบายมิกซ์ของคุณ",
+    "7 วันที่ผ่านมา · ไม่ได้ฟังมา 30 วัน",
+    "Player Deck · ตัวอย่าง · นำเข้าธีม · ส่งออกธีม",
+    "แชร์เนื้อเพลง · ดำสนิท · สำรองข้อมูลอัตโนมัติ"
   ],
   "fil": [
-    "I-save sa device · Laktawan ang duplicate",
-    "Mga genre · Pagpapatunay ng file · Mga file na susuriin",
-    "Ilipat sa basurahan · Ibalik ang audio · Mga nag-expire na pansamantalang file"
+    "Tuloy-tuloy na Flow · umaayon sa mga nilalaktawan · Ilarawan ang iyong mix",
+    "Huling 7 araw · Hindi pinatugtog sa loob ng 30 araw",
+    "Player Deck · Preview · Mag-import ng tema · I-export ang tema",
+    "Ibahagi ang lyrics · Purong itim · Mga awtomatikong backup"
   ],
   "he": [
-    "שמירה במכשיר · דלג על כפולים",
-    "סגנונות · אימות קבצים · קבצים לבדיקה",
-    "העברה לאשפה · שחזור שמע · קבצים זמניים שפג תוקפם"
+    "Flow אינסופי · מותאם לדילוגים · תיאור המיקס שלך",
+    "7 הימים האחרונים · לא הושמעו 30 יום",
+    "Player Deck · תצוגה מקדימה · ייבוא ערכת נושא · ייצוא ערכת נושא",
+    "שיתוף מילים · שחור מלא · גיבויים אוטומטיים"
   ]
 }
 -->

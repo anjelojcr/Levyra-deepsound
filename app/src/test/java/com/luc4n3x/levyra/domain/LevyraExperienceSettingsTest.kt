@@ -7,6 +7,38 @@ import org.junit.Test
 
 class LevyraExperienceSettingsTest {
     @Test
+    fun playerPreviewOnlyChangesDeckOptionsWhenApplied() {
+        val saved = LevyraInterfaceSettings(doubleTapSeekSeconds = 20, playerVisualMode = PlayerVisualMode.Artwork)
+        val draft = PlayerDeckDraft(PlayerVisualMode.Cinema, PlayerBackgroundMode.Dark, false, ReactiveAuraPreset.Recommended, 150)
+        val applied = draft.applyTo(saved)
+        assertEquals(PlayerVisualMode.Artwork, saved.playerVisualMode)
+        assertEquals(PlayerVisualMode.Cinema, applied.playerVisualMode)
+        assertFalse(applied.playerVolumeBar)
+        assertEquals(100, applied.reactiveAuraIntensity)
+        assertEquals(20, applied.doubleTapSeekSeconds)
+    }
+
+    @Test
+    fun backupFrequencyKeepsExistingSettingsAndAcceptsNewIntervals() {
+        assertFalse(LevyraBackupSettings().enabled)
+        assertEquals(7L, LevyraBackupFrequency.from("").intervalDays)
+        assertEquals(1L, LevyraBackupFrequency.from("Daily").intervalDays)
+        assertEquals(30L, LevyraBackupFrequency.from("Monthly").intervalDays)
+        assertEquals(3L, LevyraBackupFrequency.from("EveryThreeDays").intervalDays)
+        assertEquals(14L, LevyraBackupFrequency.from("Fortnightly").intervalDays)
+    }
+
+    @Test
+    fun copyingAnEqualizerPreservesTheTargetDevice() {
+        val first = SmartAudioProfile("a", "A", SmartAudioDeviceCategory.WIRED, bassBoost = 4)
+        val second = SmartAudioProfile("b", "B", SmartAudioDeviceCategory.BLUETOOTH_HEADPHONES)
+        val draft = second.withSoundFrom(first)
+        assertEquals(second.copy(bassBoost = 4), draft)
+        assertEquals(0, second.bassBoost)
+        assertEquals("a", first.deviceKey)
+    }
+
+    @Test
     fun interfaceSettingsClampGestureValues() {
         val normalized = LevyraInterfaceSettings(
             doubleTapSeekSeconds = 120,

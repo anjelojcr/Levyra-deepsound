@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Restaura l’àudio</string>
     <string name="core_unreadable_audio">Fitxers per revisar</string>
     <string name="core_expired_parts">Fitxers temporals caducats</string>
+    <string name="core_flow_description">Descriu la teva mescla</string>
+    <string name="core_flow_forgotten">Sense escoltar des de fa 30 dies</string>
+    <string name="core_flow_infinite">Flow infinit · s’adapta als salts</string>
+    <string name="core_import_theme">Importa un tema</string>
+    <string name="core_export_theme">Exporta el tema</string>
 </resources>

@@ -10,6 +10,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.luc4n3x.levyra.ui.playerMix
 import com.luc4n3x.levyra.ui.artwork.BlurredArtwork
 import com.luc4n3x.levyra.ui.theme.LevyraIsNocturne
@@ -139,6 +141,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.luc4n3x.levyra.data.LevyraArtworkCache
+import com.luc4n3x.levyra.domain.PlayerDeckDraft
 import com.luc4n3x.levyra.domain.PlayerVisualMode
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
@@ -193,6 +196,7 @@ internal fun PlayerDeckSheet(
     onSelectReactiveAuraIntensity: (Int) -> Unit = {},
     showVolumeBarFor: (PlayerVisualMode) -> Boolean = { false },
     volumeBar: Boolean = true,
+    onSavePreview: (PlayerDeckDraft) -> Unit,
     onVolumeBar: (Boolean) -> Unit = {}
 ) {
     val strings = LocalLevyraStrings.current
@@ -239,7 +243,34 @@ internal fun PlayerDeckSheet(
                 pageCount = { PlayerDeckOrder.size }
             )
             PlayerDeckStageTitle(PlayerDeckOrder[pagerState.currentPage], chrome, surfaces, animated)
-            PlayerDeckFan(pagerState, selected, track, artworkUrl, accent, chrome, surfaces, animated, volumeBar, onSelect)
+            var draft by remember(track.id) { mutableStateOf<PlayerDeckDraft?>(null) }
+            val editing = draft
+            val page = PlayerDeckOrder[pagerState.currentPage]
+            val colorMode = editing?.background ?: background
+            PlayerDeckFan(
+                pagerState, if (editing == null) selected else page, track, artworkUrl,
+                accent, chrome, surfaces, animated, editing?.volume ?: volumeBar
+            ) { if (editing == null) onSelect(it) }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = LevyraPlayerDesign.Gutter),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+            ) {
+                if (editing == null) {
+                    FilledTonalButton(onClick = {
+                        draft = PlayerDeckDraft(page, background, volumeBar, reactiveAuraPreset, reactiveAuraIntensity)
+                    }) { Text(strings.themeStudioPreview) }
+                } else {
+                    FilledTonalButton(modifier = Modifier.weight(1f), onClick = { draft = null }) { Text(strings.cancel) }
+                    FilledTonalButton(
+                        modifier = Modifier.weight(1f),
+                        enabled = !pagerState.isScrollInProgress,
+                        onClick = {
+                            onSavePreview(editing.copy(mode = page))
+                            draft = null
+                        }
+                    ) { Text(strings.value("localTagSave")) }
+                }
+            }
             Spacer(Modifier.height(LevyraPlayerDesign.SpaceSm))
             AnimatedVisibility(
                 visible = showBackgroundFor(PlayerDeckOrder[pagerState.currentPage]),
@@ -248,24 +279,30 @@ internal fun PlayerDeckSheet(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(LevyraPlayerDesign.SpaceMd)) {
                     PlayerBackgroundPicker(
-                        selected = background,
+                        selected = colorMode,
                         track = track,
                         artworkUrl = artworkUrl,
                         accent = accent,
                         chrome = chrome,
                         surfaces = surfaces,
                         animated = animated,
-                        onSelect = onSelectBackground
+                        onSelect = { mode ->
+                            if (editing == null) onSelectBackground(mode) else draft = editing.copy(background = mode)
+                        }
                     )
-                    if (background == PlayerBackgroundMode.ReactiveAura) {
+                    if (colorMode == PlayerBackgroundMode.ReactiveAura) {
                         ReactiveAuraControls(
-                            preset = reactiveAuraPreset,
-                            intensity = reactiveAuraIntensity,
+                            preset = editing?.preset ?: reactiveAuraPreset,
+                            intensity = editing?.intensity ?: reactiveAuraIntensity,
                             accent = accent,
                             surfaces = surfaces,
                             animated = animated,
-                            onPreset = onSelectReactiveAuraPreset,
-                            onIntensity = onSelectReactiveAuraIntensity
+                            onPreset = { preset ->
+                                if (editing == null) onSelectReactiveAuraPreset(preset) else draft = editing.copy(preset = preset)
+                            },
+                            onIntensity = { intensity ->
+                                if (editing == null) onSelectReactiveAuraIntensity(intensity) else draft = editing.copy(intensity = intensity)
+                            }
                         )
                     }
                 }
@@ -276,10 +313,12 @@ internal fun PlayerDeckSheet(
                 exit = if (animated) fadeOut() + shrinkVertically() else ExitTransition.None
             ) {
                 PlayerVolumeBarToggle(
-                    checked = volumeBar,
+                    checked = editing?.volume ?: volumeBar,
                     chrome = chrome,
                     surfaces = surfaces,
-                    onCheckedChange = onVolumeBar
+                    onCheckedChange = { visible ->
+                        if (editing == null) onVolumeBar(visible) else draft = editing.copy(volume = visible)
+                    }
                 )
             }
             Text(

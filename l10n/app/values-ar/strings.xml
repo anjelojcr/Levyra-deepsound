@@ -1511,4 +1511,9 @@
     <string name="core_restore_audio">استعادة الصوت</string>
     <string name="core_unreadable_audio">ملفات تحتاج إلى مراجعة</string>
     <string name="core_expired_parts">ملفات مؤقتة منتهية الصلاحية</string>
+    <string name="core_flow_description">صِف مزيجك</string>
+    <string name="core_flow_forgotten">لم تُشغّل منذ 30 يومًا</string>
+    <string name="core_flow_infinite">Flow مستمر · يراعي المقاطع التي تتخطاها</string>
+    <string name="core_import_theme">استيراد السمة</string>
+    <string name="core_export_theme">تصدير السمة</string>
 </resources>

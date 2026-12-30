@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Restaurar áudio</string>
     <string name="core_unreadable_audio">Ficheiros a verificar</string>
     <string name="core_expired_parts">Ficheiros temporários expirados</string>
+    <string name="core_flow_description">Descreve a tua mistura</string>
+    <string name="core_flow_forgotten">Sem ouvir há 30 dias</string>
+    <string name="core_flow_infinite">Flow infinito · adapta-se às faixas que saltas</string>
+    <string name="core_import_theme">Importar tema</string>
+    <string name="core_export_theme">Exportar tema</string>
 </resources>

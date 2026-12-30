@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Възстановяване на аудио</string>
     <string name="core_unreadable_audio">Файлове за проверка</string>
     <string name="core_expired_parts">Временни файлове с изтекъл срок</string>
+    <string name="core_flow_description">Опиши своя микс</string>
+    <string name="core_flow_forgotten">Неслушани от 30 дни</string>
+    <string name="core_flow_infinite">Безкраен Flow · отчита пропуснатите песни</string>
+    <string name="core_import_theme">Импортиране на тема</string>
+    <string name="core_export_theme">Експортиране на тема</string>
 </resources>

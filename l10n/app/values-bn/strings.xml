@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">অডিও পুনরুদ্ধার করুন</string>
     <string name="core_unreadable_audio">যাচাই করার ফাইল</string>
     <string name="core_expired_parts">মেয়াদোত্তীর্ণ অস্থায়ী ফাইল</string>
+    <string name="core_flow_description">আপনার মিক্সের বর্ণনা দিন</string>
+    <string name="core_flow_forgotten">৩০ দিন ধরে শোনা হয়নি</string>
+    <string name="core_flow_infinite">অসীম Flow · এড়িয়ে যাওয়া গান অনুযায়ী বদলায়</string>
+    <string name="core_import_theme">থিম আমদানি করুন</string>
+    <string name="core_export_theme">থিম রপ্তানি করুন</string>
 </resources>

@@ -5,6 +5,7 @@ import com.luc4n3x.levyra.ui.i18n.themeLibraryLocalizationCodes
 import com.luc4n3x.levyra.ui.theme.LevyraThemes
 import com.luc4n3x.levyra.ui.theme.parseThemeHex
 import com.luc4n3x.levyra.ui.theme.toPalette
+import com.luc4n3x.levyra.ui.theme.readPortableTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -24,6 +25,18 @@ class LevyraCustomThemesTest {
         accent = 0xFFFFC978.toInt(),
         cornerScale = 500
     )
+
+    @Test
+    fun portableThemeRoundTripsAsANewDraft() {
+        val original = sample.normalized()
+        val exported = LevyraCustomThemes.encode(listOf(original))
+        val imported = readPortableTheme(exported.byteInputStream())
+        assertTrue(imported.id != original.id)
+        assertEquals(original, imported.copy(id = original.id))
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            readPortableTheme((exported + " ".repeat(16384)).byteInputStream())
+        }
+    }
 
     @After
     fun clearRegistry() {

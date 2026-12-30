@@ -1491,4 +1491,9 @@
     <string name="core_restore_audio">Pulihkan audio</string>
     <string name="core_unreadable_audio">Fail untuk disemak</string>
     <string name="core_expired_parts">Fail sementara tamat tempoh</string>
+    <string name="core_flow_description">Terangkan campuran anda</string>
+    <string name="core_flow_forgotten">Tidak dimainkan selama 30 hari</string>
+    <string name="core_flow_infinite">Flow tanpa henti · mengikut lagu yang dilangkau</string>
+    <string name="core_import_theme">Import tema</string>
+    <string name="core_export_theme">Eksport tema</string>
 </resources>

@@ -492,7 +492,9 @@ data class LevyraDownloadSettings(
 
 enum class LevyraBackupFrequency(val intervalDays: Long) {
     Daily(1L),
+    EveryThreeDays(3L),
     Weekly(7L),
+    Fortnightly(14L),
     Monthly(30L);
 
     companion object {

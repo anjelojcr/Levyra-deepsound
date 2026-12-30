@@ -1499,4 +1499,9 @@
     <string name="core_restore_audio">שחזור שמע</string>
     <string name="core_unreadable_audio">קבצים לבדיקה</string>
     <string name="core_expired_parts">קבצים זמניים שפג תוקפם</string>
+    <string name="core_flow_description">תיאור המיקס שלך</string>
+    <string name="core_flow_forgotten">לא הושמעו 30 יום</string>
+    <string name="core_flow_infinite">Flow אינסופי · מותאם לדילוגים</string>
+    <string name="core_import_theme">ייבוא ערכת נושא</string>
+    <string name="core_export_theme">ייצוא ערכת נושא</string>
 </resources>

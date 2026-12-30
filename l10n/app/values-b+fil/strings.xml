@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Ibalik ang audio</string>
     <string name="core_unreadable_audio">Mga file na susuriin</string>
     <string name="core_expired_parts">Mga nag-expire na pansamantalang file</string>
+    <string name="core_flow_description">Ilarawan ang iyong mix</string>
+    <string name="core_flow_forgotten">Hindi pinatugtog sa loob ng 30 araw</string>
+    <string name="core_flow_infinite">Tuloy-tuloy na Flow · umaayon sa mga nilalaktawan</string>
+    <string name="core_import_theme">Mag-import ng tema</string>
+    <string name="core_export_theme">I-export ang tema</string>
 </resources>

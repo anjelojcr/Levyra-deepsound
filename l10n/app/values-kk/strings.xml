@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Аудионы қалпына келтіру</string>
     <string name="core_unreadable_audio">Тексерілетін файлдар</string>
     <string name="core_expired_parts">Мерзімі өткен уақытша файлдар</string>
+    <string name="core_flow_description">Миксті сипаттаңыз</string>
+    <string name="core_flow_forgotten">30 күн тыңдалмаған</string>
+    <string name="core_flow_infinite">Шексіз Flow · өткізіп жіберуді ескереді</string>
+    <string name="core_import_theme">Тақырыпты импорттау</string>
+    <string name="core_export_theme">Тақырыпты экспорттау</string>
 </resources>

@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Rikthe audion</string>
     <string name="core_unreadable_audio">Skedarë për kontroll</string>
     <string name="core_expired_parts">Skedarë të përkohshëm të skaduar</string>
+    <string name="core_flow_description">Përshkruaj miksin</string>
+    <string name="core_flow_forgotten">Pa dëgjuar prej 30 ditësh</string>
+    <string name="core_flow_infinite">Flow pa fund · përshtatet me këngët e kapërcyera</string>
+    <string name="core_import_theme">Importo temën</string>
+    <string name="core_export_theme">Eksporto temën</string>
 </resources>

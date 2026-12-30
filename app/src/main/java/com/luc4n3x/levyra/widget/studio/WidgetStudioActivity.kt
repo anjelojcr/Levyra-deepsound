@@ -1002,11 +1002,29 @@ private fun ColorsGroup(copy: WidgetStudioCopy, config: StudioWidgetConfig, appl
     StudioGroup(copy[WidgetStudioText.Colors], copy[WidgetStudioText.ColorsHint]) {
         PaletteGrid(copy = copy, config = config, onSelect = { apply(config.copy(palette = it)) })
         AnimatedVisibility(visible = config.palette == StudioPalette.Custom) {
-            SwatchRow(
-                label = copy[WidgetStudioText.Custom],
-                selected = config.customColor,
-                onSelect = { apply(config.copy(customColor = it)) }
-            )
+            Column {
+                var picking by remember { mutableStateOf(false) }
+                SwatchRow(
+                    label = copy[WidgetStudioText.Custom],
+                    selected = config.customColor,
+                    onSelect = { apply(config.copy(customColor = it)) }
+                )
+                FilledTonalButton(onClick = { picking = true }) {
+                    Text(copy[WidgetStudioText.Custom] + " · " + com.luc4n3x.levyra.ui.components.formatLevyraHexColor(config.customColor))
+                }
+                if (picking) {
+                    com.luc4n3x.levyra.ui.components.LevyraAdvancedColorPickerDialog(
+                        initialColor = config.customColor,
+                        presets = StudioWidgetConfig.customSwatches,
+                        title = copy[WidgetStudioText.Custom],
+                        onConfirmColor = {
+                            picking = false
+                            apply(config.copy(customColor = it))
+                        },
+                        onDismiss = { picking = false }
+                    )
+                }
+            }
         }
         if (config.palette == StudioPalette.MaterialYou && Build.VERSION.SDK_INT < Build.VERSION_CODES.S && com.luc4n3x.levyra.ui.theme.LevyraWallpaperSeed.current == null) {
             Text(copy[WidgetStudioText.MaterialYouUnavailable], style = MaterialTheme.typography.bodySmall, color = LevyraMuted)

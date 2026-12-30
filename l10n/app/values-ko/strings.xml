@@ -1491,4 +1491,9 @@
     <string name="core_restore_audio">오디오 복원</string>
     <string name="core_unreadable_audio">확인할 파일</string>
     <string name="core_expired_parts">만료된 임시 파일</string>
+    <string name="core_flow_description">원하는 믹스 설명</string>
+    <string name="core_flow_forgotten">30일 동안 재생하지 않은 곡</string>
+    <string name="core_flow_infinite">무한 Flow · 건너뛴 곡에 맞춰 조정</string>
+    <string name="core_import_theme">테마 가져오기</string>
+    <string name="core_export_theme">테마 내보내기</string>
 </resources>

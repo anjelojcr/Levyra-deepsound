@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Audio herstellen</string>
     <string name="core_unreadable_audio">Te controleren bestanden</string>
     <string name="core_expired_parts">Verlopen tijdelijke bestanden</string>
+    <string name="core_flow_description">Beschrijf je mix</string>
+    <string name="core_flow_forgotten">30 dagen niet beluisterd</string>
+    <string name="core_flow_infinite">Eindeloze Flow · houdt rekening met overslaan</string>
+    <string name="core_import_theme">Thema importeren</string>
+    <string name="core_export_theme">Thema exporteren</string>
 </resources>

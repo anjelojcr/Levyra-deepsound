@@ -595,9 +595,11 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
     fun playDownloaded(download: DownloadedTrack, downloads: List<DownloadedTrack>) = root.playDownloaded(download, downloads)
     fun playDownloads(downloads: List<DownloadedTrack>, shuffled: Boolean) = root.playDownloads(downloads, shuffled)
     fun saveDeviceCopies(downloads: List<DownloadedTrack>) = root.saveDeviceCopies(downloads)
-    internal suspend fun listeningFlow(songs: List<Track>, downloads: List<DownloadedTrack>) =
-        root.listeningFlow(songs, downloads)
-    internal fun playListeningFlow(tracks: List<Track>) = root.playListeningFlow(tracks)
+    internal suspend fun flowLibrary(songs: List<Track>, downloads: List<DownloadedTrack>) =
+        root.flowLibrary(songs, downloads)
+    internal suspend fun listeningFlow(library: com.luc4n3x.levyra.domain.FlowLibrary, request: com.luc4n3x.levyra.domain.FlowRequest) =
+        root.listeningFlow(library, request)
+    internal fun playListeningFlow(tracks: List<Track>, adaptive: Boolean) = root.playListeningFlow(tracks, adaptive)
     val offlineTransfers: StateFlow<com.luc4n3x.levyra.domain.OfflineTransferState> get() = root.offlineTransfers
     fun playFrom(list: List<Track>, track: Track, loopOnCompletion: Boolean = false) = root.playFrom(list, track, loopOnCompletion)
     fun playPlaylist(playlistId: String, startTrackId: String? = null) = root.playPlaylist(playlistId, startTrackId)
@@ -727,6 +729,9 @@ class PlayerViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::pla
     fun loadVideoSources() = root.loadVideoSources()
     fun selectVideoSource(videoId: String) = root.selectVideoSource(videoId)
     fun setTemporaryPlaybackSpeed(value: Float) = root.setTemporaryPlaybackSpeed(value)
+    internal fun applyPlayerDeck(draft: com.luc4n3x.levyra.domain.PlayerDeckDraft) {
+        root.setInterfaceSettings(draft.applyTo(root.state.value.interfaceSettings))
+    }
     fun setPlayerVisualMode(mode: PlayerVisualMode) = root.setPlayerVisualMode(mode)
     fun setPlayerBackground(mode: PlayerBackgroundMode) = root.setPlayerBackground(mode)
     fun setReactiveAuraPreset(preset: ReactiveAuraPreset) = root.setReactiveAuraPreset(preset)

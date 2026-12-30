@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Hang visszaállítása</string>
     <string name="core_unreadable_audio">Ellenőrizendő fájlok</string>
     <string name="core_expired_parts">Lejárt ideiglenes fájlok</string>
+    <string name="core_flow_description">Írd le a mixed</string>
+    <string name="core_flow_forgotten">30 napja nem hallott számok</string>
+    <string name="core_flow_infinite">Végtelen Flow · figyeli az átugrásokat</string>
+    <string name="core_import_theme">Téma importálása</string>
+    <string name="core_export_theme">Téma exportálása</string>
 </resources>

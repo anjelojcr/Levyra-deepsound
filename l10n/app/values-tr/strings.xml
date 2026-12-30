@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Sesi geri yükle</string>
     <string name="core_unreadable_audio">İncelenecek dosyalar</string>
     <string name="core_expired_parts">Süresi dolan geçici dosyalar</string>
+    <string name="core_flow_description">Karışımını tarif et</string>
+    <string name="core_flow_forgotten">30 gündür çalınmayanlar</string>
+    <string name="core_flow_infinite">Sonsuz Flow · atlanan parçalara uyum sağlar</string>
+    <string name="core_import_theme">Temayı içe aktar</string>
+    <string name="core_export_theme">Temayı dışa aktar</string>
 </resources>

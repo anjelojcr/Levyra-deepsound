@@ -337,6 +337,7 @@ private fun styleLabel(strings: LevyraStrings, style: LyricsShareCardStyle): Str
     LyricsShareCardStyle.ARTWORK -> strings.shareLyricsStyleArtwork
     LyricsShareCardStyle.GRADIENT -> strings.shareLyricsStyleGradient
     LyricsShareCardStyle.MINIMAL -> strings.shareLyricsStyleMinimal
+    LyricsShareCardStyle.PURE_BLACK -> strings.value("pureBlack")
 }
 
 private fun modeLabel(strings: LevyraStrings, mode: LyricsShareTextMode): String = when (mode) {

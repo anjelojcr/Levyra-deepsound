@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">بازیابی صدا</string>
     <string name="core_unreadable_audio">فایل‌های نیازمند بررسی</string>
     <string name="core_expired_parts">فایل‌های موقت منقضی‌شده</string>
+    <string name="core_flow_description">ترکیب خود را توصیف کنید</string>
+    <string name="core_flow_forgotten">۳۰ روز پخش نشده</string>
+    <string name="core_flow_infinite">Flow بی‌پایان · با رد کردن آهنگ‌ها سازگار می‌شود</string>
+    <string name="core_import_theme">درون‌ریزی پوسته</string>
+    <string name="core_export_theme">برون‌بری پوسته</string>
 </resources>

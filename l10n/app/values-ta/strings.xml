@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">ஒலியை மீட்டமை</string>
     <string name="core_unreadable_audio">சரிபார்க்க வேண்டிய கோப்புகள்</string>
     <string name="core_expired_parts">காலாவதியான தற்காலிக கோப்புகள்</string>
+    <string name="core_flow_description">உங்கள் கலவையை விவரிக்கவும்</string>
+    <string name="core_flow_forgotten">30 நாட்களாகக் கேட்காதவை</string>
+    <string name="core_flow_infinite">முடிவற்ற Flow · தவிர்க்கும் பாடல்களுக்கு ஏற்ப மாறும்</string>
+    <string name="core_import_theme">தீமை இறக்குமதி செய்</string>
+    <string name="core_export_theme">தீமை ஏற்றுமதி செய்</string>
 </resources>

@@ -531,7 +531,8 @@ class PersistentQueueEngine internal constructor(
         currentIndex: Int,
         positionMs: Long = 0L,
         keepPlaybackModes: Boolean = true,
-        radioEnabled: Boolean? = null
+        radioEnabled: Boolean? = null,
+        adaptiveFlow: Boolean = false
     ): PlaybackQueueSnapshot = mutate(structural = true, immediatePersist = true) { current ->
         tombstones.resetAutomatic(current.spaceId)
         playNextIntent = null
@@ -556,7 +557,9 @@ class PersistentQueueEngine internal constructor(
             radioEnabled = radioEnabled ?: if (keepPlaybackModes) current.radioEnabled else false,
             generation = current.generation + 1L,
             history = emptyList()
-        )
+        ).let { queue ->
+            if (adaptiveFlow && normalized.size > 1) queue.copy(flowSkips = emptyList()) else queue
+        }
     }
 
     fun beginTransientPlayback(
@@ -932,13 +935,16 @@ class PersistentQueueEngine internal constructor(
                 result = repeated
                 return@mutate current.copy(positionMs = 0L)
             }
-            val target = nextTargetIndex(current) ?: return@mutate current
+            val session = if (!respectRepeatOne && expectedIdentity == null && current.flowSkips != null) {
+                current.copy(flowSkips = (current.flowSkips + current.currentIndex).takeLast(5))
+            } else current
+            val target = nextTargetIndex(session) ?: return@mutate current
             val selected = current.tracks[target]
             if (expectedIdentity != null && playbackQueueIdentity(selected) != expectedIdentity) return@mutate current
             advancePlayNextIntent(current, target)
             result = selected
-            noteContentFilterSkips(current, target)
-            selectSnapshot(current, target, 0L, rememberCurrent = true)
+            noteContentFilterSkips(session, target)
+            selectSnapshot(session, target, 0L, rememberCurrent = true, skipped = session !== current)
         }
         return result
     }
@@ -977,6 +983,7 @@ class PersistentQueueEngine internal constructor(
     private fun forwardQueueIndices(current: PlaybackQueueSnapshot, cursor: Int): Sequence<Int> {
         val order = if (current.shuffleEnabled) normalizedShuffleOrder(current) else current.tracks.indices.toList()
         if (order.isEmpty()) return emptySequence()
+        if (current.flowSkips != null && !current.radioEnabled) return current.flowOrder(order, cursor)
         val wraps = current.repeatMode == RepeatMode.All
         return (1..order.size).asSequence()
             .map { offset -> cursor + offset }
@@ -1407,7 +1414,8 @@ class PersistentQueueEngine internal constructor(
         current: PlaybackQueueSnapshot,
         index: Int,
         positionMs: Long,
-        rememberCurrent: Boolean
+        rememberCurrent: Boolean,
+        skipped: Boolean = false
     ): PlaybackQueueSnapshot {
         val history = if (rememberCurrent && current.currentIndex in current.tracks.indices && current.currentIndex != index) {
             (current.history + current.currentIndex).takeLast(200)
@@ -1419,6 +1427,9 @@ class PersistentQueueEngine internal constructor(
             currentIndex = index,
             positionMs = positionMs.coerceAtLeast(0L),
             history = history,
+            flowSkips = current.flowSkips?.let { skips ->
+                if (skipped || skips.isEmpty()) skips else (skips + -1).takeLast(5).dropWhile { it < 0 }
+            },
             shuffleOrder = order,
             shuffleCursor = if (current.shuffleEnabled) order.indexOf(index).coerceAtLeast(0) else -1,
             generation = current.generation + 1L
@@ -1507,10 +1518,30 @@ data class PlaybackQueueSnapshot(
     val radioEnabled: Boolean = false,
     val generation: Long = 1L,
     val updatedAt: Long = 0L,
-    val undoAvailable: Boolean = false
+    val undoAvailable: Boolean = false,
+    val flowSkips: List<Int>? = null
 ) {
     val currentTrack: Track?
         get() = tracks.getOrNull(currentIndex)
+}
+
+internal fun PlaybackQueueSnapshot.flowOrder(order: List<Int>, cursor: Int): Sequence<Int> {
+    val skipped = flowSkips.orEmpty().mapNotNull(tracks::getOrNull)
+    val recent = history.takeLast(minOf(12, (tracks.size - 1) / 2))
+    val scores = IntArray(tracks.size)
+    for (index in order) {
+        val next = tracks[index]
+        scores[index] = (recent.lastIndexOf(index) + 1) * 100
+        for (track in skipped) {
+            scores[index] += when {
+                next.id.isNotBlank() && next.id == track.id -> 12
+                next.artist.isNotBlank() && next.artist.equals(track.artist, ignoreCase = true) -> 6
+                next.genre.isNotBlank() && next.genre.equals(track.genre, ignoreCase = true) -> 2
+                else -> 0
+            }
+        }
+    }
+    return (1 until order.size).map { order[(cursor + it) % order.size] }.sortedBy { scores[it] }.asSequence()
 }
 
 internal fun PlaybackQueueSnapshot.withRestoredSkipSelection(
@@ -1520,6 +1551,7 @@ internal fun PlaybackQueueSnapshot.withRestoredSkipSelection(
     currentIndex = origin.currentIndex,
     positionMs = playbackPositionMs.coerceAtLeast(0L),
     history = origin.history,
+    flowSkips = origin.flowSkips,
     shuffleCursor = if (shuffleEnabled) shuffleOrder.indexOf(origin.currentIndex) else -1
 )
 

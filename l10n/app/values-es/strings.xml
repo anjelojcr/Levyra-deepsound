@@ -1613,4 +1613,9 @@
     <string name="core_restore_audio">Restaurar audio</string>
     <string name="core_unreadable_audio">Archivos por revisar</string>
     <string name="core_expired_parts">Archivos temporales caducados</string>
+    <string name="core_flow_description">Describe tu mezcla</string>
+    <string name="core_flow_forgotten">Sin escuchar en 30 días</string>
+    <string name="core_flow_infinite">Flow infinito · se adapta a tus saltos</string>
+    <string name="core_import_theme">Importar tema</string>
+    <string name="core_export_theme">Exportar tema</string>
 </resources>

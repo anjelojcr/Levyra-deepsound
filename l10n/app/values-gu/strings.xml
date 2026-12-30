@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">ઑડિયો પુનઃસ્થાપિત કરો</string>
     <string name="core_unreadable_audio">તપાસવાની ફાઇલો</string>
     <string name="core_expired_parts">સમયસીમા સમાપ્ત થયેલી અસ્થાયી ફાઇલો</string>
+    <string name="core_flow_description">તમારા મિક્સનું વર્ણન કરો</string>
+    <string name="core_flow_forgotten">૩૦ દિવસથી સાંભળ્યાં નથી</string>
+    <string name="core_flow_infinite">અનંત Flow · છોડેલાં ગીતો પ્રમાણે બદલાય છે</string>
+    <string name="core_import_theme">થીમ આયાત કરો</string>
+    <string name="core_export_theme">થીમ નિકાસ કરો</string>
 </resources>

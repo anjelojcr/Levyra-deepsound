@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Gjenopprett lyd</string>
     <string name="core_unreadable_audio">Filer til kontroll</string>
     <string name="core_expired_parts">Utløpte midlertidige filer</string>
+    <string name="core_flow_description">Beskriv miksen din</string>
+    <string name="core_flow_forgotten">Ikke spilt på 30 dager</string>
+    <string name="core_flow_infinite">Uendelig Flow · tilpasses sanger du hopper over</string>
+    <string name="core_import_theme">Importer tema</string>
+    <string name="core_export_theme">Eksporter tema</string>
 </resources>

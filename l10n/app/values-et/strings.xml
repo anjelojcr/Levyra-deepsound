@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Taasta heli</string>
     <string name="core_unreadable_audio">Kontrollitavad failid</string>
     <string name="core_expired_parts">Aegunud ajutised failid</string>
+    <string name="core_flow_description">Kirjelda oma miksi</string>
+    <string name="core_flow_forgotten">30 päeva kuulamata</string>
+    <string name="core_flow_infinite">Lõputu Flow · arvestab vahelejätmisi</string>
+    <string name="core_import_theme">Impordi kujundus</string>
+    <string name="core_export_theme">Ekspordi kujundus</string>
 </resources>

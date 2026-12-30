@@ -1491,4 +1491,9 @@
     <string name="core_restore_audio">Pulihkan audio</string>
     <string name="core_unreadable_audio">File yang perlu diperiksa</string>
     <string name="core_expired_parts">File sementara kedaluwarsa</string>
+    <string name="core_flow_description">Jelaskan campuran musikmu</string>
+    <string name="core_flow_forgotten">Tidak diputar selama 30 hari</string>
+    <string name="core_flow_infinite">Flow tanpa akhir · menyesuaikan lagu yang dilewati</string>
+    <string name="core_import_theme">Impor tema</string>
+    <string name="core_export_theme">Ekspor tema</string>
 </resources>

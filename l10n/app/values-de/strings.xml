@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Audio wiederherstellen</string>
     <string name="core_unreadable_audio">Dateien zur Prüfung</string>
     <string name="core_expired_parts">Abgelaufene temporäre Dateien</string>
+    <string name="core_flow_description">Beschreibe deinen Mix</string>
+    <string name="core_flow_forgotten">Seit 30 Tagen nicht gehört</string>
+    <string name="core_flow_infinite">Endloser Flow · berücksichtigt übersprungene Titel</string>
+    <string name="core_import_theme">Design importieren</string>
+    <string name="core_export_theme">Design exportieren</string>
 </resources>

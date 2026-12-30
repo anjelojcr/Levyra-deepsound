@@ -1503,4 +1503,9 @@
     <string name="core_restore_audio">Відновити аудіо</string>
     <string name="core_unreadable_audio">Файли для перевірки</string>
     <string name="core_expired_parts">Застарілі тимчасові файли</string>
+    <string name="core_flow_description">Опиши свій мікс</string>
+    <string name="core_flow_forgotten">Не слухали 30 днів</string>
+    <string name="core_flow_infinite">Нескінченний Flow · враховує пропуски</string>
+    <string name="core_import_theme">Імпортувати тему</string>
+    <string name="core_export_theme">Експортувати тему</string>
 </resources>

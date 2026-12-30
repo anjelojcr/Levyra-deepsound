@@ -1503,4 +1503,9 @@
     <string name="core_restore_audio">Przywróć dźwięk</string>
     <string name="core_unreadable_audio">Pliki do sprawdzenia</string>
     <string name="core_expired_parts">Wygasłe pliki tymczasowe</string>
+    <string name="core_flow_description">Opisz swój miks</string>
+    <string name="core_flow_forgotten">Nieodtwarzane od 30 dni</string>
+    <string name="core_flow_infinite">Flow bez końca · uwzględnia pomijane utwory</string>
+    <string name="core_import_theme">Importuj motyw</string>
+    <string name="core_export_theme">Eksportuj motyw</string>
 </resources>

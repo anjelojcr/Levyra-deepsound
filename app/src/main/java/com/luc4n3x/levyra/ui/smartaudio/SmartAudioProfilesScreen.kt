@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -498,6 +499,20 @@ private fun SmartAudioProfileEditor(
                 color = scheme.onSurface,
                 modifier = Modifier.padding(start = 12.dp)
             )
+        }
+        val others = remember(settings.smartAudioProfiles, device.key) {
+            settings.smartAudioProfiles.filterNot { it.deviceKey == device.key }
+        }
+        if (others.isNotEmpty()) {
+            EditorSection(strings.value("copyVerses")) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    others.forEach { source ->
+                        TextButton(onClick = { draft = draft.withSoundFrom(source) }) {
+                            Text(source.deviceName.ifBlank { copy[categoryLabelKey(source.category)] })
+                        }
+                    }
+                }
+            }
         }
         EditorSection(copy[SmartAudioText.SmartDeviceType]) {
             SmartAudioDeviceCategory.entries.forEach { category ->

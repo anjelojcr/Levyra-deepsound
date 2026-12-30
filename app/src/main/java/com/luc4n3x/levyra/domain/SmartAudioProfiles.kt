@@ -55,6 +55,12 @@ data class SmartAudioProfile(
     val nightMode: SmartAudioNightMode = SmartAudioNightMode.KEEP_GLOBAL,
     val nightPreset: NightListeningPreset = NightListeningPreset.BALANCED
 ) {
+    internal fun withSoundFrom(source: SmartAudioProfile): SmartAudioProfile = source.copy(
+        deviceKey = deviceKey,
+        deviceName = deviceName,
+        category = category
+    )
+
     fun normalized(): SmartAudioProfile? {
         val key = deviceKey.trim().take(MAX_KEY_CHARS)
         if (key.isEmpty()) return null

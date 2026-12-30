@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Återställ ljud</string>
     <string name="core_unreadable_audio">Filer att granska</string>
     <string name="core_expired_parts">Utgångna temporära filer</string>
+    <string name="core_flow_description">Beskriv din mix</string>
+    <string name="core_flow_forgotten">Inte spelade på 30 dagar</string>
+    <string name="core_flow_infinite">Oändligt Flow · anpassas efter överhoppade låtar</string>
+    <string name="core_import_theme">Importera tema</string>
+    <string name="core_export_theme">Exportera tema</string>
 </resources>

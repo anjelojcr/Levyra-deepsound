@@ -1499,4 +1499,9 @@
     <string name="core_restore_audio">Restaurează fișierul audio</string>
     <string name="core_unreadable_audio">Fișiere de verificat</string>
     <string name="core_expired_parts">Fișiere temporare expirate</string>
+    <string name="core_flow_description">Descrie mixul</string>
+    <string name="core_flow_forgotten">Neascultate de 30 de zile</string>
+    <string name="core_flow_infinite">Flow infinit · ține cont de piesele sărite</string>
+    <string name="core_import_theme">Importă tema</string>
+    <string name="core_export_theme">Exportă tema</string>
 </resources>

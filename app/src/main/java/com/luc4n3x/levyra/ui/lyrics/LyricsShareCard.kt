@@ -173,7 +173,7 @@ internal object LyricsShareCard {
         try {
             val canvas = Canvas(bitmap)
             canvas.scale(widthPx / DESIGN_WIDTH, widthPx / DESIGN_WIDTH)
-            val showArtwork = artwork != null && style != LyricsShareCardStyle.MINIMAL
+            val showArtwork = artwork != null && style != LyricsShareCardStyle.MINIMAL && style != LyricsShareCardStyle.PURE_BLACK
             drawBackground(canvas, style, artwork, accents)
             drawHeader(canvas, content, artwork.takeIf { showArtwork })
             drawLyrics(canvas, content.lyrics)
@@ -193,6 +193,10 @@ internal object LyricsShareCard {
     ) {
         val (start, end) = accents
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (style == LyricsShareCardStyle.PURE_BLACK) {
+            canvas.drawColor(android.graphics.Color.BLACK)
+            return
+        }
         if (style == LyricsShareCardStyle.MINIMAL) {
             canvas.drawColor(MINIMAL_BACKGROUND)
             paint.shader = RadialGradient(

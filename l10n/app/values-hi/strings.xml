@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">ऑडियो बहाल करें</string>
     <string name="core_unreadable_audio">जाँच के लिए फ़ाइलें</string>
     <string name="core_expired_parts">समय सीमा पार कर चुकी अस्थायी फ़ाइलें</string>
+    <string name="core_flow_description">अपना मिक्स बताएँ</string>
+    <string name="core_flow_forgotten">30 दिनों से नहीं सुने</string>
+    <string name="core_flow_infinite">अनंत Flow · छोड़े गए गानों के अनुसार बदलता है</string>
+    <string name="core_import_theme">थीम आयात करें</string>
+    <string name="core_export_theme">थीम निर्यात करें</string>
 </resources>

@@ -1063,6 +1063,9 @@ class LevyraStrings private constructor(
     val backupChargingOnlySubtitle: String get() = value("vaultBackupChargingOnlySubtitle")
     fun backupFrequencyLabel(name: String): String = when (name) {
         "Daily" -> value("vaultBackupDaily")
+        "EveryThreeDays", "Fortnightly" -> formatReplayPeriod(
+            com.luc4n3x.levyra.domain.LevyraBackupFrequency.from(name).intervalDays.toInt()
+        )
         "Monthly" -> value("vaultBackupMonthly")
         else -> value("vaultBackupWeekly")
     }

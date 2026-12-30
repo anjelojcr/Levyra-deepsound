@@ -1491,4 +1491,9 @@
     <string name="core_restore_audio">還原音訊</string>
     <string name="core_unreadable_audio">待檢查的檔案</string>
     <string name="core_expired_parts">已過期的暫存檔</string>
+    <string name="core_flow_description">描述你的混音</string>
+    <string name="core_flow_forgotten">已 30 天未播放</string>
+    <string name="core_flow_infinite">無限 Flow · 依跳過的歌曲調整</string>
+    <string name="core_import_theme">匯入主題</string>
+    <string name="core_export_theme">匯出主題</string>
 </resources>

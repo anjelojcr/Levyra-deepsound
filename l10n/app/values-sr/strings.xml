@@ -1499,4 +1499,9 @@
     <string name="core_restore_audio">Врати аудио</string>
     <string name="core_unreadable_audio">Датотеке за проверу</string>
     <string name="core_expired_parts">Истекле привремене датотеке</string>
+    <string name="core_flow_description">Опиши свој микс</string>
+    <string name="core_flow_forgotten">Није слушано 30 дана</string>
+    <string name="core_flow_infinite">Бесконачни Flow · прати прескакања</string>
+    <string name="core_import_theme">Увези тему</string>
+    <string name="core_export_theme">Извези тему</string>
 </resources>

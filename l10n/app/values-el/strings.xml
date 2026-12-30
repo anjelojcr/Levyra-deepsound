@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Επαναφορά ήχου</string>
     <string name="core_unreadable_audio">Αρχεία για έλεγχο</string>
     <string name="core_expired_parts">Ληγμένα προσωρινά αρχεία</string>
+    <string name="core_flow_description">Περίγραψε τη μίξη σου</string>
+    <string name="core_flow_forgotten">Χωρίς ακρόαση για 30 ημέρες</string>
+    <string name="core_flow_infinite">Ατελείωτο Flow · προσαρμόζεται στις παραλείψεις</string>
+    <string name="core_import_theme">Εισαγωγή θέματος</string>
+    <string name="core_export_theme">Εξαγωγή θέματος</string>
 </resources>

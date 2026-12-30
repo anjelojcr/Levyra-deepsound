@@ -89,6 +89,39 @@ class ListeningSignalsTest {
     private fun local(id: String, artist: String = id) =
         track(id, artist).copy(streamUrl = "content://music/$id", energy = 0)
 
+    @Test
+    fun localDescriptionMatchesSpanishMoodAndRealMetadataOnly() {
+        val moods = listOf(
+            Mood("chill", "Calma", "", "", 30, setOf("ambient"), 0, 0),
+            Mood("drive", "Viaje", "", "", 60, setOf("night"), 0, 0)
+        )
+        val library = listOf(
+            local("day").copy(genre = "Metal"),
+            local("late").copy(genre = "Ambient", title = "Noche"),
+            local("work").copy(genre = "Ambient")
+        )
+        fun find(request: FlowRequest) = buildListeningFlow(
+            library, ListeningSignalProfile(), "", null, ArtistExclusions(), ContentFilterRules.Inactive,
+            emptySet(), kotlin.random.Random(1), request, moods
+        )
+        assertEquals(listOf("late", "work"), find(FlowRequest("música tranquila para conducir de noche")).map { it.id })
+        assertEquals(setOf("late", "work"), find(FlowRequest(mood = "chill")).map { it.id }.toSet())
+        assertTrue(find(FlowRequest("unmatched")).isEmpty())
+    }
+
+    @Test
+    fun forgottenMixRequiresAPreviousListenAtLeastThirtyDaysAgo() {
+        val now = 100L * 86_400_000L
+        val library = listOf(local("new"), local("recent"), local("older"))
+        val mix = buildListeningFlow(
+            library, ListeningSignalProfile(), "", null, ArtistExclusions(), ContentFilterRules.Inactive, emptySet(),
+            request = FlowRequest(forgotten = true),
+            lastPlayed = mapOf("recent" to now - 60000, "older" to now - 30L * 86_400_000L),
+            now = now
+        )
+        assertEquals("older", mix.single().id)
+    }
+
     private fun flow(
         songs: List<Track>,
         profile: ListeningSignalProfile = ListeningSignalProfile(),

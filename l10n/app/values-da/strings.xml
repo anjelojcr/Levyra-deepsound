@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">Gendan lyd</string>
     <string name="core_unreadable_audio">Filer til kontrol</string>
     <string name="core_expired_parts">Udløbne midlertidige filer</string>
+    <string name="core_flow_description">Beskriv dit mix</string>
+    <string name="core_flow_forgotten">Ikke spillet i 30 dage</string>
+    <string name="core_flow_infinite">Uendeligt Flow · tilpasses efter oversprungne numre</string>
+    <string name="core_import_theme">Importér tema</string>
+    <string name="core_export_theme">Eksportér tema</string>
 </resources>

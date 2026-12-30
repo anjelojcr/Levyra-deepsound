@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">ఆడియోను పునరుద్ధరించు</string>
     <string name="core_unreadable_audio">తనిఖీ చేయాల్సిన ఫైళ్లు</string>
     <string name="core_expired_parts">గడువు ముగిసిన తాత్కాలిక ఫైళ్లు</string>
+    <string name="core_flow_description">మీ మిక్స్‌ను వివరించండి</string>
+    <string name="core_flow_forgotten">30 రోజులుగా విననివి</string>
+    <string name="core_flow_infinite">అనంత Flow · దాటవేసిన పాటలకు అనుగుణంగా మారుతుంది</string>
+    <string name="core_import_theme">థీమ్ దిగుమతి</string>
+    <string name="core_export_theme">థీమ్ ఎగుమతి</string>
 </resources>

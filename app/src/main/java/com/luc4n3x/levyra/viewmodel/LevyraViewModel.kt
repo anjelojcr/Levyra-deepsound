@@ -148,6 +148,10 @@ import com.luc4n3x.levyra.ui.i18n.bulkLinkCaptureCopy
 import com.luc4n3x.levyra.domain.ExploreZone
 import com.luc4n3x.levyra.domain.ArtistExclusions
 import com.luc4n3x.levyra.domain.ExcludedArtist
+import com.luc4n3x.levyra.domain.FlowLibrary
+import com.luc4n3x.levyra.domain.FlowRequest
+import com.luc4n3x.levyra.domain.ListenIdentity
+import com.luc4n3x.levyra.domain.ListeningDnaEngine
 import com.luc4n3x.levyra.domain.buildListeningFlow
 import com.luc4n3x.levyra.domain.RecommendationFeedback
 import com.luc4n3x.levyra.domain.RecommendationFeedbackKind
@@ -4891,22 +4895,31 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         localLibrary.setFolderExcluded(folderKey, excluded)
     }
 
-    internal suspend fun listeningFlow(songs: List<Track>, downloads: List<DownloadedTrack>): List<Track> =
+    internal suspend fun flowLibrary(songs: List<Track>, downloads: List<DownloadedTrack>): FlowLibrary =
         withContext(Dispatchers.Default) {
             val snapshot = _state.value
             val bucket = com.luc4n3x.levyra.data.ContextTimeBucket.forHour(java.time.LocalTime.now().hour)
             val contextArtist = contextDjEntries.value.asSequence()
                 .filter { it.bucket == bucket }
                 .maxByOrNull { it.playCount }?.artistDisplay.orEmpty()
+            val events = listeningPulseStore.eventsWindow(30)
             val profile = com.luc4n3x.levyra.domain.ListeningSignalEngine.build(
-                events = listeningPulseStore.eventsWindow(30),
+                events = events,
                 favorites = snapshot.favorites,
                 playlistTracks = snapshot.playlists.flatMap { it.tracks },
                 followedArtists = snapshot.followedArtists.map { it.name }
             ).copy(feedback = snapshot.recommendationFeedback)
             ensureActive()
-            buildListeningFlow(
-                candidates = if (downloads.isEmpty()) songs else downloads.map(offlineDownloads::offlinePlaybackTrack),
+            val genres = if (downloads.isEmpty()) emptyMap() else events.asSequence()
+                .filter { it.trackId.isNotEmpty() && it.genre.isNotBlank() }
+                .associate { it.trackId to it.genre }
+            FlowLibrary(
+                week = ListeningDnaEngine.build(events, ListeningDnaPeriod.Week),
+                moods = snapshot.moods.filterNot { it.id == "italia" },
+                candidates = if (downloads.isEmpty()) songs else downloads.map { download ->
+                    val local = offlineDownloads.offlinePlaybackTrack(download)
+                    genres[local.id]?.let { local.copy(genre = it) } ?: local
+                },
                 profile = profile,
                 contextArtist = contextArtist,
                 current = snapshot.currentTrack,
@@ -4916,9 +4929,22 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
 
-    internal fun playListeningFlow(tracks: List<Track>) {
+    internal suspend fun listeningFlow(library: FlowLibrary, request: FlowRequest): List<Track> =
+        withContext(Dispatchers.Default) {
+            val lastPlayed = if (request.forgotten) {
+                listeningPulseStore.lastPlayedByKey(library.candidates.map { ListenIdentity.trackKey(it.id, it.title, it.artist) })
+            } else emptyMap()
+            ensureActive()
+            buildListeningFlow(
+                library.candidates, library.profile, library.contextArtist, library.current,
+                library.exclusions, library.rules, library.unavailable,
+                request = request, moods = library.moods, lastPlayed = lastPlayed
+            )
+        }
+
+    internal fun playListeningFlow(tracks: List<Track>, adaptive: Boolean) {
         if (tracks.isEmpty() || _state.value.jam.isActive) return
-        playOfflineQueue(tracks, 0)
+        playOfflineQueue(tracks, 0, adaptive)
     }
 
     fun playLocalTracks(tracks: List<Track>, track: Track) {
@@ -8060,12 +8086,12 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     fun playDownloads(downloads: List<DownloadedTrack>, shuffled: Boolean) =
         offlineDownloads.playDownloads(downloads, shuffled)
 
-    private fun playOfflineQueue(tracks: List<Track>, startIndex: Int) {
+    private fun playOfflineQueue(tracks: List<Track>, startIndex: Int, adaptive: Boolean = false) {
         val track = tracks[startIndex]
         leaveLiveRadioQueue()
         _state.update { it.copy(isVideoMode = false) }
         loopCurrentQueueOnCompletion = false
-        queueEngine.replace(tracks, startIndex, keepPlaybackModes = true, radioEnabled = false)
+        queueEngine.replace(tracks, startIndex, keepPlaybackModes = true, radioEnabled = false, adaptiveFlow = adaptive)
         queueIndex = startIndex
         startResolve(track)
     }

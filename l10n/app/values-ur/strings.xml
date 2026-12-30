@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">آڈیو بحال کریں</string>
     <string name="core_unreadable_audio">جانچ کے لیے فائلیں</string>
     <string name="core_expired_parts">میعاد ختم شدہ عارضی فائلیں</string>
+    <string name="core_flow_description">اپنا مکس بیان کریں</string>
+    <string name="core_flow_forgotten">۳۰ دن سے نہیں سنے</string>
+    <string name="core_flow_infinite">لامحدود Flow · چھوڑے گئے گانوں کے مطابق بدلتا ہے</string>
+    <string name="core_import_theme">تھیم درآمد کریں</string>
+    <string name="core_export_theme">تھیم برآمد کریں</string>
 </resources>

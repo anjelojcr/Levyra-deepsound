@@ -1495,4 +1495,9 @@
     <string name="core_restore_audio">ऑडिओ पुनर्संचयित करा</string>
     <string name="core_unreadable_audio">तपासायच्या फाइल्स</string>
     <string name="core_expired_parts">मुदत संपलेल्या तात्पुरत्या फाइल्स</string>
+    <string name="core_flow_description">तुमच्या मिक्सचे वर्णन करा</string>
+    <string name="core_flow_forgotten">३० दिवस न ऐकलेली गाणी</string>
+    <string name="core_flow_infinite">अखंड Flow · वगळलेल्या गाण्यांनुसार बदलतो</string>
+    <string name="core_import_theme">थीम आयात करा</string>
+    <string name="core_export_theme">थीम निर्यात करा</string>
 </resources>

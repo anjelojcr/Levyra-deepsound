@@ -1491,4 +1491,9 @@
     <string name="core_restore_audio">音声を復元</string>
     <string name="core_unreadable_audio">確認が必要なファイル</string>
     <string name="core_expired_parts">期限切れの一時ファイル</string>
+    <string name="core_flow_description">ミックスのイメージを入力</string>
+    <string name="core_flow_forgotten">30日間再生していない曲</string>
+    <string name="core_flow_infinite">無限 Flow · スキップに合わせて調整</string>
+    <string name="core_import_theme">テーマを読み込む</string>
+    <string name="core_export_theme">テーマを書き出す</string>
 </resources>

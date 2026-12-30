@@ -1503,4 +1503,9 @@
     <string name="core_restore_audio">Obnovit zvuk</string>
     <string name="core_unreadable_audio">Soubory ke kontrole</string>
     <string name="core_expired_parts">Prošlé dočasné soubory</string>
+    <string name="core_flow_description">Popiš svůj mix</string>
+    <string name="core_flow_forgotten">Nepřehráno 30 dní</string>
+    <string name="core_flow_infinite">Nekonečný Flow · reaguje na přeskakování</string>
+    <string name="core_import_theme">Importovat motiv</string>
+    <string name="core_export_theme">Exportovat motiv</string>
 </resources>
