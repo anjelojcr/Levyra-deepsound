@@ -1614,4 +1614,8 @@
     <string name="core_auto_mix_by_genre">Longer blends for dance music and gentler transitions between genres.</string>
     <string name="core_dna_comparison">Previous period → current period</string>
     <string name="core_dna_less_played">Artists you play less</string>
+    <string name="core_audio_trash">Move to trash</string>
+    <string name="core_restore_audio">Restore audio</string>
+    <string name="core_unreadable_audio">Files to review</string>
+    <string name="core_expired_parts">Expired temporary files</string>
 </resources>

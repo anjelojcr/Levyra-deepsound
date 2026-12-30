@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">డాన్స్ సంగీతంలో ఎక్కువసేపు, శైలి మారినప్పుడు మృదువుగా మారుతుంది.</string>
     <string name="core_dna_comparison">గత కాలం → ప్రస్తుత కాలం</string>
     <string name="core_dna_less_played">మీరు తక్కువగా వినే కళాకారులు</string>
+    <string name="core_audio_trash">ట్రాష్‌కు తరలించు</string>
+    <string name="core_restore_audio">ఆడియోను పునరుద్ధరించు</string>
+    <string name="core_unreadable_audio">తనిఖీ చేయాల్సిన ఫైళ్లు</string>
+    <string name="core_expired_parts">గడువు ముగిసిన తాత్కాలిక ఫైళ్లు</string>
 </resources>

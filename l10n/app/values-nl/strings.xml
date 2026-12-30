@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Langere overgangen bij dansmuziek en zachtere bij een ander genre.</string>
     <string name="core_dna_comparison">Vorige periode → huidige periode</string>
     <string name="core_dna_less_played">Artiesten die je minder hoort</string>
+    <string name="core_audio_trash">Naar prullenbak</string>
+    <string name="core_restore_audio">Audio herstellen</string>
+    <string name="core_unreadable_audio">Te controleren bestanden</string>
+    <string name="core_expired_parts">Verlopen tijdelijke bestanden</string>
 </resources>

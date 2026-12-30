@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Pikemad üleminekud tantsumuusikas ja pehmemad žanri vahetumisel.</string>
     <string name="core_dna_comparison">Eelmine periood → praegune periood</string>
     <string name="core_dna_less_played">Esitajad, keda kuulad vähem</string>
+    <string name="core_audio_trash">Teisalda prügikasti</string>
+    <string name="core_restore_audio">Taasta heli</string>
+    <string name="core_unreadable_audio">Kontrollitavad failid</string>
+    <string name="core_expired_parts">Aegunud ajutised failid</string>
 </resources>

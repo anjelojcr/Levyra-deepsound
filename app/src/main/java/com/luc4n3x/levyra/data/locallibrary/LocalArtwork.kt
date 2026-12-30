@@ -17,6 +17,7 @@ import coil3.fetch.SourceFetchResult
 import coil3.request.Options
 import coil3.size.Dimension
 import coil3.size.pxOrElse
+import com.luc4n3x.levyra.isMemoryConstrainedDevice
 import com.luc4n3x.levyra.player.offline.isOfflineAudioStoreUri
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -31,6 +32,9 @@ private const val LOCAL_ARTWORK_PREFIX = "$LOCAL_ARTWORK_SCHEME://art?"
 private const val DEFAULT_LOCAL_ARTWORK_PX = 512
 private const val MIN_LOCAL_ARTWORK_PX = 96
 private const val MAX_LOCAL_ARTWORK_PX = 1024
+
+internal fun localArtworkPixels(requested: Int, constrained: Boolean): Int =
+    requested.coerceIn(MIN_LOCAL_ARTWORK_PX, if (constrained) 768 else MAX_LOCAL_ARTWORK_PX)
 private val MEDIA_STORE_URI_PREFIX = "content://" + MediaStore.AUTHORITY + "/"
 private const val EXTERNAL_DOCUMENT_URI_PREFIX = "content://com.android.externalstorage.documents/"
 private val LEGACY_ALBUM_ART_URI by lazy(LazyThreadSafetyMode.NONE) {
@@ -180,7 +184,7 @@ class LocalArtworkFetcher private constructor(
             size.width.pxOrElse { 0 },
             size.height.pxOrElse { 0 }
         )
-        return requested.coerceIn(MIN_LOCAL_ARTWORK_PX, MAX_LOCAL_ARTWORK_PX)
+        return localArtworkPixels(requested, context.isMemoryConstrainedDevice())
     }
 
     class Factory(context: Context) : Fetcher.Factory<coil3.Uri> {

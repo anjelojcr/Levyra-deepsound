@@ -1499,4 +1499,8 @@
     <string name="core_auto_mix_by_genre">Dlhšie prechody pri tanečnej hudbe a jemnejšie pri zmene žánru.</string>
     <string name="core_dna_comparison">Predchádzajúce obdobie → aktuálne obdobie</string>
     <string name="core_dna_less_played">Menej počúvaní interpreti</string>
+    <string name="core_audio_trash">Presunúť do koša</string>
+    <string name="core_restore_audio">Obnoviť zvuk</string>
+    <string name="core_unreadable_audio">Súbory na kontrolu</string>
+    <string name="core_expired_parts">Dočasné súbory po platnosti</string>
 </resources>

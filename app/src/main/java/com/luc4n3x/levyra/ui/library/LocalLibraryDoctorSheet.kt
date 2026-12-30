@@ -69,6 +69,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LocalLibraryDoctorSheet(
+    idle: Boolean,
     mediaByUri: Map<String, LocalMediaEntity>,
     songs: List<Track>,
     onApplyCleanup: (LocalMediaEntity, LocalTagEdits, (LocalTagWriteResult) -> Unit) -> Unit,
@@ -78,7 +79,24 @@ internal fun LocalLibraryDoctorSheet(
     val strings = LocalLevyraStrings.current
     val copy = strings.forkInnovationsCopy()
     val scope = rememberCoroutineScope()
-    val report = remember(mediaByUri) { analyzeLocalLibraryDoctor(mediaByUri.values) }
+    var readFailed by remember(mediaByUri) { mutableStateOf(false) }
+    val report by androidx.compose.runtime.produceState(
+        com.luc4n3x.levyra.data.locallibrary.LocalDoctorReport(), mediaByUri
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val rows = try {
+                com.luc4n3x.levyra.data.locallibrary.LocalLibraryRepository.get(context.applicationContext).readAvailableMedia()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                readFailed = true
+                mediaByUri.values.toList()
+            }
+            analyzeLocalLibraryDoctor(rows)
+        }
+    }
+    var reportLimit by remember { mutableStateOf(15) }
+    var editFailed by remember { mutableStateOf(false) }
     var appliedKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var batchLrc by remember { mutableStateOf(BatchLrcProgress()) }
     var batchJob by remember { mutableStateOf<Job?>(null) }
@@ -187,6 +205,8 @@ internal fun LocalLibraryDoctorSheet(
                 }
             }
 
+            if (readFailed || editFailed) Text(strings.value("operationFailed"))
+            DeviceMaintenance(idle)
             HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -201,7 +221,7 @@ internal fun LocalLibraryDoctorSheet(
             if (report.cleanupSuggestions.isEmpty()) {
                 Text(copy.doctorNoIssues, color = LevyraMuted, fontSize = 13.sp)
             } else {
-                report.cleanupSuggestions.take(15).forEach { suggestion ->
+                report.cleanupSuggestions.take(reportLimit).forEach { suggestion ->
                     DoctorCleanupRow(
                         suggestion = suggestion,
                         applied = suggestion.media.identityKey in appliedKeys,
@@ -209,7 +229,8 @@ internal fun LocalLibraryDoctorSheet(
                         actionLabel = copy.doctorFixAction,
                         onApply = {
                             onApplyCleanup(suggestion.media, suggestion.toTagEdits()) { result ->
-                                if (result is LocalTagWriteResult.Success) {
+                                editFailed = result !is LocalTagWriteResult.Success
+                                if (!editFailed) {
                                     appliedKeys = appliedKeys + suggestion.media.identityKey
                                 }
                             }
@@ -229,7 +250,7 @@ internal fun LocalLibraryDoctorSheet(
             if (report.duplicates.isEmpty()) {
                 Text(copy.doctorNoDuplicates, color = LevyraMuted, fontSize = 13.sp)
             } else {
-                report.duplicates.take(15).forEach { group ->
+                report.duplicates.take(reportLimit).forEach { group ->
                     Surface(
                         color = LevyraPanelSoft,
                         shape = RoundedCornerShape(14.dp),
@@ -249,24 +270,27 @@ internal fun LocalLibraryDoctorSheet(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "${copy.doctorKeepBest}: ${group.best.displayName} (${group.best.bitrate / 1000} kbps)",
+                                text = "${copy.doctorKeepBest}: ${group.best.displayName} · ${qualityComparison(group.best)}",
                                 color = LevyraCyan,
                                 fontSize = 11.5.sp,
-                                maxLines = 1,
+                                maxLines = 3,
                                 overflow = TextOverflow.Ellipsis
                             )
                             group.redundant.forEach { dup ->
                                 Text(
-                                    text = "• ${dup.folderName}/${dup.displayName} (${dup.bitrate / 1000} kbps)",
+                                    text = "• ${dup.folderName}/${dup.displayName} · ${qualityComparison(dup)}",
                                     color = LevyraMuted,
                                     fontSize = 11.5.sp,
-                                    maxLines = 1,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
                     }
                 }
+            }
+            if (reportLimit < maxOf(report.duplicates.size, report.cleanupSuggestions.size)) {
+                OutlinedButton(onClick = { reportLimit += 15 }) { Text("+15") }
             }
             Spacer(Modifier.heightIn(min = 12.dp))
         }
@@ -301,11 +325,11 @@ private fun DoctorCleanupRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${suggestion.suggestedTitle} · ${suggestion.suggestedArtist}",
+                    text = listOf(suggestion.suggestedTitle, suggestion.suggestedArtist, suggestion.suggestedAlbum).filter { it.isNotBlank() }.joinToString(" · "),
                     color = LevyraText,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -319,3 +343,10 @@ private fun DoctorCleanupRow(
         }
     }
 }
+
+private fun qualityComparison(row: LocalMediaEntity): String = buildList {
+    add(row.displayName.substringAfterLast('.', row.mimeType).uppercase())
+    if (row.bitrate > 0) add("${row.bitrate / 1000} kbps")
+    if (row.durationMs > 0) add(android.text.format.DateUtils.formatElapsedTime(row.durationMs / 1000L))
+    if (row.sizeBytes > 0) add("${row.sizeBytes / 1024} KiB")
+}.joinToString(" · ")

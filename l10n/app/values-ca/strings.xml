@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Mescles més llargues amb música de ball i més suaus quan canvia el gènere.</string>
     <string name="core_dna_comparison">Període anterior → període actual</string>
     <string name="core_dna_less_played">Artistes que escoltes menys</string>
+    <string name="core_audio_trash">Mou a la paperera</string>
+    <string name="core_restore_audio">Restaura l’àudio</string>
+    <string name="core_unreadable_audio">Fitxers per revisar</string>
+    <string name="core_expired_parts">Fitxers temporals caducats</string>
 </resources>

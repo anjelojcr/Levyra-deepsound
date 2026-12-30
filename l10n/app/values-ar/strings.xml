@@ -1507,4 +1507,8 @@
     <string name="core_auto_mix_by_genre">انتقالات أطول لموسيقى الرقص وألطف عند تغيير النوع.</string>
     <string name="core_dna_comparison">الفترة السابقة ← الفترة الحالية</string>
     <string name="core_dna_less_played">فنانون تستمع إليهم أقل</string>
+    <string name="core_audio_trash">نقل إلى سلة المهملات</string>
+    <string name="core_restore_audio">استعادة الصوت</string>
+    <string name="core_unreadable_audio">ملفات تحتاج إلى مراجعة</string>
+    <string name="core_expired_parts">ملفات مؤقتة منتهية الصلاحية</string>
 </resources>

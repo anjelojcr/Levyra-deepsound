@@ -1499,4 +1499,8 @@
     <string name="core_auto_mix_by_genre">Delší přechody u taneční hudby a jemnější při změně žánru.</string>
     <string name="core_dna_comparison">Předchozí období → aktuální období</string>
     <string name="core_dna_less_played">Méně poslouchaní interpreti</string>
+    <string name="core_audio_trash">Přesunout do koše</string>
+    <string name="core_restore_audio">Obnovit zvuk</string>
+    <string name="core_unreadable_audio">Soubory ke kontrole</string>
+    <string name="core_expired_parts">Prošlé dočasné soubory</string>
 </resources>

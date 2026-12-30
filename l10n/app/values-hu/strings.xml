@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Hosszabb átmenetek tánczenénél és lágyabbak műfajváltáskor.</string>
     <string name="core_dna_comparison">Előző időszak → jelenlegi időszak</string>
     <string name="core_dna_less_played">Ritkábban hallgatott előadók</string>
+    <string name="core_audio_trash">Áthelyezés a kukába</string>
+    <string name="core_restore_audio">Hang visszaállítása</string>
+    <string name="core_unreadable_audio">Ellenőrizendő fájlok</string>
+    <string name="core_expired_parts">Lejárt ideiglenes fájlok</string>
 </resources>

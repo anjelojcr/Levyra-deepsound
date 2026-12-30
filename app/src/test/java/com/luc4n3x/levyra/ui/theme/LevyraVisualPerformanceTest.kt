@@ -7,6 +7,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LevyraVisualPerformanceTest {
+    @Test
+    fun thermalPressureOnlyReducesAutomaticEffects() {
+        fun motion(mode: LevyraVisualPerformance) =
+            resolveVisualCapabilities(mode, true, false, false, thermalPressure = true).decorativeMotion
+        assertFalse(motion(LevyraVisualPerformance.Auto))
+        assertTrue(motion(LevyraVisualPerformance.Full))
+        assertFalse(motion(LevyraVisualPerformance.Smooth))
+    }
+
 
     @Test
     fun fullKeepsEveryEffectEvenOnConstrainedDevices() {

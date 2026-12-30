@@ -1487,4 +1487,8 @@
     <string name="core_auto_mix_by_genre">舞曲之間的轉場更長，切換曲風時更柔和。</string>
     <string name="core_dna_comparison">上一時段 → 目前時段</string>
     <string name="core_dna_less_played">最近較少聆聽的藝人</string>
+    <string name="core_audio_trash">移至垃圾桶</string>
+    <string name="core_restore_audio">還原音訊</string>
+    <string name="core_unreadable_audio">待檢查的檔案</string>
+    <string name="core_expired_parts">已過期的暫存檔</string>
 </resources>

@@ -1487,4 +1487,8 @@
     <string name="core_auto_mix_by_genre">Transisi lebih panjang untuk musik dansa dan lebih lembut saat genre berganti.</string>
     <string name="core_dna_comparison">Periode sebelumnya → periode saat ini</string>
     <string name="core_dna_less_played">Artis yang lebih jarang kamu dengarkan</string>
+    <string name="core_audio_trash">Pindahkan ke sampah</string>
+    <string name="core_restore_audio">Pulihkan audio</string>
+    <string name="core_unreadable_audio">File yang perlu diperiksa</string>
+    <string name="core_expired_parts">File sementara kedaluwarsa</string>
 </resources>

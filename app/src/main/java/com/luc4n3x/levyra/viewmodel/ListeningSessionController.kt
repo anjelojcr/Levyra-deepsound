@@ -66,6 +66,7 @@ internal class ListeningSessionController(
     private var listenSessionPersistJob: Job? = null
     private var listeningRecapJob: Job? = null
     private var listeningDnaJob: Job? = null
+    private val dnaCache = ListeningDnaCache()
 
     fun beginListenSession(track: Track) {
         flushListenSession()
@@ -358,7 +359,7 @@ internal class ListeningSessionController(
     }
 
     fun selectListeningDnaPeriod(period: ListeningDnaPeriod) {
-        if (uiState.value.listeningDnaPeriod == period && uiState.value.listeningDna.hasSignal) return
+        if (uiState.value.listeningDnaPeriod == period && listeningDnaJob?.isActive == true) return
         uiState.update { it.copy(listeningDnaPeriod = period) }
         refreshListeningDna(period)
     }
@@ -366,10 +367,17 @@ internal class ListeningSessionController(
     fun refreshListeningDna(period: ListeningDnaPeriod) {
         listeningDnaJob?.cancel()
         listeningDnaJob = scope.launch {
-            uiState.update { it.copy(listeningDnaLoading = true) }
             try {
+                val revision = listeningPulseStore.revision
+                val now = System.currentTimeMillis()
+                val zoneOffsetMs = TimeZone.getDefault().getOffset(now).toLong()
+                val cached = dnaCache.get(period, revision, zoneOffsetMs, now)
+                if (cached != null) {
+                    uiState.update { it.copy(listeningDna = cached, listeningDnaLoading = false) }
+                    return@launch
+                }
+                uiState.update { it.copy(listeningDnaLoading = true) }
                 val events = listeningPulseStore.eventsWindow()
-                val zoneOffsetMs = TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong()
                 val lifetime = if (period == ListeningDnaPeriod.AllTime) {
                     listeningPulseStore.lifetime()
                 } else {
@@ -381,6 +389,9 @@ internal class ListeningSessionController(
                     } else {
                         ListeningDnaEngine.build(events, period, zoneOffsetMs = zoneOffsetMs)
                     }
+                }
+                if (revision == listeningPulseStore.revision && dna.hasSignal) {
+                    dnaCache.put(dna, revision, zoneOffsetMs, now)
                 }
                 uiState.update { current ->
                     if (current.listeningDnaPeriod != period) {
@@ -399,6 +410,7 @@ internal class ListeningSessionController(
     }
 
     fun cancelListeningDna() {
+        dnaCache.clear()
         listeningDnaJob?.cancel()
     }
 }

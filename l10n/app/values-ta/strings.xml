@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">நடன இசையில் நீண்ட மாற்றமும் வகை மாறும்போது மென்மையான மாற்றமும்.</string>
     <string name="core_dna_comparison">முந்தைய காலம் → தற்போதைய காலம்</string>
     <string name="core_dna_less_played">நீங்கள் குறைவாகக் கேட்கும் கலைஞர்கள்</string>
+    <string name="core_audio_trash">குப்பைக்கு நகர்த்து</string>
+    <string name="core_restore_audio">ஒலியை மீட்டமை</string>
+    <string name="core_unreadable_audio">சரிபார்க்க வேண்டிய கோப்புகள்</string>
+    <string name="core_expired_parts">காலாவதியான தற்காலிக கோப்புகள்</string>
 </resources>

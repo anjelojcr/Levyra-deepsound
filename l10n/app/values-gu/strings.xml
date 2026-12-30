@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">ડાન્સ સંગીતમાં લાંબા અને શૈલી બદલાય ત્યારે હળવા ફેરફાર.</string>
     <string name="core_dna_comparison">પાછલો સમયગાળો → વર્તમાન સમયગાળો</string>
     <string name="core_dna_less_played">તમે ઓછા સાંભળતા કલાકારો</string>
+    <string name="core_audio_trash">ટ્રૅશમાં ખસેડો</string>
+    <string name="core_restore_audio">ઑડિયો પુનઃસ્થાપિત કરો</string>
+    <string name="core_unreadable_audio">તપાસવાની ફાઇલો</string>
+    <string name="core_expired_parts">સમયસીમા સમાપ્ત થયેલી અસ્થાયી ફાઇલો</string>
 </resources>

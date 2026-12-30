@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Би музыкасында ұзағырақ, жанр ауысқанда жұмсағырақ ауысулар.</string>
     <string name="core_dna_comparison">Алдыңғы кезең → ағымдағы кезең</string>
     <string name="core_dna_less_played">Азырақ тыңдайтын орындаушылар</string>
+    <string name="core_audio_trash">Себетке жылжыту</string>
+    <string name="core_restore_audio">Аудионы қалпына келтіру</string>
+    <string name="core_unreadable_audio">Тексерілетін файлдар</string>
+    <string name="core_expired_parts">Мерзімі өткен уақытша файлдар</string>
 </resources>

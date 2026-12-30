@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Μεγαλύτερες μεταβάσεις στη χορευτική μουσική και πιο ήπιες όταν αλλάζει το είδος.</string>
     <string name="core_dna_comparison">Προηγούμενη περίοδος → τρέχουσα περίοδος</string>
     <string name="core_dna_less_played">Καλλιτέχνες που ακούς λιγότερο</string>
+    <string name="core_audio_trash">Μετακίνηση στον κάδο</string>
+    <string name="core_restore_audio">Επαναφορά ήχου</string>
+    <string name="core_unreadable_audio">Αρχεία για έλεγχο</string>
+    <string name="core_expired_parts">Ληγμένα προσωρινά αρχεία</string>
 </resources>

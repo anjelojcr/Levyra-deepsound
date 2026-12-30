@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Längere Übergänge bei Tanzmusik und sanftere bei Genrewechseln.</string>
     <string name="core_dna_comparison">Vorheriger Zeitraum → aktueller Zeitraum</string>
     <string name="core_dna_less_played">Seltener gehörte Künstler</string>
+    <string name="core_audio_trash">In den Papierkorb verschieben</string>
+    <string name="core_restore_audio">Audio wiederherstellen</string>
+    <string name="core_unreadable_audio">Dateien zur Prüfung</string>
+    <string name="core_expired_parts">Abgelaufene temporäre Dateien</string>
 </resources>

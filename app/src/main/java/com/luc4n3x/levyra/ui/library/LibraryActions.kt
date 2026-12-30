@@ -463,6 +463,7 @@ internal fun LibrarySelectionBar(
     primaryLabel: String? = null,
     canPlayTracks: Boolean = canOperateTracks,
     showFileActions: Boolean = true,
+    downloadLabel: String? = null,
     canQueueTracks: Boolean = canOperateTracks,
     onFavorite: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -514,7 +515,7 @@ internal fun LibrarySelectionBar(
                     LibrarySelectionAction(Icons.Rounded.Favorite, strings.favorite, canOperateTracks, onFavorite, LevyraText, Modifier.widthIn(min = 72.dp))
                 }
                 if (showFileActions) {
-                    LibrarySelectionAction(Icons.Rounded.Download, strings.offline, canOperateTracks, onDownload, LevyraText, Modifier.widthIn(min = 72.dp))
+                    LibrarySelectionAction(Icons.Rounded.Download, downloadLabel ?: strings.offline, canOperateTracks, onDownload, LevyraText, Modifier.widthIn(min = 72.dp))
                     LibrarySelectionAction(Icons.Rounded.Delete, resolvedDeleteLabel, canDelete, onDelete, LevyraPink, Modifier.widthIn(min = 72.dp))
                 }
             }

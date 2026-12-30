@@ -1487,4 +1487,8 @@
     <string name="core_auto_mix_by_genre">Chuyển bài lâu hơn với nhạc dance và nhẹ nhàng hơn khi đổi thể loại.</string>
     <string name="core_dna_comparison">Kỳ trước → kỳ này</string>
     <string name="core_dna_less_played">Nghệ sĩ bạn nghe ít hơn</string>
+    <string name="core_audio_trash">Chuyển vào thùng rác</string>
+    <string name="core_restore_audio">Khôi phục âm thanh</string>
+    <string name="core_unreadable_audio">Tệp cần kiểm tra</string>
+    <string name="core_expired_parts">Tệp tạm đã hết hạn</string>
 </resources>

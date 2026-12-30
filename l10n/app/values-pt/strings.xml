@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Misturas mais longas na música de dança e mais suaves ao mudar de género.</string>
     <string name="core_dna_comparison">Período anterior → período atual</string>
     <string name="core_dna_less_played">Artistas que ouves menos</string>
+    <string name="core_audio_trash">Mover para o lixo</string>
+    <string name="core_restore_audio">Restaurar áudio</string>
+    <string name="core_unreadable_audio">Ficheiros a verificar</string>
+    <string name="core_expired_parts">Ficheiros temporários expirados</string>
 </resources>

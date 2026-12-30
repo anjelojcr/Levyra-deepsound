@@ -6,6 +6,13 @@ import org.junit.Test
 
 class ArtworkResolutionTest {
     @Test
+    fun constrainedPrefetchNeverIncreasesTheRequestedCount() {
+        assertEquals(6, ArtworkPrefetchPolicy.limit(36, true))
+        assertEquals(2, ArtworkPrefetchPolicy.limit(2, true))
+        assertEquals(36, ArtworkPrefetchPolicy.limit(36, false))
+    }
+
+    @Test
     fun tierFollowsTheDisplayedPixelSize() {
         assertEquals(ArtworkTier.Thumbnail, ArtworkQualityPolicy.tierFor(96))
         assertEquals(ArtworkTier.Thumbnail, ArtworkQualityPolicy.tierFor(256))

@@ -6624,6 +6624,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     fun confirmDownloadQuality() = offlineDownloads.confirmDownloadQuality()
 
     fun saveToDevice(download: DownloadedTrack) = offlineDownloads.saveToDevice(download)
+    fun saveDeviceCopies(downloads: List<DownloadedTrack>) = offlineDownloads.saveDeviceCopies(downloads)
 
     fun confirmDeviceCopy(download: DownloadedTrack, confirmed: Boolean) =
         offlineDownloads.confirmDeviceCopy(download, confirmed)
@@ -7605,7 +7606,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         autoRetryWhenOffline: Boolean
     ) {
         PlaybackStartTimeline.shared.finish("resolve-failed")
-        val retryWhenOnline = autoRetryWhenOffline && !hasInternetCapableNetwork()
+        val retryWhenOnline = autoRetryWhenOffline && !request.startPaused && !hasInternetCapableNetwork(requireValidated = true)
         player.stop()
         _state.update {
             it.copy(
@@ -7638,12 +7639,15 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         nextLocal()
     }
 
-    private fun hasInternetCapableNetwork(): Boolean {
+    private fun hasInternetCapableNetwork(): Boolean = hasInternetCapableNetwork(requireValidated = false)
+
+    private fun hasInternetCapableNetwork(requireValidated: Boolean): Boolean {
         val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java)
             ?: return false
         val network = connectivity.activeNetwork ?: return false
         val capabilities = connectivity.getNetworkCapabilities(network) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return if (requireValidated) com.luc4n3x.levyra.player.hasUsableInternet(capabilities)
+        else capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     fun cancelOfflineRetry() {
@@ -7662,10 +7666,12 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 return@launch
             }
             val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java)
-            while (isActive && requestId == playRequestId && !hasInternetCapableNetwork()) {
+            while (isActive && requestId == playRequestId && !hasInternetCapableNetwork(requireValidated = true)) {
                 connectivity.waitForPlaybackNetwork()
             }
-            if (!isActive || requestId != playRequestId) return@launch
+            if (!isActive || requestId != playRequestId || _state.value.currentTrack?.id != track.id ||
+                com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()
+            ) return@launch
             startResolve(track, autoRetryWhenOffline = true)
         }
     }

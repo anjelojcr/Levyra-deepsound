@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">नृत्यसंगीतात जास्त वेळ आणि प्रकार बदलताना सौम्य संक्रमण.</string>
     <string name="core_dna_comparison">मागील कालावधी → चालू कालावधी</string>
     <string name="core_dna_less_played">तुम्ही कमी ऐकणारे कलाकार</string>
+    <string name="core_audio_trash">कचरापेटीत हलवा</string>
+    <string name="core_restore_audio">ऑडिओ पुनर्संचयित करा</string>
+    <string name="core_unreadable_audio">तपासायच्या फाइल्स</string>
+    <string name="core_expired_parts">मुदत संपलेल्या तात्पुरत्या फाइल्स</string>
 </resources>

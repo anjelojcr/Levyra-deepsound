@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Lengre overganger for dansemusikk og mykere ved sjangerbytte.</string>
     <string name="core_dna_comparison">Forrige periode → inneværende periode</string>
     <string name="core_dna_less_played">Artister du hører mindre på</string>
+    <string name="core_audio_trash">Flytt til papirkurven</string>
+    <string name="core_restore_audio">Gjenopprett lyd</string>
+    <string name="core_unreadable_audio">Filer til kontroll</string>
+    <string name="core_expired_parts">Utløpte midlertidige filer</string>
 </resources>

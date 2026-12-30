@@ -1499,4 +1499,8 @@
     <string name="core_auto_mix_by_genre">Dłuższe przejścia w muzyce tanecznej i łagodniejsze przy zmianie gatunku.</string>
     <string name="core_dna_comparison">Poprzedni okres → bieżący okres</string>
     <string name="core_dna_less_played">Rzadziej słuchani wykonawcy</string>
+    <string name="core_audio_trash">Przenieś do kosza</string>
+    <string name="core_restore_audio">Przywróć dźwięk</string>
+    <string name="core_unreadable_audio">Pliki do sprawdzenia</string>
+    <string name="core_expired_parts">Wygasłe pliki tymczasowe</string>
 </resources>

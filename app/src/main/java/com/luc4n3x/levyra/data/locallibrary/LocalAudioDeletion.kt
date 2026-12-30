@@ -18,7 +18,7 @@ internal fun LocalMediaEntity.matchesDeleteTarget(expected: LocalMediaEntity): B
         displayName == expected.displayName && folderKey == expected.folderKey &&
         sizeBytes == expected.sizeBytes && dateModifiedMs == expected.dateModifiedMs
 
-internal fun deleteLocalAudio(context: Context, media: LocalMediaEntity): IntentSender? {
+internal fun deleteLocalAudio(context: Context, media: LocalMediaEntity, toTrash: Boolean): IntentSender? {
     check(isLocalAudioDeleteUri(media.contentUri, media.volumeName, media.mediaStoreId))
     val uri = Uri.parse(media.contentUri)
     val resolver = context.contentResolver
@@ -26,6 +26,10 @@ internal fun deleteLocalAudio(context: Context, media: LocalMediaEntity): Intent
     resolver.query(uri, columns, null, null, null).use { cursor ->
         check(cursor != null && cursor.moveToFirst() && cursor.getLong(0) == media.sizeBytes &&
             cursor.getLong(1) == media.dateModifiedMs / 1_000L && cursor.getString(2) == media.displayName)
+    }
+    if (toTrash) {
+        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+        return MediaStore.createTrashRequest(resolver, listOf(uri), true).intentSender
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         return MediaStore.createDeleteRequest(resolver, listOf(uri)).intentSender

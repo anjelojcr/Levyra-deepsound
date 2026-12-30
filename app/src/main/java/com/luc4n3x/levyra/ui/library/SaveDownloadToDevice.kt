@@ -91,3 +91,45 @@ internal fun rememberDeviceCopies(
         }
     }
 }
+
+@Composable
+internal fun rememberBatchDeviceSave(
+    selected: List<DownloadedTrack>,
+    strings: LevyraStrings,
+    onSave: (List<DownloadedTrack>) -> Unit
+): () -> Unit {
+    val context = LocalContext.current
+    var pending by remember { mutableStateOf<List<DownloadedTrack>>(emptyList()) }
+    var requesting by remember { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        requesting = false
+        if (granted && pending.isNotEmpty()) onSave(pending)
+        else Toast.makeText(context, strings.saveToDeviceFailed, Toast.LENGTH_LONG).show()
+        pending = emptyList()
+    }
+    if (pending.isNotEmpty() && !requesting) {
+        AlertDialog(
+            onDismissRequest = { pending = emptyList() },
+            title = { Text(strings.saveToDevice) },
+            text = { Text(strings.formatTrackCount(pending.size) + "\n" + strings.value("downloadSkipDuplicates")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requesting = true
+                        permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    } else {
+                        onSave(pending)
+                        pending = emptyList()
+                    }
+                }) { Text(strings.saveToDevice) }
+            },
+            dismissButton = { TextButton(onClick = { pending = emptyList() }) { Text(strings.cancel) } }
+        )
+    }
+    return {
+        pending = selected.filter { it.sizeBytes > 0 && canSaveOfflineAudio(it.uri) }
+        if (pending.isEmpty()) Toast.makeText(context, strings.saveToDeviceFailed, Toast.LENGTH_LONG).show()
+    }
+}

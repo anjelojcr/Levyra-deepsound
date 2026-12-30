@@ -5,6 +5,13 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class LocalArtworkModelTest {
+    @Test
+    fun largeLocalCoversAreBoundedWithoutUpscalingRows() {
+        assertEquals(768, localArtworkPixels(2000, true))
+        assertEquals(1024, localArtworkPixels(2000, false))
+        assertEquals(160, localArtworkPixels(160, true))
+    }
+
     private val uri = "content://media/external/audio/media/42"
 
     @Test

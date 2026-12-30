@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">নাচের গানে দীর্ঘ এবং ধরন বদলালে মসৃণ ট্রানজিশন।</string>
     <string name="core_dna_comparison">আগের সময়কাল → বর্তমান সময়কাল</string>
     <string name="core_dna_less_played">যেসব শিল্পীকে কম শুনছেন</string>
+    <string name="core_audio_trash">ট্র্যাশে সরান</string>
+    <string name="core_restore_audio">অডিও পুনরুদ্ধার করুন</string>
+    <string name="core_unreadable_audio">যাচাই করার ফাইল</string>
+    <string name="core_expired_parts">মেয়াদোত্তীর্ণ অস্থায়ী ফাইল</string>
 </resources>

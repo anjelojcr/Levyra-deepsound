@@ -1495,4 +1495,8 @@
     <string name="core_auto_mix_by_genre">Tranziții mai lungi pentru muzica de dans și mai line la schimbarea genului.</string>
     <string name="core_dna_comparison">Perioada anterioară → perioada actuală</string>
     <string name="core_dna_less_played">Artiști ascultați mai rar</string>
+    <string name="core_audio_trash">Mută în coș</string>
+    <string name="core_restore_audio">Restaurează fișierul audio</string>
+    <string name="core_unreadable_audio">Fișiere de verificat</string>
+    <string name="core_expired_parts">Fișiere temporare expirate</string>
 </resources>

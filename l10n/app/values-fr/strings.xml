@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Fondus plus longs pour la dance et plus doux entre les genres.</string>
     <string name="core_dna_comparison">Période précédente → période actuelle</string>
     <string name="core_dna_less_played">Artistes moins écoutés</string>
+    <string name="core_audio_trash">Mettre à la corbeille</string>
+    <string name="core_restore_audio">Restaurer le son</string>
+    <string name="core_unreadable_audio">Fichiers à vérifier</string>
+    <string name="core_expired_parts">Fichiers temporaires expirés</string>
 </resources>

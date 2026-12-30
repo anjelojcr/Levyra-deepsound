@@ -281,6 +281,38 @@ class LocalLibraryReconcilerTest {
         assertEquals(LocalScanMode.Quick, strongerLocalScanMode(null, LocalScanMode.Quick))
     }
 
+    @Test
+    fun doctorRanksSimilarDurationsAndKeepsDifferentRecordingsSeparate() {
+        val original = row(mediaId = 1, title = "One").copy(bitrate = 128000)
+        val better = row(mediaId = 2, title = "One").copy(bitrate = 256000, durationMs = 202000)
+        val other = row(mediaId = 3, title = "One").copy(durationMs = 205000)
+        val group = analyzeLocalLibraryDoctor(listOf(original, other, better)).duplicates.single()
+        assertEquals(better, group.best)
+        assertEquals(listOf(original), group.redundant)
+    }
+
+    @Test
+    fun doctorSuggestsOnlyUnambiguousAlbumsAlongsideMissingTitles() {
+        val unknown = row(mediaId = 2, title = "Second").copy(title = "", album = "")
+        val known = row(mediaId = 1)
+        val repaired = analyzeLocalLibraryDoctor(listOf(unknown, known)).cleanupSuggestions.single()
+        assertEquals("Second", repaired.suggestedTitle)
+        assertEquals("Album", repaired.toTagEdits().album)
+        val conflict = row(mediaId = 3).copy(album = "Other")
+        val ambiguous = analyzeLocalLibraryDoctor(listOf(known, unknown, conflict)).cleanupSuggestions.single()
+        assertEquals("", ambiguous.suggestedAlbum)
+    }
+
+    @Test
+    fun genreGroupsPreserveTracksAcrossDifferentSpellings() {
+        val catalog = buildLocalLibraryCatalog(listOf(
+            row(mediaId = 1).copy(genre = "Folk"),
+            row(mediaId = 2).copy(genre = "folk")
+        ))
+        assertEquals("genre:folk", catalog.genres.single().key)
+        assertEquals(2, catalog.genres.single().tracks.size)
+    }
+
     private fun row(
         id: Long = 0L,
         mediaId: Long,

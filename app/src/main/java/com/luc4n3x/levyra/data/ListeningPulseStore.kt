@@ -41,6 +41,8 @@ class ListeningPulseStore(
     private val lifetimeDao = database.listenLifetimeDao()
     private val preferences = LevyraPreferences(context.applicationContext)
     private val writeLock = Mutex()
+    private val changes = java.util.concurrent.atomic.AtomicLong()
+    internal val revision: Long get() = changes.get()
 
     suspend fun record(track: Track, listenedMs: Long, completed: Boolean, startedAt: Long) {
         if (!ListenPlayPolicy.isRecordableEvent(listenedMs) || track.title.isBlank()) return
@@ -52,6 +54,7 @@ class ListeningPulseStore(
                     database.withTransaction {
                         applySessionSnapshot(cleanTrack, cappedMs, completed, startedAt)
                     }
+                    changes.incrementAndGet()
                     pruneIfDue(System.currentTimeMillis())
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -213,6 +216,7 @@ class ListeningPulseStore(
                         processEvent = { entity -> backfillEvent(entity) }
                     )
                 }
+                changes.incrementAndGet()
                 preferences.setListeningLifetimeBackfillVersion(LIFETIME_BACKFILL_VERSION)
                 true
             } catch (cancelled: CancellationException) {
@@ -398,6 +402,7 @@ class ListeningPulseStore(
             writeLock.withLock {
                 try {
                     dao.fillMissingGenre(trackId, normalized)
+                    changes.incrementAndGet()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
@@ -414,6 +419,7 @@ class ListeningPulseStore(
                 lifetimeDao.clearTracks()
                 lifetimeDao.clearArtists()
             }
+            changes.incrementAndGet()
             preferences.setListeningLifetimeBackfillVersion(LIFETIME_BACKFILL_VERSION)
         } catch (cancelled: CancellationException) {
             throw cancelled

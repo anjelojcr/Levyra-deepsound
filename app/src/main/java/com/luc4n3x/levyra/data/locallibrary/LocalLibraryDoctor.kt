@@ -23,12 +23,13 @@ internal data class LocalDuplicateGroup(
 internal data class LocalTagCleanupSuggestion(
     val media: LocalMediaEntity,
     val suggestedTitle: String,
-    val suggestedArtist: String
+    val suggestedArtist: String,
+    val suggestedAlbum: String = media.album
 ) {
     fun toTagEdits(): LocalTagEdits = LocalTagEdits(
         title = suggestedTitle,
         artist = suggestedArtist,
-        album = media.album,
+        album = suggestedAlbum,
         albumArtist = media.albumArtist,
         genre = media.genre,
         year = media.year.takeIf { it > 0 }?.toString().orEmpty(),
@@ -117,7 +118,18 @@ internal fun analyzeLocalLibraryDoctor(media: Collection<LocalMediaEntity>): Loc
         }
     }
 
-    val duplicates = grouped.entries.mapNotNull { (key, items) ->
+    val durations = grouped.flatMap { (key, matches) ->
+        if (matches.size < 2) return@flatMap emptyList()
+        val bins = mutableListOf<MutableList<LocalMediaEntity>>()
+        for (match in matches.sortedBy { it.durationMs }) {
+            val bin = bins.lastOrNull()
+            if (bin == null || match.durationMs - bin.first().durationMs > 2_000L ||
+                (bin.first().durationMs <= 0L && match.durationMs > 0L)
+            ) bins.add(mutableListOf(match)) else bin.add(match)
+        }
+        bins.map { group -> "$key|${group.first().durationMs}" to group }
+    }
+    val duplicates = durations.mapNotNull { (key, items) ->
         if (items.size < 2) return@mapNotNull null
         val ranked = items.sortedWith(
             compareByDescending<LocalMediaEntity> { isLosslessEntity(it) }
@@ -132,18 +144,31 @@ internal fun analyzeLocalLibraryDoctor(media: Collection<LocalMediaEntity>): Loc
         )
     }.sortedByDescending { it.redundant.size }
 
+    val albums = mutableMapOf<Pair<String, String>, String?>()
+    for (row in available) {
+        if (row.album.isBlank() || row.album.equals("<unknown>", true) || row.folderKey.isBlank() || row.artist.isBlank()) continue
+        val key = row.folderKey to row.artist.trim().lowercase()
+        if (key !in albums) albums[key] = row.album.trim()
+        else if (!albums[key].equals(row.album.trim(), true)) albums[key] = null
+    }
     val cleanups = available.mapNotNull { item ->
-        val (cleanTitle, cleanArtist) = cleanDirtyTrackMetadata(item.title, item.artist)
+        val title = item.title.takeUnless { it.isBlank() || it.equals("<unknown>", true) }
+            ?: item.displayName.substringBeforeLast('.')
+        val (cleanTitle, cleanArtist) = cleanDirtyTrackMetadata(title, item.artist)
+        val album = if (item.album.isBlank() || item.album.equals("<unknown>", true)) {
+            albums[item.folderKey to cleanArtist.lowercase()] ?: item.album
+        } else item.album
         if (cleanTitle.isBlank()) return@mapNotNull null
         val titleChanged = cleanTitle != item.title.trim()
         val artistChanged = cleanArtist.isNotBlank() && cleanArtist != item.artist.trim()
-        if (!titleChanged && !artistChanged) return@mapNotNull null
+        if (!titleChanged && !artistChanged && album == item.album) return@mapNotNull null
         LocalTagCleanupSuggestion(
             media = item,
             suggestedTitle = cleanTitle,
-            suggestedArtist = cleanArtist.ifBlank { item.artist }
+            suggestedArtist = cleanArtist.ifBlank { item.artist },
+            suggestedAlbum = album
         )
-    }.take(100)
+    }
 
     return LocalDoctorReport(
         duplicates = duplicates,

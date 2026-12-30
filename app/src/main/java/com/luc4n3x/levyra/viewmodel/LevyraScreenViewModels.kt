@@ -594,6 +594,7 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
     fun pauseDownload(taskKey: String) = root.pauseDownload(taskKey)
     fun playDownloaded(download: DownloadedTrack, downloads: List<DownloadedTrack>) = root.playDownloaded(download, downloads)
     fun playDownloads(downloads: List<DownloadedTrack>, shuffled: Boolean) = root.playDownloads(downloads, shuffled)
+    fun saveDeviceCopies(downloads: List<DownloadedTrack>) = root.saveDeviceCopies(downloads)
     internal suspend fun listeningFlow(songs: List<Track>, downloads: List<DownloadedTrack>) =
         root.listeningFlow(songs, downloads)
     internal fun playListeningFlow(tracks: List<Track>) = root.playListeningFlow(tracks)
@@ -1648,6 +1649,7 @@ internal data class LibraryProjection(
     val downloadProgressByTrackId: Map<String, Int>,
     val downloadedTrackIds: Set<String>,
     val downloadingTrackIds: Set<String>,
+    val isOfflineExporting: Boolean,
     val downloadQueue: List<OfflineDownloadTask>,
     val downloadBatches: List<BatchDownload>,
     val downloadStorageBytes: Long,
@@ -1690,6 +1692,7 @@ internal fun libraryProjection(state: LevyraUiState): LibraryProjection = Librar
     downloadProgressByTrackId = state.downloadProgressByTrackId,
     downloadedTrackIds = state.downloadedTrackIds,
     downloadingTrackIds = state.downloadingTrackIds,
+    isOfflineExporting = state.isOfflineExporting,
     downloadQueue = state.downloadQueue,
     downloadBatches = state.downloadBatches,
     downloadStorageBytes = state.downloadStorageBytes,

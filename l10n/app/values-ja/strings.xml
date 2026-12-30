@@ -1487,4 +1487,8 @@
     <string name="core_auto_mix_by_genre">ダンス曲では長めに、ジャンルが変わるときは穏やかに切り替えます。</string>
     <string name="core_dna_comparison">前の期間 → 今の期間</string>
     <string name="core_dna_less_played">聴く回数が減ったアーティスト</string>
+    <string name="core_audio_trash">ゴミ箱に移動</string>
+    <string name="core_restore_audio">音声を復元</string>
+    <string name="core_unreadable_audio">確認が必要なファイル</string>
+    <string name="core_expired_parts">期限切れの一時ファイル</string>
 </resources>

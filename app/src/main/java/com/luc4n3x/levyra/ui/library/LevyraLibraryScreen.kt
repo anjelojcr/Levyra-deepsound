@@ -1916,10 +1916,16 @@ private fun LevyraLibraryBrowseScreen(
                     viewModel.addTracksToQueue(selectedTracks)
                     selectedKeys = emptySet()
                 },
-                onDownload = {
+                downloadLabel = strings.saveToDevice.takeIf { category == LibraryCategory.Offline },
+                onDownload = if (category == LibraryCategory.Offline) {
+                    rememberBatchDeviceSave(selectedDownloads, strings) { downloads ->
+                        viewModel.saveDeviceCopies(downloads)
+                        selectedKeys = emptySet()
+                    }
+                } else ({
                     viewModel.exportTracks(selectedTracks, strings.offline)
                     selectedKeys = emptySet()
-                },
+                }),
                 onAddToPlaylist = { addToPlaylistTracks = selectedTracks },
                 onDelete = { confirmDelete = true },
                 canQueueTracks = selectedTracks.isNotEmpty() && (
@@ -1994,6 +2000,7 @@ private fun LevyraLibraryBrowseScreen(
 
     if (showLocalDoctor) {
         LocalLibraryDoctorSheet(
+            idle = state.downloadQueue.isEmpty() && state.downloadingTrackIds.isEmpty() && !state.isOfflineExporting,
             mediaByUri = state.localLibrary.catalog.mediaByUri,
             songs = state.localLibrary.catalog.songs,
             onApplyCleanup = { media, edits, onResult ->

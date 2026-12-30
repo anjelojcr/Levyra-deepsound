@@ -86,7 +86,7 @@ import com.luc4n3x.levyra.ui.theme.LevyraText
 import com.luc4n3x.levyra.viewmodel.LocalLibraryUiState
 import java.util.Locale
 
-internal enum class LocalLibraryTab { Songs, Albums, Artists, Folders, Posts }
+internal enum class LocalLibraryTab { Songs, Albums, Artists, Genres, Folders, Posts }
 
 internal enum class LocalLibraryQualityFilter { All, Lossless, HighBitrate, Recent }
 
@@ -107,6 +107,7 @@ internal fun LocalLibraryTab.label(strings: LevyraStrings): String = when (this)
     LocalLibraryTab.Songs -> strings.songsPlain
     LocalLibraryTab.Albums -> strings.albumsPlain
     LocalLibraryTab.Artists -> strings.artists
+    LocalLibraryTab.Genres -> strings.genres
     LocalLibraryTab.Folders -> strings.localFolders
     LocalLibraryTab.Posts -> LevyraStoryPostCatalog.forCode(strings.code).tab
 }
@@ -271,21 +272,21 @@ internal fun LazyListScope.localLibrarySection(
                 callbacks = callbacks
             )
         }
-        LocalLibraryTab.Artists -> items(
-            visible.artists,
+        LocalLibraryTab.Artists, LocalLibraryTab.Genres -> items(
+            if (tab == LocalLibraryTab.Genres) visible.genres else visible.artists,
             key = { "local-artist-${it.key}" },
             contentType = { "local-group" }
         ) { artist ->
             val strings = LocalLevyraStrings.current
             LocalGroupBlock(
-                title = artist.name.ifBlank { strings.localUnknownArtist },
+                title = artist.name.ifBlank { if (tab == LocalLibraryTab.Genres) "—" else strings.localUnknownArtist },
                 subtitle = localGroupSubtitle(
                     "${artist.albumCount} ${strings.albumsPlain}",
                     artist.tracks.size,
                     ""
                 ),
                 artworkModel = artist.artworkModel,
-                icon = Icons.Rounded.Person,
+                icon = if (tab == LocalLibraryTab.Genres) Icons.Rounded.AutoAwesome else Icons.Rounded.Person,
                 expanded = expandedGroupKey == artist.key,
                 onToggle = { onExpandGroup(if (expandedGroupKey == artist.key) null else artist.key) },
                 onPlay = { artist.tracks.firstOrNull()?.let { callbacks.onPlay(artist.tracks, it) } },
@@ -635,6 +636,7 @@ internal fun localLibraryAlphabetIndex(
         LocalLibraryTab.Songs -> rows.songs.map(Track::title)
         LocalLibraryTab.Albums -> rows.albums.map(LocalAlbumGroup::title)
         LocalLibraryTab.Artists -> rows.artists.map(LocalArtistGroup::name)
+        LocalLibraryTab.Genres -> rows.genres.map(LocalArtistGroup::name)
         LocalLibraryTab.Folders, LocalLibraryTab.Posts -> emptyList()
     }
     val targets = buildList {
@@ -1107,9 +1109,11 @@ internal fun LocalLibraryCatalog.visibleLocalCatalog(
             val groups = albums.filterLocalAlbums(query, mediaByUri).mapNotNull { it.filteredByLocalQuality(filter, mediaByUri, nowMs) }
             copy(albums = groups, songs = groups.flatMap { it.tracks })
         }
-        LocalLibraryTab.Artists -> {
-            val groups = artists.filterLocalArtists(query, mediaByUri).mapNotNull { it.filteredByLocalQuality(filter, mediaByUri, nowMs) }
-            copy(artists = groups, songs = groups.flatMap { it.tracks })
+        LocalLibraryTab.Artists, LocalLibraryTab.Genres -> {
+            val source = if (tab == LocalLibraryTab.Genres) genres else artists
+            val groups = source.filterLocalArtists(query, mediaByUri).mapNotNull { it.filteredByLocalQuality(filter, mediaByUri, nowMs) }
+            val tracks = groups.flatMap { it.tracks }
+            if (tab == LocalLibraryTab.Genres) copy(genres = groups, songs = tracks) else copy(artists = groups, songs = tracks)
         }
         LocalLibraryTab.Folders -> if (!searching) {
             copy(folderTree = folderTreeFor(filter, nowMs), songs = songs.filterByLocalQuality(filter, mediaByUri, nowMs))

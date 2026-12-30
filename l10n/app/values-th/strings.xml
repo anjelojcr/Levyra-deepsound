@@ -1487,4 +1487,8 @@
     <string name="core_auto_mix_by_genre">เปลี่ยนเพลงแดนซ์นานขึ้นและนุ่มนวลขึ้นเมื่อเปลี่ยนแนวเพลง</string>
     <string name="core_dna_comparison">ช่วงก่อนหน้า → ช่วงปัจจุบัน</string>
     <string name="core_dna_less_played">ศิลปินที่คุณฟังน้อยลง</string>
+    <string name="core_audio_trash">ย้ายไปถังขยะ</string>
+    <string name="core_restore_audio">กู้คืนเสียง</string>
+    <string name="core_unreadable_audio">ไฟล์ที่ควรตรวจสอบ</string>
+    <string name="core_expired_parts">ไฟล์ชั่วคราวที่หมดอายุ</string>
 </resources>

@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">گذارهای طولانی‌تر برای موسیقی رقص و ملایم‌تر هنگام تغییر سبک.</string>
     <string name="core_dna_comparison">دورهٔ پیشین ← دورهٔ کنونی</string>
     <string name="core_dna_less_played">هنرمندانی که کمتر گوش می‌دهید</string>
+    <string name="core_audio_trash">انتقال به سطل زباله</string>
+    <string name="core_restore_audio">بازیابی صدا</string>
+    <string name="core_unreadable_audio">فایل‌های نیازمند بررسی</string>
+    <string name="core_expired_parts">فایل‌های موقت منقضی‌شده</string>
 </resources>

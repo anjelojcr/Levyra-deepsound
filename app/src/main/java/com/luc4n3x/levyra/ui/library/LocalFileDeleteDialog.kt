@@ -36,6 +36,7 @@ internal fun rememberLocalFileDeleteHandler(viewModel: LibraryViewModel): (Track
     val repository = remember(context) { LocalLibraryRepository.get(context.applicationContext) }
     var pending by remember { mutableStateOf<LocalMediaEntity?>(null) }
     var systemUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var trashRequest by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
 
@@ -55,14 +56,15 @@ internal fun rememberLocalFileDeleteHandler(viewModel: LibraryViewModel): (Track
         }
     }
 
-    fun delete(askSystem: ((IntentSender) -> Unit)? = null) {
+    fun delete(toTrash: Boolean = false, askSystem: ((IntentSender) -> Unit)? = null) {
         val target = pending
         if (target == null) {
             failed = true
             return
         }
         runDeletion {
-            val sender = repository.deleteAudio(target)
+            trashRequest = toTrash
+            val sender = repository.deleteAudio(target, toTrash)
             if (sender == null) pending = null else {
                 systemUri = target.contentUri
                 checkNotNull(askSystem).invoke(sender)
@@ -87,7 +89,9 @@ internal fun rememberLocalFileDeleteHandler(viewModel: LibraryViewModel): (Track
             failed = it.data?.hasExtra(ActivityResultContracts.StartIntentSenderForResult.EXTRA_SEND_INTENT_EXCEPTION) == true
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             pending = null
-            runDeletion { repository.audioDeleted(uri) }
+            if (trashRequest) {
+                repository.requestScan(com.luc4n3x.levyra.data.locallibrary.LocalScanMode.Full, force = true)
+            } else runDeletion { repository.audioDeleted(uri) }
         } else {
             resumeAfterPermission(uri)
         }
@@ -108,7 +112,7 @@ internal fun rememberLocalFileDeleteHandler(viewModel: LibraryViewModel): (Track
                 if (failed) Text(strings.localDeleteFailed)
                 else if (target != null) {
                     val path = target.filePath.ifBlank { target.relativePath + target.displayName }
-                    Text(path + "\n\n" + strings.localDeleteWarning)
+                    Text(path + "\n\n" + strings.localDeleteFile + " · " + strings.localDeleteWarning)
                 }
             },
             confirmButton = {
@@ -124,6 +128,11 @@ internal fun rememberLocalFileDeleteHandler(viewModel: LibraryViewModel): (Track
                 }) { Text(strings.delete) }
             },
             dismissButton = {
+                if (!failed && target != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    TextButton(enabled = !busy, onClick = {
+                        delete(toTrash = true) { systemDelete.launch(IntentSenderRequest.Builder(it).build()) }
+                    }) { Text(strings.value("audioTrash")) }
+                }
                 TextButton(enabled = !busy, onClick = cancel) { Text(strings.cancel) }
             }
         )

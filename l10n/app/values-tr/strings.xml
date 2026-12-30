@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Dans müziğinde daha uzun, tür değişiminde daha yumuşak geçişler.</string>
     <string name="core_dna_comparison">Önceki dönem → geçerli dönem</string>
     <string name="core_dna_less_played">Daha az dinlediğin sanatçılar</string>
+    <string name="core_audio_trash">Çöp kutusuna taşı</string>
+    <string name="core_restore_audio">Sesi geri yükle</string>
+    <string name="core_unreadable_audio">İncelenecek dosyalar</string>
+    <string name="core_expired_parts">Süresi dolan geçici dosyalar</string>
 </resources>

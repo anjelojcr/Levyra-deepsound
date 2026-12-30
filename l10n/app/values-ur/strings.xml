@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">ڈانس موسیقی میں طویل اور صنف بدلنے پر نرم منتقلی۔</string>
     <string name="core_dna_comparison">پچھلی مدت ← موجودہ مدت</string>
     <string name="core_dna_less_played">وہ فنکار جنہیں آپ کم سنتے ہیں</string>
+    <string name="core_audio_trash">کوڑے دان میں منتقل کریں</string>
+    <string name="core_restore_audio">آڈیو بحال کریں</string>
+    <string name="core_unreadable_audio">جانچ کے لیے فائلیں</string>
+    <string name="core_expired_parts">میعاد ختم شدہ عارضی فائلیں</string>
 </resources>

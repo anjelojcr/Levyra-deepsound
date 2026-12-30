@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Pidemmät siirtymät tanssimusiikissa ja pehmeämmät tyylilajin vaihtuessa.</string>
     <string name="core_dna_comparison">Edellinen jakso → nykyinen jakso</string>
     <string name="core_dna_less_played">Harvemmin kuuntelemasi artistit</string>
+    <string name="core_audio_trash">Siirrä roskakoriin</string>
+    <string name="core_restore_audio">Palauta ääni</string>
+    <string name="core_unreadable_audio">Tarkistettavat tiedostot</string>
+    <string name="core_expired_parts">Vanhentuneet väliaikaistiedostot</string>
 </resources>

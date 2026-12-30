@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Mas mahabang paghalo sa dance music at mas banayad kapag nagbago ang genre.</string>
     <string name="core_dna_comparison">Nakaraang panahon → kasalukuyang panahon</string>
     <string name="core_dna_less_played">Mga artist na mas bihira mong pakinggan</string>
+    <string name="core_audio_trash">Ilipat sa basurahan</string>
+    <string name="core_restore_audio">Ibalik ang audio</string>
+    <string name="core_unreadable_audio">Mga file na susuriin</string>
+    <string name="core_expired_parts">Mga nag-expire na pansamantalang file</string>
 </resources>

@@ -164,6 +164,7 @@ data class LocalLibraryCatalog(
     val songs: List<Track> = emptyList(),
     val albums: List<LocalAlbumGroup> = emptyList(),
     val artists: List<LocalArtistGroup> = emptyList(),
+    val genres: List<LocalArtistGroup> = emptyList(),
     val folders: List<LocalFolderGroup> = emptyList(),
     val mediaByUri: Map<String, LocalMediaEntity> = emptyMap(),
     val totalCount: Int = 0,
@@ -283,6 +284,17 @@ fun buildLocalLibraryCatalog(
         )
     }.sortedWith(names.by { it.name })
 
+    val genres = entries.groupBy { it.track.genre.trim().lowercase() }.map { (key, group) ->
+        val ordered = group.sortedWith(names.title).map { it.track }
+        LocalArtistGroup(
+            key = "genre:$key",
+            name = ordered.first().genre.trim(),
+            artworkModel = ordered.first().thumbnailUrl,
+            albumCount = group.mapTo(hashSetOf()) { it.albumKey }.size,
+            tracks = ordered
+        )
+    }.sortedWith(names.by { it.name })
+
     val folders = entries.groupBy { it.folderKey }.map { (key, group) ->
         val ordered = group.sortedWith(names.albumTrack).map { it.track }
         LocalFolderGroup(
@@ -299,6 +311,7 @@ fun buildLocalLibraryCatalog(
         songs = sortLocalSongs(entries, sort, direction, names),
         albums = albums,
         artists = artists,
+        genres = genres,
         folders = folders,
         mediaByUri = visible.associateBy { it.contentUri },
         totalCount = entries.size,

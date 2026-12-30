@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Kalime më të gjata për muzikën e vallëzimit dhe më të buta kur ndryshon zhanri.</string>
     <string name="core_dna_comparison">Periudha e mëparshme → periudha aktuale</string>
     <string name="core_dna_less_played">Artistë që dëgjon më pak</string>
+    <string name="core_audio_trash">Kalo në kosh</string>
+    <string name="core_restore_audio">Rikthe audion</string>
+    <string name="core_unreadable_audio">Skedarë për kontroll</string>
+    <string name="core_expired_parts">Skedarë të përkohshëm të skaduar</string>
 </resources>

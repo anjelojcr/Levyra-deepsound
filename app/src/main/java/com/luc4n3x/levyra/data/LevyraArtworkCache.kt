@@ -221,7 +221,8 @@ object LevyraArtworkCache {
         val loader = SingletonImageLoader.get(appContext)
         val density = appContext.resources.displayMetrics.density
         val tier = ArtworkPrefetchPolicy.tierFor(surface, density)
-        artworkUrls(tracks, limit).forEach { url ->
+        val bounded = ArtworkPrefetchPolicy.limit(limit, appContext.isMemoryConstrainedDevice())
+        artworkUrls(tracks, bounded).forEach { url ->
             loader.enqueue(preloadRequest(appContext, url, tier))
         }
     }

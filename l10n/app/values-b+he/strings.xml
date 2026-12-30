@@ -1495,4 +1495,8 @@
     <string name="core_auto_mix_by_genre">מעברים ארוכים יותר במוזיקת ריקודים ועדינים יותר בשינוי סגנון.</string>
     <string name="core_dna_comparison">התקופה הקודמת ← התקופה הנוכחית</string>
     <string name="core_dna_less_played">אמנים שהאזנת להם פחות</string>
+    <string name="core_audio_trash">העברה לאשפה</string>
+    <string name="core_restore_audio">שחזור שמע</string>
+    <string name="core_unreadable_audio">קבצים לבדיקה</string>
+    <string name="core_expired_parts">קבצים זמניים שפג תוקפם</string>
 </resources>

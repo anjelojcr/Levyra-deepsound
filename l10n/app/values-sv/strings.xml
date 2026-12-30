@@ -1491,4 +1491,8 @@
     <string name="core_auto_mix_by_genre">Längre övergångar för dansmusik och mjukare vid genrebyten.</string>
     <string name="core_dna_comparison">Föregående period → aktuell period</string>
     <string name="core_dna_less_played">Artister du lyssnar mindre på</string>
+    <string name="core_audio_trash">Flytta till papperskorgen</string>
+    <string name="core_restore_audio">Återställ ljud</string>
+    <string name="core_unreadable_audio">Filer att granska</string>
+    <string name="core_expired_parts">Utgångna temporära filer</string>
 </resources>

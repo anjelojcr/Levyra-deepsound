@@ -1495,4 +1495,8 @@
     <string name="core_auto_mix_by_genre">Dulji prijelazi za plesnu glazbu i blaži pri promjeni žanra.</string>
     <string name="core_dna_comparison">Prethodno razdoblje → trenutačno razdoblje</string>
     <string name="core_dna_less_played">Izvođači koje slušaš manje</string>
+    <string name="core_audio_trash">Premjesti u smeće</string>
+    <string name="core_restore_audio">Vrati zvuk</string>
+    <string name="core_unreadable_audio">Datoteke za provjeru</string>
+    <string name="core_expired_parts">Istekle privremene datoteke</string>
 </resources>

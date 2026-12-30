@@ -653,34 +653,73 @@ internal class OfflineDownloadsController(
 
     fun saveToDevice(download: DownloadedTrack, allowDuplicate: Boolean = false) {
         scope.launch {
-            if (!copyingUris.add(download.uri)) return@launch
-            val state = uiState.value
-            val strings = LevyraStrings.forCode(state.languageCode)
+            val strings = LevyraStrings.forCode(uiState.value.languageCode)
+            if (download.uri in copyingUris) return@launch
+            uiState.update { it.copy(offlineExportMessage = strings.localTagSaving) }
             val message = try {
-                uiState.update { it.copy(offlineExportMessage = strings.localTagSaving) }
-                val folder = withContext(Dispatchers.IO) {
-                    LevyraVaultOperationMutex.withLock {
-                        val row = checkNotNull(downloadedTracksDao.byId(download.id))
-                        check(row.uri == download.uri && row.trackId == download.trackId && row.savedAt == download.savedAt)
-                        offlineExporter.saveDeviceCopy(
-                            offlinePlaybackTrack(download), download.sizeBytes, state.downloadSettings.folderMode, allowDuplicate
-                        )
-                    }
-                }
+                val folder = copyDownload(download, allowDuplicate)
                 if (folder == null) {
-                    uiState.update { it.copy(offlineExportMessage = null) }
                     _pendingDeviceCopies.update { if (download in it) it else it + download }
-                    return@launch
-                }
-                strings.formatOfflineExportSaved(download.title, download.embeddedMetadata, folder)
+                    null
+                } else strings.formatOfflineExportSaved(download.title, download.embeddedMetadata, folder)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 if (isOfflineStorageExhausted(error)) strings.offlineStorageFull else strings.saveToDeviceFailed
-            } finally {
-                copyingUris.remove(download.uri)
             }
             uiState.update { it.copy(offlineExportMessage = message) }
+        }
+    }
+
+    private var batchCopyJob: kotlinx.coroutines.Job? = null
+
+    fun saveDeviceCopies(downloads: List<DownloadedTrack>) {
+        if (downloads.isEmpty()) return
+        if (batchCopyJob?.isActive == true) {
+            uiState.update { it.copy(offlineExportMessage = LevyraStrings.forCode(it.languageCode).downloadInProgress) }
+            return
+        }
+        batchCopyJob = scope.launch {
+            val strings = LevyraStrings.forCode(uiState.value.languageCode)
+            val selected = downloads.distinctBy { it.uri }
+            var saved = 0
+            var duplicates = 0
+            var full = false
+            uiState.update { it.copy(offlineExportMessage = strings.localTagSaving + " · " + strings.formatTrackCount(selected.size)) }
+            for (download in selected) {
+                if (download.uri in copyingUris) continue
+                try {
+                    if (copyDownload(download, false) == null) duplicates++ else saved++
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    full = isOfflineStorageExhausted(error)
+                    if (full) break
+                }
+            }
+            val summary = buildString {
+                append(strings.saveToDevice).append(" · ").append(saved).append("/").append(selected.size)
+                if (duplicates > 0) append("\n").append(strings.value("downloadSkipDuplicates")).append(" · ").append(duplicates)
+                if (full) append("\n").append(strings.offlineStorageFull)
+                else if (saved + duplicates < selected.size) append("\n").append(strings.saveToDeviceFailed)
+            }
+            uiState.update { it.copy(offlineExportMessage = summary) }
+        }
+    }
+
+    private suspend fun copyDownload(download: DownloadedTrack, allowDuplicate: Boolean): String? {
+        check(copyingUris.add(download.uri))
+        try {
+            val folderMode = uiState.value.downloadSettings.folderMode
+            return withContext(Dispatchers.IO) {
+                LevyraVaultOperationMutex.withLock {
+                    val row = checkNotNull(downloadedTracksDao.byId(download.id))
+                    check(row.uri == download.uri && row.trackId == download.trackId && row.savedAt == download.savedAt)
+                    offlineExporter.saveDeviceCopy(offlinePlaybackTrack(download), download.sizeBytes, folderMode, allowDuplicate)
+                }
+            }
+        } finally {
+            copyingUris.remove(download.uri)
         }
     }
 

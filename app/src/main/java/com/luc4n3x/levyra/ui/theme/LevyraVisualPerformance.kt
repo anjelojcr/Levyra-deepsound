@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.PowerManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,11 +41,12 @@ val LocalLevyraVisualCapabilities = staticCompositionLocalOf { LevyraVisualCapab
 fun resolveVisualPerformance(
     selected: LevyraVisualPerformance,
     lowRamDevice: Boolean,
-    powerSaveMode: Boolean
+    powerSaveMode: Boolean,
+    thermalPressure: Boolean = false
 ): LevyraVisualPerformance = when (selected) {
     LevyraVisualPerformance.Full -> LevyraVisualPerformance.Full
     LevyraVisualPerformance.Smooth -> LevyraVisualPerformance.Smooth
-    LevyraVisualPerformance.Auto -> if (lowRamDevice || powerSaveMode) {
+    LevyraVisualPerformance.Auto -> if (lowRamDevice || powerSaveMode || thermalPressure) {
         LevyraVisualPerformance.Smooth
     } else {
         LevyraVisualPerformance.Full
@@ -55,9 +57,10 @@ fun resolveVisualCapabilities(
     selected: LevyraVisualPerformance,
     animationsEnabled: Boolean,
     lowRamDevice: Boolean,
-    powerSaveMode: Boolean
+    powerSaveMode: Boolean,
+    thermalPressure: Boolean = false
 ): LevyraVisualCapabilities {
-    val full = resolveVisualPerformance(selected, lowRamDevice, powerSaveMode) == LevyraVisualPerformance.Full
+    val full = resolveVisualPerformance(selected, lowRamDevice, powerSaveMode, thermalPressure) == LevyraVisualPerformance.Full
     val motion = animationsEnabled && full
     return LevyraVisualCapabilities(
         decorativeMotion = motion,
@@ -75,8 +78,22 @@ fun rememberLevyraVisualCapabilities(
     val context = LocalContext.current.applicationContext
     val lowRamDevice = remember(context) { context.isMemoryConstrainedDevice() }
     val powerSaveMode = rememberPowerSaveMode()
-    return remember(selected, animationsEnabled, lowRamDevice, powerSaveMode) {
-        resolveVisualCapabilities(selected, animationsEnabled, lowRamDevice, powerSaveMode)
+    val automatic = selected == LevyraVisualPerformance.Auto
+    var hot by remember(automatic) { mutableStateOf(false) }
+    DisposableEffect(context, automatic) {
+        val power = context.getSystemService(PowerManager::class.java)
+        if (automatic && power != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val listener = PowerManager.OnThermalStatusChangedListener {
+                hot = it >= PowerManager.THERMAL_STATUS_MODERATE
+            }
+            power.addThermalStatusListener(listener)
+            onDispose { power.removeThermalStatusListener(listener) }
+        } else {
+            onDispose { }
+        }
+    }
+    return remember(selected, animationsEnabled, lowRamDevice, powerSaveMode, hot) {
+        resolveVisualCapabilities(selected, animationsEnabled, lowRamDevice, powerSaveMode, hot)
     }
 }
 

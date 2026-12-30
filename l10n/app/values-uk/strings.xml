@@ -1499,4 +1499,8 @@
     <string name="core_auto_mix_by_genre">Довші переходи для танцювальної музики та м’якші при зміні жанру.</string>
     <string name="core_dna_comparison">Попередній період → поточний період</string>
     <string name="core_dna_less_played">Виконавці, яких слухаєш менше</string>
+    <string name="core_audio_trash">Перемістити до кошика</string>
+    <string name="core_restore_audio">Відновити аудіо</string>
+    <string name="core_unreadable_audio">Файли для перевірки</string>
+    <string name="core_expired_parts">Застарілі тимчасові файли</string>
 </resources>

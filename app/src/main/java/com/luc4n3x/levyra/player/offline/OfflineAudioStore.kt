@@ -54,7 +54,30 @@ internal fun isOfflineAudioStoreUri(rawUri: String): Boolean =
 internal fun offlineAudioStableId(trackId: String, preset: String, quality: String): String =
     stableHash("$trackId|$preset|$quality", STABLE_ID_LENGTH)
 
+internal data class ExpiredPart(val file: File, val bytes: Long, val modified: Long)
+
 internal class OfflineAudioStore(filesDir: File) {
+    fun expiredParts(nowMs: Long = System.currentTimeMillis()): List<ExpiredPart> {
+        if (!stagingDirectory.exists()) return emptyList()
+        check(stagingDirectory.canonicalFile == stagingDirectory.absoluteFile)
+        return checkNotNull(stagingDirectory.listFiles()).mapNotNull { file ->
+            val modified = file.lastModified()
+            if (file.isFile && file.canonicalFile == file.absoluteFile &&
+                (file.name.endsWith(".part") || file.name.endsWith(".part.id") || file.name.endsWith(".tmp")) &&
+                modified > 0 && nowMs - modified > offlineStagingRetentionMs(file.name)
+            ) ExpiredPart(file, file.length(), modified) else null
+        }
+    }
+
+    fun removeExpiredParts(confirmed: List<ExpiredPart>) {
+        val approved = confirmed.toHashSet()
+        expiredParts().filter { it in approved }.forEach { part ->
+            val file = part.file
+            check(file.isFile && file.canonicalFile == file.absoluteFile &&
+                file.lastModified() == part.modified && file.length() == part.bytes && file.delete())
+        }
+    }
+
     val audioDirectory = File(filesDir, OFFLINE_AUDIO_DIRECTORY)
     val stagingDirectory = File(filesDir, OFFLINE_AUDIO_STAGING_DIRECTORY)
 

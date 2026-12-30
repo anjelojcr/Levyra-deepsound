@@ -17,6 +17,28 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class OfflineAudioStoreTest {
+    @Test
+    fun cleanupRequiresExpiredUnchangedStagingFilesAndPreservesDownloads() {
+        val store = OfflineAudioStore(temporaryFolder.newFolder())
+        val staging = store.stagingWorkspace()
+        fun stale(name: String) = File(staging, name).apply {
+            writeText("old")
+            assertTrue(setLastModified(System.currentTimeMillis() - TimeUnit.HOURS.toMillis(4)))
+        }
+        val old = stale("one.part")
+        val changed = stale("two.tmp")
+        val resume = stale("resume-three.part")
+        val unknown = stale("four.audio")
+        val finished = File(store.audioDirectory.apply { mkdirs() }, "final.mp3").apply { writeText("keep") }
+        val approved = store.expiredParts()
+        assertEquals(setOf(old, changed), approved.map { it.file }.toSet())
+        changed.appendText("resumed")
+        val late = stale("five.part")
+        store.removeExpiredParts(approved)
+        assertFalse(old.exists())
+        assertTrue(listOf(changed, resume, unknown, finished, late).all { it.isFile })
+    }
+
     @get:Rule
     val temporaryFolder = TemporaryFolder()
 

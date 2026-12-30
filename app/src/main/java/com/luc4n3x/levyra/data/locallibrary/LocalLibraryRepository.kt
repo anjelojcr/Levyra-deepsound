@@ -184,11 +184,11 @@ class LocalLibraryRepository internal constructor(
         return candidates.chunked(SQL_CHUNK).flatMapTo(hashSetOf()) { dao.unavailableAmong(it) }
     }
 
-    internal suspend fun deleteAudio(target: LocalMediaEntity): IntentSender? = withContext(Dispatchers.IO) {
+    internal suspend fun deleteAudio(target: LocalMediaEntity, toTrash: Boolean): IntentSender? = withContext(Dispatchers.IO) {
         scanMutex.withLock {
             val current = checkNotNull(dao.byContentUri(target.contentUri))
             check(current.matchesDeleteTarget(target))
-            deleteLocalAudio(appContext, current).also { sender ->
+            deleteLocalAudio(appContext, current, toTrash).also { sender ->
                 if (sender == null) audioDeleted(current.contentUri)
             }
         }

@@ -1,274 +1,272 @@
-# Levyra 3.3.0
+# Levyra 3.3.2
 
 ## Highlights
 
-Android now has an immersive Ambient view, optional genre transitions in AutoMix and listening comparisons in Your Sound.
+Save several offline tracks to your device in one step. Existing copies are skipped.
 
-## Ambient
+## Device library
 
-Enable immersive mode for a live frequency display and animated lyrics. Turn off pure black for lighting that follows the music and uses the colors of the cover. The effects pause when the screen dims.
+Browse by genre, compare duplicate recordings and review suggested title, artist and album corrections. File verification flags tracks that Android cannot open or read.
 
-## AutoMix
+Android 11 and later can move tracks to the system trash and restore accessible files before they expire. You can also remove expired temporary downloads after confirmation.
 
-The genre option favors longer blends between dance tracks and gentler transitions across genres. When a genre is missing, AutoMix keeps your chosen intensity.
+## Playback
 
-## Your Sound
-
-Compare genre shares and artist play counts with the previous period. Rediscover songs you played again after a break of at least one full period.
+Automatic retries wait for a validated connection. Flow reuses track keys and Your Sound briefly caches listening summaries. Automatic visuals respond to heat and phones with limited memory preload fewer covers.
 
 ## Validation
 
-Android tests cover genre choices, listening periods, spectrum demand and compatibility with older preferences.
+Android tests cover file retention, duplicate grouping, metadata suggestions and listening summaries.
 
 ## Versioning
 
-- Version name: `3.3.0`
-- Version code: `3030000`
+- Version name: `3.3.2`
+- Version code: `3030200`
 
 ## Upgrade notes
 
-Install this ARM64 update over 3.2.15 from the same fork. Immersive effects and genre transitions start off.
+Install this ARM64 update over 3.3.0 from the same fork. Keep the existing installation and its data.
 
 ## Final note
 
-Genre comparisons use the tags in your listening history.
+File verification reads the first audio sample timestamp. It does not remove any tracks.
 
 <!-- levyra-highlights
 {
   "en": [
-    "Ambient. Spectrum and animated lyrics. Turn off pure black for artwork lighting.",
-    "AutoMix. Longer blends for dance music and gentler transitions between genres.",
-    "Your Sound. Top genres · Rediscover · Artists you play less"
+    "Save to device · Skip duplicates",
+    "Genres · File verification · Files to review",
+    "Move to trash · Restore audio · Expired temporary files"
   ],
   "es": [
-    "Ambient. Espectro y letras animadas. Desactiva Negro puro para ver las luces de la portada.",
-    "AutoMix. Mezclas más largas con música de baile y más suaves al cambiar de género.",
-    "Tu sonido. Géneros principales · Redescubrir · Artistas que escuchas menos"
+    "Guardar en el dispositivo · Evitar duplicados",
+    "Géneros · Verificación de archivos · Archivos por revisar",
+    "Mover a la papelera · Restaurar audio · Archivos temporales caducados"
   ],
   "it": [
-    "Ambient. Spettro e testi animati. Disattiva il nero puro per le luci della copertina.",
-    "AutoMix. Mix più lunghi per la musica dance e più morbidi quando cambia il genere.",
-    "Il tuo suono. Generi principali · Riscoperta · Artisti che ascolti meno"
+    "Salva sul dispositivo · Evita duplicati",
+    "Generi · Verifica file · File da controllare",
+    "Sposta nel cestino · Ripristina audio · File temporanei scaduti"
   ],
   "fr": [
-    "Ambient. Spectre et paroles animées. Désactivez le noir pur pour voir les lumières de la pochette.",
-    "AutoMix. Fondus plus longs pour la dance et plus doux entre les genres.",
-    "Votre son. Genres favoris · Redécouvrir · Artistes moins écoutés"
+    "Enregistrer sur l’appareil · Éviter les doublons",
+    "Genres · Vérification des fichiers · Fichiers à vérifier",
+    "Mettre à la corbeille · Restaurer le son · Fichiers temporaires expirés"
   ],
   "de": [
-    "Ambient. Spektrum und animierte Songtexte. Deaktiviere reines Schwarz für Lichteffekte in Coverfarben.",
-    "AutoMix. Längere Übergänge bei Tanzmusik und sanftere bei Genrewechseln.",
-    "Dein Sound. Top-Genres · Neu entdecken · Seltener gehörte Künstler"
+    "Auf Gerät speichern · Duplikate überspringen",
+    "Genres · Dateiprüfung · Dateien zur Prüfung",
+    "In den Papierkorb verschieben · Audio wiederherstellen · Abgelaufene temporäre Dateien"
   ],
   "pt": [
-    "Ambient. Espetro e letras animadas. Desativa o preto puro para veres as luzes da capa.",
-    "AutoMix. Misturas mais longas na música de dança e mais suaves ao mudar de género.",
-    "O seu som. Géneros principais · Redescobrir · Artistas que ouves menos"
+    "Guardar no dispositivo · Evitar duplicados",
+    "Géneros · Verificação de ficheiros · Ficheiros a verificar",
+    "Mover para o lixo · Restaurar áudio · Ficheiros temporários expirados"
   ],
   "pt-BR": [
-    "Ambiente. Espectro e letras animadas. Desative o preto puro para ver as luzes da capa.",
-    "AutoMix. Transições mais longas em músicas dançantes e mais suaves ao mudar de gênero.",
-    "Seu som. Gêneros principais · Redescobrir · Artistas que você ouve menos"
+    "Salvar no dispositivo · Ignorar duplicatas",
+    "Gêneros · Verificação de arquivo · Arquivos para verificar",
+    "Mover para a lixeira · Restaurar áudio · Arquivos temporários expirados"
   ],
   "nl": [
-    "Ambient. Spectrum en bewegende songteksten. Zet puur zwart uit voor licht in de kleuren van de hoes.",
-    "AutoMix. Langere overgangen bij dansmuziek en zachtere bij een ander genre.",
-    "Jouw geluid. Topgenres · Herontdekken · Artiesten die je minder hoort"
+    "Opslaan op apparaat · Duplicaten overslaan",
+    "Genres · Bestandsverificatie · Te controleren bestanden",
+    "Naar prullenbak · Audio herstellen · Verlopen tijdelijke bestanden"
   ],
   "pl": [
-    "Ambient. Widmo i animowane teksty. Wyłącz czystą czerń, aby zobaczyć światła w kolorach okładki.",
-    "AutoMix. Dłuższe przejścia w muzyce tanecznej i łagodniejsze przy zmianie gatunku.",
-    "Twoje brzmienie. Ulubione gatunki · Odkryj na nowo · Rzadziej słuchani wykonawcy"
+    "Zapisz na urządzeniu · Pomijaj duplikaty",
+    "Gatunki · Weryfikacja plików · Pliki do sprawdzenia",
+    "Przenieś do kosza · Przywróć dźwięk · Wygasłe pliki tymczasowe"
   ],
   "ro": [
-    "Ambient. Spectru și versuri animate. Dezactivează negrul pur pentru lumini în culorile copertei.",
-    "AutoMix. Tranziții mai lungi pentru muzica de dans și mai line la schimbarea genului.",
-    "Sunetul tău. Genuri principale · Redescoperire · Artiști ascultați mai rar"
+    "Salvează pe dispozitiv · Evită duplicatele",
+    "Genuri · Verificarea fișierelor · Fișiere de verificat",
+    "Mută în coș · Restaurează fișierul audio · Fișiere temporare expirate"
   ],
   "el": [
-    "Ambient. Φάσμα και κινούμενοι στίχοι. Απενεργοποίησε το απόλυτο μαύρο για φωτισμό στα χρώματα του εξωφύλλου.",
-    "AutoMix. Μεγαλύτερες μεταβάσεις στη χορευτική μουσική και πιο ήπιες όταν αλλάζει το είδος.",
-    "Ο ήχος σας. Κορυφαία είδη · Ξανα-ανακάλυψη · Καλλιτέχνες που ακούς λιγότερο"
+    "Αποθήκευση στη συσκευή · Παράλειψη διπλότυπων",
+    "Είδη · Έλεγχος αρχείων · Αρχεία για έλεγχο",
+    "Μετακίνηση στον κάδο · Επαναφορά ήχου · Ληγμένα προσωρινά αρχεία"
   ],
   "sv": [
-    "Ambient. Spektrum och animerade låttexter. Stäng av rent svart för ljus i omslagets färger.",
-    "AutoMix. Längre övergångar för dansmusik och mjukare vid genrebyten.",
-    "Ditt ljud. Toppgenrer · Återupptäck · Artister du lyssnar mindre på"
+    "Spara på enheten · Hoppa över dubbletter",
+    "Genrer · Filverifiering · Filer att granska",
+    "Flytta till papperskorgen · Återställ ljud · Utgångna temporära filer"
   ],
   "da": [
-    "Ambient. Spektrum og animerede sangtekster. Slå ren sort fra for lys i coverets farver.",
-    "AutoMix. Længere overgange til dansemusik og blødere ved genreskift.",
-    "Din lyd. Topgenrer · Genopdag · Kunstnere du hører mindre"
+    "Gem på enheden · Spring dubletter over",
+    "Genrer · Filverificering · Filer til kontrol",
+    "Flyt til papirkurven · Gendan lyd · Udløbne midlertidige filer"
   ],
   "cs": [
-    "Ambient. Spektrum a animované texty. Vypnutím čisté černé zapnete světla v barvách obalu.",
-    "AutoMix. Delší přechody u taneční hudby a jemnější při změně žánru.",
-    "Váš zvuk. Nejčastější žánry · Znovuobjevení · Méně poslouchaní interpreti"
+    "Uložit do zařízení · Přeskočit duplicity",
+    "Žánry · Ověření souborů · Soubory ke kontrole",
+    "Přesunout do koše · Obnovit zvuk · Prošlé dočasné soubory"
   ],
   "sk": [
-    "Ambient. Spektrum a animované texty. Vypnite čistú čiernu pre svetlá vo farbách obalu.",
-    "AutoMix. Dlhšie prechody pri tanečnej hudbe a jemnejšie pri zmene žánru.",
-    "Your Sound. Najčastejšie žánre · Znovuobjavenie · Menej počúvaní interpreti"
+    "Uložiť do zariadenia · Preskakovať duplikáty",
+    "Žánre · Overenie súboru · Súbory na kontrolu",
+    "Presunúť do koša · Obnoviť zvuk · Dočasné súbory po platnosti"
   ],
   "hr": [
-    "Ambient. Spektar i animirani stihovi. Isključi čistu crnu za svjetla u bojama omota.",
-    "AutoMix. Dulji prijelazi za plesnu glazbu i blaži pri promjeni žanra.",
-    "Your Sound. Najčešći žanrovi · Ponovno otkrivanje · Izvođači koje slušaš manje"
+    "Spremi na uređaj · Preskoči duplikate",
+    "Žanrovi · Provjera datoteke · Datoteke za provjeru",
+    "Premjesti u smeće · Vrati zvuk · Istekle privremene datoteke"
   ],
   "sr": [
-    "Ambient. Спектар и анимирани стихови. Искључи чисту црну за светла у бојама омота.",
-    "AutoMix. Дужи прелази у плесној музици и блажи при промени жанра.",
-    "Your Sound. Најслушанији жанрови · Поновно откривање · Извођачи које мање слушаш"
+    "Сачувај на уређају · Прескочи дупликате",
+    "Жанрови · Провера датотеке · Датотеке за проверу",
+    "Премести у отпад · Врати аудио · Истекле привремене датотеке"
   ],
   "sq": [
-    "Ambient. Spektër dhe tekste të animuara. Çaktivizo të zezën e pastër për drita me ngjyrat e kopertinës.",
-    "AutoMix. Kalime më të gjata për muzikën e vallëzimit dhe më të buta kur ndryshon zhanri.",
-    "Your Sound. Zhanret kryesore · Rizbulim · Artistë që dëgjon më pak"
+    "Ruaj në pajisje · Kapërce dublikatat",
+    "Zhanret · Verifikimi i skedarit · Skedarë për kontroll",
+    "Kalo në kosh · Rikthe audion · Skedarë të përkohshëm të skaduar"
   ],
   "bg": [
-    "Ambient. Спектър и анимирани текстове. Изключи чистото черно за светлини в цветовете на обложката.",
-    "AutoMix. По-дълги преходи за танцова музика и по-меки при смяна на жанра.",
-    "Your Sound. Топ жанрове · Преоткриване · Изпълнители, които слушаш по-рядко"
+    "Запазване на устройството · Пропускане на дубликати",
+    "Жанрове · Проверка на файла · Файлове за проверка",
+    "Преместване в кошчето · Възстановяване на аудио · Временни файлове с изтекъл срок"
   ],
   "hu": [
-    "Ambient. Spektrum és animált dalszöveg. Kapcsold ki a tiszta feketét a borító színeiben játszó fényekhez.",
-    "AutoMix. Hosszabb átmenetek tánczenénél és lágyabbak műfajváltáskor.",
-    "Your Sound. Legfőbb műfajok · Újrafelfedezés · Ritkábban hallgatott előadók"
+    "Mentés az eszközre · Duplikátumok kihagyása",
+    "Műfajok · Fájlellenőrzés · Ellenőrizendő fájlok",
+    "Áthelyezés a kukába · Hang visszaállítása · Lejárt ideiglenes fájlok"
   ],
   "fi": [
-    "Ambient. Spektri ja animoidut sanat. Poista täysmusta käytöstä nähdäksesi kansikuvan väriset valot.",
-    "AutoMix. Pidemmät siirtymät tanssimusiikissa ja pehmeämmät tyylilajin vaihtuessa.",
-    "Äänesi. Suosituimmat genret · Löydä uudelleen · Harvemmin kuuntelemasi artistit"
+    "Tallenna laitteelle · Ohita kaksoiskappaleet",
+    "Genret · Tiedostojen tarkistus · Tarkistettavat tiedostot",
+    "Siirrä roskakoriin · Palauta ääni · Vanhentuneet väliaikaistiedostot"
   ],
   "et": [
-    "Ambient. Spekter ja animeeritud laulusõnad. Kaanepildi värvides valguse jaoks lülita puhas must välja.",
-    "AutoMix. Pikemad üleminekud tantsumuusikas ja pehmemad žanri vahetumisel.",
-    "Sinu kõla. Peamised žanrid · Taasavastamine · Esitajad, keda kuulad vähem"
+    "Salvesta seadmesse · Jäta duplikaadid vahele",
+    "Žanrid · Failide kontrollimine · Kontrollitavad failid",
+    "Teisalda prügikasti · Taasta heli · Aegunud ajutised failid"
   ],
   "nb": [
-    "Ambient. Spektrum og animerte sangtekster. Slå av helsvart for lys i omslagets farger.",
-    "AutoMix. Lengre overganger for dansemusikk og mykere ved sjangerbytte.",
-    "Your Sound. Toppsjangre · Gjenoppdag · Artister du hører mindre på"
+    "Lagre på enheten · Hopp over duplikater",
+    "Sjangre · Filkontroll · Filer til kontroll",
+    "Flytt til papirkurven · Gjenopprett lyd · Utløpte midlertidige filer"
   ],
   "ca": [
-    "Ambient. Espectre i lletres animades. Desactiva el negre pur per veure els llums de la portada.",
-    "AutoMix. Mescles més llargues amb música de ball i més suaus quan canvia el gènere.",
-    "Your Sound. Gèneres principals · Redescobrir · Artistes que escoltes menys"
+    "Desa al dispositiu · Omet els duplicats",
+    "Gèneres · Verificació del fitxer · Fitxers per revisar",
+    "Mou a la paperera · Restaura l’àudio · Fitxers temporals caducats"
   ],
   "uk": [
-    "Ambient. Спектр і анімовані тексти. Вимкни чистий чорний для підсвічування в кольорах обкладинки.",
-    "AutoMix. Довші переходи для танцювальної музики та м’якші при зміні жанру.",
-    "Ваше звучання. Топ жанрів · Перевідкриття · Виконавці, яких слухаєш менше"
+    "Зберегти на пристрої · Пропускати дублікати",
+    "Жанри · Перевірка файлів · Файли для перевірки",
+    "Перемістити до кошика · Відновити аудіо · Застарілі тимчасові файли"
   ],
   "ru": [
-    "Ambient. Спектр и анимированные тексты. Отключите чистый чёрный для подсветки в цветах обложки.",
-    "AutoMix. Более долгие переходы в танцевальной музыке и более мягкие при смене жанра.",
-    "Ваше звучание. Топ жанров · Переоткрытие · Исполнители, которых вы слушаете реже"
+    "Сохранить на устройстве · Пропускать дубликаты",
+    "Жанры · Проверка файлов · Файлы для проверки",
+    "Переместить в корзину · Восстановить аудио · Устаревшие временные файлы"
   ],
   "kk": [
-    "Ambient. Спектр мен анимациялық ән мәтіні. Мұқаба түстеріндегі жарық үшін таза қара түсті өшіріңіз.",
-    "AutoMix. Би музыкасында ұзағырақ, жанр ауысқанда жұмсағырақ ауысулар.",
-    "Your Sound. Үздік жанрлар · Қайта ашу · Азырақ тыңдайтын орындаушылар"
+    "Құрылғыға сақтау · Қайталанатындарды өткізу",
+    "Жанрлар · Файлды тексеру · Тексерілетін файлдар",
+    "Себетке жылжыту · Аудионы қалпына келтіру · Мерзімі өткен уақытша файлдар"
   ],
   "tr": [
-    "Ambient. Spektrum ve hareketli şarkı sözleri. Kapak renklerinde ışık için saf siyahı kapat.",
-    "AutoMix. Dans müziğinde daha uzun, tür değişiminde daha yumuşak geçişler.",
-    "Sesiniz. En çok dinlenen türler · Yeniden keşfet · Daha az dinlediğin sanatçılar"
+    "Cihaza kaydet · Yinelenenleri atla",
+    "Türler · Dosya doğrulama · İncelenecek dosyalar",
+    "Çöp kutusuna taşı · Sesi geri yükle · Süresi dolan geçici dosyalar"
   ],
   "ar": [
-    "Ambient. طيف صوتي وكلمات متحركة. أوقف الأسود الخالص لإضاءة بألوان الغلاف.",
-    "AutoMix. انتقالات أطول لموسيقى الرقص وألطف عند تغيير النوع.",
-    "صوتك. أكثر الأنواع استماعًا · إعادة اكتشاف · فنانون تستمع إليهم أقل"
+    "حفظ على الجهاز · تجاهل المكرر",
+    "الأنواع الموسيقية · التحقق من الملف · ملفات تحتاج إلى مراجعة",
+    "نقل إلى سلة المهملات · استعادة الصوت · ملفات مؤقتة منتهية الصلاحية"
   ],
   "fa": [
-    "Ambient. طیف صدا و متن متحرک ترانه. برای نورپردازی به رنگ جلد، سیاه خالص را خاموش کنید.",
-    "AutoMix. گذارهای طولانی‌تر برای موسیقی رقص و ملایم‌تر هنگام تغییر سبک.",
-    "Your Sound. سبک‌های برتر · بازکشف · هنرمندانی که کمتر گوش می‌دهید"
+    "ذخیره در دستگاه · رد کردن موارد تکراری",
+    "ژانرها · بررسی فایل · فایل‌های نیازمند بررسی",
+    "انتقال به سطل زباله · بازیابی صدا · فایل‌های موقت منقضی‌شده"
   ],
   "zh": [
-    "Ambient. 频谱和动态歌词。关闭纯黑模式即可显示封面色彩灯效。",
-    "AutoMix. 舞曲之间的过渡更长，切换曲风时更柔和。",
-    "你的声音. 热门流派 · 重新发现 · 最近听得较少的艺人"
+    "保存到设备 · 跳过重复",
+    "音乐流派 · 文件验证 · 待检查的文件",
+    "移至回收站 · 恢复音频 · 已过期的临时文件"
   ],
   "zh-Hant": [
-    "Ambient. 頻譜與動態歌詞。關閉純黑模式即可顯示封面色彩燈效。",
-    "AutoMix. 舞曲之間的轉場更長，切換曲風時更柔和。",
-    "Your Sound. 熱門曲風 · 重新發現 · 最近較少聆聽的藝人"
+    "儲存到裝置 · 略過重複項目",
+    "類型 · 檔案驗證 · 待檢查的檔案",
+    "移至垃圾桶 · 還原音訊 · 已過期的暫存檔"
   ],
   "ja": [
-    "Ambient. スペクトラムと動く歌詞。純黒をオフにするとジャケットの色で光ります。",
-    "AutoMix. ダンス曲では長めに、ジャンルが変わるときは穏やかに切り替えます。",
-    "あなたのサウンド. よく聴くジャンル · 再発見 · 聴く回数が減ったアーティスト"
+    "デバイスに保存 · 重複をスキップ",
+    "ジャンル · ファイル検証 · 確認が必要なファイル",
+    "ゴミ箱に移動 · 音声を復元 · 期限切れの一時ファイル"
   ],
   "ko": [
-    "Ambient. 주파수 스펙트럼과 움직이는 가사. 순수 검정을 끄면 커버 색상으로 빛납니다.",
-    "AutoMix. 댄스 곡은 더 길게, 장르가 바뀔 때는 더 부드럽게 전환합니다.",
-    "당신의 사운드. 인기 장르 · 재발견 · 듣는 횟수가 줄어든 아티스트"
+    "기기에 저장 · 중복 건너뛰기",
+    "장르 · 파일 검증 · 확인할 파일",
+    "휴지통으로 이동 · 오디오 복원 · 만료된 임시 파일"
   ],
   "hi": [
-    "Ambient. स्पेक्ट्रम और चलती हुई गीत पंक्तियाँ। कवर के रंगों की रोशनी के लिए शुद्ध काला बंद करें।",
-    "AutoMix. डांस संगीत में लंबे और शैली बदलने पर हल्के ट्रांज़िशन।",
-    "आपका साउंड. शीर्ष शैलियाँ · फिर से खोजें · कलाकार जिन्हें आप कम सुनते हैं"
+    "डिवाइस पर सेव करें · डुप्लिकेट छोड़ें",
+    "शैलियाँ · फ़ाइल सत्यापन · जाँच के लिए फ़ाइलें",
+    "ट्रैश में ले जाएँ · ऑडियो बहाल करें · समय सीमा पार कर चुकी अस्थायी फ़ाइलें"
   ],
   "bn": [
-    "Ambient. স্পেকট্রাম ও চলমান গানের কথা। প্রচ্ছদের রঙে আলো দেখতে খাঁটি কালো বন্ধ করুন।",
-    "AutoMix. নাচের গানে দীর্ঘ এবং ধরন বদলালে মসৃণ ট্রানজিশন।",
-    "Your Sound. শীর্ষ ঘরানা · আবার আবিষ্কার · যেসব শিল্পীকে কম শুনছেন"
+    "ডিভাইসে সংরক্ষণ করুন · নকল বাদ দিন",
+    "ধরন · ফাইল যাচাই · যাচাই করার ফাইল",
+    "ট্র্যাশে সরান · অডিও পুনরুদ্ধার করুন · মেয়াদোত্তীর্ণ অস্থায়ী ফাইল"
   ],
   "ur": [
-    "محیطی. اسپیکٹرم اور متحرک بول۔ سرورق کے رنگوں کی روشنی کے لیے خالص سیاہ بند کریں۔",
-    "AutoMix. ڈانس موسیقی میں طویل اور صنف بدلنے پر نرم منتقلی۔",
-    "آپ کی آواز. سرفہرست اصناف · دوبارہ دریافت کریں۔ · وہ فنکار جنہیں آپ کم سنتے ہیں"
+    "ڈیوائس پر محفوظ کریں · نقلیں چھوڑ دیں۔",
+    "انواع · فائل کی تصدیق · جانچ کے لیے فائلیں",
+    "کوڑے دان میں منتقل کریں · آڈیو بحال کریں · میعاد ختم شدہ عارضی فائلیں"
   ],
   "ta": [
-    "சுற்றுப்புறம். அலைவரிசைக் காட்சியும் நகரும் பாடல் வரிகளும். அட்டையின் வண்ண ஒளிக்குத் தூய கருப்பை அணைக்கவும்.",
-    "AutoMix. நடன இசையில் நீண்ட மாற்றமும் வகை மாறும்போது மென்மையான மாற்றமும்.",
-    "உங்கள் ஒலி. முக்கிய வகைகள் · மீண்டும் கண்டுபிடி · நீங்கள் குறைவாகக் கேட்கும் கலைஞர்கள்"
+    "சாதனத்தில் சேமி · நகல்களைத் தவிர்க்கவும்",
+    "வகைகள் · கோப்பு சரிபார்ப்பு · சரிபார்க்க வேண்டிய கோப்புகள்",
+    "குப்பைக்கு நகர்த்து · ஒலியை மீட்டமை · காலாவதியான தற்காலிக கோப்புகள்"
   ],
   "te": [
-    "పరిసర. స్పెక్ట్రమ్ మరియు కదిలే పాటల సాహిత్యం. కవర్ రంగుల వెలుగు కోసం పూర్తి నలుపును ఆఫ్ చేయండి.",
-    "AutoMix. డాన్స్ సంగీతంలో ఎక్కువసేపు, శైలి మారినప్పుడు మృదువుగా మారుతుంది.",
-    "మీ ధ్వని. అగ్ర శైలులు · మళ్లీ కనుగొనండి · మీరు తక్కువగా వినే కళాకారులు"
+    "పరికరంలో సేవ్ చేయండి · నకిలీలను దాటవేయి",
+    "శైలులు · ఫైల్ ధృవీకరణ · తనిఖీ చేయాల్సిన ఫైళ్లు",
+    "ట్రాష్‌కు తరలించు · ఆడియోను పునరుద్ధరించు · గడువు ముగిసిన తాత్కాలిక ఫైళ్లు"
   ],
   "mr": [
-    "सभोवतालचा. स्पेक्ट्रम आणि हलते गीतशब्द. मुखपृष्ठाच्या रंगांतील प्रकाशासाठी पूर्ण काळा रंग बंद करा.",
-    "AutoMix. नृत्यसंगीतात जास्त वेळ आणि प्रकार बदलताना सौम्य संक्रमण.",
-    "तुमचा आवाज. प्रमुख संगीत प्रकार · पुन्हा शोधा · तुम्ही कमी ऐकणारे कलाकार"
+    "डिव्हाइसवर सेव्ह करा · डुप्लिकेट वगळा",
+    "शैली · फाइल सत्यापन · तपासायच्या फाइल्स",
+    "कचरापेटीत हलवा · ऑडिओ पुनर्संचयित करा · मुदत संपलेल्या तात्पुरत्या फाइल्स"
   ],
   "gu": [
-    "એમ્બિયન્ટ. સ્પેક્ટ્રમ અને ફરતા ગીતના શબ્દો. કવરના રંગોની રોશની માટે શુદ્ધ કાળો રંગ બંધ કરો.",
-    "AutoMix. ડાન્સ સંગીતમાં લાંબા અને શૈલી બદલાય ત્યારે હળવા ફેરફાર.",
-    "તમારો અવાજ. ટોચની શૈલીઓ · ફરીથી શોધો · તમે ઓછા સાંભળતા કલાકારો"
+    "ડિવાઇસ પર સાચવો · ડુપ્લિકેટ્સ છોડો",
+    "શૈલીઓ · ફાઇલ ચકાસણી · તપાસવાની ફાઇલો",
+    "ટ્રૅશમાં ખસેડો · ઑડિયો પુનઃસ્થાપિત કરો · સમયસીમા સમાપ્ત થયેલી અસ્થાયી ફાઇલો"
   ],
   "id": [
-    "Ambient. Spektrum dan lirik bergerak. Matikan hitam pekat untuk cahaya sesuai warna sampul.",
-    "AutoMix. Transisi lebih panjang untuk musik dansa dan lebih lembut saat genre berganti.",
-    "Suaramu. Genre teratas · Temukan kembali · Artis yang lebih jarang kamu dengarkan"
+    "Simpan ke perangkat · Lewati duplikat",
+    "Genre · Verifikasi berkas · File yang perlu diperiksa",
+    "Pindahkan ke sampah · Pulihkan audio · File sementara kedaluwarsa"
   ],
   "ms": [
-    "Ambient. Spektrum dan lirik bergerak. Matikan hitam tulen untuk cahaya mengikut warna kulit album.",
-    "AutoMix. Peralihan lebih panjang untuk muzik tarian dan lebih lembut apabila genre berubah.",
-    "Your Sound. Genre utama · Temui semula · Artis yang kurang anda dengar"
+    "Simpan pada peranti · Langkau pendua",
+    "Genre · Pengesahan fail · Fail untuk disemak",
+    "Alih ke tong sampah · Pulihkan audio · Fail sementara tamat tempoh"
   ],
   "vi": [
-    "Ambient. Phổ âm thanh và lời bài hát động. Tắt nền đen thuần để bật ánh sáng theo màu ảnh bìa.",
-    "AutoMix. Chuyển bài lâu hơn với nhạc dance và nhẹ nhàng hơn khi đổi thể loại.",
-    "Âm thanh của bạn. Thể loại hàng đầu · Khám phá lại · Nghệ sĩ bạn nghe ít hơn"
+    "Lưu vào thiết bị · Bỏ qua bản trùng",
+    "Thể loại · Xác minh tệp · Tệp cần kiểm tra",
+    "Chuyển vào thùng rác · Khôi phục âm thanh · Tệp tạm đã hết hạn"
   ],
   "th": [
-    "Ambient. สเปกตรัมและเนื้อเพลงเคลื่อนไหว ปิดสีดำสนิทเพื่อแสดงแสงตามสีปก",
-    "AutoMix. เปลี่ยนเพลงแดนซ์นานขึ้นและนุ่มนวลขึ้นเมื่อเปลี่ยนแนวเพลง",
-    "เสียงของคุณ. แนวเพลงยอดนิยม · ค้นพบใหม่ · ศิลปินที่คุณฟังน้อยลง"
+    "บันทึกลงในอุปกรณ์ · ข้ามรายการซ้ำ",
+    "แนวเพลง · การตรวจสอบไฟล์ · ไฟล์ที่ควรตรวจสอบ",
+    "ย้ายไปถังขยะ · กู้คืนเสียง · ไฟล์ชั่วคราวที่หมดอายุ"
   ],
   "fil": [
-    "Ambient. Spectrum at gumagalaw na liriko. I-off ang purong itim para sa ilaw na kakulay ng pabalat.",
-    "AutoMix. Mas mahabang paghalo sa dance music at mas banayad kapag nagbago ang genre.",
-    "Ang sound mo. Nangungunang mga genre · Muling tuklasin · Mga artist na mas bihira mong pakinggan"
+    "I-save sa device · Laktawan ang duplicate",
+    "Mga genre · Pagpapatunay ng file · Mga file na susuriin",
+    "Ilipat sa basurahan · Ibalik ang audio · Mga nag-expire na pansamantalang file"
   ],
   "he": [
-    "Ambient. ספקטרום ומילים מונפשות. כבו שחור מוחלט לתאורה בצבעי העטיפה.",
-    "AutoMix. מעברים ארוכים יותר במוזיקת ריקודים ועדינים יותר בשינוי סגנון.",
-    "הצליל שלכם. הז'אנרים המובילים · לגלות מחדש · אמנים שהאזנת להם פחות"
+    "שמירה במכשיר · דלג על כפולים",
+    "סגנונות · אימות קבצים · קבצים לבדיקה",
+    "העברה לאשפה · שחזור שמע · קבצים זמניים שפג תוקפם"
   ]
 }
 -->
