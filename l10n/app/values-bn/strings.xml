@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">স্টোরেজ</string>
     <string name="core_storage_cache">ক্যাশ</string>
     <string name="core_internal_space_free">খালি অভ্যন্তরীণ স্থান</string>
+    <string name="core_listening_flow_summary">শোনা, এড়িয়ে যাওয়া ও প্রিয় গানের ভিত্তিতে সর্বোচ্চ ৩০টি গানের অফলাইন মিক্স তৈরি করুন।</string>
 </resources>

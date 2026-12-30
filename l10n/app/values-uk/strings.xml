@@ -1494,4 +1494,5 @@
     <string name="core_storage_panel">Сховище</string>
     <string name="core_storage_cache">Кеш</string>
     <string name="core_internal_space_free">Вільна внутрішня пам’ять</string>
+    <string name="core_listening_flow_summary">Створи офлайн-мікс із щонайбільше 30 пісень на основі улюблених, прослуханих і пропущених треків.</string>
 </resources>

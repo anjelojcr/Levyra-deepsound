@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Αποθήκευση</string>
     <string name="core_storage_cache">Κρυφή μνήμη</string>
     <string name="core_internal_space_free">Ελεύθερος εσωτερικός χώρος</string>
+    <string name="core_listening_flow_summary">Φτιάξε μια μίξη εκτός σύνδεσης με έως 30 τραγούδια με βάση τα αγαπημένα σου και όσα ακούς ή προσπερνάς.</string>
 </resources>

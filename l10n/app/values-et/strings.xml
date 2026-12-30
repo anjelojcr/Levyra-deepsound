@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Salvestusruum</string>
     <string name="core_storage_cache">Vahemälu</string>
     <string name="core_internal_space_free">Vaba sisemälu</string>
+    <string name="core_listening_flow_summary">Loo võrguühenduseta kuni 30 looga miks oma lemmikute, kuulatud ja vahele jäetud lugude põhjal.</string>
 </resources>

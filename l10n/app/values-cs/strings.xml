@@ -1494,4 +1494,5 @@
     <string name="core_storage_panel">Úložiště</string>
     <string name="core_storage_cache">Mezipaměť</string>
     <string name="core_internal_space_free">Volné vnitřní místo</string>
+    <string name="core_listening_flow_summary">Vytvořte offline mix až 30 skladeb podle oblíbených, poslouchaných a přeskakovaných skladeb.</string>
 </resources>

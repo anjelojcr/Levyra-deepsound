@@ -1494,4 +1494,5 @@
     <string name="core_storage_panel">Pamięć</string>
     <string name="core_storage_cache">Pamięć podręczna</string>
     <string name="core_internal_space_free">Wolna pamięć wewnętrzna</string>
+    <string name="core_listening_flow_summary">Utwórz składankę offline z maksymalnie 30 utworów na podstawie ulubionych, odsłuchanych i pominiętych piosenek.</string>
 </resources>

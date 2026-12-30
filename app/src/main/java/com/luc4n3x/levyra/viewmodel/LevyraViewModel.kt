@@ -148,6 +148,7 @@ import com.luc4n3x.levyra.ui.i18n.bulkLinkCaptureCopy
 import com.luc4n3x.levyra.domain.ExploreZone
 import com.luc4n3x.levyra.domain.ArtistExclusions
 import com.luc4n3x.levyra.domain.ExcludedArtist
+import com.luc4n3x.levyra.domain.buildListeningFlow
 import com.luc4n3x.levyra.domain.RecommendationFeedback
 import com.luc4n3x.levyra.domain.RecommendationFeedbackKind
 import com.luc4n3x.levyra.domain.FollowedArtist
@@ -4887,6 +4888,36 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setLocalFolderExcluded(folderKey: String, excluded: Boolean) {
         localLibrary.setFolderExcluded(folderKey, excluded)
+    }
+
+    internal suspend fun listeningFlow(songs: List<Track>, downloads: List<DownloadedTrack>): List<Track> =
+        withContext(Dispatchers.Default) {
+            val snapshot = _state.value
+            val bucket = com.luc4n3x.levyra.data.ContextTimeBucket.forHour(java.time.LocalTime.now().hour)
+            val contextArtist = contextDjEntries.value.asSequence()
+                .filter { it.bucket == bucket }
+                .maxByOrNull { it.playCount }?.artistDisplay.orEmpty()
+            val profile = com.luc4n3x.levyra.domain.ListeningSignalEngine.build(
+                events = listeningPulseStore.eventsWindow(30),
+                favorites = snapshot.favorites,
+                playlistTracks = snapshot.playlists.flatMap { it.tracks },
+                followedArtists = snapshot.followedArtists.map { it.name }
+            ).copy(feedback = snapshot.recommendationFeedback)
+            ensureActive()
+            buildListeningFlow(
+                candidates = if (downloads.isEmpty()) songs else downloads.map(offlineDownloads::offlinePlaybackTrack),
+                profile = profile,
+                contextArtist = contextArtist,
+                current = snapshot.currentTrack,
+                exclusions = com.luc4n3x.levyra.domain.ArtistExclusions.from(snapshot.excludedArtists),
+                rules = contentFilterState.value.rules,
+                unavailable = snapshot.queueUnavailableUris
+            )
+        }
+
+    internal fun playListeningFlow(tracks: List<Track>) {
+        if (tracks.isEmpty() || _state.value.jam.isActive) return
+        playOfflineQueue(tracks, 0)
     }
 
     fun playLocalTracks(tracks: List<Track>, track: Track) {

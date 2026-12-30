@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">સ્ટોરેજ</string>
     <string name="core_storage_cache">કૅશ</string>
     <string name="core_internal_space_free">ખાલી આંતરિક જગ્યા</string>
+    <string name="core_listening_flow_summary">તમે સાંભળેલા, છોડી દીધેલા અને મનપસંદ ગીતોના આધારે વધુમાં વધુ 30 ગીતોનું ઑફલાઇન મિક્સ બનાવો.</string>
 </resources>

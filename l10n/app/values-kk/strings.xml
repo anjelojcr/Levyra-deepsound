@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Жад</string>
     <string name="core_storage_cache">Кэш</string>
     <string name="core_internal_space_free">Бос ішкі жад</string>
+    <string name="core_listening_flow_summary">Таңдаулы, тыңдалған және өткізіп жіберілген әндер негізінде 30 әнге дейінгі офлайн микс жасаңыз.</string>
 </resources>

@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Tallennustila</string>
     <string name="core_storage_cache">Välimuisti</string>
     <string name="core_internal_space_free">Vapaa sisäinen tila</string>
+    <string name="core_listening_flow_summary">Luo offline-tilassa enintään 30 kappaleen miksaus suosikkiesi sekä kuuntelemiesi ja ohittamiesi kappaleiden perusteella.</string>
 </resources>

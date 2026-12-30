@@ -1482,4 +1482,5 @@
     <string name="core_storage_panel">Bộ nhớ</string>
     <string name="core_storage_cache">Bộ nhớ đệm</string>
     <string name="core_internal_space_free">Dung lượng trống bên trong</string>
+    <string name="core_listening_flow_summary">Tạo bản phối ngoại tuyến gồm tối đa 30 bài dựa trên các bài bạn nghe, bỏ qua và yêu thích.</string>
 </resources>

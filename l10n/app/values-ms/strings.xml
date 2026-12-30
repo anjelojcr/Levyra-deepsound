@@ -1482,4 +1482,5 @@
     <string name="core_storage_panel">Storan</string>
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Ruang dalaman kosong</string>
+    <string name="core_listening_flow_summary">Cipta gabungan luar talian sehingga 30 lagu berdasarkan lagu yang anda dengar, langkau dan tandai sebagai kegemaran.</string>
 </resources>

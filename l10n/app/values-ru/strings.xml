@@ -1494,4 +1494,5 @@
     <string name="core_storage_panel">Хранилище</string>
     <string name="core_storage_cache">Кеш</string>
     <string name="core_internal_space_free">Свободно во внутренней памяти</string>
+    <string name="core_listening_flow_summary">Создайте офлайн-микс из 30 треков или меньше с учётом избранного, прослушанных и пропущенных песен.</string>
 </resources>

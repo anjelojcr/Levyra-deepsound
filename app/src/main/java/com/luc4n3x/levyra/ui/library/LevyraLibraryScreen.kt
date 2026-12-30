@@ -1640,6 +1640,13 @@ private fun LevyraLibraryBrowseScreen(
                     favoriteIds = state.favoriteIds,
                     unavailableUris = state.queueUnavailableUris,
                     callbacks = localLibraryCallbacks,
+                    flowButton = {
+                        if (!state.jam.isActive && selectedKeys.isEmpty() &&
+                            state.localLibrary.permissionGranted && deviceCatalog.songs.isNotEmpty()
+                        ) {
+                            LibraryFlow(viewModel, songs = deviceCatalog.songs)
+                        }
+                    },
                     storyPosts = StoryPostLibrarySection(
                         posts = storyPostList,
                         reading = storyPostImportState is StoryPostImportState.Reading,
@@ -1658,6 +1665,9 @@ private fun LevyraLibraryBrowseScreen(
                     val hasTransfers = activeBatches.isNotEmpty() || state.downloadQueue.isNotEmpty()
                     val offlineCollections = browse.offlineCollections
                     item(key = "offline-storage") {
+                        if (!state.jam.isActive && selectedKeys.isEmpty() && visibleOffline.isNotEmpty()) {
+                            LibraryFlow(viewModel, offline = visibleOffline)
+                        }
                         com.luc4n3x.levyra.ui.DownloadStoragePanel(state.downloadStorageBytes)
                     }
                     if (catalog.offlineItems.isNotEmpty()) {

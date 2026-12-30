@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Hapësira</string>
     <string name="core_storage_cache">Memoria e përkohshme</string>
     <string name="core_internal_space_free">Hapësira e lirë e brendshme</string>
+    <string name="core_listening_flow_summary">Krijo një miks pa internet me deri në 30 këngë sipas të preferuarave dhe këngëve që dëgjon ose kapërcen.</string>
 </resources>

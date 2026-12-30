@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Depolama</string>
     <string name="core_storage_cache">Önbellek</string>
     <string name="core_internal_space_free">Boş dahili alan</string>
+    <string name="core_listening_flow_summary">Dinlediğin, atladığın ve favorilerine eklediğin şarkılara göre en fazla 30 şarkılık çevrimdışı bir miks oluştur.</string>
 </resources>

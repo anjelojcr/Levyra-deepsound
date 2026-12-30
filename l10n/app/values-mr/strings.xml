@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">स्टोरेज</string>
     <string name="core_storage_cache">कॅशे</string>
     <string name="core_internal_space_free">मोकळी अंतर्गत जागा</string>
+    <string name="core_listening_flow_summary">ऐकलेली, वगळलेली आणि आवडती गाणी यांवरून जास्तीत जास्त ३० गाण्यांचे ऑफलाइन मिश्रण तयार करा.</string>
 </resources>

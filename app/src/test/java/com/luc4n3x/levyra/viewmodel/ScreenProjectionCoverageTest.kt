@@ -78,6 +78,12 @@ class ScreenProjectionCoverageTest {
     }
 
     @Test
+    fun `library hides personal mixes during a shared session`() {
+        val joined = base.copy(jam = base.jam.copy(role = com.luc4n3x.levyra.feature.jam.JamRole.Guest))
+        assertNotEquals(libraryProjection(base), libraryProjection(joined))
+    }
+
+    @Test
     fun `library projection reacts to batch downloads`() {
         val withBatch = base.copy(downloadBatches = listOf(batch(completed = 1, progress = 25)))
 

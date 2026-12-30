@@ -829,7 +829,7 @@ internal class OfflineDownloadsController(
         host.playOfflineQueue(ordered, 0)
     }
 
-    private fun offlinePlaybackTrack(download: DownloadedTrack): Track =
+    fun offlinePlaybackTrack(download: DownloadedTrack): Track =
         Track(
             id = download.trackId.ifBlank { "offline-${download.id}" },
             title = download.title,

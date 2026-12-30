@@ -1609,4 +1609,5 @@
     <string name="core_storage_panel">Storage</string>
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Free internal space</string>
+    <string name="core_listening_flow_summary">Mix up to 30 songs offline based on what you play, skip and save as favorites.</string>
 </resources>

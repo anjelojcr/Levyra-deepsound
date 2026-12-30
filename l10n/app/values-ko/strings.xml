@@ -1482,4 +1482,5 @@
     <string name="core_storage_panel">저장 공간</string>
     <string name="core_storage_cache">캐시</string>
     <string name="core_internal_space_free">내부 여유 공간</string>
+    <string name="core_listening_flow_summary">재생하거나 건너뛴 곡과 즐겨찾기를 바탕으로 최대 30곡의 오프라인 믹스를 만드세요.</string>
 </resources>

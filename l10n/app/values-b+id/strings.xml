@@ -1482,4 +1482,5 @@
     <string name="core_storage_panel">Penyimpanan</string>
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Ruang internal kosong</string>
+    <string name="core_listening_flow_summary">Buat mix offline hingga 30 lagu berdasarkan lagu yang kamu dengarkan, lewati, dan simpan sebagai favorit.</string>
 </resources>

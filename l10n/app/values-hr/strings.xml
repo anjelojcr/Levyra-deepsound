@@ -1490,4 +1490,5 @@
     <string name="core_storage_panel">Pohrana</string>
     <string name="core_storage_cache">Predmemorija</string>
     <string name="core_internal_space_free">Slobodan unutarnji prostor</string>
+    <string name="core_listening_flow_summary">Sastavi izvanmrežni miks do 30 pjesama prema omiljenim pjesmama i onima koje slušaš ili preskačeš.</string>
 </resources>

@@ -1482,4 +1482,5 @@
     <string name="core_storage_panel">ストレージ</string>
     <string name="core_storage_cache">キャッシュ</string>
     <string name="core_internal_space_free">内部ストレージの空き容量</string>
+    <string name="core_listening_flow_summary">再生、スキップ、お気に入りの履歴をもとに、最大30曲のミックスをオフラインで作成します。</string>
 </resources>

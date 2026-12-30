@@ -1490,4 +1490,5 @@
     <string name="core_storage_panel">Stocare</string>
     <string name="core_storage_cache">Memorie cache</string>
     <string name="core_internal_space_free">Spațiu intern liber</string>
+    <string name="core_listening_flow_summary">Creează un mix offline de până la 30 de melodii pe baza preferințelor și a pieselor ascultate sau sărite.</string>
 </resources>

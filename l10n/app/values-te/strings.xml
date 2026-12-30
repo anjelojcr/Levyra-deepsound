@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">స్టోరేజ్</string>
     <string name="core_storage_cache">కాష్</string>
     <string name="core_internal_space_free">ఖాళీ అంతర్గత స్థలం</string>
+    <string name="core_listening_flow_summary">మీరు విన్న, దాటవేసిన, ఇష్టపడిన పాటల ఆధారంగా గరిష్ఠంగా 30 పాటలతో ఆఫ్‌లైన్ మిక్స్‌ను రూపొందించండి.</string>
 </resources>

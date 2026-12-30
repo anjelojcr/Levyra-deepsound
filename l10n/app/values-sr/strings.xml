@@ -1490,4 +1490,5 @@
     <string name="core_storage_panel">Складиште</string>
     <string name="core_storage_cache">Кеш</string>
     <string name="core_internal_space_free">Слободан унутрашњи простор</string>
+    <string name="core_listening_flow_summary">Направи офлајн микс до 30 песама на основу омиљених песама и оних које слушаш или прескачеш.</string>
 </resources>

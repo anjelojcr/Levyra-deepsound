@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Lagring</string>
     <string name="core_storage_cache">Hurtigbuffer</string>
     <string name="core_internal_space_free">Ledig intern plass</string>
+    <string name="core_listening_flow_summary">Lag en miks uten nett med opptil 30 låter basert på favorittene dine og det du hører på eller hopper over.</string>
 </resources>

@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">स्टोरेज</string>
     <string name="core_storage_cache">कैश</string>
     <string name="core_internal_space_free">खाली आंतरिक स्थान</string>
+    <string name="core_listening_flow_summary">सुने गए, छोड़े गए और पसंदीदा गानों के आधार पर 30 गानों तक का ऑफ़लाइन मिक्स बनाएं।</string>
 </resources>

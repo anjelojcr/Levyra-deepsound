@@ -86,6 +86,76 @@ class ListeningSignalsTest {
         assertFalse(profile.isSuppressed(track("skipme", "Noisy")))
     }
 
+    private fun local(id: String, artist: String = id) =
+        track(id, artist).copy(streamUrl = "content://music/$id", energy = 0)
+
+    private fun flow(
+        songs: List<Track>,
+        profile: ListeningSignalProfile = ListeningSignalProfile(),
+        artist: String = "",
+        current: Track? = null,
+        exclusions: ArtistExclusions = ArtistExclusions(),
+        rules: ContentFilterRules = ContentFilterRules.Inactive,
+        unavailable: Set<String> = emptySet()
+    ) = buildListeningFlow(songs, profile, artist, current, exclusions, rules, unavailable, kotlin.random.Random(17))
+
+    @Test
+    fun `flow without history offers a bounded mix and leaves the source untouched`() {
+        val songs = (1..50).map { local("song$it") }
+        val before = songs.toList()
+        val mix = flow(songs)
+        assertEquals(30, mix.distinct().size)
+        assertTrue(songs.containsAll(mix))
+        assertEquals(before, songs)
+        assertTrue(flow(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun `flow respects blocked content exclusions feedback and missing or remote files`() {
+        val blocked = local("abcdefghijk")
+        val unavailable = local("missing")
+        val avoided = local("avoid")
+        val songs = listOf(blocked, unavailable, avoided, local("artist"), track("online", "Remote"))
+        val profile = ListeningSignalProfile(feedback = RecommendationFeedback(avoidedTrackKeys = setOf("avoid")))
+        fun eligible(pool: List<Track>) = flow(
+            pool, profile,
+            exclusions = ArtistExclusions.from(listOf(ExcludedArtist("", "artist", now))),
+            rules = ContentFilterRules(blockedTrackKeys = contentTrackKeys(blocked)),
+            unavailable = setOf(unavailable.streamUrl)
+        )
+        assertTrue(eligible(songs).isEmpty())
+        assertEquals(listOf(local("ok")), eligible(songs + local("ok")))
+    }
+
+    @Test
+    fun `flow learns from completions and skips and separates repeated artists`() {
+        val events = List(4) { event("skipped", "Noisy", 6_000) } +
+            listOf(event("a", "Pair", 200_000, true), event("b", "Pair", 200_000, true))
+        val mix = flow(
+            listOf(local("skipped", "Noisy"), local("new"), local("a", "Pair"), local("b", "Pair")),
+            ListeningSignalEngine.build(events, nowMs = now)
+        )
+        assertEquals(listOf("Pair", "new", "Pair"), mix.map { it.artist })
+    }
+
+    @Test
+    fun `flow uses time of day artist genre and energy when known`() {
+        val other = local("other")
+        val match = local("match").copy(genre = "Rock", energy = 70)
+        val seed = local("seed").copy(genre = "rock", energy = 75)
+        val songs = listOf(other, match)
+        assertEquals(match, flow(songs, artist = "Match").first())
+        assertEquals(match, flow(songs, current = seed).first())
+        assertEquals(other, flow(songs, artist = "match", current = match).first())
+    }
+
+    @Test
+    fun `flow keeps one copy per recording and keeps the local uri`() {
+        val song = local("unique")
+        val duplicate = song.copy(id = "copy", streamUrl = "file:///other")
+        assertEquals(listOf(song), flow(listOf(song, duplicate, song.copy(id = "alias"))))
+    }
+
     @Test
     fun `completed repeats outrank a barely played track`() {
         val events = listOf(

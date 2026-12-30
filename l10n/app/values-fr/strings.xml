@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Stockage</string>
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Espace interne libre</string>
+    <string name="core_listening_flow_summary">Créez un mix hors ligne de 30 titres maximum selon vos écoutes, les titres ignorés et vos favoris.</string>
 </resources>

@@ -594,6 +594,9 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
     fun pauseDownload(taskKey: String) = root.pauseDownload(taskKey)
     fun playDownloaded(download: DownloadedTrack, downloads: List<DownloadedTrack>) = root.playDownloaded(download, downloads)
     fun playDownloads(downloads: List<DownloadedTrack>, shuffled: Boolean) = root.playDownloads(downloads, shuffled)
+    internal suspend fun listeningFlow(songs: List<Track>, downloads: List<DownloadedTrack>) =
+        root.listeningFlow(songs, downloads)
+    internal fun playListeningFlow(tracks: List<Track>) = root.playListeningFlow(tracks)
     val offlineTransfers: StateFlow<com.luc4n3x.levyra.domain.OfflineTransferState> get() = root.offlineTransfers
     fun playFrom(list: List<Track>, track: Track, loopOnCompletion: Boolean = false) = root.playFrom(list, track, loopOnCompletion)
     fun playPlaylist(playlistId: String, startTrackId: String? = null) = root.playPlaylist(playlistId, startTrackId)
@@ -1666,6 +1669,7 @@ internal data class LibraryProjection(
     val librarySortDirection: LibrarySortDirection,
     val localLibrary: LocalLibraryUiState,
     val queueUnavailableUris: Set<String>,
+    val jamActive: Boolean,
     val pinnedLocalFolders: Set<String> = emptySet()
 )
 
@@ -1707,6 +1711,7 @@ internal fun libraryProjection(state: LevyraUiState): LibraryProjection = Librar
     librarySortDirection = state.interfaceSettings.librarySortDirection,
     localLibrary = state.localLibrary,
     queueUnavailableUris = state.queueUnavailableUris,
+    jamActive = state.jam.isActive,
     pinnedLocalFolders = state.interfaceSettings.pinnedLocalFolders
 )
 

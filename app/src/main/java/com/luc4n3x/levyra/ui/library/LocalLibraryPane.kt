@@ -155,6 +155,7 @@ internal fun LazyListScope.localLibrarySection(
     favoriteIds: Set<String>,
     unavailableUris: Set<String>,
     callbacks: LocalLibraryCallbacks,
+    flowButton: @Composable () -> Unit,
     storyPosts: StoryPostLibrarySection,
     compactHeader: Boolean = false,
     layout: LibraryLayout,
@@ -163,6 +164,7 @@ internal fun LazyListScope.localLibrarySection(
     onSelectPinnedFolder: (String?) -> Unit = {}
 ) {
     item(key = "local-actions", contentType = "local-actions") {
+        flowButton()
         LocalLibraryActions(
             library, callbacks, compactHeader,
             visible.songs

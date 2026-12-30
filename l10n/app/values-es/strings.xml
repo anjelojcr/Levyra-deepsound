@@ -1604,4 +1604,5 @@
     <string name="core_storage_panel">Almacenamiento</string>
     <string name="core_storage_cache">Caché</string>
     <string name="core_internal_space_free">Espacio interno libre</string>
+    <string name="core_listening_flow_summary">Mezcla hasta 30 canciones sin conexión según lo que escuchas, lo que saltas y tus favoritos.</string>
 </resources>

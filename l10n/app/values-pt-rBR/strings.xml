@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Armazenamento</string>
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Espaço interno livre</string>
+    <string name="core_listening_flow_summary">Crie um mix offline de até 30 músicas com base nas que você ouve, nas que pula e nas suas favoritas.</string>
 </resources>

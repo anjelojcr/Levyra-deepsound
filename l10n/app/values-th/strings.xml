@@ -1482,4 +1482,5 @@
     <string name="core_storage_panel">พื้นที่เก็บข้อมูล</string>
     <string name="core_storage_cache">แคช</string>
     <string name="core_internal_space_free">พื้นที่ว่างภายใน</string>
+    <string name="core_listening_flow_summary">สร้างมิกซ์ออฟไลน์สูงสุด 30 เพลงจากเพลงที่คุณฟัง ข้าม และเพิ่มเป็นเพลงโปรด</string>
 </resources>

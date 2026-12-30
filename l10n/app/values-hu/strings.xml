@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Tárhely</string>
     <string name="core_storage_cache">Gyorsítótár</string>
     <string name="core_internal_space_free">Szabad belső tárhely</string>
+    <string name="core_listening_flow_summary">Készíts offline válogatást legfeljebb 30 számból a kedvenceid, a meghallgatott és az átugrott dalok alapján.</string>
 </resources>

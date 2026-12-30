@@ -1486,4 +1486,5 @@
     <string name="core_storage_panel">Хранилище</string>
     <string name="core_storage_cache">Кеш</string>
     <string name="core_internal_space_free">Свободна вътрешна памет</string>
+    <string name="core_listening_flow_summary">Създай офлайн микс с до 30 песни според любимите ти песни и тези, които слушаш или пропускаш.</string>
 </resources>
