@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Freier interner Speicher</string>
     <string name="core_listening_flow_summary">Erstelle offline einen Mix aus bis zu 30 Titeln anhand deiner Favoriten und der Songs, die du hörst oder überspringst.</string>
+    <string name="core_ambient_immersion">Spektrum und animierte Songtexte. Deaktiviere reines Schwarz für Lichteffekte in Coverfarben.</string>
+    <string name="core_auto_mix_by_genre">Längere Übergänge bei Tanzmusik und sanftere bei Genrewechseln.</string>
+    <string name="core_dna_comparison">Vorheriger Zeitraum → aktueller Zeitraum</string>
+    <string name="core_dna_less_played">Seltener gehörte Künstler</string>
 </resources>

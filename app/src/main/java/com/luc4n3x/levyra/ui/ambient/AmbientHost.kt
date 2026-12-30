@@ -22,10 +22,12 @@ internal fun LevyraAmbientOverlay(
 ) {
     val ambientState = remember(
         state.currentTrack,
+        state.isVideoMode,
         state.isPlaying,
         state.positionMs,
         state.durationMs,
         state.activeLyric,
+        state.lyricsLatencyProfiles,
         state.motionArtwork,
         state.animationsEnabled,
         state.motionArtworkEnabled,
@@ -52,6 +54,10 @@ internal fun LevyraUiState.toAmbientUiState(): AmbientUiState {
     val track = currentTrack
     return AmbientUiState(
         hasTrack = track != null,
+        trackId = track?.id.orEmpty(),
+        thumbnailUrl = track?.thumbnailUrl.orEmpty(),
+        largeThumbnailUrl = track?.largeThumbnailUrl.orEmpty(),
+        immersiveMotion = ambientSettings.immersive && animationsEnabled && !isVideoMode,
         title = track?.title.orEmpty(),
         artist = track?.artist.orEmpty(),
         artworkUrl = track?.largeThumbnailUrl?.ifBlank { track.thumbnailUrl }.orEmpty(),
@@ -59,6 +65,7 @@ internal fun LevyraUiState.toAmbientUiState(): AmbientUiState {
         positionMs = positionMs,
         durationMs = durationMs,
         lyricLine = activeLyric?.text.orEmpty(),
+        latencyProfiles = lyricsLatencyProfiles,
         motionArtwork = motionArtwork,
         animationsEnabled = animationsEnabled && motionArtworkEnabled,
         accentStart = track?.accentStart ?: 0,

@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Hurtigbuffer</string>
     <string name="core_internal_space_free">Ledig intern plass</string>
     <string name="core_listening_flow_summary">Lag en miks uten nett med opptil 30 låter basert på favorittene dine og det du hører på eller hopper over.</string>
+    <string name="core_ambient_immersion">Spektrum og animerte sangtekster. Slå av helsvart for lys i omslagets farger.</string>
+    <string name="core_auto_mix_by_genre">Lengre overganger for dansemusikk og mykere ved sjangerbytte.</string>
+    <string name="core_dna_comparison">Forrige periode → inneværende periode</string>
+    <string name="core_dna_less_played">Artister du hører mindre på</string>
 </resources>

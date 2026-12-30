@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Memoria e përkohshme</string>
     <string name="core_internal_space_free">Hapësira e lirë e brendshme</string>
     <string name="core_listening_flow_summary">Krijo një miks pa internet me deri në 30 këngë sipas të preferuarave dhe këngëve që dëgjon ose kapërcen.</string>
+    <string name="core_ambient_immersion">Spektër dhe tekste të animuara. Çaktivizo të zezën e pastër për drita me ngjyrat e kopertinës.</string>
+    <string name="core_auto_mix_by_genre">Kalime më të gjata për muzikën e vallëzimit dhe më të buta kur ndryshon zhanri.</string>
+    <string name="core_dna_comparison">Periudha e mëparshme → periudha aktuale</string>
+    <string name="core_dna_less_played">Artistë që dëgjon më pak</string>
 </resources>

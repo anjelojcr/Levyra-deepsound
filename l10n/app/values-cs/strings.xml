@@ -1495,4 +1495,8 @@
     <string name="core_storage_cache">Mezipaměť</string>
     <string name="core_internal_space_free">Volné vnitřní místo</string>
     <string name="core_listening_flow_summary">Vytvořte offline mix až 30 skladeb podle oblíbených, poslouchaných a přeskakovaných skladeb.</string>
+    <string name="core_ambient_immersion">Spektrum a animované texty. Vypnutím čisté černé zapnete světla v barvách obalu.</string>
+    <string name="core_auto_mix_by_genre">Delší přechody u taneční hudby a jemnější při změně žánru.</string>
+    <string name="core_dna_comparison">Předchozí období → aktuální období</string>
+    <string name="core_dna_less_played">Méně poslouchaní interpreti</string>
 </resources>

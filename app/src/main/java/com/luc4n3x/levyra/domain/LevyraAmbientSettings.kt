@@ -24,7 +24,8 @@ data class LevyraAmbientSettings(
     val showClock: Boolean = true,
     val showTitle: Boolean = true,
     val showProgress: Boolean = true,
-    val amoledBlack: Boolean = true
+    val amoledBlack: Boolean = true,
+    val immersive: Boolean = false
 ) {
     fun normalized(): LevyraAmbientSettings = copy(
         brightness = brightness.coerceIn(MIN_BRIGHTNESS, MAX_BRIGHTNESS),

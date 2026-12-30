@@ -44,6 +44,13 @@ class AudioOffloadPolicyTest {
     )
 
     @Test
+    fun temporarySpectrumDemandRequiresPcmWithoutChangingAudioSettings() {
+        val inputs = AudioOffloadInputs.from(plainSettings, false, false, 1f, 1f, false, true, spectrumObserved = true)
+        assertEquals(true, inputs.visualizerActive)
+        assertEquals(false, plainSettings.spectrumVisualizerStyle.enabled)
+    }
+
+    @Test
     fun automaticWithoutProcessing_allowsOffload() {
         val decision = decide()
         assertTrue(decision.allowed)

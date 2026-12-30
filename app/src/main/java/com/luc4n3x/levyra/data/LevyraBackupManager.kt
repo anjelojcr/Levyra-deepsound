@@ -1988,6 +1988,7 @@ internal fun backupAmbientSettingsToJson(value: LevyraAmbientSettings): JSONObje
     .put("showTitle", value.showTitle)
     .put("showProgress", value.showProgress)
     .put("amoledBlack", value.amoledBlack)
+    .put("immersive", value.immersive)
 
 internal fun backupAmbientSettingsFromJson(json: JSONObject?): LevyraAmbientSettings {
     if (json == null) return LevyraAmbientSettings()
@@ -2007,7 +2008,8 @@ internal fun backupAmbientSettingsFromJson(json: JSONObject?): LevyraAmbientSett
         showClock = json.optBoolean("showClock", defaults.showClock),
         showTitle = json.optBoolean("showTitle", defaults.showTitle),
         showProgress = json.optBoolean("showProgress", defaults.showProgress),
-        amoledBlack = json.optBoolean("amoledBlack", defaults.amoledBlack)
+        amoledBlack = json.optBoolean("amoledBlack", defaults.amoledBlack),
+        immersive = json.optBoolean("immersive", defaults.immersive)
     ).normalized()
 }
 
@@ -2027,6 +2029,7 @@ internal fun backupAudioSettingsToJson(value: LevyraAudioSettings): JSONObject =
     .put("autoMixIntensity", value.autoMixIntensity.name)
     .put("autoMixSmartLoop", value.autoMixSmartLoop)
     .put("autoMixHarmonic", value.autoMixHarmonic)
+    .put("autoMixByGenre", value.autoMixByGenre)
     .put("replayGainEnabled", value.replayGainActive)
     .put("replayGainMode", value.effectiveReplayGainMode.storageValue)
     .put("replayGainPreampDb", value.replayGainPreampDb.toDouble())
@@ -2130,6 +2133,7 @@ internal fun backupAudioSettingsFromJson(json: JSONObject?): LevyraAudioSettings
         autoMixIntensity = MixIntensity.entries.firstOrNull { it.name == json.optString("autoMixIntensity") } ?: MixIntensity.BALANCED,
         autoMixSmartLoop = json.optBoolean("autoMixSmartLoop", true),
         autoMixHarmonic = json.optBoolean("autoMixHarmonic", true),
+        autoMixByGenre = json.optBoolean("autoMixByGenre", false),
         replayGainEnabled = replayGainMode != ReplayGainMode.OFF,
         replayGainMode = replayGainMode,
         replayGainPreampDb = json.optDouble("replayGainPreampDb", 0.0).toFloat(),

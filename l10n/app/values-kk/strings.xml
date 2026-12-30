@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Кэш</string>
     <string name="core_internal_space_free">Бос ішкі жад</string>
     <string name="core_listening_flow_summary">Таңдаулы, тыңдалған және өткізіп жіберілген әндер негізінде 30 әнге дейінгі офлайн микс жасаңыз.</string>
+    <string name="core_ambient_immersion">Спектр мен анимациялық ән мәтіні. Мұқаба түстеріндегі жарық үшін таза қара түсті өшіріңіз.</string>
+    <string name="core_auto_mix_by_genre">Би музыкасында ұзағырақ, жанр ауысқанда жұмсағырақ ауысулар.</string>
+    <string name="core_dna_comparison">Алдыңғы кезең → ағымдағы кезең</string>
+    <string name="core_dna_less_played">Азырақ тыңдайтын орындаушылар</string>
 </resources>

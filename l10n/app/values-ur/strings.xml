@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">کیش</string>
     <string name="core_internal_space_free">اندرونی خالی جگہ</string>
     <string name="core_listening_flow_summary">سنے گئے، چھوڑے گئے اور پسندیدہ گانوں کی بنیاد پر زیادہ سے زیادہ ۳۰ گانوں کا آف لائن مکس بنائیں۔</string>
+    <string name="core_ambient_immersion">اسپیکٹرم اور متحرک بول۔ سرورق کے رنگوں کی روشنی کے لیے خالص سیاہ بند کریں۔</string>
+    <string name="core_auto_mix_by_genre">ڈانس موسیقی میں طویل اور صنف بدلنے پر نرم منتقلی۔</string>
+    <string name="core_dna_comparison">پچھلی مدت ← موجودہ مدت</string>
+    <string name="core_dna_less_played">وہ فنکار جنہیں آپ کم سنتے ہیں</string>
 </resources>

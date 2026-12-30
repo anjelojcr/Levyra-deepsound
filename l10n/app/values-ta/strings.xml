@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">தற்காலிக சேமிப்பு</string>
     <string name="core_internal_space_free">காலியான உள் இடம்</string>
     <string name="core_listening_flow_summary">நீங்கள் கேட்ட, தவிர்த்த மற்றும் பிடித்த பாடல்களின் அடிப்படையில் 30 பாடல்கள் வரை கொண்ட ஆஃப்லைன் கலவையை உருவாக்குங்கள்.</string>
+    <string name="core_ambient_immersion">அலைவரிசைக் காட்சியும் நகரும் பாடல் வரிகளும். அட்டையின் வண்ண ஒளிக்குத் தூய கருப்பை அணைக்கவும்.</string>
+    <string name="core_auto_mix_by_genre">நடன இசையில் நீண்ட மாற்றமும் வகை மாறும்போது மென்மையான மாற்றமும்.</string>
+    <string name="core_dna_comparison">முந்தைய காலம் → தற்போதைய காலம்</string>
+    <string name="core_dna_less_played">நீங்கள் குறைவாகக் கேட்கும் கலைஞர்கள்</string>
 </resources>

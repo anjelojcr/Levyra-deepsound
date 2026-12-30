@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Ledig intern plads</string>
     <string name="core_listening_flow_summary">Lav et offlinemix med op til 30 sange ud fra dine favoritter og det, du lytter til eller springer over.</string>
+    <string name="core_ambient_immersion">Spektrum og animerede sangtekster. Slå ren sort fra for lys i coverets farver.</string>
+    <string name="core_auto_mix_by_genre">Længere overgange til dansemusik og blødere ved genreskift.</string>
+    <string name="core_dna_comparison">Forrige periode → aktuel periode</string>
+    <string name="core_dna_less_played">Kunstnere du hører mindre</string>
 </resources>

@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Bakanteng internal na espasyo</string>
     <string name="core_listening_flow_summary">Gumawa ng offline na mix na may hanggang 30 kanta batay sa mga pinapakinggan, nilalaktawan at paborito mo.</string>
+    <string name="core_ambient_immersion">Spectrum at gumagalaw na liriko. I-off ang purong itim para sa ilaw na kakulay ng pabalat.</string>
+    <string name="core_auto_mix_by_genre">Mas mahabang paghalo sa dance music at mas banayad kapag nagbago ang genre.</string>
+    <string name="core_dna_comparison">Nakaraang panahon → kasalukuyang panahon</string>
+    <string name="core_dna_less_played">Mga artist na mas bihira mong pakinggan</string>
 </resources>

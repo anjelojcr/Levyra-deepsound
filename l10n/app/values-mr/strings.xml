@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">कॅशे</string>
     <string name="core_internal_space_free">मोकळी अंतर्गत जागा</string>
     <string name="core_listening_flow_summary">ऐकलेली, वगळलेली आणि आवडती गाणी यांवरून जास्तीत जास्त ३० गाण्यांचे ऑफलाइन मिश्रण तयार करा.</string>
+    <string name="core_ambient_immersion">स्पेक्ट्रम आणि हलते गीतशब्द. मुखपृष्ठाच्या रंगांतील प्रकाशासाठी पूर्ण काळा रंग बंद करा.</string>
+    <string name="core_auto_mix_by_genre">नृत्यसंगीतात जास्त वेळ आणि प्रकार बदलताना सौम्य संक्रमण.</string>
+    <string name="core_dna_comparison">मागील कालावधी → चालू कालावधी</string>
+    <string name="core_dna_less_played">तुम्ही कमी ऐकणारे कलाकार</string>
 </resources>

@@ -228,6 +228,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_AMBIENT_SHOW_TITLE] = normalizedAmbient.showTitle
             mutable[KEY_AMBIENT_SHOW_PROGRESS] = normalizedAmbient.showProgress
             mutable[KEY_AMBIENT_AMOLED_BLACK] = normalizedAmbient.amoledBlack
+            mutable[KEY_AMBIENT_IMMERSIVE] = normalizedAmbient.immersive
             mutable[KEY_JAM_DISPLAY_NAME] = normalizeJamDisplayName(snapshot.jamDisplayName)
             writeAutomationSettings(mutable, snapshot.automationSettings.normalized())
             writeMotionControlSettings(mutable, snapshot.motionControlSettings.normalized())
@@ -250,6 +251,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             mutable[KEY_AUDIO_AUTOMIX_INTENSITY] = normalizedAudio.autoMixIntensity.name
             mutable[KEY_AUDIO_AUTOMIX_LOOP] = normalizedAudio.autoMixSmartLoop
             mutable[KEY_AUDIO_AUTOMIX_HARMONIC] = normalizedAudio.autoMixHarmonic
+            mutable[KEY_AUDIO_AUTOMIX_BY_GENRE] = normalizedAudio.autoMixByGenre
             mutable[KEY_AUDIO_REPLAY_GAIN] = normalizedAudio.replayGainActive
             mutable[KEY_AUDIO_REPLAY_GAIN_MODE] = normalizedAudio.effectiveReplayGainMode.storageValue
             mutable[KEY_AUDIO_REPLAY_GAIN_PREAMP] = normalizedAudio.replayGainPreampDb
@@ -702,6 +704,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_AMBIENT_SHOW_TITLE] = normalized.showTitle
             it[KEY_AMBIENT_SHOW_PROGRESS] = normalized.showProgress
             it[KEY_AMBIENT_AMOLED_BLACK] = normalized.amoledBlack
+            it[KEY_AMBIENT_IMMERSIVE] = normalized.immersive
         }
     }
 
@@ -853,6 +856,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             it[KEY_AUDIO_AUTOMIX_INTENSITY] = normalized.autoMixIntensity.name
             it[KEY_AUDIO_AUTOMIX_LOOP] = normalized.autoMixSmartLoop
             it[KEY_AUDIO_AUTOMIX_HARMONIC] = normalized.autoMixHarmonic
+            it[KEY_AUDIO_AUTOMIX_BY_GENRE] = normalized.autoMixByGenre
             it[KEY_AUDIO_REPLAY_GAIN] = normalized.replayGainActive
             it[KEY_AUDIO_REPLAY_GAIN_MODE] = normalized.effectiveReplayGainMode.storageValue
             it[KEY_AUDIO_REPLAY_GAIN_PREAMP] = normalized.replayGainPreampDb
@@ -1302,7 +1306,8 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         showClock = preferences[KEY_AMBIENT_SHOW_CLOCK] ?: true,
         showTitle = preferences[KEY_AMBIENT_SHOW_TITLE] ?: true,
         showProgress = preferences[KEY_AMBIENT_SHOW_PROGRESS] ?: true,
-        amoledBlack = preferences[KEY_AMBIENT_AMOLED_BLACK] ?: true
+        amoledBlack = preferences[KEY_AMBIENT_AMOLED_BLACK] ?: true,
+        immersive = preferences[KEY_AMBIENT_IMMERSIVE] ?: false
     ).normalized()
 
     private fun downloadSettingsFrom(preferences: Preferences): LevyraDownloadSettings = LevyraDownloadSettings(
@@ -1460,6 +1465,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
             autoMixIntensity = MixIntensity.entries.firstOrNull { it.name == preferences[KEY_AUDIO_AUTOMIX_INTENSITY] } ?: MixIntensity.BALANCED,
             autoMixSmartLoop = preferences[KEY_AUDIO_AUTOMIX_LOOP] ?: true,
             autoMixHarmonic = preferences[KEY_AUDIO_AUTOMIX_HARMONIC] ?: true,
+            autoMixByGenre = preferences[KEY_AUDIO_AUTOMIX_BY_GENRE] ?: false,
             replayGainEnabled = replayGainMode != ReplayGainMode.OFF,
             replayGainMode = replayGainMode,
             replayGainPreampDb = preferences[KEY_AUDIO_REPLAY_GAIN_PREAMP] ?: 0f,
@@ -1992,6 +1998,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_AUDIO_AUTOMIX_INTENSITY = stringPreferencesKey("audio_automix_intensity")
         val KEY_AUDIO_AUTOMIX_LOOP = booleanPreferencesKey("audio_automix_smart_loop")
         val KEY_AUDIO_AUTOMIX_HARMONIC = booleanPreferencesKey("audio_automix_harmonic")
+        val KEY_AUDIO_AUTOMIX_BY_GENRE = booleanPreferencesKey("audio_automix_by_genre")
         val KEY_AUDIO_REPLAY_GAIN = booleanPreferencesKey("audio_replay_gain")
         val KEY_AUDIO_REPLAY_GAIN_MODE = stringPreferencesKey("audio_replay_gain_mode")
         val KEY_AUDIO_REPLAY_GAIN_PREAMP = floatPreferencesKey("audio_replay_gain_preamp_db")
@@ -2123,6 +2130,7 @@ class LevyraPreferences internal constructor(private val store: LevyraPreference
         val KEY_AMBIENT_SHOW_TITLE = booleanPreferencesKey("ambient_show_title")
         val KEY_AMBIENT_SHOW_PROGRESS = booleanPreferencesKey("ambient_show_progress")
         val KEY_AMBIENT_AMOLED_BLACK = booleanPreferencesKey("ambient_amoled_black")
+        val KEY_AMBIENT_IMMERSIVE = booleanPreferencesKey("ambient_immersive")
         val KEY_DOWNLOAD_WIFI_ONLY = booleanPreferencesKey("download_wifi_only")
         val KEY_DOWNLOAD_CHARGING_ONLY = booleanPreferencesKey("download_charging_only")
         val KEY_DOWNLOAD_RESUMABLE = booleanPreferencesKey("download_resumable")

@@ -173,6 +173,10 @@ internal class PlaybackPreferencesController(
         updateAudioSettings(uiState.value.audioSettings.copy(autoMixHarmonic = value))
     }
 
+    fun setAutoMixByGenre(value: Boolean) {
+        updateAudioSettings(uiState.value.audioSettings.copy(autoMixByGenre = value))
+    }
+
     fun setAaudioOutputEnabled(value: Boolean) {
         updateAudioSettings(uiState.value.audioSettings.copy(aaudioOutputEnabled = value))
     }

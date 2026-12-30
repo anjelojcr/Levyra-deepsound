@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Vrije interne ruimte</string>
     <string name="core_listening_flow_summary">Maak offline een mix van maximaal 30 nummers op basis van je favorieten en wat je beluistert of overslaat.</string>
+    <string name="core_ambient_immersion">Spectrum en bewegende songteksten. Zet puur zwart uit voor licht in de kleuren van de hoes.</string>
+    <string name="core_auto_mix_by_genre">Langere overgangen bij dansmuziek en zachtere bij een ander genre.</string>
+    <string name="core_dna_comparison">Vorige periode → huidige periode</string>
+    <string name="core_dna_less_played">Artiesten die je minder hoort</string>
 </resources>

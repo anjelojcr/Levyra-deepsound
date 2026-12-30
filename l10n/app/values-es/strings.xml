@@ -1605,4 +1605,8 @@
     <string name="core_storage_cache">Caché</string>
     <string name="core_internal_space_free">Espacio interno libre</string>
     <string name="core_listening_flow_summary">Mezcla hasta 30 canciones sin conexión según lo que escuchas, lo que saltas y tus favoritos.</string>
+    <string name="core_ambient_immersion">Espectro y letras animadas. Desactiva Negro puro para ver las luces de la portada.</string>
+    <string name="core_auto_mix_by_genre">Mezclas más largas con música de baile y más suaves al cambiar de género.</string>
+    <string name="core_dna_comparison">Periodo anterior → periodo actual</string>
+    <string name="core_dna_less_played">Artistas que escuchas menos</string>
 </resources>

@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Önbellek</string>
     <string name="core_internal_space_free">Boş dahili alan</string>
     <string name="core_listening_flow_summary">Dinlediğin, atladığın ve favorilerine eklediğin şarkılara göre en fazla 30 şarkılık çevrimdışı bir miks oluştur.</string>
+    <string name="core_ambient_immersion">Spektrum ve hareketli şarkı sözleri. Kapak renklerinde ışık için saf siyahı kapat.</string>
+    <string name="core_auto_mix_by_genre">Dans müziğinde daha uzun, tür değişiminde daha yumuşak geçişler.</string>
+    <string name="core_dna_comparison">Önceki dönem → geçerli dönem</string>
+    <string name="core_dna_less_played">Daha az dinlediğin sanatçılar</string>
 </resources>

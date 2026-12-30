@@ -8,6 +8,10 @@ import com.luc4n3x.levyra.feature.motion.MotionArtwork
 @Immutable
 internal data class AmbientUiState(
     val hasTrack: Boolean = false,
+    val trackId: String = "",
+    val thumbnailUrl: String = "",
+    val largeThumbnailUrl: String = "",
+    val immersiveMotion: Boolean = false,
     val title: String = "",
     val artist: String = "",
     val artworkUrl: String = "",
@@ -15,6 +19,7 @@ internal data class AmbientUiState(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val lyricLine: String = "",
+    val latencyProfiles: com.luc4n3x.levyra.data.LyricsLatencyProfiles = com.luc4n3x.levyra.data.LyricsLatencyProfiles(),
     val motionArtwork: MotionArtwork? = null,
     val animationsEnabled: Boolean = true,
     val accentStart: Int = 0,

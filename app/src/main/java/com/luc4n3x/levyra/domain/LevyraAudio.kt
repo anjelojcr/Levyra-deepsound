@@ -163,6 +163,7 @@ data class LevyraAudioSettings(
     val autoMixIntensity: MixIntensity = MixIntensity.BALANCED,
     val autoMixSmartLoop: Boolean = true,
     val autoMixHarmonic: Boolean = true,
+    val autoMixByGenre: Boolean = false,
     val replayGainEnabled: Boolean = false,
     val replayGainMode: ReplayGainMode = ReplayGainMode.OFF,
     val replayGainPreampDb: Float = 0f,

@@ -1491,4 +1491,8 @@
     <string name="core_storage_cache">Predmemorija</string>
     <string name="core_internal_space_free">Slobodan unutarnji prostor</string>
     <string name="core_listening_flow_summary">Sastavi izvanmrežni miks do 30 pjesama prema omiljenim pjesmama i onima koje slušaš ili preskačeš.</string>
+    <string name="core_ambient_immersion">Spektar i animirani stihovi. Isključi čistu crnu za svjetla u bojama omota.</string>
+    <string name="core_auto_mix_by_genre">Dulji prijelazi za plesnu glazbu i blaži pri promjeni žanra.</string>
+    <string name="core_dna_comparison">Prethodno razdoblje → trenutačno razdoblje</string>
+    <string name="core_dna_less_played">Izvođači koje slušaš manje</string>
 </resources>

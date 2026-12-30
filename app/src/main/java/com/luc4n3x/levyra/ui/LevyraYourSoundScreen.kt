@@ -158,6 +158,25 @@ internal fun LevyraYourSoundOverlay(
                         }
                     }
                 }
+                if (dna.genres.isNotEmpty() || dna.decliningArtists.isNotEmpty()) {
+                    item(contentType = "dna-trends") { DnaTrends(dna, accent, percent) }
+                }
+                if (dna.rediscovered.isNotEmpty()) {
+                    item(contentType = "dna-returning-title") { DnaSectionTitle(strings.mixLabPresetRediscover) }
+                    itemsIndexed(
+                        dna.rediscovered,
+                        key = { index, _ -> "dna-returning-$index" },
+                        contentType = { _, _ -> "dna-track" }
+                    ) { index, track ->
+                        DnaTrackRow(
+                            track = track,
+                            position = LevyraConnectedPosition.of(index, dna.rediscovered.size),
+                            style = style,
+                            accent = accent,
+                            onClick = { onPlayTrack(track) }
+                        )
+                    }
+                }
                 if (dna.artists.isNotEmpty()) {
                     item(contentType = "dna-artists-title") { DnaSectionTitle(strings.pulseTopArtists) }
                     itemsIndexed(

@@ -1495,4 +1495,8 @@
     <string name="core_storage_cache">Pamięć podręczna</string>
     <string name="core_internal_space_free">Wolna pamięć wewnętrzna</string>
     <string name="core_listening_flow_summary">Utwórz składankę offline z maksymalnie 30 utworów na podstawie ulubionych, odsłuchanych i pominiętych piosenek.</string>
+    <string name="core_ambient_immersion">Widmo i animowane teksty. Wyłącz czystą czerń, aby zobaczyć światła w kolorach okładki.</string>
+    <string name="core_auto_mix_by_genre">Dłuższe przejścia w muzyce tanecznej i łagodniejsze przy zmianie gatunku.</string>
+    <string name="core_dna_comparison">Poprzedni okres → bieżący okres</string>
+    <string name="core_dna_less_played">Rzadziej słuchani wykonawcy</string>
 </resources>

@@ -1483,4 +1483,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Ruang internal kosong</string>
     <string name="core_listening_flow_summary">Buat mix offline hingga 30 lagu berdasarkan lagu yang kamu dengarkan, lewati, dan simpan sebagai favorit.</string>
+    <string name="core_ambient_immersion">Spektrum dan lirik bergerak. Matikan hitam pekat untuk cahaya sesuai warna sampul.</string>
+    <string name="core_auto_mix_by_genre">Transisi lebih panjang untuk musik dansa dan lebih lembut saat genre berganti.</string>
+    <string name="core_dna_comparison">Periode sebelumnya → periode saat ini</string>
+    <string name="core_dna_less_played">Artis yang lebih jarang kamu dengarkan</string>
 </resources>

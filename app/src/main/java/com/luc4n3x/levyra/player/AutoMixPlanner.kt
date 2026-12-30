@@ -1,6 +1,8 @@
 package com.luc4n3x.levyra.player
 
+import com.luc4n3x.levyra.automix.plan.MixIntensity
 import com.luc4n3x.levyra.domain.LevyraAudioSettings
+import com.luc4n3x.levyra.domain.normalizeListeningGenre
 import com.luc4n3x.levyra.domain.RepeatMode
 import com.luc4n3x.levyra.domain.Track
 import kotlin.math.PI
@@ -10,6 +12,26 @@ import kotlin.math.sin
 
 data class AutoMixPlan(val transitionMs: Long, val preloadLeadMs: Long)
 data class CrossfadeGains(val outgoing: Float, val incoming: Float)
+
+private val danceGenres = setOf("dance", "dance pop", "edm", "electronic", "house", "deep house", "techno", "trance", "disco", "drum and bass")
+private val gentleGenres = setOf("ambient", "classical", "clásica", "acoustic", "folk", "jazz", "piano", "soundtrack")
+
+internal fun LevyraAudioSettings.transitionIntensity(
+    outgoing: String,
+    incoming: String,
+    fallback: MixIntensity = autoMixIntensity
+): MixIntensity {
+    if (!autoMixByGenre) return fallback
+    val from = normalizeListeningGenre(outgoing).lowercase()
+    val to = normalizeListeningGenre(incoming).lowercase()
+    return when {
+        from.isEmpty() || to.isEmpty() -> fallback
+        from in gentleGenres || to in gentleGenres -> MixIntensity.SUBTLE
+        from in danceGenres && to in danceGenres -> MixIntensity.CLUB
+        from != to -> MixIntensity.SUBTLE
+        else -> fallback
+    }
+}
 
 internal fun planAutoMix(
     current: Track,
@@ -35,7 +57,14 @@ internal fun planAutoMix(
             else -> base
         }
     } else base
-    val transition = adaptive.coerceIn(MIN_TRANSITION_MS, MAX_TRANSITION_MS)
+    val genreAdjustment = if (normalized.autoMixEnabled) {
+        when (normalized.transitionIntensity(current.genre, next.genre, MixIntensity.BALANCED)) {
+            MixIntensity.CLUB -> 1_500L
+            MixIntensity.SUBTLE -> -1_500L
+            MixIntensity.BALANCED -> 0L
+        }
+    } else 0L
+    val transition = (adaptive + genreAdjustment).coerceIn(MIN_TRANSITION_MS, MAX_TRANSITION_MS)
         .coerceAtMost(current.durationMs / 4L)
     return AutoMixPlan(
         transitionMs = transition,

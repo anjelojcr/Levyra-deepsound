@@ -1503,4 +1503,8 @@
     <string name="core_storage_cache">ذاكرة التخزين المؤقت</string>
     <string name="core_internal_space_free">المساحة الداخلية المتاحة</string>
     <string name="core_listening_flow_summary">أنشئ مزيجًا من 30 أغنية كحد أقصى بلا إنترنت بناءً على ما تسمعه أو تتخطاه وأغانيك المفضلة.</string>
+    <string name="core_ambient_immersion">طيف صوتي وكلمات متحركة. أوقف الأسود الخالص لإضاءة بألوان الغلاف.</string>
+    <string name="core_auto_mix_by_genre">انتقالات أطول لموسيقى الرقص وألطف عند تغيير النوع.</string>
+    <string name="core_dna_comparison">الفترة السابقة ← الفترة الحالية</string>
+    <string name="core_dna_less_played">فنانون تستمع إليهم أقل</string>
 </resources>

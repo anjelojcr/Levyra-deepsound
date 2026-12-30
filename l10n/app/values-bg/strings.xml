@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Кеш</string>
     <string name="core_internal_space_free">Свободна вътрешна памет</string>
     <string name="core_listening_flow_summary">Създай офлайн микс с до 30 песни според любимите ти песни и тези, които слушаш или пропускаш.</string>
+    <string name="core_ambient_immersion">Спектър и анимирани текстове. Изключи чистото черно за светлини в цветовете на обложката.</string>
+    <string name="core_auto_mix_by_genre">По-дълги преходи за танцова музика и по-меки при смяна на жанра.</string>
+    <string name="core_dna_comparison">Предишен период → текущ период</string>
+    <string name="core_dna_less_played">Изпълнители, които слушаш по-рядко</string>
 </resources>

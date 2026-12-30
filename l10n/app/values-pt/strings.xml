@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Espaço interno livre</string>
     <string name="core_listening_flow_summary">Cria uma mistura offline com até 30 músicas com base nas que ouves, nas que saltas e nas tuas favoritas.</string>
+    <string name="core_ambient_immersion">Espetro e letras animadas. Desativa o preto puro para veres as luzes da capa.</string>
+    <string name="core_auto_mix_by_genre">Misturas mais longas na música de dança e mais suaves ao mudar de género.</string>
+    <string name="core_dna_comparison">Período anterior → período atual</string>
+    <string name="core_dna_less_played">Artistas que ouves menos</string>
 </resources>

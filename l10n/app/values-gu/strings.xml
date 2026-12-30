@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">કૅશ</string>
     <string name="core_internal_space_free">ખાલી આંતરિક જગ્યા</string>
     <string name="core_listening_flow_summary">તમે સાંભળેલા, છોડી દીધેલા અને મનપસંદ ગીતોના આધારે વધુમાં વધુ 30 ગીતોનું ઑફલાઇન મિક્સ બનાવો.</string>
+    <string name="core_ambient_immersion">સ્પેક્ટ્રમ અને ફરતા ગીતના શબ્દો. કવરના રંગોની રોશની માટે શુદ્ધ કાળો રંગ બંધ કરો.</string>
+    <string name="core_auto_mix_by_genre">ડાન્સ સંગીતમાં લાંબા અને શૈલી બદલાય ત્યારે હળવા ફેરફાર.</string>
+    <string name="core_dna_comparison">પાછલો સમયગાળો → વર્તમાન સમયગાળો</string>
+    <string name="core_dna_less_played">તમે ઓછા સાંભળતા કલાકારો</string>
 </resources>

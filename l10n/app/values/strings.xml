@@ -1610,4 +1610,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Free internal space</string>
     <string name="core_listening_flow_summary">Mix up to 30 songs offline based on what you play, skip and save as favorites.</string>
+    <string name="core_ambient_immersion">Spectrum and animated lyrics. Turn off pure black for artwork lighting.</string>
+    <string name="core_auto_mix_by_genre">Longer blends for dance music and gentler transitions between genres.</string>
+    <string name="core_dna_comparison">Previous period → current period</string>
+    <string name="core_dna_less_played">Artists you play less</string>
 </resources>

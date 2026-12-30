@@ -1483,4 +1483,8 @@
     <string name="core_storage_cache">แคช</string>
     <string name="core_internal_space_free">พื้นที่ว่างภายใน</string>
     <string name="core_listening_flow_summary">สร้างมิกซ์ออฟไลน์สูงสุด 30 เพลงจากเพลงที่คุณฟัง ข้าม และเพิ่มเป็นเพลงโปรด</string>
+    <string name="core_ambient_immersion">สเปกตรัมและเนื้อเพลงเคลื่อนไหว ปิดสีดำสนิทเพื่อแสดงแสงตามสีปก</string>
+    <string name="core_auto_mix_by_genre">เปลี่ยนเพลงแดนซ์นานขึ้นและนุ่มนวลขึ้นเมื่อเปลี่ยนแนวเพลง</string>
+    <string name="core_dna_comparison">ช่วงก่อนหน้า → ช่วงปัจจุบัน</string>
+    <string name="core_dna_less_played">ศิลปินที่คุณฟังน้อยลง</string>
 </resources>

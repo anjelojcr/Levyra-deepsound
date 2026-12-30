@@ -1,5 +1,6 @@
 package com.luc4n3x.levyra.player
 
+import com.luc4n3x.levyra.automix.plan.MixIntensity
 import com.luc4n3x.levyra.domain.LevyraAudioSettings
 import com.luc4n3x.levyra.domain.RepeatMode
 import com.luc4n3x.levyra.domain.Track
@@ -9,6 +10,34 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AutoMixPlannerTest {
+    @Test
+    fun genreIntensityIsOptInAndRetainsManualChoiceWhenTagsAreMissing() {
+        val legacy = LevyraAudioSettings(autoMixIntensity = MixIntensity.BALANCED)
+        assertEquals(MixIntensity.BALANCED, legacy.transitionIntensity("House", "Techno"))
+        val adaptive = legacy.copy(autoMixByGenre = true)
+        assertEquals(MixIntensity.CLUB, adaptive.transitionIntensity(" House ", "TECHNO"))
+        assertEquals(MixIntensity.SUBTLE, adaptive.transitionIntensity("Piano", "Jazz"))
+        assertEquals(MixIntensity.SUBTLE, adaptive.transitionIntensity("Rock", "Rap"))
+        assertEquals(MixIntensity.BALANCED, adaptive.transitionIntensity("", "Jazz"))
+        assertEquals(MixIntensity.BALANCED, adaptive.transitionIntensity("Rock", "Rock"))
+        assertEquals(MixIntensity.CLUB, adaptive.copy(autoMixIntensity = MixIntensity.CLUB).transitionIntensity("", "Jazz"))
+    }
+
+    @Test
+    fun genreAdjustmentsApplyToFallbackButNeverToManualCrossfade() {
+        val settings = LevyraAudioSettings(autoMixEnabled = true, gaplessEnabled = true, crossfadeSeconds = 6)
+        fun duration(options: LevyraAudioSettings, incoming: String) = planAutoMix(
+            track("a").copy(genre = "House"), track("b").copy(genre = incoming),
+            options, RepeatMode.Off, videoMode = false, lowRam = false
+        )?.transitionMs
+        val byGenre = settings.copy(autoMixByGenre = true)
+        val base = requireNotNull(duration(settings, "Techno"))
+        assertEquals(base + 1500, duration(byGenre, "Techno"))
+        assertEquals(base - 1500, duration(byGenre, "Folk"))
+        assertEquals(base, duration(byGenre, ""))
+        assertEquals(base, duration(byGenre.copy(autoMixEnabled = false), "Techno"))
+    }
+
     @Test
     fun crossfadeUsesEqualPowerCurve() {
         val start = equalPowerCrossfade(0f)

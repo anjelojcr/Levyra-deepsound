@@ -1483,4 +1483,8 @@
     <string name="core_storage_cache">Bộ nhớ đệm</string>
     <string name="core_internal_space_free">Dung lượng trống bên trong</string>
     <string name="core_listening_flow_summary">Tạo bản phối ngoại tuyến gồm tối đa 30 bài dựa trên các bài bạn nghe, bỏ qua và yêu thích.</string>
+    <string name="core_ambient_immersion">Phổ âm thanh và lời bài hát động. Tắt nền đen thuần để bật ánh sáng theo màu ảnh bìa.</string>
+    <string name="core_auto_mix_by_genre">Chuyển bài lâu hơn với nhạc dance và nhẹ nhàng hơn khi đổi thể loại.</string>
+    <string name="core_dna_comparison">Kỳ trước → kỳ này</string>
+    <string name="core_dna_less_played">Nghệ sĩ bạn nghe ít hơn</string>
 </resources>

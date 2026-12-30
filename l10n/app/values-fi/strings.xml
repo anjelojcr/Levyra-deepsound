@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Välimuisti</string>
     <string name="core_internal_space_free">Vapaa sisäinen tila</string>
     <string name="core_listening_flow_summary">Luo offline-tilassa enintään 30 kappaleen miksaus suosikkiesi sekä kuuntelemiesi ja ohittamiesi kappaleiden perusteella.</string>
+    <string name="core_ambient_immersion">Spektri ja animoidut sanat. Poista täysmusta käytöstä nähdäksesi kansikuvan väriset valot.</string>
+    <string name="core_auto_mix_by_genre">Pidemmät siirtymät tanssimusiikissa ja pehmeämmät tyylilajin vaihtuessa.</string>
+    <string name="core_dna_comparison">Edellinen jakso → nykyinen jakso</string>
+    <string name="core_dna_less_played">Harvemmin kuuntelemasi artistit</string>
 </resources>

@@ -194,6 +194,7 @@ import com.luc4n3x.levyra.player.puredirect.PureDirectUsbException
 import com.luc4n3x.levyra.player.enhanced.EnhancedAudioProcessor
 import com.luc4n3x.levyra.player.enhanced.EnhancedAudioSourceFormatListener
 import com.luc4n3x.levyra.player.visualizer.SpectrumClockPublisher
+import com.luc4n3x.levyra.player.visualizer.SpectrumEngine
 import com.luc4n3x.levyra.ui.i18n.LevyraLiveRadioCatalog
 import com.luc4n3x.levyra.ui.i18n.legalTermsRequired
 import com.luc4n3x.levyra.widget.LevyraWidgetBridge
@@ -832,16 +833,14 @@ class PlaybackService : MediaLibraryService() {
             )
         }
         updateAaudioOutputRequest(normalized.aaudioOutputEnabled)
-        applySpectrumVisualizer(normalized.spectrumVisualizerStyle.enabled)
+        applySpectrumVisualizer()
         refreshAudioOffloadPolicy()
     }
 
-    private fun applySpectrumVisualizer(enabled: Boolean) {
+    private fun applySpectrumVisualizer() {
         val publisher = spectrumClockPublisher ?: return
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            publisher.setEnabled(enabled)
-        } else {
-            serviceScope.launch { publisher.setEnabled(enabled) }
+        serviceScope.launch(Dispatchers.Main.immediate) {
+            publisher.setEnabled(currentAudioSettings.spectrumVisualizerStyle.enabled || SpectrumEngine.active.value)
         }
     }
 
@@ -887,7 +886,8 @@ class PlaybackService : MediaLibraryService() {
                 skipSilenceEnabled = player.skipSilenceEnabled,
                 aaudioOutputSupported = NativeAudioIntegration.isAaudioOutputSupported(),
                 sleepTimbreSofteningActive = sleepTimbreProcessor.currentTargetSoftness() > 0.001f,
-                trackQueue = !isLiveRadioMediaItem(player.currentMediaItem)
+                trackQueue = !isLiveRadioMediaItem(player.currentMediaItem),
+                spectrumObserved = SpectrumEngine.active.value
             )
         )
     }
@@ -1409,8 +1409,12 @@ class PlaybackService : MediaLibraryService() {
 
         activePlayer = player
         direct.initialize(usbBundled = NativeAudioIntegration.isPureDirectBundled())
-        spectrumClockPublisher = SpectrumClockPublisher(player, serviceScope).also { publisher ->
-            publisher.setEnabled(currentAudioSettings.spectrumVisualizerStyle.enabled)
+        spectrumClockPublisher = SpectrumClockPublisher(player, serviceScope)
+        serviceScope.launch {
+            SpectrumEngine.active.collect {
+                applySpectrumVisualizer()
+                refreshAudioOffloadPolicy()
+            }
         }
         refreshAudioOffloadPolicy()
         player.addListener(object : Player.Listener {
@@ -3211,9 +3215,9 @@ class PlaybackService : MediaLibraryService() {
     private fun analysisKey(track: Track): String =
         TrackLoudnessMemory.key(LevyraMediaItemFactory.mediaId(track), track.source) ?: track.id
 
-    private fun autoMixPreferences(settings: LevyraAudioSettings) = AutoMixPreferences(
+    private fun autoMixPreferences(settings: LevyraAudioSettings, current: Track, next: Track) = AutoMixPreferences(
         automatic = settings.autoMixAutomatic,
-        intensity = settings.autoMixIntensity,
+        intensity = settings.transitionIntensity(current.genre, next.genre),
         smartLoop = settings.autoMixSmartLoop,
         harmonicMixing = settings.autoMixHarmonic
     )
@@ -3335,7 +3339,7 @@ class PlaybackService : MediaLibraryService() {
                 outgoingDurationSeconds = primary.duration / 1000.0,
                 earliestCueSeconds = primary.currentPosition / 1000.0 + AUTOMIX_PREPARE_SECONDS,
                 sameRelease = continuesSameRelease(current, target, snapshot.shuffleEnabled),
-                preferences = autoMixPreferences(currentAudioSettings),
+                preferences = autoMixPreferences(currentAudioSettings, current, target),
                 maxRegionSeconds = if (lowRam) AUTOMIX_LOW_RAM_REGION_SECONDS else AUTOMIX_REGION_SECONDS
             )
         )

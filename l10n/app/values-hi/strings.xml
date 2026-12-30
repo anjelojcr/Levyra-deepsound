@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">कैश</string>
     <string name="core_internal_space_free">खाली आंतरिक स्थान</string>
     <string name="core_listening_flow_summary">सुने गए, छोड़े गए और पसंदीदा गानों के आधार पर 30 गानों तक का ऑफ़लाइन मिक्स बनाएं।</string>
+    <string name="core_ambient_immersion">स्पेक्ट्रम और चलती हुई गीत पंक्तियाँ। कवर के रंगों की रोशनी के लिए शुद्ध काला बंद करें।</string>
+    <string name="core_auto_mix_by_genre">डांस संगीत में लंबे और शैली बदलने पर हल्के ट्रांज़िशन।</string>
+    <string name="core_dna_comparison">पिछली अवधि → मौजूदा अवधि</string>
+    <string name="core_dna_less_played">कलाकार जिन्हें आप कम सुनते हैं</string>
 </resources>

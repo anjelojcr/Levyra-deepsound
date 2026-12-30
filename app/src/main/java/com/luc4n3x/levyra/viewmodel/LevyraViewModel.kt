@@ -3426,6 +3426,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     fun setAutoMixSmartLoop(value: Boolean) = playbackPreferences.setAutoMixSmartLoop(value)
 
     fun setAutoMixHarmonic(value: Boolean) = playbackPreferences.setAutoMixHarmonic(value)
+    fun setAutoMixByGenre(value: Boolean) = playbackPreferences.setAutoMixByGenre(value)
 
     private var autoMixModelJob: Job? = null
 

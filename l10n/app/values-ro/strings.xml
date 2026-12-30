@@ -1491,4 +1491,8 @@
     <string name="core_storage_cache">Memorie cache</string>
     <string name="core_internal_space_free">Spațiu intern liber</string>
     <string name="core_listening_flow_summary">Creează un mix offline de până la 30 de melodii pe baza preferințelor și a pieselor ascultate sau sărite.</string>
+    <string name="core_ambient_immersion">Spectru și versuri animate. Dezactivează negrul pur pentru lumini în culorile copertei.</string>
+    <string name="core_auto_mix_by_genre">Tranziții mai lungi pentru muzica de dans și mai line la schimbarea genului.</string>
+    <string name="core_dna_comparison">Perioada anterioară → perioada actuală</string>
+    <string name="core_dna_less_played">Artiști ascultați mai rar</string>
 </resources>

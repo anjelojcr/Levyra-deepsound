@@ -50,6 +50,7 @@ internal class AutoMixControls(
     val onIntensity: (MixIntensity) -> Unit,
     val onSmartLoop: (Boolean) -> Unit,
     val onHarmonic: (Boolean) -> Unit,
+    val onByGenre: (Boolean) -> Unit,
     val onRefreshModel: () -> Unit,
     val onDownloadModel: () -> Unit,
     val onCancelModelDownload: () -> Unit,
@@ -66,6 +67,7 @@ internal fun rememberAutoMixControls(viewModel: LevyraViewModel): AutoMixControl
         onIntensity = viewModel::setAutoMixIntensity,
         onSmartLoop = viewModel::setAutoMixSmartLoop,
         onHarmonic = viewModel::setAutoMixHarmonic,
+        onByGenre = viewModel::setAutoMixByGenre,
         onRefreshModel = viewModel::refreshAutoMixModel,
         onDownloadModel = viewModel::downloadAutoMixModel,
         onCancelModelDownload = viewModel::cancelAutoMixModelDownload,
@@ -141,6 +143,15 @@ internal fun LazyListScope.autoMixTransitionItems(
             subtitle = copy.harmonicDetail,
             checked = settings.autoMixHarmonic,
             onCheckedChange = controls.onHarmonic
+        )
+    }
+    item {
+        val strings = com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings.current
+        AudioToggleRow(
+            title = strings.genres,
+            subtitle = strings.value("autoMixByGenre"),
+            checked = settings.autoMixByGenre,
+            onCheckedChange = controls.onByGenre
         )
     }
     item { AutoMixModelCard(copy, controls) }

@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Spazio interno libero</string>
     <string name="core_listening_flow_summary">Crea un mix offline di massimo 30 brani in base agli ascolti, ai brani saltati e ai preferiti.</string>
+    <string name="core_ambient_immersion">Spettro e testi animati. Disattiva il nero puro per le luci della copertina.</string>
+    <string name="core_auto_mix_by_genre">Mix più lunghi per la musica dance e più morbidi quando cambia il genere.</string>
+    <string name="core_dna_comparison">Periodo precedente → periodo attuale</string>
+    <string name="core_dna_less_played">Artisti che ascolti meno</string>
 </resources>

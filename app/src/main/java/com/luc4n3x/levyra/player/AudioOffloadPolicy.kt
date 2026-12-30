@@ -39,7 +39,8 @@ internal data class AudioOffloadInputs(
             skipSilenceEnabled: Boolean,
             aaudioOutputSupported: Boolean,
             sleepTimbreSofteningActive: Boolean = false,
-            trackQueue: Boolean = false
+            trackQueue: Boolean = false,
+            spectrumObserved: Boolean = false
         ): AudioOffloadInputs {
             val normalized = settings.normalized()
             val parametricActive = normalized.parametricEqualizerEnabled && normalized.activeParametricProfile != null
@@ -57,7 +58,7 @@ internal data class AudioOffloadInputs(
                 skipSilenceEnabled = skipSilenceEnabled,
                 gaplessRequired = normalized.gaplessEnabled,
                 trackQueue = trackQueue,
-                visualizerActive = normalized.spectrumVisualizerStyle.enabled
+                visualizerActive = normalized.spectrumVisualizerStyle.enabled || spectrumObserved
             )
         }
     }

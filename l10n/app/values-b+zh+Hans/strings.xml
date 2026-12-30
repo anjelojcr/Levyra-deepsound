@@ -1483,4 +1483,8 @@
     <string name="core_storage_cache">缓存</string>
     <string name="core_internal_space_free">内部可用空间</string>
     <string name="core_listening_flow_summary">根据你的收听、跳过和收藏记录，离线混合播放最多 30 首歌曲。</string>
+    <string name="core_ambient_immersion">频谱和动态歌词。关闭纯黑模式即可显示封面色彩灯效。</string>
+    <string name="core_auto_mix_by_genre">舞曲之间的过渡更长，切换曲风时更柔和。</string>
+    <string name="core_dna_comparison">上一时段 → 当前时段</string>
+    <string name="core_dna_less_played">最近听得较少的艺人</string>
 </resources>

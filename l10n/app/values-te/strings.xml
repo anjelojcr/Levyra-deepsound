@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">కాష్</string>
     <string name="core_internal_space_free">ఖాళీ అంతర్గత స్థలం</string>
     <string name="core_listening_flow_summary">మీరు విన్న, దాటవేసిన, ఇష్టపడిన పాటల ఆధారంగా గరిష్ఠంగా 30 పాటలతో ఆఫ్‌లైన్ మిక్స్‌ను రూపొందించండి.</string>
+    <string name="core_ambient_immersion">స్పెక్ట్రమ్ మరియు కదిలే పాటల సాహిత్యం. కవర్ రంగుల వెలుగు కోసం పూర్తి నలుపును ఆఫ్ చేయండి.</string>
+    <string name="core_auto_mix_by_genre">డాన్స్ సంగీతంలో ఎక్కువసేపు, శైలి మారినప్పుడు మృదువుగా మారుతుంది.</string>
+    <string name="core_dna_comparison">గత కాలం → ప్రస్తుత కాలం</string>
+    <string name="core_dna_less_played">మీరు తక్కువగా వినే కళాకారులు</string>
 </resources>

@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Κρυφή μνήμη</string>
     <string name="core_internal_space_free">Ελεύθερος εσωτερικός χώρος</string>
     <string name="core_listening_flow_summary">Φτιάξε μια μίξη εκτός σύνδεσης με έως 30 τραγούδια με βάση τα αγαπημένα σου και όσα ακούς ή προσπερνάς.</string>
+    <string name="core_ambient_immersion">Φάσμα και κινούμενοι στίχοι. Απενεργοποίησε το απόλυτο μαύρο για φωτισμό στα χρώματα του εξωφύλλου.</string>
+    <string name="core_auto_mix_by_genre">Μεγαλύτερες μεταβάσεις στη χορευτική μουσική και πιο ήπιες όταν αλλάζει το είδος.</string>
+    <string name="core_dna_comparison">Προηγούμενη περίοδος → τρέχουσα περίοδος</string>
+    <string name="core_dna_less_played">Καλλιτέχνες που ακούς λιγότερο</string>
 </resources>

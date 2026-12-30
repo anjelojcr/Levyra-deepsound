@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Vahemälu</string>
     <string name="core_internal_space_free">Vaba sisemälu</string>
     <string name="core_listening_flow_summary">Loo võrguühenduseta kuni 30 looga miks oma lemmikute, kuulatud ja vahele jäetud lugude põhjal.</string>
+    <string name="core_ambient_immersion">Spekter ja animeeritud laulusõnad. Kaanepildi värvides valguse jaoks lülita puhas must välja.</string>
+    <string name="core_auto_mix_by_genre">Pikemad üleminekud tantsumuusikas ja pehmemad žanri vahetumisel.</string>
+    <string name="core_dna_comparison">Eelmine periood → praegune periood</string>
+    <string name="core_dna_less_played">Esitajad, keda kuulad vähem</string>
 </resources>

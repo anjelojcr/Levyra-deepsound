@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">حافظه پنهان</string>
     <string name="core_internal_space_free">فضای داخلی آزاد</string>
     <string name="core_listening_flow_summary">بر اساس آهنگ‌هایی که گوش می‌دهید، رد می‌کنید یا به علاقه‌مندی‌ها می‌افزایید، ترکیبی آفلاین با حداکثر ۳۰ آهنگ بسازید.</string>
+    <string name="core_ambient_immersion">طیف صدا و متن متحرک ترانه. برای نورپردازی به رنگ جلد، سیاه خالص را خاموش کنید.</string>
+    <string name="core_auto_mix_by_genre">گذارهای طولانی‌تر برای موسیقی رقص و ملایم‌تر هنگام تغییر سبک.</string>
+    <string name="core_dna_comparison">دورهٔ پیشین ← دورهٔ کنونی</string>
+    <string name="core_dna_less_played">هنرمندانی که کمتر گوش می‌دهید</string>
 </resources>

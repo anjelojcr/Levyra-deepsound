@@ -18394,6 +18394,7 @@ private fun SettingsOverlay(
                                     }
                                 )
                             }
+                            item { com.luc4n3x.levyra.ui.ambient.AmbientImmersionToggle(ambientSettings, onAmbientSettings) }
                             item {
                                 SettingsToggle(
                                     icon = Icons.Rounded.Schedule,

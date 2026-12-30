@@ -14,6 +14,8 @@ data class DnaArtist(
     val weight: Float
 )
 
+data class DnaTrend(val name: String, val previous: Int?, val current: Int)
+
 data class ListeningDna(
     val period: ListeningDnaPeriod = ListeningDnaPeriod.Month,
     val totalListenMs: Long = 0L,
@@ -25,7 +27,10 @@ data class ListeningDna(
     val peakHour: Int = -1,
     val artists: List<DnaArtist> = emptyList(),
     val tracks: List<PulseTrack> = emptyList(),
-    val hourBuckets: List<Long> = emptyList()
+    val hourBuckets: List<Long> = emptyList(),
+    val genres: List<DnaTrend> = emptyList(),
+    val decliningArtists: List<DnaTrend> = emptyList(),
+    val rediscovered: List<PulseTrack> = emptyList()
 ) {
     val hasSignal: Boolean
         get() = plays > 0 || totalListenMs > 0L
@@ -65,6 +70,29 @@ object ListeningDnaEngine {
         val scoped = if (windowStart <= 0L) valid else valid.filter { it.startedAt >= windowStart }
         if (scoped.isEmpty()) return ListeningDna(period = period, hourBuckets = List(HoursPerDay) { 0L })
 
+        val previousStart = windowStart - period.days * DayMs
+        val earlier = HashSet<String>()
+        val previousTracks = HashSet<String>()
+        val previousArtists = LinkedHashMap<String, ArtistAccumulator>()
+        val previousGenres = LinkedHashMap<String, Long>()
+        val genreTimes = LinkedHashMap<String, Long>()
+        val genreLabels = HashMap<String, String>()
+        var previousMs = 0L
+        if (period != ListeningDnaPeriod.AllTime) {
+            for (event in valid) {
+                if (event.startedAt >= windowStart) continue
+                if (event.startedAt < previousStart) {
+                    if (ListenPlayPolicy.isCountedPlay(event)) earlier.add(trackKey(event))
+                    continue
+                }
+                previousMs += event.listenedMs
+                val genre = normalizeListeningGenre(event.genre).lowercase()
+                if (genre.isNotEmpty()) previousGenres[genre] = (previousGenres[genre] ?: 0L) + event.listenedMs
+                val artist = event.artist.trim()
+                if (artist.isNotEmpty()) previousArtists.getOrPut(artist.lowercase()) { ArtistAccumulator(artist) }.add(event)
+                if (ListenPlayPolicy.isCountedPlay(event)) previousTracks.add(trackKey(event))
+            }
+        }
         val hourBuckets = LongArray(HoursPerDay)
         var countedPlays = 0
         val artistPlays = LinkedHashMap<String, ArtistAccumulator>()
@@ -76,6 +104,14 @@ object ListeningDnaEngine {
 
         for (event in scoped) {
             totalListenMs += event.listenedMs
+            if (period != ListeningDnaPeriod.AllTime) {
+                val genre = normalizeListeningGenre(event.genre)
+                if (genre.isNotEmpty()) {
+                    val key = genre.lowercase()
+                    genreLabels.putIfAbsent(key, genre)
+                    genreTimes[key] = (genreTimes[key] ?: 0L) + event.listenedMs
+                }
+            }
             if (event.completed) completed += 1
             if (ListenPlayPolicy.isCountedPlay(event)) countedPlays += 1
             val hour = (((event.startedAt + zoneOffsetMs) / 3_600_000L) % HoursPerDay).toInt()
@@ -109,10 +145,28 @@ object ListeningDnaEngine {
                 )
             }
 
+        val genres = genreTimes.entries.sortedByDescending { it.value }.take(5).map { (key, ms) ->
+            DnaTrend(
+                genreLabels.getValue(key),
+                if (previousGenres.isEmpty()) null else ((previousGenres[key] ?: 0L) * 100 / previousMs).toInt(),
+                (ms * 100 / totalListenMs).toInt()
+            )
+        }
+        val declining = previousArtists.mapNotNull { (key, prior) ->
+            val count = artistPlays[key]?.plays ?: 0
+            if (prior.plays >= 2 && count < prior.plays) DnaTrend(prior.name, prior.plays, count) else null
+        }.sortedByDescending { it.previous!! - it.current }.take(4)
+        val rediscovered = trackPlays.asSequence()
+            .filter { (key, track) -> track.plays > 0 && key in earlier && key !in previousTracks }
+            .map { it.value }
+            .sortedByDescending { it.listenedMs }
+            .take(5)
+            .map { it.toPulseTrack() }
+            .toList()
         val tracks = trackPlays.values
             .sortedWith(compareByDescending<TrackAccumulator> { it.listenedMs }.thenByDescending { it.plays })
             .take(TrackLimit)
-            .map { PulseTrack(it.trackId, it.title, it.artist, it.plays, it.listenedMs) }
+            .map { it.toPulseTrack() }
 
         var peakHour = -1
         var peakValue = 0L
@@ -134,7 +188,10 @@ object ListeningDnaEngine {
             peakHour = peakHour,
             artists = artists,
             tracks = tracks,
-            hourBuckets = hourBuckets.toList()
+            hourBuckets = hourBuckets.toList(),
+            genres = genres,
+            decliningArtists = declining,
+            rediscovered = rediscovered
         )
     }
 
@@ -190,6 +247,8 @@ object ListeningDnaEngine {
         val artist: String,
         val startedAt: Long
     ) {
+        fun toPulseTrack() = PulseTrack(trackId, title, artist, plays, listenedMs)
+
         var plays: Int = 0
         var listenedMs: Long = 0L
 

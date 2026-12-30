@@ -26,6 +26,42 @@ class ListeningDnaEngineTest {
     )
 
     @Test
+    fun comparesAdjacentWindowsAndRecognizesReturnsAfterABreak() {
+        val now = 100L * dayMs
+        fun day(daysAgo: Int) = now - daysAgo * dayMs
+        val events = listOf(
+            listen("back", "First", day(15)),
+            listen("old", "Other", day(14)).copy(genre = "Jazz"),
+            listen("old", "Other", day(8)).copy(genre = "Jazz"),
+            listen("back", "First", day(7)).copy(genre = "Rock"),
+            listen("new", "New", day(2)).copy(genre = "rock"),
+            listen("old", "Other", day(0)).copy(genre = "Jazz")
+        )
+        val week = ListeningDnaEngine.build(events, ListeningDnaPeriod.Week, now)
+        assertEquals(listOf("back"), week.rediscovered.map { it.trackId })
+        assertEquals(listOf(DnaTrend("Other", 2, 1)), week.decliningArtists)
+        assertEquals(listOf(DnaTrend("Rock", 0, 66), DnaTrend("Jazz", 100, 33)), week.genres)
+        val month = ListeningDnaEngine.build(events, ListeningDnaPeriod.Month, now)
+        assertTrue(month.rediscovered.isEmpty())
+        assertTrue(month.decliningArtists.isEmpty())
+        assertTrue(month.genres.all { it.previous == null })
+    }
+
+    @Test
+    fun skipsAndFutureEventsDoNotCountAsRediscoveries() {
+        val now = 100L * dayMs
+        val events = listOf(
+            listen("skip", "One", now - 20 * dayMs),
+            listen("skip", "One", now, 6_000L, false),
+            listen("future", "Two", now + 1).copy(genre = "Pop")
+        )
+        val dna = ListeningDnaEngine.build(events, ListeningDnaPeriod.Week, now)
+        assertTrue(dna.rediscovered.isEmpty())
+        assertTrue(dna.genres.isEmpty())
+        assertTrue(dna.decliningArtists.isEmpty())
+    }
+
+    @Test
     fun emptyHistoryHasNoSignalAndFullHourGrid() {
         val dna = ListeningDnaEngine.build(emptyList(), ListeningDnaPeriod.Month, nowMs = 1_000_000_000L)
         assertFalse(dna.hasSignal)

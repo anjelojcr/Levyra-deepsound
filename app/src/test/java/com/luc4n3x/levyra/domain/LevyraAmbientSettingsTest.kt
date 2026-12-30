@@ -1,5 +1,7 @@
 package com.luc4n3x.levyra.domain
 
+import com.luc4n3x.levyra.ui.ambient.toAmbientUiState
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -7,6 +9,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LevyraAmbientSettingsTest {
+
+    @Test
+    fun immersionRequiresOptInAndRespectsVideoAndReducedMotion() {
+        val legacy = com.luc4n3x.levyra.viewmodel.LevyraUiState(animationsEnabled = true)
+        val enabled = legacy.copy(ambientSettings = legacy.ambientSettings.copy(immersive = true))
+        assertEquals(false, legacy.toAmbientUiState().immersiveMotion)
+        assertEquals(true, enabled.toAmbientUiState().immersiveMotion)
+        assertEquals(false, enabled.copy(isVideoMode = true).toAmbientUiState().immersiveMotion)
+        assertEquals(false, enabled.copy(animationsEnabled = false).toAmbientUiState().immersiveMotion)
+        assertEquals(true, enabled.toAmbientUiState().settings.amoledBlack)
+    }
 
     @Test
     fun defaultsKeepTheStandbyScreenReadableAndSafe() {

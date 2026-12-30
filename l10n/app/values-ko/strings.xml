@@ -1483,4 +1483,8 @@
     <string name="core_storage_cache">캐시</string>
     <string name="core_internal_space_free">내부 여유 공간</string>
     <string name="core_listening_flow_summary">재생하거나 건너뛴 곡과 즐겨찾기를 바탕으로 최대 30곡의 오프라인 믹스를 만드세요.</string>
+    <string name="core_ambient_immersion">주파수 스펙트럼과 움직이는 가사. 순수 검정을 끄면 커버 색상으로 빛납니다.</string>
+    <string name="core_auto_mix_by_genre">댄스 곡은 더 길게, 장르가 바뀔 때는 더 부드럽게 전환합니다.</string>
+    <string name="core_dna_comparison">이전 기간 → 현재 기간</string>
+    <string name="core_dna_less_played">듣는 횟수가 줄어든 아티스트</string>
 </resources>

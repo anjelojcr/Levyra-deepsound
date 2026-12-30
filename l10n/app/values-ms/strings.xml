@@ -1483,4 +1483,8 @@
     <string name="core_storage_cache">Cache</string>
     <string name="core_internal_space_free">Ruang dalaman kosong</string>
     <string name="core_listening_flow_summary">Cipta gabungan luar talian sehingga 30 lagu berdasarkan lagu yang anda dengar, langkau dan tandai sebagai kegemaran.</string>
+    <string name="core_ambient_immersion">Spektrum dan lirik bergerak. Matikan hitam tulen untuk cahaya mengikut warna kulit album.</string>
+    <string name="core_auto_mix_by_genre">Peralihan lebih panjang untuk muzik tarian dan lebih lembut apabila genre berubah.</string>
+    <string name="core_dna_comparison">Tempoh lalu → tempoh semasa</string>
+    <string name="core_dna_less_played">Artis yang kurang anda dengar</string>
 </resources>

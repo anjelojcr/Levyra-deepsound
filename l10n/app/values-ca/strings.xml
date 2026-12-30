@@ -1487,4 +1487,8 @@
     <string name="core_storage_cache">Memòria cau</string>
     <string name="core_internal_space_free">Espai intern lliure</string>
     <string name="core_listening_flow_summary">Crea una mescla sense connexió de fins a 30 cançons segons les que escoltes, les que saltes i les preferides.</string>
+    <string name="core_ambient_immersion">Espectre i lletres animades. Desactiva el negre pur per veure els llums de la portada.</string>
+    <string name="core_auto_mix_by_genre">Mescles més llargues amb música de ball i més suaus quan canvia el gènere.</string>
+    <string name="core_dna_comparison">Període anterior → període actual</string>
+    <string name="core_dna_less_played">Artistes que escoltes menys</string>
 </resources>

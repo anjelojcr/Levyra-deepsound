@@ -22,7 +22,8 @@ class BackupAmbientSettingsTest {
             showClock = false,
             showTitle = false,
             showProgress = false,
-            amoledBlack = false
+            amoledBlack = false,
+            immersive = true
         )
 
         val restored = backupAmbientSettingsFromJson(backupAmbientSettingsToJson(settings))
@@ -37,6 +38,17 @@ class BackupAmbientSettingsTest {
         )
 
         assertEquals(LevyraAmbientSettings().brightness, restored.brightness)
+    }
+
+    @Test
+    fun legacyBackupsKeepImmersionAndGenreChangesOff() {
+        val old = JSONObject().put("amoledBlack", false).put("autoMixEnabled", true)
+        assertEquals(false, backupAmbientSettingsFromJson(old).immersive)
+        val audio = backupAudioSettingsFromJson(old)
+        assertEquals(false, audio.autoMixByGenre)
+        assertEquals(true, audio.autoMixEnabled)
+        val updated = backupAudioSettingsToJson(audio.copy(autoMixByGenre = true))
+        assertEquals(true, backupAudioSettingsFromJson(updated).autoMixByGenre)
     }
 
     @Test

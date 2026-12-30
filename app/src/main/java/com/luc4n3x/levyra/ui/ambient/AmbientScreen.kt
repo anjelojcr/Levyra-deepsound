@@ -143,6 +143,8 @@ internal fun AmbientScreen(
         label = "ambient-alpha"
     )
     val resting = dimmed && !controlsVisible
+    val immersive = state.hasTrack && state.immersiveMotion && !lowResources && !resting && !covered &&
+        com.luc4n3x.levyra.ui.theme.LocalLevyraVisualCapabilities.current.decorativeMotion
     val palette = rememberAmbientPalette(state.accentStart, state.accentEnd, settings.amoledBlack)
     val rootInteractionSource = remember { MutableInteractionSource() }
     val onInteract = { lastInteractionAt = SystemClock.elapsedRealtime() }
@@ -159,7 +161,10 @@ internal fun AmbientScreen(
     ) {
         if (covered) return@Box
 
-        if (settings.mode == LevyraAmbientMode.Spotlight && !resting && state.hasTrack) {
+        if (immersive && state.isPlaying) {
+            AmbientImmersion(state, palette)
+        }
+        if (settings.mode == LevyraAmbientMode.Spotlight && !resting && state.hasTrack && !settings.immersive) {
             AmbientSpotlightGlow(color = palette.glow, alpha = contentAlpha)
         }
 
@@ -191,6 +196,7 @@ internal fun AmbientScreen(
                         resting = resting,
                         controlsVisible = controlsVisible,
                         motionAllowed = motionAllowed,
+                        animateLyrics = immersive && state.isPlaying,
                         onInteract = onInteract,
                         onTogglePlay = onTogglePlay,
                         onNext = onNext,
@@ -203,6 +209,7 @@ internal fun AmbientScreen(
                         resting = resting,
                         controlsVisible = controlsVisible,
                         motionAllowed = motionAllowed,
+                        animateLyrics = immersive && state.isPlaying,
                         onInteract = onInteract,
                         onTogglePlay = onTogglePlay,
                         onNext = onNext,
@@ -240,6 +247,7 @@ private fun AmbientPortraitContent(
     resting: Boolean,
     controlsVisible: Boolean,
     motionAllowed: Boolean,
+    animateLyrics: Boolean,
     onInteract: () -> Unit,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
@@ -278,6 +286,7 @@ private fun AmbientPortraitContent(
         if (settings.mode == LevyraAmbientMode.Lyrics) {
             AmbientLyricHero(
                 line = state.lyricLine,
+                animate = animateLyrics,
                 fallback = state.title,
                 palette = palette,
                 resting = resting
@@ -298,6 +307,7 @@ private fun AmbientPortraitContent(
         AmbientSecondaryLyric(
             settings = settings,
             lyricLine = state.lyricLine,
+            animate = animateLyrics,
             palette = palette,
             fontSize = if (resting) 15f else 17f,
             spacing = 18.dp,
@@ -335,6 +345,7 @@ private fun AmbientLandscapeContent(
     resting: Boolean,
     controlsVisible: Boolean,
     motionAllowed: Boolean,
+    animateLyrics: Boolean,
     onInteract: () -> Unit,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
@@ -380,6 +391,7 @@ private fun AmbientLandscapeContent(
             if (settings.mode == LevyraAmbientMode.Lyrics) {
                 AmbientLyricHero(
                     line = state.lyricLine,
+                    animate = animateLyrics,
                     fallback = state.title,
                     palette = palette,
                     resting = resting,
@@ -400,6 +412,7 @@ private fun AmbientLandscapeContent(
             AmbientSecondaryLyric(
                 settings = settings,
                 lyricLine = state.lyricLine,
+                animate = animateLyrics,
                 palette = palette,
                 fontSize = 16f,
                 spacing = 14.dp,
@@ -442,6 +455,7 @@ private fun AmbientClockBlock(
 
 @Composable
 private fun AmbientSecondaryLyric(
+    animate: Boolean,
     settings: LevyraAmbientSettings,
     lyricLine: String,
     palette: AmbientPalette,
@@ -453,16 +467,18 @@ private fun AmbientSecondaryLyric(
     if (settings.mode == LevyraAmbientMode.Lyrics) return
     if (lyricLine.isBlank()) return
     Spacer(modifier = Modifier.height(spacing))
-    Text(
-        text = lyricLine,
-        color = palette.lyric,
-        fontSize = fontSize.sp,
-        lineHeight = LevyraTypeRhythm.lineHeight(fontSize),
-        fontWeight = FontWeight.Medium,
-        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis
-    )
+    AmbientLine(lyricLine, animate) { visibleLine ->
+        Text(
+            text = visibleLine,
+            color = palette.lyric,
+            fontSize = fontSize.sp,
+            lineHeight = LevyraTypeRhythm.lineHeight(fontSize),
+            fontWeight = FontWeight.Medium,
+            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Composable
@@ -544,6 +560,7 @@ private fun AmbientTrackTitle(
 
 @Composable
 private fun AmbientLyricHero(
+    animate: Boolean,
     line: String,
     fallback: String,
     palette: AmbientPalette,
@@ -553,17 +570,19 @@ private fun AmbientLyricHero(
     val text = line.ifBlank { fallback }
     if (text.isBlank()) return
     val size = if (resting) 22f else 28f
-    Text(
-        text = text,
-        color = if (line.isBlank()) palette.muted else palette.text,
-        fontSize = size.sp,
-        lineHeight = LevyraTypeRhythm.lineHeight(size),
-        fontWeight = FontWeight.Bold,
-        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-        maxLines = 3,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth()
-    )
+    AmbientLine(text, animate) { visibleLine ->
+        Text(
+            text = visibleLine,
+            color = if (line.isBlank()) palette.muted else palette.text,
+            fontSize = size.sp,
+            lineHeight = LevyraTypeRhythm.lineHeight(size),
+            fontWeight = FontWeight.Bold,
+            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
 
 @Composable

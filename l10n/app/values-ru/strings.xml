@@ -1495,4 +1495,8 @@
     <string name="core_storage_cache">Кеш</string>
     <string name="core_internal_space_free">Свободно во внутренней памяти</string>
     <string name="core_listening_flow_summary">Создайте офлайн-микс из 30 треков или меньше с учётом избранного, прослушанных и пропущенных песен.</string>
+    <string name="core_ambient_immersion">Спектр и анимированные тексты. Отключите чистый чёрный для подсветки в цветах обложки.</string>
+    <string name="core_auto_mix_by_genre">Более долгие переходы в танцевальной музыке и более мягкие при смене жанра.</string>
+    <string name="core_dna_comparison">Прошлый период → текущий период</string>
+    <string name="core_dna_less_played">Исполнители, которых вы слушаете реже</string>
 </resources>

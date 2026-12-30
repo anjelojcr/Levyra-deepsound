@@ -1491,4 +1491,8 @@
     <string name="core_storage_cache">מטמון</string>
     <string name="core_internal_space_free">שטח פנימי פנוי</string>
     <string name="core_listening_flow_summary">אפשר ליצור מיקס של עד 30 שירים ללא חיבור לרשת לפי השירים ששמעת, השירים שדילגת עליהם והמועדפים שלך.</string>
+    <string name="core_ambient_immersion">ספקטרום ומילים מונפשות. כבו שחור מוחלט לתאורה בצבעי העטיפה.</string>
+    <string name="core_auto_mix_by_genre">מעברים ארוכים יותר במוזיקת ריקודים ועדינים יותר בשינוי סגנון.</string>
+    <string name="core_dna_comparison">התקופה הקודמת ← התקופה הנוכחית</string>
+    <string name="core_dna_less_played">אמנים שהאזנת להם פחות</string>
 </resources>

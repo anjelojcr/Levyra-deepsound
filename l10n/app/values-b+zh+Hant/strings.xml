@@ -1483,4 +1483,8 @@
     <string name="core_storage_cache">快取</string>
     <string name="core_internal_space_free">內部可用空間</string>
     <string name="core_listening_flow_summary">根據你的收聽、略過和收藏紀錄，離線混合播放最多 30 首歌曲。</string>
+    <string name="core_ambient_immersion">頻譜與動態歌詞。關閉純黑模式即可顯示封面色彩燈效。</string>
+    <string name="core_auto_mix_by_genre">舞曲之間的轉場更長，切換曲風時更柔和。</string>
+    <string name="core_dna_comparison">上一時段 → 目前時段</string>
+    <string name="core_dna_less_played">最近較少聆聽的藝人</string>
 </resources>
