@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">अखंड Flow · वगळलेल्या गाण्यांनुसार बदलतो</string>
     <string name="core_import_theme">थीम आयात करा</string>
     <string name="core_export_theme">थीम निर्यात करा</string>
+    <string name="core_time_capsule">टाइम कॅप्सूल</string>
+    <string name="core_why_this_track">हे गाणे का</string>
+    <string name="core_travel_mode">प्रवास मोड</string>
+    <string name="core_predictive_preload">अंदाजावर आधारित प्रीलोड</string>
+    <string name="core_waveform">तरंगरूप</string>
+    <string name="core_doctor_duplicates_title">डुप्लिकेट फाइल्स</string>
 </resources>

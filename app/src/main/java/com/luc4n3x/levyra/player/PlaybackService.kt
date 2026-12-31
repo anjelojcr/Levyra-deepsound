@@ -106,6 +106,9 @@ import com.luc4n3x.levyra.data.YoutubeMusicRepository
 import com.luc4n3x.levyra.diagnostics.CrashReporting
 import com.luc4n3x.levyra.domain.ArtistExclusions
 import com.luc4n3x.levyra.domain.LevyraAudioSettings
+import com.luc4n3x.levyra.domain.ListeningStudio
+import com.luc4n3x.levyra.domain.StudioFeature
+import kotlinx.coroutines.flow.collectLatest
 import com.luc4n3x.levyra.domain.LevyraAutomationSettings
 import com.luc4n3x.levyra.domain.PlaybackBufferMode
 import com.luc4n3x.levyra.domain.ReplayGainMetadata
@@ -259,6 +262,8 @@ class PlaybackService : MediaLibraryService() {
     private var abandonedTransitionKey: String? = null
     private var currentAudioSettings = LevyraAudioSettings()
     private var requestedAudioSettings = LevyraAudioSettings()
+    private var requestedNormalization = false
+    private var studioPeakGuard = false
     private var appliedSmartAudioDeviceKey: String? = null
     private var smartAudioRouteJob: Job? = null
     private var activeCustomBufferProfile: PlaybackBufferProfile? = null
@@ -784,7 +789,13 @@ class PlaybackService : MediaLibraryService() {
         audioNormalization: Boolean
     ) {
         requestedAudioSettings = settings.normalized()
-        val normalized = SmartAudioResolver.resolve(requestedAudioSettings, currentSmartAudioDeviceKey())
+        requestedNormalization = audioNormalization
+        val base = SmartAudioResolver.resolve(requestedAudioSettings, currentSmartAudioDeviceKey())
+        val signal = LocalSound.active.value?.takeIf { it.first == queueEngine.state.value.currentTrack?.streamUrl }?.second
+        val options = ListeningStudio.options.value
+        val compare = ListeningStudio.original.value
+        val normalized = if (compare) base else studioAudio(base, options, signal)
+        val normalize = audioNormalization || (!compare && StudioFeature.Normalize in options)
         val parametricEnabled = normalized.parametricEqualizerEnabled && normalized.activeParametricProfile != null
         nightListeningProcessor.setConfiguration(
             normalized.nightListeningEnabled,
@@ -799,7 +810,7 @@ class PlaybackService : MediaLibraryService() {
             )
         )
         enhancedAudioProcessor.userEnabled = normalized.enhancedAudioEnabled
-        normalizationProcessor.enabled = audioNormalization || normalized.replayGainActive
+        normalizationProcessor.enabled = normalize || normalized.replayGainActive
         equalizerProcessor.enabled = normalized.equalizerEnabled && !parametricEnabled
         equalizerProcessor.setBandLevels(normalized.bandLevels)
         equalizerProcessor.bassBoost = normalized.bassBoost
@@ -808,8 +819,9 @@ class PlaybackService : MediaLibraryService() {
         spatialAudioProcessor.strength = if (!normalized.headphoneSpatializationEnabled && (normalized.equalizerEnabled || parametricEnabled)) normalized.virtualizer else 0
         headphoneAudioProcessor.enabled = normalized.headphoneSpatializationEnabled
         transitionHeadphoneProcessor?.enabled = normalized.headphoneSpatializationEnabled
-        limiterProcessor.enabled = truePeakLimiterRequired(normalized, parametricEnabled, audioNormalization)
-        updateQueueTransitionSettings(normalized, audioNormalization)
+        studioPeakGuard = !compare && StudioFeature.PeakGuard in options
+        limiterProcessor.enabled = studioPeakGuard || truePeakLimiterRequired(normalized, parametricEnabled, normalize)
+        updateQueueTransitionSettings(normalized, normalize)
         activePlayer?.currentMediaItem?.let { mediaItem ->
             val extras = mediaItem.mediaMetadata.extras ?: return@let
             val queueSnapshot = queueEngine.state.value
@@ -864,7 +876,7 @@ class PlaybackService : MediaLibraryService() {
             appliedSmartAudioDeviceKey = key
             if (requestedAudioSettings.smartAudioProfilesEnabled) {
                 synchronized(premiumAudioSettingsLock) {
-                    applyPremiumAudioSettingsInternal(requestedAudioSettings, currentAudioNormalization)
+                    applyPremiumAudioSettingsInternal(requestedAudioSettings, requestedNormalization)
                 }
             }
         }
@@ -888,7 +900,7 @@ class PlaybackService : MediaLibraryService() {
                 sleepTimbreSofteningActive = sleepTimbreProcessor.currentTargetSoftness() > 0.001f,
                 trackQueue = !isLiveRadioMediaItem(player.currentMediaItem),
                 spectrumObserved = SpectrumEngine.active.value
-            )
+            ).let { if (studioPeakGuard) it.copy(dspActive = true) else it }
         )
     }
 
@@ -2274,6 +2286,30 @@ class PlaybackService : MediaLibraryService() {
         refreshAudioRouteCenterState()
         startQueueTransitionMonitor(player)
         startMemoryGuard(player)
+        serviceScope.launch {
+            kotlinx.coroutines.flow.combine(
+                queueEngine.state.map { it.currentTrack }.distinctUntilChanged(),
+                ListeningStudio.options,
+                ListeningStudio.original
+            ) { track, options, original ->
+                val analyzing = StudioFeature.Travel !in options && options.enabled.any {
+                    it == StudioFeature.Analysis || it == StudioFeature.SmartEq || it == StudioFeature.PeakGuard
+                }
+                Triple(track.takeIf { analyzing }, options, original)
+            }.distinctUntilChanged().collectLatest { (track, options, _) ->
+                LocalSound.active.value = track?.let { current -> LocalSound.cached(current)?.let { current.streamUrl to it } }
+                applyPremiumAudioSettingsInternal(requestedAudioSettings, requestedNormalization)
+                if (track != null && LocalSound.active.value == null) {
+                    delay(1500L)
+                    val measured = LocalSound.analyze(applicationContext, track) ?: return@collectLatest
+                    if (queueEngine.state.value.currentTrack?.streamUrl != track.streamUrl) return@collectLatest
+                    LocalSound.active.value = track.streamUrl to measured
+                    if (StudioFeature.SmartEq in options || StudioFeature.PeakGuard in options) {
+                        applyPremiumAudioSettingsInternal(requestedAudioSettings, requestedNormalization)
+                    }
+                }
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -3332,6 +3368,12 @@ class PlaybackService : MediaLibraryService() {
         val incoming = analyses?.second
         if (outgoing == null || incoming == null) return abandonAutoMix(AutoMixFallbackReason.ANALYSIS_MISSING, attempt)
         if (sampleRate <= 0) return abandonAutoMix(AutoMixFallbackReason.INCOMPATIBLE_OUTPUT, attempt)
+        val preferences = autoMixPreferences(currentAudioSettings, current, target)
+        val dj = StudioFeature.AutoDj in ListeningStudio.options.value && !ListeningStudio.original.value
+        val intensity = if (dj) {
+            djIntensity(outgoing.bpm, incoming.bpm, outgoing.tail?.energy, incoming.head?.energy)
+                ?: return abandonAutoMix(AutoMixFallbackReason.INCOMPATIBLE_OUTPUT, attempt)
+        } else preferences.intensity
         val plan = TransitionPlanner.plan(
             PlannerInput(
                 outgoing = outgoing,
@@ -3339,7 +3381,7 @@ class PlaybackService : MediaLibraryService() {
                 outgoingDurationSeconds = primary.duration / 1000.0,
                 earliestCueSeconds = primary.currentPosition / 1000.0 + AUTOMIX_PREPARE_SECONDS,
                 sameRelease = continuesSameRelease(current, target, snapshot.shuffleEnabled),
-                preferences = autoMixPreferences(currentAudioSettings, current, target),
+                preferences = preferences.copy(intensity = intensity),
                 maxRegionSeconds = if (lowRam) AUTOMIX_LOW_RAM_REGION_SECONDS else AUTOMIX_REGION_SECONDS
             )
         )
@@ -3798,7 +3840,7 @@ class PlaybackService : MediaLibraryService() {
             )
         }
         val limiter = TruePeakLimiterAudioProcessor().apply {
-            enabled = truePeakLimiterRequired(currentAudioSettings, parametricActive, currentAudioNormalization)
+            enabled = studioPeakGuard || truePeakLimiterRequired(currentAudioSettings, parametricActive, currentAudioNormalization)
         }
         val enhancedAudio = EnhancedAudioProcessor().apply {
             userEnabled = currentAudioSettings.enhancedAudioEnabled
@@ -4585,6 +4627,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        LocalSound.active.value = null
         CrashReporting.record("playback service destroyed")
         AdaptiveListeningBus.setPlaybackActive(false)
         RuntimeHooks.dsp(RuntimeSignal.DSP_RELEASED)

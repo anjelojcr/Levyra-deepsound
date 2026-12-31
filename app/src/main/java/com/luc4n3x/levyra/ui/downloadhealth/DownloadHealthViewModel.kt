@@ -64,11 +64,16 @@ class DownloadHealthViewModel(application: Application) : AndroidViewModel(appli
         mutableState.update { it.copy(repairing = true, failed = false) }
         viewModelScope.launch {
             try {
-                results.filter { it.repairable }.forEach { repository.repair(it) }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                mutableState.update { it.copy(failed = true) }
+                for (result in results.distinctBy { it.download.id }) {
+                    if (!result.repairable) continue
+                    try {
+                        repository.repair(result)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        mutableState.update { it.copy(failed = true) }
+                    }
+                }
             } finally {
                 mutableState.update { it.copy(repairing = false) }
             }

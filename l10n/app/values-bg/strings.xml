@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Безкраен Flow · отчита пропуснатите песни</string>
     <string name="core_import_theme">Импортиране на тема</string>
     <string name="core_export_theme">Експортиране на тема</string>
+    <string name="core_time_capsule">Капсула на времето</string>
+    <string name="core_why_this_track">Защо тази песен</string>
+    <string name="core_travel_mode">Режим на пътуване</string>
+    <string name="core_predictive_preload">Предварително зареждане с прогноза</string>
+    <string name="core_waveform">Вълнова форма</string>
+    <string name="core_doctor_duplicates_title">Дублирани файлове</string>
 </resources>

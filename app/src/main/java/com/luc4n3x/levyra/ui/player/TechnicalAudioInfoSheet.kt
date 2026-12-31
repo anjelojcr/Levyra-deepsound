@@ -82,12 +82,19 @@ internal fun TechnicalAudioInfoSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
 
-    val runtimeRows = remember(effectiveRuntime, player?.audioSessionId, copy, remotePlayback.connected) {
+    val activeSound by com.luc4n3x.levyra.player.LocalSound.active.collectAsStateWithLifecycle()
+    val sound = activeSound?.takeIf { it.first == track.streamUrl }?.second
+    val runtimeRows = remember(sound, effectiveRuntime, player?.audioSessionId, copy, remotePlayback.connected) {
         if (remotePlayback.connected) {
             emptyList()
         } else {
             buildList {
                 add(copy.codec to effectiveRuntime.codec.ifBlank { copy.unavailable })
+                sound?.let { measured ->
+                    measured.bpm?.let { add("BPM" to it.toString()) }
+                    add("RMS" to (measured.rmsDb.toString() + " dBFS"))
+                    if (measured.clipped) add("PCM" to "⚠ CLIP")
+                }
                 effectiveRuntime.bitrateKbps?.let { add(copy.bitrate to "$it kbps") }
                 effectiveRuntime.sampleRateHz?.let { add(copy.sampleRate to formatTechnicalSampleRate(it)) }
                 effectiveRuntime.channels?.let { add(copy.channels to formatTechnicalChannels(it)) }

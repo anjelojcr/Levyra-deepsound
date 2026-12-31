@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">অসীম Flow · এড়িয়ে যাওয়া গান অনুযায়ী বদলায়</string>
     <string name="core_import_theme">থিম আমদানি করুন</string>
     <string name="core_export_theme">থিম রপ্তানি করুন</string>
+    <string name="core_time_capsule">টাইম ক্যাপসুল</string>
+    <string name="core_why_this_track">কেন এই গান</string>
+    <string name="core_travel_mode">ভ্রমণ মোড</string>
+    <string name="core_predictive_preload">অনুমানভিত্তিক প্রিলোড</string>
+    <string name="core_waveform">তরঙ্গরূপ</string>
+    <string name="core_doctor_duplicates_title">সদৃশ ফাইল</string>
 </resources>

@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Sonsuz Flow · atlanan parçalara uyum sağlar</string>
     <string name="core_import_theme">Temayı içe aktar</string>
     <string name="core_export_theme">Temayı dışa aktar</string>
+    <string name="core_time_capsule">Zaman kapsülü</string>
+    <string name="core_why_this_track">Neden bu şarkı</string>
+    <string name="core_travel_mode">Seyahat modu</string>
+    <string name="core_predictive_preload">Tahmine dayalı ön yükleme</string>
+    <string name="core_waveform">Dalga biçimi</string>
+    <string name="core_doctor_duplicates_title">Yinelenen dosyalar</string>
 </resources>

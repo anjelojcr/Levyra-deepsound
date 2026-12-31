@@ -1496,4 +1496,10 @@
     <string name="core_flow_infinite">Flow tanpa henti · mengikut lagu yang dilangkau</string>
     <string name="core_import_theme">Import tema</string>
     <string name="core_export_theme">Eksport tema</string>
+    <string name="core_time_capsule">Kapsul masa</string>
+    <string name="core_why_this_track">Mengapa lagu ini</string>
+    <string name="core_travel_mode">Mod perjalanan</string>
+    <string name="core_predictive_preload">Pramuat ramalan</string>
+    <string name="core_waveform">Bentuk gelombang</string>
+    <string name="core_doctor_duplicates_title">Fail pendua</string>
 </resources>

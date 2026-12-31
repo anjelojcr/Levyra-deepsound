@@ -56,6 +56,7 @@ internal suspend fun ConnectivityManager.awaitInternetNetwork(timeoutMs: Long): 
         }
     }
     try {
+        if (hasUsableInternet(getNetworkCapabilities(activeNetwork))) return true
         registerDefaultNetworkCallback(callback)
     } catch (error: RuntimeException) {
         Timber.w(error, "Playback connectivity callback unavailable")
@@ -64,6 +65,10 @@ internal suspend fun ConnectivityManager.awaitInternetNetwork(timeoutMs: Long): 
     return try {
         withTimeoutOrNull(timeoutMs) { available.await() } != null
     } finally {
-        runCatching { unregisterNetworkCallback(callback) }
+        try {
+            unregisterNetworkCallback(callback)
+        } catch (error: RuntimeException) {
+            Timber.w(error, "Playback network callback cleanup failed")
+        }
     }
 }

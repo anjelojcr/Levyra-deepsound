@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Tuloy-tuloy na Flow · umaayon sa mga nilalaktawan</string>
     <string name="core_import_theme">Mag-import ng tema</string>
     <string name="core_export_theme">I-export ang tema</string>
+    <string name="core_time_capsule">Kapsula ng panahon</string>
+    <string name="core_why_this_track">Bakit ang kantang ito</string>
+    <string name="core_travel_mode">Mode sa paglalakbay</string>
+    <string name="core_predictive_preload">Paunang pag-load batay sa hula</string>
+    <string name="core_waveform">Anyo ng alon</string>
+    <string name="core_doctor_duplicates_title">Mga duplicate na file</string>
 </resources>

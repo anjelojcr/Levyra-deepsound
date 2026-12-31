@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Flow infinit · s’adapta als salts</string>
     <string name="core_import_theme">Importa un tema</string>
     <string name="core_export_theme">Exporta el tema</string>
+    <string name="core_time_capsule">Càpsula del temps</string>
+    <string name="core_why_this_track">Per què aquesta cançó</string>
+    <string name="core_travel_mode">Mode de viatge</string>
+    <string name="core_predictive_preload">Precàrrega predictiva</string>
+    <string name="core_waveform">Forma d’ona</string>
+    <string name="core_doctor_duplicates_title">Fitxers duplicats</string>
 </resources>

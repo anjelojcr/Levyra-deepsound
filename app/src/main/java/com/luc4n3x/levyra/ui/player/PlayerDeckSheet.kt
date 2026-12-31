@@ -242,6 +242,7 @@ internal fun PlayerDeckSheet(
                 initialPage = PlayerDeckOrder.indexOf(selected).coerceAtLeast(0),
                 pageCount = { PlayerDeckOrder.size }
             )
+            StudioEntry()
             PlayerDeckStageTitle(PlayerDeckOrder[pagerState.currentPage], chrome, surfaces, animated)
             var draft by remember(track.id) { mutableStateOf<PlayerDeckDraft?>(null) }
             val editing = draft

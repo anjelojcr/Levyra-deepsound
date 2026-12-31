@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -93,6 +94,10 @@ internal class OfflineDownloadsController(
     val downloadQualityPicker: StateFlow<DownloadQualityPickerState?> = _downloadQualityPicker.asStateFlow()
     private val _pendingDeviceCopies = MutableStateFlow<List<DownloadedTrack>>(emptyList())
     val pendingDeviceCopies = _pendingDeviceCopies.asStateFlow()
+    private val _review = MutableStateFlow<DownloadReview?>(null)
+    val review = _review.asStateFlow()
+    private var continueDownload: ((List<Track>) -> Unit)? = null
+    private val reviewLock = kotlinx.coroutines.sync.Mutex()
     private val _pendingBatchCancel = MutableStateFlow<BatchDownload?>(null)
     val pendingBatchCancel: StateFlow<BatchDownload?> = _pendingBatchCancel.asStateFlow()
     private var downloadQualityProbeJob: Job? = null
@@ -371,6 +376,39 @@ internal class OfflineDownloadsController(
         }
     }
 
+    private fun reviewBeforeDownload(tracks: List<Track>, proceed: (List<Track>) -> Unit) {
+        scope.launch {
+            reviewLock.withLock {
+                _review.first { it == null }
+                val current = uiState.value
+                val check = withContext(Dispatchers.Default) {
+                    val running = current.downloadQueue.filter { it.state in setOf("QUEUED", "RUNNING", "RETRYING") }
+                    reviewDownloads(
+                        tracks, current.downloads, current.localLibrary.catalog.songs,
+                        current.downloadingTrackIds + activeDownloadKeys + running.map { it.trackId },
+                        current.downloadSettings.skipExisting
+                    )
+                }
+                if (check.needsReview) {
+                    continueDownload = proceed
+                    _review.value = check
+                } else if (check.fresh.isNotEmpty()) {
+                    proceed(check.fresh)
+                }
+            }
+        }
+    }
+
+    fun resolveReview(skip: Boolean?) {
+        val check = _review.value ?: return
+        val proceed = continueDownload
+        continueDownload = null
+        _review.value = null
+        if (skip == null) return
+        val selection = if (skip) check.fresh else check.allowed
+        if (selection.isNotEmpty()) proceed?.invoke(selection)
+    }
+
     fun startBatchDownload(
         kind: BatchDownloadKind,
         canonicalId: String,
@@ -388,28 +426,31 @@ internal class OfflineDownloadsController(
             _pendingBatchCancel.value = running
             return
         }
-        val pending = tracks
-            .filter { it.id.isNotBlank() || it.videoUrl.isNotBlank() || it.title.isNotBlank() }
-            .distinctBy { downloadKeyFor(it) }
-            .filterNot { track ->
-                val existing = currentState.downloads.firstOrNull { it.trackId == track.id }
-                existing?.ownership != DownloadOwnership.SMART_OFFLINE &&
-                    currentState.downloadSettings.shouldSkipExistingDownload(
-                    trackId = track.id,
-                    downloadedTrackIds = currentState.downloadedTrackIds
-                )
-            }
-        val strings = LevyraStrings.forCode(currentState.languageCode)
-        if (pending.isEmpty()) {
-            uiState.update { it.copy(offlineExportMessage = strings.alreadyOffline) }
-            return
+        reviewBeforeDownload(tracks) { selected ->
+            enqueueBatch(batchKey, kind, title, artworkUrl, selected)
         }
+    }
+
+    private fun enqueueBatch(
+        batchKey: String,
+        kind: BatchDownloadKind,
+        title: String,
+        artworkUrl: String,
+        pending: List<Track>
+    ) {
+        val currentState = uiState.value
+        val strings = LevyraStrings.forCode(currentState.languageCode)
         if (batchEnqueueJobs[batchKey]?.isActive == true) return
         batchEnqueueJobs[batchKey] = scope.launch {
             val appContext = context
             uiState.update { it.copy(offlineExportMessage = strings.artistCatalogCopy().downloadStartedHint) }
             pending.forEachIndexed { index, track ->
                 val downloadKey = downloadKeyFor(track)
+                val latest = uiState.value
+                if (downloadKey in latest.downloadingTrackIds || downloadKey in activeDownloadKeys ||
+                    (latest.downloadSettings.shouldSkipExistingDownload(downloadKey, latest.downloadedTrackIds) &&
+                        latest.downloads.none { it.trackId == downloadKey && it.ownership == DownloadOwnership.SMART_OFFLINE })
+                ) return@forEachIndexed
                 val enqueued = runCatchingPreservingCancellation {
                     withContext(Dispatchers.IO) {
                         OfflineExportWorker.enqueue(
@@ -432,24 +473,13 @@ internal class OfflineDownloadsController(
     }
 
     fun exportTracksSequential(tracks: List<Track>, label: String) {
-        val currentState = uiState.value
-        val pending = tracks
-            .filter { it.id.isNotBlank() || it.videoUrl.isNotBlank() || it.title.isNotBlank() }
-            .distinctBy { downloadKeyFor(it) }
-            .filterNot { track ->
-                val existing = currentState.downloads.firstOrNull { it.trackId == track.id }
-                existing?.ownership != DownloadOwnership.SMART_OFFLINE &&
-                    currentState.downloadSettings.shouldSkipExistingDownload(
-                    trackId = track.id,
-                    downloadedTrackIds = currentState.downloadedTrackIds
-                )
-            }
-        if (pending.isEmpty()) {
-            uiState.update { it.copy(offlineExportMessage = "Già tutto offline") }
-            return
-        }
+        reviewBeforeDownload(tracks) { selected -> enqueueSelection(selected, label) }
+    }
+
+    private fun enqueueSelection(pending: List<Track>, label: String) {
         scope.launch {
-            uiState.update { it.copy(offlineExportMessage = "$label in coda: ${pending.size} brani") }
+            val strings = LevyraStrings.forCode(uiState.value.languageCode)
+            uiState.update { it.copy(offlineExportMessage = "$label · ${strings.formatTrackCount(pending.size)}") }
             pending.forEachIndexed { index, track ->
                 if (index > 0) delay(220L)
                 startTrackDownload(track, null)
@@ -490,6 +520,10 @@ internal class OfflineDownloadsController(
     }
 
     fun exportTrack(track: Track) {
+        reviewBeforeDownload(listOf(track)) { exportReviewedTrack(it.single()) }
+    }
+
+    private fun exportReviewedTrack(track: Track) {
         if (tryPromoteSmartDownload(track)) return
         if (track.isPersonalCollectionTrack()) {
             startTrackDownload(track, null)
@@ -502,7 +536,7 @@ internal class OfflineDownloadsController(
             uiState.update { it.copy(offlineExportMessage = "${strings.downloadInProgress}: ${track.title}") }
             return
         }
-        if (currentState.downloadSettings.shouldSkipExistingDownload(track.id, currentState.downloadedTrackIds)) {
+        if (currentState.downloadSettings.shouldSkipExistingDownload(downloadKey, currentState.downloadedTrackIds)) {
             uiState.update { it.copy(offlineExportMessage = "${strings.alreadyOffline}: ${track.title}") }
             return
         }
@@ -567,13 +601,13 @@ internal class OfflineDownloadsController(
         if (tryPromoteSmartDownload(track)) return
         val downloadKey = downloadKeyFor(track)
         if (downloadKey in uiState.value.downloadingTrackIds || !activeDownloadKeys.add(downloadKey)) {
-            uiState.update { it.copy(offlineExportMessage = "Download già in corso: ${track.title}") }
+            uiState.update { it.copy(offlineExportMessage = "${LevyraStrings.forCode(it.languageCode).downloadInProgress}: ${track.title}") }
             return
         }
         val currentState = uiState.value
-        if (currentState.downloadSettings.shouldSkipExistingDownload(track.id, currentState.downloadedTrackIds)) {
+        if (currentState.downloadSettings.shouldSkipExistingDownload(downloadKey, currentState.downloadedTrackIds)) {
             activeDownloadKeys.remove(downloadKey)
-            uiState.update { it.copy(offlineExportMessage = "Già scaricato: ${track.title}") }
+            uiState.update { it.copy(offlineExportMessage = "${LevyraStrings.forCode(it.languageCode).alreadyOffline}: ${track.title}") }
             return
         }
         val downloadTitle = track.title.ifBlank { "brano" }
@@ -833,11 +867,6 @@ internal class OfflineDownloadsController(
 
     private fun updateDownloadProgress(trackId: String, progress: Int) {
         uiState.update { it.withDownloadProgress(trackId, progress) }
-    }
-
-    private fun downloadKeyFor(track: Track): String {
-        val raw = track.id.ifBlank { track.videoUrl.ifBlank { "${track.artist}:${track.title}" } }
-        return raw.ifBlank { "unknown-${track.hashCode()}" }
     }
 
     fun playDownloaded(download: DownloadedTrack, downloads: List<DownloadedTrack>) {

@@ -104,6 +104,9 @@ internal class ListeningSessionController(
         listenSessionCompleted = false
         listenSessionSignificant = false
         listenSessionPersistedMs = 0L
+        if (com.luc4n3x.levyra.domain.StudioFeature.Predict in com.luc4n3x.levyra.domain.ListeningStudio.options.value) {
+            com.luc4n3x.levyra.player.ListeningPace.finish(session.listenedMs, session.completed)
+        }
         return session.takeIf { it.listenedMs >= ListeningPulseEngine.MIN_LISTEN_MS }
     }
 

@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">முடிவற்ற Flow · தவிர்க்கும் பாடல்களுக்கு ஏற்ப மாறும்</string>
     <string name="core_import_theme">தீமை இறக்குமதி செய்</string>
     <string name="core_export_theme">தீமை ஏற்றுமதி செய்</string>
+    <string name="core_time_capsule">காலப் பெட்டகம்</string>
+    <string name="core_why_this_track">ஏன் இந்தப் பாடல்</string>
+    <string name="core_travel_mode">பயண முறை</string>
+    <string name="core_predictive_preload">கணிப்பு முன்ஏற்றம்</string>
+    <string name="core_waveform">அலைவடிவம்</string>
+    <string name="core_doctor_duplicates_title">நகல் கோப்புகள்</string>
 </resources>

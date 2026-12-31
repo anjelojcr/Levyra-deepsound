@@ -597,8 +597,13 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
     fun saveDeviceCopies(downloads: List<DownloadedTrack>) = root.saveDeviceCopies(downloads)
     internal suspend fun flowLibrary(songs: List<Track>, downloads: List<DownloadedTrack>) =
         root.flowLibrary(songs, downloads)
-    internal suspend fun listeningFlow(library: com.luc4n3x.levyra.domain.FlowLibrary, request: com.luc4n3x.levyra.domain.FlowRequest) =
-        root.listeningFlow(library, request)
+    internal suspend fun flowHistory(library: com.luc4n3x.levyra.domain.FlowLibrary, days: Int) =
+        root.flowHistory(library, days)
+    internal suspend fun listeningFlow(
+        library: com.luc4n3x.levyra.domain.FlowLibrary,
+        request: com.luc4n3x.levyra.domain.FlowRequest,
+        history: Map<String, Long>
+    ) = root.listeningFlow(library, request, history)
     internal fun playListeningFlow(tracks: List<Track>, adaptive: Boolean) = root.playListeningFlow(tracks, adaptive)
     val offlineTransfers: StateFlow<com.luc4n3x.levyra.domain.OfflineTransferState> get() = root.offlineTransfers
     fun playFrom(list: List<Track>, track: Track, loopOnCompletion: Boolean = false) = root.playFrom(list, track, loopOnCompletion)

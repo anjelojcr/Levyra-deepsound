@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">અનંત Flow · છોડેલાં ગીતો પ્રમાણે બદલાય છે</string>
     <string name="core_import_theme">થીમ આયાત કરો</string>
     <string name="core_export_theme">થીમ નિકાસ કરો</string>
+    <string name="core_time_capsule">ટાઇમ કેપ્સ્યુલ</string>
+    <string name="core_why_this_track">આ ગીત કેમ</string>
+    <string name="core_travel_mode">મુસાફરી મોડ</string>
+    <string name="core_predictive_preload">અનુમાન આધારિત પ્રીલોડ</string>
+    <string name="core_waveform">તરંગ સ્વરૂપ</string>
+    <string name="core_doctor_duplicates_title">ડુપ્લિકેટ ફાઇલો</string>
 </resources>

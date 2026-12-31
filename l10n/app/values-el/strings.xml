@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Ατελείωτο Flow · προσαρμόζεται στις παραλείψεις</string>
     <string name="core_import_theme">Εισαγωγή θέματος</string>
     <string name="core_export_theme">Εξαγωγή θέματος</string>
+    <string name="core_time_capsule">Χρονοκάψουλα</string>
+    <string name="core_why_this_track">Γιατί αυτό το τραγούδι</string>
+    <string name="core_travel_mode">Λειτουργία ταξιδιού</string>
+    <string name="core_predictive_preload">Προληπτική προφόρτωση</string>
+    <string name="core_waveform">Κυματομορφή</string>
+    <string name="core_doctor_duplicates_title">Διπλότυπα αρχεία</string>
 </resources>

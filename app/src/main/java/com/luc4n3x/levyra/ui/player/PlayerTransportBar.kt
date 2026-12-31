@@ -25,6 +25,9 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.luc4n3x.levyra.domain.ListeningStudio
+import com.luc4n3x.levyra.domain.TransportKey
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -125,6 +128,7 @@ internal fun PlayerTransportBar(
         useAuraPlayPause = useAuraPlayPause,
         useExpressivePlayPill = useExpressivePlayPill,
         labels = labels,
+        customizable = true,
         skipEnabled = true,
         playEnabled = true,
         onPrevious = onPrevious,
@@ -184,6 +188,7 @@ internal fun PlayerLiveRadioTransportBar(
         useAuraPlayPause = useAuraPlayPause,
         useExpressivePlayPill = useExpressivePlayPill,
         labels = labels,
+        customizable = false,
         skipEnabled = canSkip,
         playEnabled = !isResolving,
         onPrevious = onPrevious,
@@ -215,6 +220,7 @@ private fun TransportRow(
     useAuraPlayPause: Boolean,
     useExpressivePlayPill: Boolean,
     labels: PlayerControlLabels,
+    customizable: Boolean,
     skipEnabled: Boolean,
     playEnabled: Boolean,
     onPrevious: () -> Unit,
@@ -238,72 +244,90 @@ private fun TransportRow(
             horizontalArrangement = Arrangement.spacedBy(LevyraPlayerDesign.TransportGap),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PlayerModeSlot(weight = weights.modeWeight, content = leadingMode)
-            PlayerSegmentButton(
-                position = LevyraSegment.Single,
-                weight = weights.skipWeight,
-                container = surfaces.tonal,
-                innerCorner = LevyraPlayerDesign.TransportInnerCorner,
-                contentDescription = labels.previous,
-                animated = animated,
-                enabled = skipEnabled,
-                outline = surfaces.segmentOutline,
-                haptic = LevyraHapticAction.Transport,
-                onClick = onPrevious
-            ) {
-                PlayerIcon(Icons.Rounded.SkipPrevious, surfaces.content, Modifier.size(skipGlyph))
-            }
-            if (useExpressivePlayPill) {
-                ExpressivePlayPill(
-                    isPlaying = isPlaying,
-                    isResolving = isResolving,
-                    labels = labels,
-                    height = height,
-                    surfaces = surfaces,
-                    animated = animated,
-                    onClick = onTogglePlay,
-                    modifier = Modifier.weight(weights.playWeight),
-                    enabled = playEnabled
-                )
-            } else if (useAuraPlayPause) {
-                PlayerModeSlot(weight = weights.playWeight) {
-                    PlayerAuraPlayPauseButton(
-                        isPlaying = isPlaying,
-                        isResolving = isResolving,
-                        labels = labels,
-                        onTogglePlay = onTogglePlay,
-                        enabled = playEnabled
-                    )
+            val controls = if (customizable) {
+                val studio = ListeningStudio.options.collectAsStateWithLifecycle().value
+                remember(studio) { studio.visibleControls() }
+            } else TransportKey.entries
+            controls.forEach { key ->
+                when (key) {
+                    TransportKey.Shuffle -> {
+                        PlayerModeSlot(weight = weights.modeWeight, content = leadingMode)
+                    }
+                    TransportKey.Previous -> {
+                        PlayerSegmentButton(
+                            position = LevyraSegment.Single,
+                            weight = weights.skipWeight,
+                            container = surfaces.tonal,
+                            innerCorner = LevyraPlayerDesign.TransportInnerCorner,
+                            contentDescription = labels.previous,
+                            animated = animated,
+                            enabled = skipEnabled,
+                            outline = surfaces.segmentOutline,
+                            haptic = LevyraHapticAction.Transport,
+                            onClick = onPrevious
+                        ) {
+                            PlayerIcon(Icons.Rounded.SkipPrevious, surfaces.content, Modifier.size(skipGlyph))
+                        }
+                    }
+                    TransportKey.Play -> {
+                        if (useExpressivePlayPill) {
+                            ExpressivePlayPill(
+                                isPlaying = isPlaying,
+                                isResolving = isResolving,
+                                labels = labels,
+                                height = height,
+                                surfaces = surfaces,
+                                animated = animated,
+                                onClick = onTogglePlay,
+                                modifier = Modifier.weight(weights.playWeight),
+                                enabled = playEnabled
+                            )
+                        } else if (useAuraPlayPause) {
+                            PlayerModeSlot(weight = weights.playWeight) {
+                                PlayerAuraPlayPauseButton(
+                                    isPlaying = isPlaying,
+                                    isResolving = isResolving,
+                                    labels = labels,
+                                    onTogglePlay = onTogglePlay,
+                                    enabled = playEnabled
+                                )
+                            }
+                        } else {
+                            PlayerPlaySegment(
+                                isPlaying = isPlaying,
+                                isResolving = isResolving,
+                                surfaces = surfaces,
+                                height = height,
+                                glyph = if (compact) LevyraPlayerDesign.TransportPlayGlyphCompact else LevyraPlayerDesign.TransportPlayGlyph,
+                                animated = animated,
+                                labels = labels,
+                                weight = weights.playWeight,
+                                onClick = onTogglePlay,
+                                enabled = playEnabled
+                            )
+                        }
+                    }
+                    TransportKey.Next -> {
+                        PlayerSegmentButton(
+                            position = LevyraSegment.Single,
+                            weight = weights.skipWeight,
+                            container = surfaces.tonal,
+                            innerCorner = LevyraPlayerDesign.TransportInnerCorner,
+                            contentDescription = labels.next,
+                            animated = animated,
+                            enabled = skipEnabled,
+                            outline = surfaces.segmentOutline,
+                            haptic = LevyraHapticAction.Transport,
+                            onClick = onNext
+                        ) {
+                            PlayerIcon(Icons.Rounded.SkipNext, surfaces.content, Modifier.size(skipGlyph))
+                        }
+                    }
+                    TransportKey.Repeat -> {
+                        PlayerModeSlot(weight = weights.modeWeight, content = trailingMode)
+                    }
                 }
-            } else {
-                PlayerPlaySegment(
-                    isPlaying = isPlaying,
-                    isResolving = isResolving,
-                    surfaces = surfaces,
-                    height = height,
-                    glyph = if (compact) LevyraPlayerDesign.TransportPlayGlyphCompact else LevyraPlayerDesign.TransportPlayGlyph,
-                    animated = animated,
-                    labels = labels,
-                    weight = weights.playWeight,
-                    onClick = onTogglePlay,
-                    enabled = playEnabled
-                )
             }
-            PlayerSegmentButton(
-                position = LevyraSegment.Single,
-                weight = weights.skipWeight,
-                container = surfaces.tonal,
-                innerCorner = LevyraPlayerDesign.TransportInnerCorner,
-                contentDescription = labels.next,
-                animated = animated,
-                enabled = skipEnabled,
-                outline = surfaces.segmentOutline,
-                haptic = LevyraHapticAction.Transport,
-                onClick = onNext
-            ) {
-                PlayerIcon(Icons.Rounded.SkipNext, surfaces.content, Modifier.size(skipGlyph))
-            }
-            PlayerModeSlot(weight = weights.modeWeight, content = trailingMode)
         }
     }
 }

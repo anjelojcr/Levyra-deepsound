@@ -253,9 +253,11 @@ private fun isLosslessEntity(entity: LocalMediaEntity): Boolean {
     return ext in LOSSLESS_EXTS || mime.contains("flac") || mime.contains("alac") || mime.contains("wav")
 }
 
+private val DOCTOR_SEPARATORS = Regex("[^\\p{L}\\p{Nd}]+")
+
 private fun normalizeDoctorKey(raw: String): String =
     raw.trim()
         .lowercase(Locale.ROOT)
         .replace(JUNK_BRACKET_PATTERN, "")
-        .replace(Regex("[^\\p{L}\\p{Nd}]+"), " ")
+        .replace(DOCTOR_SEPARATORS, " ")
         .trim()

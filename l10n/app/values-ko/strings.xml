@@ -1496,4 +1496,10 @@
     <string name="core_flow_infinite">무한 Flow · 건너뛴 곡에 맞춰 조정</string>
     <string name="core_import_theme">테마 가져오기</string>
     <string name="core_export_theme">테마 내보내기</string>
+    <string name="core_time_capsule">타임캡슐</string>
+    <string name="core_why_this_track">이 곡을 추천한 이유</string>
+    <string name="core_travel_mode">여행 모드</string>
+    <string name="core_predictive_preload">예측 미리 로드</string>
+    <string name="core_waveform">파형</string>
+    <string name="core_doctor_duplicates_title">중복 파일</string>
 </resources>

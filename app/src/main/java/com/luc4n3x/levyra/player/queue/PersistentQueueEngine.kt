@@ -538,7 +538,8 @@ class PersistentQueueEngine internal constructor(
         playNextIntent = null
         unreadQueue = null
         manualPicks = emptySet()
-        val normalized = tracks.filter { it.title.isNotBlank() }.distinctBy(::playbackQueueIdentity)
+        val window = if (adaptiveFlow) tracks.take(FLOW_WINDOW) else tracks
+        val normalized = window.filter { it.title.isNotBlank() }.distinctBy(::playbackQueueIdentity)
         val safeIndex = if (normalized.isEmpty()) -1 else currentIndex.coerceIn(0, normalized.lastIndex)
         val previousIdentity = current.currentTrack?.let(::playbackQueueIdentity)
         val nextIdentity = normalized.getOrNull(safeIndex)?.let(::playbackQueueIdentity)
@@ -558,7 +559,10 @@ class PersistentQueueEngine internal constructor(
             generation = current.generation + 1L,
             history = emptyList()
         ).let { queue ->
-            if (adaptiveFlow && normalized.size > 1) queue.copy(flowSkips = emptyList()) else queue
+            if (adaptiveFlow && normalized.size > 1) queue.copy(
+                flowSkips = emptyList(),
+                rotation = if (tracks.size > FLOW_WINDOW) FlowRotation(tracks, FLOW_WINDOW) else null
+            ) else queue
         }
     }
 
@@ -915,7 +919,7 @@ class PersistentQueueEngine internal constructor(
                 set(target, replacement.queueStoredCopy())
             }
             result = resolved
-            advanced.copy(tracks = updatedTracks, generation = advanced.generation + 1L)
+            advanced.copy(tracks = updatedTracks, generation = advanced.generation + 1L).rotateFlow()
         }
         return result
     }
@@ -944,7 +948,7 @@ class PersistentQueueEngine internal constructor(
             advancePlayNextIntent(current, target)
             result = selected
             noteContentFilterSkips(session, target)
-            selectSnapshot(session, target, 0L, rememberCurrent = true, skipped = session !== current)
+            selectSnapshot(session, target, 0L, rememberCurrent = true, skipped = session !== current).rotateFlow()
         }
         return result
     }
@@ -1519,10 +1523,36 @@ data class PlaybackQueueSnapshot(
     val generation: Long = 1L,
     val updatedAt: Long = 0L,
     val undoAvailable: Boolean = false,
-    val flowSkips: List<Int>? = null
+    val flowSkips: List<Int>? = null,
+    val rotation: FlowRotation? = null
 ) {
     val currentTrack: Track?
         get() = tracks.getOrNull(currentIndex)
+}
+
+private const val FLOW_WINDOW = 90
+
+class FlowRotation internal constructor(internal val pool: List<Track>, internal val cursor: Int)
+
+private fun PlaybackQueueSnapshot.rotateFlow(): PlaybackQueueSnapshot {
+    val deck = rotation ?: return this
+    if (history.size < 25 || radioEnabled) return this
+    val slot = history[history.size - 25]
+    if (slot == currentIndex || slot in history.takeLast(24)) return this
+    val keys = tracks.mapTo(hashSetOf(), ::playbackQueueIdentity)
+    var cursor = deck.cursor
+    repeat(minOf(deck.pool.size, FLOW_WINDOW + 1)) {
+        val candidate = deck.pool[cursor]
+        cursor = (cursor + 1) % deck.pool.size
+        if (playbackQueueIdentity(candidate) !in keys) {
+            return copy(
+                tracks = tracks.toMutableList().apply { set(slot, candidate.queueStoredCopy()) },
+                history = history.filterNot { it == slot },
+                rotation = FlowRotation(deck.pool, cursor)
+            )
+        }
+    }
+    return copy(rotation = FlowRotation(deck.pool, cursor))
 }
 
 internal fun PlaybackQueueSnapshot.flowOrder(order: List<Int>, cursor: Int): Sequence<Int> {

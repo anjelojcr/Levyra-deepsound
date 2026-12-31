@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Endloser Flow · berücksichtigt übersprungene Titel</string>
     <string name="core_import_theme">Design importieren</string>
     <string name="core_export_theme">Design exportieren</string>
+    <string name="core_time_capsule">Zeitkapsel</string>
+    <string name="core_why_this_track">Warum dieser Titel</string>
+    <string name="core_travel_mode">Reisemodus</string>
+    <string name="core_predictive_preload">Vorausschauendes Vorladen</string>
+    <string name="core_waveform">Wellenform</string>
+    <string name="core_doctor_duplicates_title">Doppelte Dateien</string>
 </resources>

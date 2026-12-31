@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Lõputu Flow · arvestab vahelejätmisi</string>
     <string name="core_import_theme">Impordi kujundus</string>
     <string name="core_export_theme">Ekspordi kujundus</string>
+    <string name="core_time_capsule">Ajakapsel</string>
+    <string name="core_why_this_track">Miks see lugu</string>
+    <string name="core_travel_mode">Reisirežiim</string>
+    <string name="core_predictive_preload">Ennustav eellaadimine</string>
+    <string name="core_waveform">Lainekuju</string>
+    <string name="core_doctor_duplicates_title">Duplikaatfailid</string>
 </resources>

@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">अनंत Flow · छोड़े गए गानों के अनुसार बदलता है</string>
     <string name="core_import_theme">थीम आयात करें</string>
     <string name="core_export_theme">थीम निर्यात करें</string>
+    <string name="core_time_capsule">टाइम कैप्सूल</string>
+    <string name="core_why_this_track">यह गाना क्यों</string>
+    <string name="core_travel_mode">यात्रा मोड</string>
+    <string name="core_predictive_preload">अनुमान के आधार पर प्रीलोड</string>
+    <string name="core_waveform">तरंग रूप</string>
+    <string name="core_doctor_duplicates_title">डुप्लिकेट फ़ाइलें</string>
 </resources>

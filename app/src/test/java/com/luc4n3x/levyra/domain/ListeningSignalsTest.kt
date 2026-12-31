@@ -122,6 +122,53 @@ class ListeningSignalsTest {
         assertEquals("older", mix.single().id)
     }
 
+    @Test
+    fun decadeAndCapsuleRequireMatchingMetadataAndRecordedListens() {
+        val request = FlowDescription(FlowRequest("música romántica de los 2000 para viajar"), emptyList())
+        val track = local("r").copy(year = "2006", genre = "Balada")
+        assertTrue(request.score(track) > 0)
+        assertEquals(-1, request.score(track.copy(year = "2010")))
+        assertEquals(-1, request.score(track.copy(year = "")))
+        val center = now - 180L * 86_400_000L
+        val heard = event("r", "r", 130000L, startedAt = center)
+        val events = listOf(heard, event("skip", "s", 1200L, startedAt = center), event("today", "t", 180000L))
+        assertEquals(mapOf(ListenIdentity.trackKey(heard) to center), capsuleKeys(events, 180, now))
+        assertTrue(capsuleKeys(events, 365, now).isEmpty())
+    }
+
+    @Test
+    fun infiniteFlowRetainsEligibleSongsBeyondFirstWindow() {
+        val songs = (0..136).map { local("song$it") }
+        val mix = buildListeningFlow(
+            songs, ListeningSignalProfile(), "", null, ArtistExclusions(), ContentFilterRules.Inactive,
+            emptySet(), kotlin.random.Random(1), FlowRequest(infinite = true)
+        )
+        assertEquals(songs.map { it.id }.toSet(), mix.map { it.id }.toSet())
+    }
+
+    @Test
+    fun duplicateReviewSeparatesSavedActiveSimilarAndDifferentVersions() {
+        val saved = DownloadedTrack(1L, "saved", "Title", "Singer", "", 180000, "song", "content://1", "audio/mp4", true, 1)
+        val song = local("saved").copy(title = "Title", artist = "Singer", durationMs = 180000)
+        val busy = local("busy")
+        val match = song.copy(id = "other", title = "  TITLE ", durationMs = 183000)
+        val live = song.copy(id = "live", durationMs = 190000)
+        val selection = listOf(song, busy, match, live, live)
+        val check = com.luc4n3x.levyra.viewmodel.reviewDownloads(selection, listOf(saved), emptyList(), setOf("busy"), true)
+        assertTrue(check.needsReview)
+        assertEquals(listOf(busy), check.active)
+        assertEquals(listOf(song), check.saved)
+        assertEquals(listOf(match), check.similar)
+        assertEquals(listOf(live), check.fresh)
+        assertEquals(listOf(match, live), check.allowed)
+        assertEquals(1, check.repeated)
+        val manual = com.luc4n3x.levyra.viewmodel.reviewDownloads(listOf(song), listOf(saved), emptyList(), emptySet(), false)
+        assertEquals(listOf(song), manual.allowed)
+        assertTrue(manual.fresh.isEmpty())
+        val device = com.luc4n3x.levyra.viewmodel.reviewDownloads(listOf(match), emptyList(), listOf(song), emptySet(), true)
+        assertEquals(listOf(match), device.similar)
+    }
+
     private fun flow(
         songs: List<Track>,
         profile: ListeningSignalProfile = ListeningSignalProfile(),

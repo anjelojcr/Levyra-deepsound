@@ -125,6 +125,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -554,7 +555,19 @@ internal fun LyricsOverlay(
             .fillMaxSize()
             .consumeOverlayTouches()
     ) {
-        val studioSettings = state.lyricsStudioSettings
+        val studio by com.luc4n3x.levyra.domain.ListeningStudio.options.collectAsStateWithLifecycle()
+        val studioSettings = when {
+            com.luc4n3x.levyra.domain.StudioFeature.Black in studio || com.luc4n3x.levyra.domain.StudioFeature.Travel in studio ->
+                state.lyricsStudioSettings.copy(backgroundMode = LyricsBackgroundMode.AMOLED, blurEnabled = false)
+            com.luc4n3x.levyra.domain.StudioFeature.Cinema in studio ->
+                state.lyricsStudioSettings.copy(
+                    backgroundMode = LyricsBackgroundMode.CINEMATIC,
+                    inactiveScale = 0.88f,
+                    inactiveOpacity = 0.38f,
+                    progressiveKaraokeEnabled = true
+                )
+            else -> state.lyricsStudioSettings
+        }
         val lyricsDepthBlur = lyricsAnimationsEnabled &&
             studioSettings.blurEnabled &&
             LocalLevyraVisualCapabilities.current.heavyBlur

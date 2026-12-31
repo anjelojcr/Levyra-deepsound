@@ -16,7 +16,8 @@ internal fun buildListeningFlow(
     request: FlowRequest = FlowRequest(),
     moods: List<Mood> = emptyList(),
     lastPlayed: Map<String, Long> = emptyMap(),
-    now: Long = System.currentTimeMillis()
+    now: Long = System.currentTimeMillis(),
+    capsule: Set<String> = emptySet()
 ): List<Track> {
     val description = FlowDescription(request, moods)
     val bonuses = HashMap<String, Int>()
@@ -30,6 +31,7 @@ internal fun buildListeningFlow(
             profile.feedback.isExplicitlyAvoided(track) || !sources.add(track.streamUrl)
         ) continue
         val key = ListenIdentity.trackKey(track.id, track.title, track.artist)
+        if (request.capsuleDays != 0 && key !in capsule) continue
         if (request.forgotten && !isForgotten(lastPlayed[key], now)) continue
         val relevance = description.score(track)
         if (relevance < 0) continue
@@ -44,13 +46,20 @@ internal fun buildListeningFlow(
         if (usualArtist) bonus += 32
         bonuses[key] = bonus
     }
-    val ranked = ListeningSignalRanker.rank(
+    val front = ListeningSignalRanker.rank(
         candidates = pool,
         profile = profile,
         limit = if (request.infinite) 90 else 30,
         artistRunLimit = 1,
         bonusScores = bonuses
     )
+    val ranked = if (request.infinite && pool.size > front.size) {
+        val window = front.mapTo(hashSetOf()) { it.streamUrl }
+        front + pool.asSequence()
+            .filterNot { it.streamUrl in window || profile.isSuppressed(it) || profile.isArtistSuppressed(it.artist) }
+            .sortedByDescending { bonuses[ListenIdentity.trackKey(it.id, it.title, it.artist)] ?: 0 }
+            .toList()
+    } else front
     if (request.description.isNotBlank() || current == null || ranked.size < 2 || LevyraPersonalOrbit.identityKey(ranked.first()) != LevyraPersonalOrbit.identityKey(current)) {
         return ranked
     }

@@ -1504,4 +1504,10 @@
     <string name="core_flow_infinite">Flow אינסופי · מותאם לדילוגים</string>
     <string name="core_import_theme">ייבוא ערכת נושא</string>
     <string name="core_export_theme">ייצוא ערכת נושא</string>
+    <string name="core_time_capsule">קפסולת זמן</string>
+    <string name="core_why_this_track">למה השיר הזה</string>
+    <string name="core_travel_mode">מצב נסיעה</string>
+    <string name="core_predictive_preload">טעינה מראש לפי חיזוי</string>
+    <string name="core_waveform">צורת גל</string>
+    <string name="core_doctor_duplicates_title">קבצים כפולים</string>
 </resources>

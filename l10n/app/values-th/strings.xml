@@ -1496,4 +1496,10 @@
     <string name="core_flow_infinite">Flow ไม่สิ้นสุด · ปรับตามเพลงที่ข้าม</string>
     <string name="core_import_theme">นำเข้าธีม</string>
     <string name="core_export_theme">ส่งออกธีม</string>
+    <string name="core_time_capsule">แคปซูลเวลา</string>
+    <string name="core_why_this_track">เหตุผลที่เลือกเพลงนี้</string>
+    <string name="core_travel_mode">โหมดเดินทาง</string>
+    <string name="core_predictive_preload">โหลดล่วงหน้าแบบคาดการณ์</string>
+    <string name="core_waveform">รูปคลื่น</string>
+    <string name="core_doctor_duplicates_title">ไฟล์ซ้ำ</string>
 </resources>

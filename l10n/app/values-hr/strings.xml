@@ -1504,4 +1504,10 @@
     <string name="core_flow_infinite">Beskonačni Flow · prati preskakanja</string>
     <string name="core_import_theme">Uvezi temu</string>
     <string name="core_export_theme">Izvezi temu</string>
+    <string name="core_time_capsule">Vremenska kapsula</string>
+    <string name="core_why_this_track">Zašto ova pjesma</string>
+    <string name="core_travel_mode">Način putovanja</string>
+    <string name="core_predictive_preload">Prediktivno učitavanje</string>
+    <string name="core_waveform">Valni oblik</string>
+    <string name="core_doctor_duplicates_title">Dvostruke datoteke</string>
 </resources>

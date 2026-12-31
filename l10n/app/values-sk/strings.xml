@@ -1508,4 +1508,10 @@
     <string name="core_flow_infinite">Nekonečný Flow · reaguje na preskakovanie</string>
     <string name="core_import_theme">Importovať motív</string>
     <string name="core_export_theme">Exportovať motív</string>
+    <string name="core_time_capsule">Časová kapsula</string>
+    <string name="core_why_this_track">Prečo táto skladba</string>
+    <string name="core_travel_mode">Cestovný režim</string>
+    <string name="core_predictive_preload">Prediktívne prednačítanie</string>
+    <string name="core_waveform">Priebeh vlny</string>
+    <string name="core_doctor_duplicates_title">Duplicitné súbory</string>
 </resources>

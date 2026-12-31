@@ -1496,4 +1496,10 @@
     <string name="core_flow_infinite">无限 Flow · 根据跳过的歌曲调整</string>
     <string name="core_import_theme">导入主题</string>
     <string name="core_export_theme">导出主题</string>
+    <string name="core_time_capsule">时光胶囊</string>
+    <string name="core_why_this_track">推荐这首歌的原因</string>
+    <string name="core_travel_mode">旅行模式</string>
+    <string name="core_predictive_preload">预测预加载</string>
+    <string name="core_waveform">波形</string>
+    <string name="core_doctor_duplicates_title">重复文件</string>
 </resources>

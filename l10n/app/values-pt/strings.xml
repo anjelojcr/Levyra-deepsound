@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Flow infinito · adapta-se às faixas que saltas</string>
     <string name="core_import_theme">Importar tema</string>
     <string name="core_export_theme">Exportar tema</string>
+    <string name="core_time_capsule">Cápsula do tempo</string>
+    <string name="core_why_this_track">Porquê esta faixa</string>
+    <string name="core_travel_mode">Modo de viagem</string>
+    <string name="core_predictive_preload">Pré-carregamento preditivo</string>
+    <string name="core_waveform">Forma de onda</string>
+    <string name="core_doctor_duplicates_title">Ficheiros duplicados</string>
 </resources>

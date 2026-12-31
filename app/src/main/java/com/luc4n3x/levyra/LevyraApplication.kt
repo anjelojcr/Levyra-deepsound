@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks2
 import android.os.Trace
 import com.luc4n3x.levyra.data.AutomaticBackupScheduler
 import com.luc4n3x.levyra.data.FollowedArtistsStore
+import com.luc4n3x.levyra.isMemoryConstrainedDevice
 import com.luc4n3x.levyra.data.LevyraArtworkCache
 import com.luc4n3x.levyra.data.LevyraArtworkStartupMetrics
 import com.luc4n3x.levyra.data.LevyraPreferences
@@ -37,6 +38,7 @@ class LevyraApplication : Application() {
         super.onCreate()
         com.luc4n3x.levyra.diagnostics.CrashReporting.install(this)
         if (com.luc4n3x.levyra.diagnostics.CrashReporting.isDiagnosticsProcess(this)) return
+        com.luc4n3x.levyra.domain.ListeningStudio.start(this, startupScope)
         startupSection("Levyra.cast") { CastRuntimeInitializer.initialize(this) }
         startupSection("Levyra.runtimeHooks") { RuntimeHooks.start(this) }
         if (BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
@@ -157,6 +159,12 @@ class LevyraApplication : Application() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN || shouldReleaseMemory(level)) {
+            com.luc4n3x.levyra.player.LocalSound.trim()
+            if (shouldReleaseMemory(level) || isMemoryConstrainedDevice() ||
+                com.luc4n3x.levyra.domain.StudioFeature.Travel in com.luc4n3x.levyra.domain.ListeningStudio.options.value
+            ) LevyraArtworkCache.releaseArtwork()
+        }
         if (shouldReleaseMemory(level)) YoutubeLocalDecoder.trimMemory()
     }
 

@@ -33,6 +33,24 @@ import org.junit.Test
 
 class QueueSpaceEngineTest {
     @Test
+    fun infiniteFlowRotatesWithoutExpandingTheQueue() = runBlocking {
+        val songs = (0..136).map { track("song$it").copy(artist = "a$it") }
+        val engine = restoredEngine("mix", songs)
+        engine.replace(songs, 0, adaptiveFlow = true)
+        val heard = mutableSetOf<String>()
+        repeat(141) {
+            val snapshot = engine.state.value
+            assertEquals(90, snapshot.tracks.size)
+            val expected = snapshot.tracks[checkNotNull(engine.nextPlayableIndex(snapshot))].id
+            assertEquals(expected, engine.next()?.id)
+            heard.add(expected)
+        }
+        assertTrue(heard.size > 90)
+        engine.replace(songs.take(3), 0)
+        assertNull(engine.state.value.rotation)
+    }
+
+    @Test
     fun adaptiveFlowRespondsToSkipsWithoutChangingRepeatOrTheNextQueue() = runBlocking {
         val songs = listOf(track("a").copy(artist = "A"), track("b").copy(artist = "A"), track("c").copy(artist = "C"))
         val engine = restoredEngine("mix", songs)

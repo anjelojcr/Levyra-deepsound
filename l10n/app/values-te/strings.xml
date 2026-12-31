@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">అనంత Flow · దాటవేసిన పాటలకు అనుగుణంగా మారుతుంది</string>
     <string name="core_import_theme">థీమ్ దిగుమతి</string>
     <string name="core_export_theme">థీమ్ ఎగుమతి</string>
+    <string name="core_time_capsule">కాల గుళిక</string>
+    <string name="core_why_this_track">ఈ పాట ఎందుకు</string>
+    <string name="core_travel_mode">ప్రయాణ మోడ్</string>
+    <string name="core_predictive_preload">అంచనా ఆధారిత ప్రీలోడ్</string>
+    <string name="core_waveform">తరంగ రూపం</string>
+    <string name="core_doctor_duplicates_title">నకిలీ ఫైళ్లు</string>
 </resources>

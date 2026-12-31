@@ -1496,4 +1496,10 @@
     <string name="core_flow_infinite">無限 Flow · スキップに合わせて調整</string>
     <string name="core_import_theme">テーマを読み込む</string>
     <string name="core_export_theme">テーマを書き出す</string>
+    <string name="core_time_capsule">タイムカプセル</string>
+    <string name="core_why_this_track">この曲を選んだ理由</string>
+    <string name="core_travel_mode">旅行モード</string>
+    <string name="core_predictive_preload">予測先読み</string>
+    <string name="core_waveform">波形</string>
+    <string name="core_doctor_duplicates_title">重複ファイル</string>
 </resources>

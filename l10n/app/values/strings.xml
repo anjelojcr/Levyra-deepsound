@@ -1623,4 +1623,9 @@
     <string name="core_flow_infinite">Infinite Flow · adapts to skips</string>
     <string name="core_import_theme">Import theme</string>
     <string name="core_export_theme">Export theme</string>
+    <string name="core_time_capsule">Time capsule</string>
+    <string name="core_why_this_track">Why this song</string>
+    <string name="core_travel_mode">Travel mode</string>
+    <string name="core_predictive_preload">Predictive preload</string>
+    <string name="core_waveform">Waveform</string>
 </resources>

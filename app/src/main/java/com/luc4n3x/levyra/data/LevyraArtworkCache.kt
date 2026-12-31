@@ -95,6 +95,11 @@ object LevyraArtworkCache {
     private val youtubeSquare = Regex("=s\\d+[^?&]*")
     private val appleArtwork = Regex("\\d+x\\d+bb")
     @Volatile private var configured = false
+    @Volatile private var activeCache: MemoryCache? = null
+
+    internal fun releaseArtwork() {
+        activeCache?.clear()
+    }
     private val indexScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val localIndex: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     @Volatile private var localIndexPrimed = false
@@ -137,7 +142,7 @@ object LevyraArtworkCache {
                     .memoryCache {
                         MemoryCache.Builder()
                             .maxSizeBytes(memoryCacheBytes)
-                            .build()
+                            .build().also { activeCache = it }
                     }
                     .diskCache { diskCache }
                     .memoryCachePolicy(CachePolicy.ENABLED)
@@ -218,6 +223,10 @@ object LevyraArtworkCache {
         if (tracks.isEmpty()) return
         val appContext = context.applicationContext
         configure(appContext)
+        val studio = com.luc4n3x.levyra.domain.ListeningStudio.options.value
+        if (com.luc4n3x.levyra.domain.StudioFeature.Travel in studio ||
+            appContext.getSystemService(android.os.PowerManager::class.java)?.isInteractive == false
+        ) return
         val loader = SingletonImageLoader.get(appContext)
         val density = appContext.resources.displayMetrics.density
         val tier = ArtworkPrefetchPolicy.tierFor(surface, density)

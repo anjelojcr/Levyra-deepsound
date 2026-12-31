@@ -281,14 +281,17 @@ private fun LevyraNowPlayingContent(
     val velvetAppleMusic = appleMusicPalette != null
     val appleMusicPlayer = LevyraIsAppleMusic || velvetAppleMusic
     val visualMode = if (velvetAppleMusic) PlayerVisualMode.Artwork else selectedVisualMode
+    val studio by com.luc4n3x.levyra.domain.ListeningStudio.options.collectAsStateWithLifecycle()
+    val saving = com.luc4n3x.levyra.domain.StudioFeature.Travel in studio ||
+        com.luc4n3x.levyra.domain.StudioFeature.Black in studio
     val backgroundMode = state.interfaceSettings.playerBackground.let { selected ->
-        if (nocturne || selected == PlayerBackgroundMode.Dark && state.interfaceSettings.pureBlack) {
-            PlayerBackgroundMode.PureBlack
-        } else {
-            selected
+        when {
+            saving || nocturne || selected == PlayerBackgroundMode.Dark && state.interfaceSettings.pureBlack -> PlayerBackgroundMode.PureBlack
+            com.luc4n3x.levyra.domain.StudioFeature.Reactive in studio -> PlayerBackgroundMode.ReactiveAura
+            else -> selected
         }
     }
-    val animated = state.animationsEnabled
+    val animated = state.animationsEnabled && !saving
     val reactiveAuraStyle = remember(
         state.interfaceSettings.reactiveAuraPreset,
         state.interfaceSettings.reactiveAuraIntensity
@@ -1083,7 +1086,13 @@ private fun LevyraNowPlayingContent(
                                 )
                         )
                     } else {
-                        PlayerProgress(
+                        val activeSound by com.luc4n3x.levyra.player.LocalSound.active.collectAsStateWithLifecycle()
+                        val waveform = activeSound?.takeIf {
+                            it.first == track?.streamUrl && com.luc4n3x.levyra.domain.StudioFeature.Analysis in studio
+                        }?.second
+                        if (waveform != null && state.durationMs > 0L) {
+                            WaveProgress(waveform, tick.positionMs, state.durationMs, if (nocturne) primary else heroTone, secondary, viewModel::seekTo)
+                        } else PlayerProgress(
                             positionMs = tick.positionMs,
                             bufferedPositionMs = tick.bufferedPositionMs,
                             durationMs = state.durationMs,

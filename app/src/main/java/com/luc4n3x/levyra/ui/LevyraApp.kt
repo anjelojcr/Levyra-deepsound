@@ -2230,7 +2230,10 @@ fun LevyraApp(
     } else {
         ExitTransition.None
     }
-    val ultraLite = state.interfaceSettings.ultraLiteMode
+    val studio by com.luc4n3x.levyra.domain.ListeningStudio.options.collectAsStateWithLifecycle()
+    val scheduledDark = com.luc4n3x.levyra.ui.player.rememberStudioNight(studio)
+    val ultraLite = state.interfaceSettings.ultraLiteMode ||
+        com.luc4n3x.levyra.domain.StudioFeature.Travel in studio || com.luc4n3x.levyra.domain.StudioFeature.Black in studio
     val effectiveAnimations = state.animationsEnabled && !ultraLite
     val visualCapabilities = rememberLevyraVisualCapabilities(
         selected = if (ultraLite) LevyraVisualPerformance.Smooth else state.interfaceSettings.visualPerformance,
@@ -2250,7 +2253,8 @@ fun LevyraApp(
         LevyraSkin.Mono -> MonoThemeEffect()
         else -> Unit
     }
-    val pureBlack = state.interfaceSettings.pureBlack
+    val pureBlack = state.interfaceSettings.pureBlack || scheduledDark ||
+        com.luc4n3x.levyra.domain.StudioFeature.Black in studio
     LaunchedEffect(
         state.themePreset,
         state.themeAccent,
@@ -2259,11 +2263,12 @@ fun LevyraApp(
         accentTrack?.accentEnd,
         state.selectedMood?.id,
         pureBlack,
+        scheduledDark,
         customThemes
     ) {
         if (state.interfaceSettings.skin == LevyraSkin.Prism || state.interfaceSettings.skin == LevyraSkin.Torque || state.interfaceSettings.skin == LevyraSkin.Ivory || state.interfaceSettings.skin == LevyraSkin.AppleMusicStyle || state.interfaceSettings.skin == LevyraSkin.YouTubeMusicStyle || state.interfaceSettings.skin == LevyraSkin.QobuzStyle || state.interfaceSettings.skin == LevyraSkin.Atelier || state.interfaceSettings.skin == LevyraSkin.Mono) return@LaunchedEffect
         LevyraThemeController.apply(
-            state.themePreset,
+            if (scheduledDark) com.luc4n3x.levyra.ui.theme.LevyraThemes.MIDNIGHT else state.themePreset,
             accentTrack?.accentStart,
             accentTrack?.accentEnd,
             state.selectedMood?.accentStart,

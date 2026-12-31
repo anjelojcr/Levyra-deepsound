@@ -1504,4 +1504,10 @@
     <string name="core_flow_infinite">Flow infinit · ține cont de piesele sărite</string>
     <string name="core_import_theme">Importă tema</string>
     <string name="core_export_theme">Exportă tema</string>
+    <string name="core_time_capsule">Capsula timpului</string>
+    <string name="core_why_this_track">De ce această piesă</string>
+    <string name="core_travel_mode">Mod călătorie</string>
+    <string name="core_predictive_preload">Preîncărcare predictivă</string>
+    <string name="core_waveform">Formă de undă</string>
+    <string name="core_doctor_duplicates_title">Fișiere duplicate</string>
 </resources>

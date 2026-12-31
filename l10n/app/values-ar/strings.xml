@@ -1516,4 +1516,10 @@
     <string name="core_flow_infinite">Flow مستمر · يراعي المقاطع التي تتخطاها</string>
     <string name="core_import_theme">استيراد السمة</string>
     <string name="core_export_theme">تصدير السمة</string>
+    <string name="core_time_capsule">كبسولة الزمن</string>
+    <string name="core_why_this_track">سبب اختيار هذه الأغنية</string>
+    <string name="core_travel_mode">وضع السفر</string>
+    <string name="core_predictive_preload">التحميل المسبق التنبؤي</string>
+    <string name="core_waveform">شكل الموجة</string>
+    <string name="core_doctor_duplicates_title">ملفات مكررة</string>
 </resources>

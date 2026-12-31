@@ -70,12 +70,17 @@ internal fun LibraryFlow(
             failed = true
         }
     }
+    var history by remember(library, request.capsuleDays, request.forgotten) { mutableStateOf<Map<String, Long>?>(null) }
+    var reasons by remember { mutableStateOf(false) }
     LaunchedEffect(library, request) {
         val source = library ?: return@LaunchedEffect
         failed = false
         try {
             if (request.description.isNotEmpty()) delay(300)
-            tracks = viewModel.listeningFlow(source, request)
+            if (history == null && (request.forgotten || request.capsuleDays > 0)) {
+                history = viewModel.flowHistory(source, request.capsuleDays)
+            }
+            tracks = viewModel.listeningFlow(source, request, history.orEmpty())
             loading = false
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -91,6 +96,7 @@ internal fun LibraryFlow(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                com.luc4n3x.levyra.ui.player.StudioEntry()
                 library?.let { source ->
                     val week = source.week
                     if (week.hasSignal) {
@@ -101,6 +107,24 @@ internal fun LibraryFlow(
                             week.artists.firstOrNull()?.name,
                             week.tracks.firstOrNull()?.title
                         ).joinToString(" · "))
+                    }
+                    if (week.genres.isNotEmpty()) {
+                        Text(week.genres.take(3).joinToString("  ·  ") { trend ->
+                            val previous = trend.previous?.let { "$it% → " }.orEmpty()
+                            "${trend.name} $previous${trend.current}%"
+                        })
+                    }
+                    Text(strings.value("timeCapsule"))
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(30, 180, 365).forEach { days ->
+                            FilterChip(
+                                selected = request.capsuleDays == days,
+                                onClick = {
+                                    request = request.copy(capsuleDays = if (request.capsuleDays == days) 0 else days, forgotten = false)
+                                },
+                                label = { Text("−" + strings.formatReplayPeriod(days)) }
+                            )
+                        }
                     }
                     OutlinedTextField(
                         value = request.description,
@@ -121,7 +145,7 @@ internal fun LibraryFlow(
                     }
                     FilterChip(
                         selected = request.forgotten,
-                        onClick = { request = request.copy(forgotten = !request.forgotten) },
+                        onClick = { request = request.copy(forgotten = !request.forgotten, capsuleDays = 0) },
                         label = { Text(strings.value("flowForgotten")) }
                     )
                     FilterChip(
@@ -143,8 +167,29 @@ internal fun LibraryFlow(
                         }) { Text(strings.shuffle) }
                     }
                     if (tracks.isEmpty() || (request.infinite && tracks.size == 1)) Text(strings.value("mixLabErrorBody"))
+                    FilterChip(
+                        selected = reasons,
+                        onClick = { reasons = !reasons },
+                        label = { Text(strings.value("whyThisTrack")) }
+                    )
                     tracks.take(limit).forEachIndexed { index, track ->
                         Text("${index + 1}. ${track.title} · ${track.artist}")
+                        if (reasons) library?.let { source ->
+                            val key = com.luc4n3x.levyra.domain.ListenIdentity.trackKey(track.id, track.title, track.artist)
+                            val reason = when {
+                                request.capsuleDays > 0 -> strings.value("timeCapsule") + " · " + strings.formatReplayPeriod(request.capsuleDays)
+                                request.forgotten -> strings.value("flowForgotten")
+                                key in source.profile.favoriteKeys -> strings.value("favorites")
+                                key in source.profile.playlistKeys -> strings.value("playlists")
+                                track.artist.isNotBlank() && track.artist.equals(source.contextArtist, true) -> strings.value("artists") + " · " + track.artist
+                                request.description.isNotBlank() -> strings.search + " · " + request.description
+                                request.mood != null -> source.moods.firstOrNull { it.id == request.mood }?.title.orEmpty()
+                                track.genre.isNotBlank() && track.genre.equals(source.current?.genre, true) -> strings.value("genres") + " · " + track.genre
+                                key in source.profile.tracks -> strings.value("yourSound")
+                                else -> strings.value("mixForYou")
+                            }
+                            Text(reason, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                        }
                     }
                     if (tracks.size > limit) {
                         TextButton(onClick = { limit += 10 }) { Text(strings.value("insightsLoadMore")) }

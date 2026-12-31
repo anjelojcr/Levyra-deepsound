@@ -1496,4 +1496,10 @@
     <string name="core_flow_infinite">Flow vô tận · điều chỉnh theo bài bạn bỏ qua</string>
     <string name="core_import_theme">Nhập chủ đề</string>
     <string name="core_export_theme">Xuất chủ đề</string>
+    <string name="core_time_capsule">Viên nang thời gian</string>
+    <string name="core_why_this_track">Vì sao chọn bài này</string>
+    <string name="core_travel_mode">Chế độ du lịch</string>
+    <string name="core_predictive_preload">Tải trước dự đoán</string>
+    <string name="core_waveform">Dạng sóng</string>
+    <string name="core_doctor_duplicates_title">Tệp trùng lặp</string>
 </resources>

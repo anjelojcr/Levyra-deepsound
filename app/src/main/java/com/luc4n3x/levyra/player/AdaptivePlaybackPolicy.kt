@@ -34,12 +34,17 @@ class AdaptivePlaybackPolicy(context: Context) {
         val capabilities = network?.let(connectivityManager::getNetworkCapabilities)
         val unmetered = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
         val fastTransport = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true || capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
-        val saving = limitBackgroundPrefetch(preferences.smartPowerSaving(), charging, powerSave)
+        val studio = com.luc4n3x.levyra.domain.ListeningStudio.options.value
+        val travel = com.luc4n3x.levyra.domain.StudioFeature.Travel in studio
+        val predict = com.luc4n3x.levyra.domain.StudioFeature.Predict in studio
+        val quiet = travel || (predict && !powerManager.isInteractive)
+        val saving = quiet || limitBackgroundPrefetch(preferences.smartPowerSaving(), charging, powerSave)
         val constrained = saving || lowRam || powerSave || (!charging && battery <= 20)
         val resolveCount = when {
             videoMode -> 1
             constrained -> 1
             !unmetered -> 2
+            predict && fastTransport -> ListeningPace.depth()
             else -> 3
         }
         val primeCount = queuePrefetchPrimeDepth(
@@ -51,7 +56,7 @@ class AdaptivePlaybackPolicy(context: Context) {
         )
         return PlaybackPrefetchPlan(
             resolveCount = resolveCount,
-            primeCount = if (saving && (!unmetered || powerSave || battery <= 20)) 0 else primeCount,
+            primeCount = if (quiet || (saving && (!unmetered || powerSave || battery <= 20))) 0 else primeCount,
             concurrency = if (!constrained && (charging || !aggressiveOem) && unmetered && fastTransport) 2 else 1,
             primeBytes = primeBytes(videoMode, constrained, unmetered, fastAndCharging = fastTransport && charging),
             staggerMs = if (constrained) 120L else if (unmetered) 30L else 70L,
@@ -131,3 +136,24 @@ internal fun transitionPlaybackBufferMs(playbackBufferMs: Int): Int =
     playbackBufferMs.coerceAtMost(2_000)
 
 private fun Float.secondsToMs(): Int = (this * 1_000f).roundToInt()
+
+internal object ListeningPace {
+    @Volatile private var skips = 0
+    @Volatile private var seen = 0
+
+    @Synchronized
+    fun finish(ms: Long, completed: Boolean) {
+        if (ms < 1000) return
+        skips = ((skips shl 1) or (if (!completed && ms < 30000L) 1 else 0)) and 63
+        seen = minOf(seen + 1, 6)
+    }
+
+    fun depth(): Int = predictiveDepth(seen, skips.countOneBits())
+}
+
+internal fun predictiveDepth(samples: Int, shortPlays: Int): Int = when {
+    samples < 3 -> 3
+    shortPlays * 2 >= samples -> 4
+    shortPlays == 0 -> 1
+    else -> 2
+}

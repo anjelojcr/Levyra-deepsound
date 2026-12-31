@@ -1171,6 +1171,8 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         }
     )
     val downloadQualityPicker: StateFlow<DownloadQualityPickerState?> = offlineDownloads.downloadQualityPicker
+    internal val downloadReview = offlineDownloads.review
+    internal fun resolveDownloadReview(skip: Boolean?) = offlineDownloads.resolveReview(skip)
     val pendingDeviceCopies = offlineDownloads.pendingDeviceCopies
     val pendingBatchCancel: StateFlow<BatchDownload?> = offlineDownloads.pendingBatchCancel
     private val favoritesController = FavoritesController(
@@ -4929,16 +4931,31 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
 
-    internal suspend fun listeningFlow(library: FlowLibrary, request: FlowRequest): List<Track> =
+    internal suspend fun flowHistory(library: FlowLibrary, days: Int): Map<String, Long> =
         withContext(Dispatchers.Default) {
-            val lastPlayed = if (request.forgotten) {
+            if (days == 0) {
                 listeningPulseStore.lastPlayedByKey(library.candidates.map { ListenIdentity.trackKey(it.id, it.title, it.artist) })
-            } else emptyMap()
+            } else {
+                com.luc4n3x.levyra.domain.capsuleKeys(
+                    listeningPulseStore.eventsWindow(days + 8), days, System.currentTimeMillis()
+                )
+            }
+        }
+
+    internal suspend fun listeningFlow(library: FlowLibrary, request: FlowRequest, history: Map<String, Long>): List<Track> =
+        withContext(Dispatchers.Default) {
             ensureActive()
+            val analyze = com.luc4n3x.levyra.domain.StudioFeature.Analysis in com.luc4n3x.levyra.domain.ListeningStudio.options.value
+            fun measured(track: Track): Track {
+                if (!analyze) return track
+                val sound = com.luc4n3x.levyra.player.LocalSound.cached(track) ?: return track
+                return track.copy(energy = sound.energy)
+            }
             buildListeningFlow(
-                library.candidates, library.profile, library.contextArtist, library.current,
+                if (analyze) library.candidates.map(::measured) else library.candidates,
+                library.profile, library.contextArtist, library.current?.let(::measured),
                 library.exclusions, library.rules, library.unavailable,
-                request = request, moods = library.moods, lastPlayed = lastPlayed
+                request = request, moods = library.moods, lastPlayed = history, capsule = history.keys
             )
         }
 

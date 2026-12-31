@@ -136,14 +136,21 @@ internal object StoryShareCard {
         return bitmap
     }
 
-    suspend fun export(context: Context, bitmap: Bitmap): Uri? = withContext(Dispatchers.IO) {
+    suspend fun export(context: Context, bitmap: Bitmap, animated: Boolean = false): Uri? = withContext(Dispatchers.IO) {
         val directory = File(context.cacheDir, SHARE_DIRECTORY)
         if (!directory.isDirectory && !directory.mkdirs()) return@withContext null
         directory.listFiles()?.map { it to it.lastModified() }?.sortedByDescending { it.second }?.map { it.first }?.drop(MAX_CACHE_FILES - 1)?.forEach { it.delete() }
-        val file = File(directory, "levyra-story-${System.currentTimeMillis()}.png")
+        val extension = if (animated) "gif" else "png"
+        val file = File(directory, "levyra-story-${System.currentTimeMillis()}.$extension")
         val written = try {
-            FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            FileOutputStream(file).buffered().use { output ->
+                if (animated) {
+                    writeStoryLoop(bitmap, output)
+                    true
+                } else bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+            }
         } catch (cancellation: CancellationException) {
+            file.delete()
             throw cancellation
         } catch (_: IOException) {
             false

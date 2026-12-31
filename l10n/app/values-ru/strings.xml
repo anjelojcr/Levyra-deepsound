@@ -1508,4 +1508,10 @@
     <string name="core_flow_infinite">Бесконечный Flow · учитывает пропуски</string>
     <string name="core_import_theme">Импорт темы</string>
     <string name="core_export_theme">Экспорт темы</string>
+    <string name="core_time_capsule">Капсула времени</string>
+    <string name="core_why_this_track">Почему эта песня</string>
+    <string name="core_travel_mode">Режим поездки</string>
+    <string name="core_predictive_preload">Предиктивная предзагрузка</string>
+    <string name="core_waveform">Форма волны</string>
+    <string name="core_doctor_duplicates_title">Дубликаты файлов</string>
 </resources>

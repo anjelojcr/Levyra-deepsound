@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Шексіз Flow · өткізіп жіберуді ескереді</string>
     <string name="core_import_theme">Тақырыпты импорттау</string>
     <string name="core_export_theme">Тақырыпты экспорттау</string>
+    <string name="core_time_capsule">Уақыт капсуласы</string>
+    <string name="core_why_this_track">Неге осы ән</string>
+    <string name="core_travel_mode">Сапар режимі</string>
+    <string name="core_predictive_preload">Болжамды алдын ала жүктеу</string>
+    <string name="core_waveform">Толқын пішіні</string>
+    <string name="core_doctor_duplicates_title">Қайталанатын файлдар</string>
 </resources>

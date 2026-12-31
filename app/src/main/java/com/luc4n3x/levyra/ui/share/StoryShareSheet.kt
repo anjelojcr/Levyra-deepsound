@@ -227,6 +227,13 @@ internal fun StoryShareSheet(
                     DetailChip(copy[VisualCraftText.ShowBrand], showBrand, accent) { showBrand = !showBrand }
                 }
                 StoryStatus(failed = failed, saved = saved, copy = copy)
+                if (com.luc4n3x.levyra.data.locallibrary.isLocalPlaybackUri(track.streamUrl)) {
+                    Button(enabled = colors != null && !busy, onClick = {
+                        exportFull { bitmap ->
+                            failed = !shareStory(context, bitmap, "${track.title} · ${track.artist}", copy[VisualCraftText.ShareStory], animated = true)
+                        }
+                    }) { Text("GIF · " + copy[VisualCraftText.ShareImage]) }
+                }
                 StoryActions(
                     copy = copy,
                     enabled = colors != null && !busy,
@@ -251,10 +258,12 @@ internal fun StoryShareSheet(
     }
 }
 
-private suspend fun shareStory(context: android.content.Context, bitmap: Bitmap, caption: String, chooserTitle: String): Boolean {
-    val uri = StoryShareCard.export(context, bitmap) ?: return false
+private suspend fun shareStory(context: android.content.Context, bitmap: Bitmap, caption: String, chooserTitle: String, animated: Boolean = false): Boolean {
+    val uri = StoryShareCard.export(context, bitmap, animated) ?: return false
     return try {
-        context.startActivity(Intent.createChooser(StoryShareCard.shareIntent(uri, caption), chooserTitle))
+        val intent = StoryShareCard.shareIntent(uri, caption)
+        if (animated) intent.type = "image/gif"
+        context.startActivity(Intent.createChooser(intent, chooserTitle))
         true
     } catch (_: ActivityNotFoundException) {
         false

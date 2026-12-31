@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Flow pa fund · përshtatet me këngët e kapërcyera</string>
     <string name="core_import_theme">Importo temën</string>
     <string name="core_export_theme">Eksporto temën</string>
+    <string name="core_time_capsule">Kapsula e kohës</string>
+    <string name="core_why_this_track">Pse kjo këngë</string>
+    <string name="core_travel_mode">Modaliteti i udhëtimit</string>
+    <string name="core_predictive_preload">Parangarkim parashikues</string>
+    <string name="core_waveform">Forma e valës</string>
+    <string name="core_doctor_duplicates_title">Skedarë të dyfishtë</string>
 </resources>

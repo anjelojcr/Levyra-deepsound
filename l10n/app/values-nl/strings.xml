@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Eindeloze Flow · houdt rekening met overslaan</string>
     <string name="core_import_theme">Thema importeren</string>
     <string name="core_export_theme">Thema exporteren</string>
+    <string name="core_time_capsule">Tijdcapsule</string>
+    <string name="core_why_this_track">Waarom dit nummer</string>
+    <string name="core_travel_mode">Reismodus</string>
+    <string name="core_predictive_preload">Voorspellend voorladen</string>
+    <string name="core_waveform">Golfvorm</string>
+    <string name="core_doctor_duplicates_title">Dubbele bestanden</string>
 </resources>

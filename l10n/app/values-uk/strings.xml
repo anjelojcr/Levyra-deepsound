@@ -1508,4 +1508,10 @@
     <string name="core_flow_infinite">Нескінченний Flow · враховує пропуски</string>
     <string name="core_import_theme">Імпортувати тему</string>
     <string name="core_export_theme">Експортувати тему</string>
+    <string name="core_time_capsule">Капсула часу</string>
+    <string name="core_why_this_track">Чому ця пісня</string>
+    <string name="core_travel_mode">Режим подорожі</string>
+    <string name="core_predictive_preload">Прогнозоване завантаження</string>
+    <string name="core_waveform">Форма хвилі</string>
+    <string name="core_doctor_duplicates_title">Дублікати файлів</string>
 </resources>

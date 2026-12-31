@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">لامحدود Flow · چھوڑے گئے گانوں کے مطابق بدلتا ہے</string>
     <string name="core_import_theme">تھیم درآمد کریں</string>
     <string name="core_export_theme">تھیم برآمد کریں</string>
+    <string name="core_time_capsule">ٹائم کیپسول</string>
+    <string name="core_why_this_track">یہ گانا کیوں</string>
+    <string name="core_travel_mode">سفر کا موڈ</string>
+    <string name="core_predictive_preload">پیش گوئی کے مطابق پری لوڈ</string>
+    <string name="core_waveform">موج کی شکل</string>
+    <string name="core_doctor_duplicates_title">نقل فائلیں</string>
 </resources>

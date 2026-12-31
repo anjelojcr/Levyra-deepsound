@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Uendeligt Flow · tilpasses efter oversprungne numre</string>
     <string name="core_import_theme">Importér tema</string>
     <string name="core_export_theme">Eksportér tema</string>
+    <string name="core_time_capsule">Tidskapsel</string>
+    <string name="core_why_this_track">Hvorfor denne sang</string>
+    <string name="core_travel_mode">Rejsetilstand</string>
+    <string name="core_predictive_preload">Forudsigende indlæsning</string>
+    <string name="core_waveform">Bølgeform</string>
+    <string name="core_doctor_duplicates_title">Dubletfiler</string>
 </resources>

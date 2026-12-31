@@ -1500,4 +1500,10 @@
     <string name="core_flow_infinite">Loputon Flow · huomioi ohitukset</string>
     <string name="core_import_theme">Tuo teema</string>
     <string name="core_export_theme">Vie teema</string>
+    <string name="core_time_capsule">Aikakapseli</string>
+    <string name="core_why_this_track">Miksi tämä kappale</string>
+    <string name="core_travel_mode">Matkatila</string>
+    <string name="core_predictive_preload">Ennakoiva esilataus</string>
+    <string name="core_waveform">Aaltomuoto</string>
+    <string name="core_doctor_duplicates_title">Tiedostojen kaksoiskappaleet</string>
 </resources>

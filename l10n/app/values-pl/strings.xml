@@ -1508,4 +1508,10 @@
     <string name="core_flow_infinite">Flow bez końca · uwzględnia pomijane utwory</string>
     <string name="core_import_theme">Importuj motyw</string>
     <string name="core_export_theme">Eksportuj motyw</string>
+    <string name="core_time_capsule">Kapsuła czasu</string>
+    <string name="core_why_this_track">Dlaczego ten utwór</string>
+    <string name="core_travel_mode">Tryb podróży</string>
+    <string name="core_predictive_preload">Przewidywanie kolejnych utworów</string>
+    <string name="core_waveform">Kształt fali</string>
+    <string name="core_doctor_duplicates_title">Duplikaty plików</string>
 </resources>
