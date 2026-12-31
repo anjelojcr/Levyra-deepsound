@@ -1514,4 +1514,11 @@
     <string name="core_predictive_preload">Предиктивная предзагрузка</string>
     <string name="core_waveform">Форма волны</string>
     <string name="core_doctor_duplicates_title">Дубликаты файлов</string>
+    <string name="core_boom_warning">Громкий звук может повредить слух. Убавьте громкость перед включением BOOM. Ограничитель не защищает слух.</string>
+    <string name="core_dynamics">Компрессия</string>
+    <string name="core_drive_mode">Режим вождения</string>
+    <string name="core_floating_player">Плавающий плеер</string>
+    <string name="core_local_match">Восстановить треки из локальных копий</string>
+    <string name="core_audio_fingerprint">Найти дубликаты по звуку</string>
+    <string name="core_schedule_hint">Новые загрузки с этого часа по безлимитному Wi-Fi.</string>
 </resources>

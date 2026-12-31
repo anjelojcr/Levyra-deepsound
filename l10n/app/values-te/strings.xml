@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">అంచనా ఆధారిత ప్రీలోడ్</string>
     <string name="core_waveform">తరంగ రూపం</string>
     <string name="core_doctor_duplicates_title">నకిలీ ఫైళ్లు</string>
+    <string name="core_boom_warning">పెద్ద శబ్దం వినికిడికి హాని చేస్తుంది. BOOM ఆన్ చేసే ముందు వాల్యూమ్ తగ్గించండి. లిమిటర్ వినికిడిని రక్షించదు.</string>
+    <string name="core_dynamics">కంప్రెషన్</string>
+    <string name="core_drive_mode">డ్రైవింగ్ మోడ్</string>
+    <string name="core_floating_player">తేలియాడే ప్లేయర్</string>
+    <string name="core_local_match">స్థానిక కాపీల నుంచి పాటలను పునరుద్ధరించు</string>
+    <string name="core_audio_fingerprint">ధ్వనితో నకళ్లను కనుగొను</string>
+    <string name="core_schedule_hint">ఈ సమయం నుంచి అపరిమిత వైఫైలో కొత్త డౌన్‌లోడ్‌లు మొదలవుతాయి.</string>
 </resources>

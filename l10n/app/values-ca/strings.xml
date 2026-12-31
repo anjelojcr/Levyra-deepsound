@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Precàrrega predictiva</string>
     <string name="core_waveform">Forma d’ona</string>
     <string name="core_doctor_duplicates_title">Fitxers duplicats</string>
+    <string name="core_boom_warning">El volum alt pot danyar l’oïda. Abaixa el volum abans d’activar BOOM. El limitador no protegeix l’oïda.</string>
+    <string name="core_dynamics">Compressió</string>
+    <string name="core_drive_mode">Mode de conducció</string>
+    <string name="core_floating_player">Reproductor flotant</string>
+    <string name="core_local_match">Recupera cançons de còpies locals</string>
+    <string name="core_audio_fingerprint">Cerca duplicats pel so</string>
+    <string name="core_schedule_hint">Les baixades noves començaran a partir d’aquesta hora amb Wi-Fi il·limitat.</string>
 </resources>

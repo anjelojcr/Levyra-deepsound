@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">پیش گوئی کے مطابق پری لوڈ</string>
     <string name="core_waveform">موج کی شکل</string>
     <string name="core_doctor_duplicates_title">نقل فائلیں</string>
+    <string name="core_boom_warning">تیز آواز سماعت کو نقصان پہنچا سکتی ہے۔ BOOM چلانے سے پہلے آواز کم کریں۔ لمیٹر سماعت نہیں بچاتا۔</string>
+    <string name="core_dynamics">کمپریشن</string>
+    <string name="core_drive_mode">ڈرائیونگ موڈ</string>
+    <string name="core_floating_player">تیرتا پلیئر</string>
+    <string name="core_local_match">مقامی نقول سے گانے بحال کریں</string>
+    <string name="core_audio_fingerprint">آواز سے نقل تلاش کریں</string>
+    <string name="core_schedule_hint">اس وقت سے لامحدود وائی فائی پر نئے ڈاؤن لوڈ شروع ہوں گے۔</string>
 </resources>

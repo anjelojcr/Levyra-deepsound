@@ -7,6 +7,19 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ArtistProfileReferenceTest {
+    @Test(expected = kotlinx.coroutines.CancellationException::class)
+    fun cancellationWhileResolvingAnIdNeverRetriesByName() {
+        runBlocking {
+            resolveArtistProfileReference(
+                browseId = "UC_STALE",
+                name = "Requested Artist",
+                isActive = { true },
+                profileByBrowseId = { _, _ -> throw kotlinx.coroutines.CancellationException() },
+                profileByName = { error("Lookup after cancellation") }
+            )
+        }
+    }
+
 
     private fun profile(browseId: String, name: String) = ArtistProfile(
         browseId = browseId,

@@ -52,7 +52,7 @@ internal fun rememberStudioNight(options: StudioOptions): Boolean {
 @Composable
 internal fun StudioEntry() {
     var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = true }) { Text("Studio 3.9") }
+    TextButton(onClick = { open = true }) { Text("Studio 4.0") }
     if (!open) return
     val strings = LocalLevyraStrings.current
     val saved by ListeningStudio.options.collectAsStateWithLifecycle()
@@ -61,9 +61,11 @@ internal fun StudioEntry() {
     DisposableEffect(Unit) { onDispose { ListeningStudio.original.value = false } }
     AlertDialog(
         onDismissRequest = { open = false },
-        title = { Text("Studio 3.9") },
+        title = { Text("Studio 4.0") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                BoomEntry()
+                DownloadScheduleEntry()
                 if (saved.enabled.any { it == StudioFeature.SmartEq || it == StudioFeature.Normalize || it == StudioFeature.PeakGuard }) {
                     TextButton(onClick = { ListeningStudio.original.value = !original }) {
                         Text(if (original) "A ● / B ○ Studio" else "A ○ / B ● Studio")
@@ -82,6 +84,11 @@ internal fun StudioEntry() {
                         StudioFeature.Clock -> strings.value("theme") + " · " + strings.value("daypartNight")
                         StudioFeature.Travel -> strings.value("travelMode")
                         StudioFeature.Predict -> strings.value("predictivePreload")
+                        StudioFeature.Stage -> "Live 3D · " + strings.value("driveMode")
+                        StudioFeature.Floating -> strings.value("floatingPlayer")
+                        StudioFeature.InvertSwipe -> "Live · ⇆ " + strings.value("advancedGestures")
+                        StudioFeature.Stability -> strings.value("adaptiveLocalPlayback") + " · Wi-Fi"
+                        StudioFeature.MatchLocal -> strings.value("localMatch")
                     }
                     val active = feature in draft
                     Row(

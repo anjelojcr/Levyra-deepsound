@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">கணிப்பு முன்ஏற்றம்</string>
     <string name="core_waveform">அலைவடிவம்</string>
     <string name="core_doctor_duplicates_title">நகல் கோப்புகள்</string>
+    <string name="core_boom_warning">அதிக ஒலி செவித்திறனைப் பாதிக்கும். BOOM இயக்கும் முன் ஒலியைக் குறைக்கவும். லிமிட்டர் செவியைப் பாதுகாக்காது.</string>
+    <string name="core_dynamics">சுருக்கம்</string>
+    <string name="core_drive_mode">ஓட்டுநர் பயன்முறை</string>
+    <string name="core_floating_player">மிதக்கும் இயக்கி</string>
+    <string name="core_local_match">உள்ளூர் நகல்களிலிருந்து பாடல்களை மீட்கவும்</string>
+    <string name="core_audio_fingerprint">ஒலி மூலம் நகல்களைக் கண்டறியவும்</string>
+    <string name="core_schedule_hint">இந்த நேரம் முதல் வரம்பற்ற வைஃபையில் புதிய பதிவிறக்கங்கள் தொடங்கும்.</string>
 </resources>

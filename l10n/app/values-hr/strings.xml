@@ -1510,4 +1510,11 @@
     <string name="core_predictive_preload">Prediktivno učitavanje</string>
     <string name="core_waveform">Valni oblik</string>
     <string name="core_doctor_duplicates_title">Dvostruke datoteke</string>
+    <string name="core_boom_warning">Visoka glasnoća može oštetiti sluh. Smanjite glasnoću prije uključivanja BOOM. Ograničivač ne štiti sluh.</string>
+    <string name="core_dynamics">Kompresija</string>
+    <string name="core_drive_mode">Način vožnje</string>
+    <string name="core_floating_player">Plutajući svirač</string>
+    <string name="core_local_match">Vrati pjesme iz lokalnih kopija</string>
+    <string name="core_audio_fingerprint">Pronađi duplikate po zvuku</string>
+    <string name="core_schedule_hint">Nova preuzimanja od ovog sata putem neograničenog Wi-Fi-ja.</string>
 </resources>

@@ -1623,4 +1623,11 @@
     <string name="core_travel_mode">Modo viaje</string>
     <string name="core_predictive_preload">Precarga predictiva</string>
     <string name="core_waveform">Forma de onda</string>
+    <string name="core_boom_warning">El volumen alto puede dañar tu audición. Baja el volumen del dispositivo antes de activar BOOM. El limitador no protege tus oídos.</string>
+    <string name="core_dynamics">Compresión</string>
+    <string name="core_drive_mode">Modo conducción</string>
+    <string name="core_floating_player">Reproductor flotante</string>
+    <string name="core_local_match">Recuperar canciones con copias locales</string>
+    <string name="core_audio_fingerprint">Buscar duplicados por sonido</string>
+    <string name="core_schedule_hint">Las nuevas descargas comenzarán a partir de la hora elegida con Wi-Fi sin límite de datos.</string>
 </resources>

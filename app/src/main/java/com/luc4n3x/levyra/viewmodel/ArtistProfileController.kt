@@ -9,6 +9,7 @@ import com.luc4n3x.levyra.data.ReleaseRadarWorker
 import com.luc4n3x.levyra.data.artistQueueTail
 import com.luc4n3x.levyra.data.mergeArtistSongs
 import com.luc4n3x.levyra.data.runCatchingPreservingCancellation
+import com.luc4n3x.levyra.data.locallibrary.playerArtistTracks
 import com.luc4n3x.levyra.domain.ArtistBiography
 import com.luc4n3x.levyra.domain.ArtistProfile
 import com.luc4n3x.levyra.domain.ChartsCatalog
@@ -28,11 +29,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 private const val ARTIST_PROFILE_UNAVAILABLE_ERROR = "artist_profile_unavailable"
-private const val ARTIST_INITIAL_BIOGRAPHY_WAIT_MS = 250L
 
 internal class ArtistProfileController(
     private val scope: CoroutineScope,
@@ -68,7 +67,7 @@ internal class ArtistProfileController(
     private fun refreshArtistMotionArtwork(profile: ArtistProfile, keepCurrent: Boolean = false) =
         refreshArtistMotion(profile, keepCurrent)
 
-    fun load(clean: String, normalizedBrowseId: String, artworkHint: String, requestedArtistListStateKey: String) {
+    fun load(clean: String, normalizedBrowseId: String, artworkHint: String, requestedArtistListStateKey: String, playerTrack: Track?) {
         val placeholder = artistPlaceholder(normalizedBrowseId, clean, artworkHint)
         artistPlaceholder = placeholder
         uiState.update { current ->
@@ -84,7 +83,7 @@ internal class ArtistProfileController(
                 showArtist = true,
                 artistLoading = true,
                 artistError = null,
-                artistProfile = current.artistProfile?.takeIf { sameProfile && it.hasBio } ?: placeholder,
+                artistProfile = current.artistProfile?.takeIf { sameProfile && (it.hasBio || it.topSongs.isNotEmpty()) } ?: placeholder,
                 artistMotionArtwork = current.artistMotionArtwork.takeIf { sameProfile },
                 artistListStateKey = requestedArtistListStateKey,
                 artistRequestName = clean,
@@ -94,6 +93,17 @@ internal class ArtistProfileController(
         }
         placeholder?.let(::refreshArtistMotionArtwork)
         artistJob = scope.launch {
+            val catalog = uiState.value.localLibrary.catalog
+            val local = if (playerTrack != null && playerTrack.streamUrl in catalog.mediaByUri) {
+                withContext(Dispatchers.Default) { catalog.playerArtistTracks(playerTrack, clean) }
+            } else {
+                emptyList()
+            }
+            if (local.isNotEmpty()) {
+                val preview = artistPlaceholder(normalizedBrowseId, clean, artworkHint, local)
+                artistPlaceholder = preview
+                uiState.update { if (it.artistProfile?.topSongs.isNullOrEmpty()) it.copy(artistProfile = preview) else it }
+            }
             coroutineScope {
                 val biographyDeferred = async {
                     runCatchingPreservingCancellation { artistRepository.biographyFor(clean, normalizedBrowseId) }.getOrNull()
@@ -105,40 +115,39 @@ internal class ArtistProfileController(
                 val onPreview: (ArtistProfile) -> Unit = { preview ->
                     publishArtistPreview(preview, requestedArtistListStateKey, biographyDeferred.completedOrNull())
                 }
-                val profileDeferred = async {
-                    resolveArtistProfileReference(
-                        browseId = normalizedBrowseId,
-                        name = clean,
-                        isActive = { isActive },
-                        profileByBrowseId = { id, fallbackName ->
-                            artistRepository.profile(id, fallbackName, onPreview)
-                        },
-                        profileByName = { fallbackName -> artistRepository.profileFor(fallbackName, onPreview) }
-                    )
-                }
-                val profile = profileDeferred.await()
+                val profile = resolveArtistProfileReference(
+                    browseId = normalizedBrowseId,
+                    name = clean,
+                    isActive = { isActive },
+                    profileByBrowseId = { id, fallbackName ->
+                        artistRepository.profileByBrowseId(id, fallbackName, onPreview)
+                    },
+                    profileByName = { fallbackName -> artistRepository.profileFor(fallbackName, onPreview) }
+                )
                 if (!isActive) return@coroutineScope
                 if (profile == null) {
                     biographyDeferred.cancel()
                     appleBiographyDeferred.cancel()
                     uiState.update {
+                        val preview = it.artistProfile?.takeIf { shown -> shown.topSongs.isNotEmpty() }
                         it.copy(
                             artistLoading = false,
-                            artistError = ARTIST_PROFILE_UNAVAILABLE_ERROR,
-                            artistProfile = null
+                            artistError = if (preview == null) ARTIST_PROFILE_UNAVAILABLE_ERROR else null,
+                            artistProfile = preview
                         )
                     }
                     return@coroutineScope
                 }
                 val initialBiography = biographyDeferred.completedOrNull()
-                    ?: withTimeoutOrNull(ARTIST_INITIAL_BIOGRAPHY_WAIT_MS) { biographyDeferred.await() }
                 val initialProfile = listOfNotNull(initialBiography, appleBiographyDeferred.completedOrNull())
                     .fold(profile, artistRepository::mergeBiography)
                 uiState.update {
                     it.copy(
                         artistLoading = false,
                         artistError = null,
-                        artistProfile = initialProfile
+                        artistProfile = if (initialProfile.topSongs.isEmpty() && local.isNotEmpty()) {
+                            initialProfile.copy(topSongs = local)
+                        } else initialProfile
                     )
                 }
                 refreshArtistMotionArtwork(initialProfile, keepCurrent = true)
@@ -161,8 +170,8 @@ internal class ArtistProfileController(
         }
     }
 
-    private fun artistPlaceholder(browseId: String, name: String, artworkUrl: String): ArtistProfile? {
-        if (browseId.isBlank()) return null
+    private fun artistPlaceholder(browseId: String, name: String, artworkUrl: String, songs: List<Track> = emptyList()): ArtistProfile? {
+        if (browseId.isBlank() && songs.isEmpty()) return null
         val artwork = artworkUrl.trim()
         val accent = artistRepository.accentFor(browseId, name)
         return ArtistProfile(
@@ -172,7 +181,7 @@ internal class ArtistProfileController(
             monthlyListeners = "",
             thumbnailUrl = artwork,
             bannerUrl = artwork,
-            topSongs = emptyList(),
+            topSongs = songs,
             albums = emptyList(),
             singles = emptyList(),
             accentStart = accent.first,
@@ -186,6 +195,7 @@ internal class ArtistProfileController(
             published = false
             if (!current.showArtist || !current.artistLoading || current.artistListStateKey != requestKey) return@update current
             val shown = current.artistProfile
+            if (preview.topSongs.isEmpty() && !shown?.topSongs.isNullOrEmpty()) return@update current
             if (shown != null && shown !== artistPlaceholder && !(shown.browseId == preview.browseId && shown.topSongs.size <= preview.topSongs.size)) {
                 return@update current
             }

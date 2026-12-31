@@ -1510,4 +1510,11 @@
     <string name="core_predictive_preload">Preîncărcare predictivă</string>
     <string name="core_waveform">Formă de undă</string>
     <string name="core_doctor_duplicates_title">Fișiere duplicate</string>
+    <string name="core_boom_warning">Volumul ridicat poate afecta auzul. Redu volumul înainte de a activa BOOM. Limitatorul nu protejează auzul.</string>
+    <string name="core_dynamics">Compresie</string>
+    <string name="core_drive_mode">Mod auto</string>
+    <string name="core_floating_player">Player flotant</string>
+    <string name="core_local_match">Recuperează piesele din copii locale</string>
+    <string name="core_audio_fingerprint">Caută duplicate după sunet</string>
+    <string name="core_schedule_hint">Descărcările noi încep de la ora aleasă prin Wi-Fi nelimitat.</string>
 </resources>

@@ -1502,4 +1502,11 @@
     <string name="core_predictive_preload">预测预加载</string>
     <string name="core_waveform">波形</string>
     <string name="core_doctor_duplicates_title">重复文件</string>
+    <string name="core_boom_warning">高音量可能损伤听力。开启 BOOM 前请调低音量。限幅器不能保护听力。</string>
+    <string name="core_dynamics">动态压缩</string>
+    <string name="core_drive_mode">驾驶模式</string>
+    <string name="core_floating_player">悬浮播放器</string>
+    <string name="core_local_match">使用本地副本恢复歌曲</string>
+    <string name="core_audio_fingerprint">按声音查找重复歌曲</string>
+    <string name="core_schedule_hint">从所选时间起通过不限流量的 Wi-Fi 开始新下载。</string>
 </resources>

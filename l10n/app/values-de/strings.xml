@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Vorausschauendes Vorladen</string>
     <string name="core_waveform">Wellenform</string>
     <string name="core_doctor_duplicates_title">Doppelte Dateien</string>
+    <string name="core_boom_warning">Hohe Lautstärke kann das Gehör schädigen. Stelle das Gerät vor BOOM leiser. Der Begrenzer schützt dein Gehör nicht.</string>
+    <string name="core_dynamics">Kompression</string>
+    <string name="core_drive_mode">Fahrmodus</string>
+    <string name="core_floating_player">Schwebender Player</string>
+    <string name="core_local_match">Titel aus lokalen Kopien wiedergeben</string>
+    <string name="core_audio_fingerprint">Duplikate am Klang erkennen</string>
+    <string name="core_schedule_hint">Neue Downloads starten ab dieser Uhrzeit im unbegrenzten WLAN.</string>
 </resources>

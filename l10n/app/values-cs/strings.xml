@@ -1514,4 +1514,11 @@
     <string name="core_predictive_preload">Prediktivní přednačítání</string>
     <string name="core_waveform">Průběh vlny</string>
     <string name="core_doctor_duplicates_title">Duplicitní soubory</string>
+    <string name="core_boom_warning">Hlasitý zvuk může poškodit sluch. Před zapnutím BOOM snižte hlasitost. Omezovač nechrání sluch.</string>
+    <string name="core_dynamics">Komprese</string>
+    <string name="core_drive_mode">Režim řízení</string>
+    <string name="core_floating_player">Plovoucí přehrávač</string>
+    <string name="core_local_match">Obnovit skladby z místních kopií</string>
+    <string name="core_audio_fingerprint">Najít duplicity podle zvuku</string>
+    <string name="core_schedule_hint">Nová stahování od této hodiny přes neomezenou Wi-Fi.</string>
 </resources>

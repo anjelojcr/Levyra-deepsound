@@ -97,8 +97,20 @@ class PreferredLocalAudio private constructor(context: Context) {
         return track.withPreferredLocalStream(uri)
     }
 
+    internal suspend fun replacement(track: Track): Track? = withContext(Dispatchers.IO) {
+        if (!hasPermission()) return@withContext null
+        observeLibraryChanges()
+        if (track.streamUrl.isNotBlank() && readable(track.streamUrl)) return@withContext track
+        val match = currentIndex().find(track).firstOrNull {
+            it.contentUri != track.streamUrl && it.contentUri !in rejectedLocalStreams &&
+                it.contentUri !in unreadableUris && readable(it.contentUri)
+        } ?: return@withContext null
+        track.copy(streamUrl = match.contentUri, videoStreamUrl = "")
+    }
+
     private suspend fun localTrackFor(track: Track, streamFailed: Boolean): Track? {
-        if (!enabled() && !useOfflineLibrary(preferences.adaptiveLocalPlayback(), LevyraNetworkIntelligence.internetAvailable.value, streamFailed)) return null
+        if (com.luc4n3x.levyra.domain.StudioFeature.MatchLocal !in com.luc4n3x.levyra.domain.ListeningStudio.options.value &&
+            !enabled() && !useOfflineLibrary(preferences.adaptiveLocalPlayback(), LevyraNetworkIntelligence.internetAvailable.value, streamFailed)) return null
         if (!hasPermission()) return null
         observeLibraryChanges()
         refreshLibraryOnce()

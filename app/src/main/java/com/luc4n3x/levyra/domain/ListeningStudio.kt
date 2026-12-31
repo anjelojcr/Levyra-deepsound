@@ -11,7 +11,7 @@ import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
 
 internal enum class StudioFeature {
-    Analysis, AutoDj, SmartEq, Normalize, PeakGuard, Reactive, Cinema, Black, Clock, Travel, Predict
+    Analysis, AutoDj, SmartEq, Normalize, PeakGuard, Reactive, Cinema, Black, Clock, Travel, Predict, Stage, Floating, InvertSwipe, Stability, MatchLocal
 }
 
 internal enum class TransportKey { Shuffle, Previous, Play, Next, Repeat }
@@ -43,6 +43,7 @@ internal object ListeningStudio {
     private val mutable = MutableStateFlow(StudioOptions())
     val options = mutable.asStateFlow()
     val original = MutableStateFlow(false)
+    val visible = MutableStateFlow(false)
     private val lock = Mutex()
     private lateinit var scope: CoroutineScope
     private lateinit var context: Context

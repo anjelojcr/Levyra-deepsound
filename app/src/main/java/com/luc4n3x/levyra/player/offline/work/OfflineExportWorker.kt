@@ -77,6 +77,12 @@ class OfflineExportWorker(
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
+        if (inputData.getBoolean(KEY_WIFI_WINDOW, false)) {
+            val manager = applicationContext.getSystemService(android.net.ConnectivityManager::class.java)
+            val network = manager?.activeNetwork
+            val capabilities = manager?.getNetworkCapabilities(network)
+            if (capabilities?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) != true) return Result.retry()
+        }
         val payload = inputData.getString(KEY_TRACK_PAYLOAD).orEmpty()
         val taskKey = inputData.getString(KEY_TASK_KEY).orEmpty().ifBlank { id.toString() }
         val ownership = DownloadOwnership.fromStorage(inputData.getString(KEY_OWNERSHIP).orEmpty())
@@ -422,6 +428,7 @@ class OfflineExportWorker(
         const val KEY_PROGRESS = "progress"
         const val KEY_OWNERSHIP = "ownership"
         const val KEY_REPAIR_DOWNLOAD_ID = "repair_download_id"
+        private const val KEY_WIFI_WINDOW = "scheduled_wifi"
         private const val REPAIR_TAG_PREFIX = "levyra_health_repair_"
         const val ERROR_SUPERSEDED = "task_superseded"
         private const val CHANNEL_ID = "levyra_offline_downloads"
@@ -439,7 +446,8 @@ class OfflineExportWorker(
             trackPayload: String,
             batch: OfflineDownloadBatchRef? = null,
             ownership: DownloadOwnership = DownloadOwnership.MANUAL,
-            repairDownloadId: Long = 0L
+            repairDownloadId: Long = 0L,
+            resumeNow: Boolean = false
         ): UUID {
             val appContext = context.applicationContext
             val workManager = WorkManager.getInstance(appContext)
@@ -447,7 +455,10 @@ class OfflineExportWorker(
             val preferences = LevyraPreferences(appContext)
             val settings = preferences.downloadSettings()
             val smartSettings = preferences.smartOfflineSettings()
-            val requiresUnmeteredNetwork = settings.wifiOnly ||
+            val hour = if (ownership == DownloadOwnership.MANUAL && repairDownloadId == 0L && !resumeNow) {
+                DownloadWindow.hour(appContext)
+            } else -1
+            val requiresUnmeteredNetwork = hour >= 0 || settings.wifiOnly ||
                 (ownership == DownloadOwnership.SMART_OFFLINE && smartSettings.wifiOnly)
             val requiresCharging = settings.chargingOnly ||
                 (ownership == DownloadOwnership.SMART_OFFLINE && smartSettings.chargingOnly)
@@ -471,6 +482,7 @@ class OfflineExportWorker(
                         KEY_TRACK_PAYLOAD to durablePayload,
                         KEY_TASK_KEY to trackId,
                         KEY_OWNERSHIP to ownership.name,
+                        KEY_WIFI_WINDOW to (hour >= 0),
                         KEY_REPAIR_DOWNLOAD_ID to repairDownloadId
                     )
                 )
@@ -480,6 +492,9 @@ class OfflineExportWorker(
                         .setRequiresCharging(requiresCharging)
                         .build()
                 )
+                .apply {
+                    if (hour >= 0) setInitialDelay(DownloadWindow.delayMs(hour, java.time.ZonedDateTime.now()), TimeUnit.MILLISECONDS)
+                }
                 .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.SECONDS)
                 .addTag("levyra_offline_export")
                 .addTag("levyra_offline_${ownership.name.lowercase()}")
@@ -541,7 +556,8 @@ class OfflineExportWorker(
                 trackId = taskKey,
                 trackPayload = task.payload,
                 ownership = DownloadOwnership.fromStorage(task.ownership),
-                repairDownloadId = repairId
+                repairDownloadId = repairId,
+                resumeNow = true
             )
         }
 

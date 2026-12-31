@@ -1628,4 +1628,11 @@
     <string name="core_travel_mode">Travel mode</string>
     <string name="core_predictive_preload">Predictive preload</string>
     <string name="core_waveform">Waveform</string>
+    <string name="core_boom_warning">High volume can damage your hearing. Lower the device volume before enabling BOOM. The limiter does not protect your hearing.</string>
+    <string name="core_dynamics">Compression</string>
+    <string name="core_drive_mode">Driving mode</string>
+    <string name="core_floating_player">Floating player</string>
+    <string name="core_local_match">Recover tracks from local matches</string>
+    <string name="core_audio_fingerprint">Find duplicates by sound</string>
+    <string name="core_schedule_hint">New downloads start from this hour on unmetered Wi-Fi.</string>
 </resources>

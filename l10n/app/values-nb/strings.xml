@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Forutsigende forhåndslasting</string>
     <string name="core_waveform">Bølgeform</string>
     <string name="core_doctor_duplicates_title">Duplikatfiler</string>
+    <string name="core_boom_warning">Høy lyd kan skade hørselen. Skru ned før du slår på BOOM. Begrenseren beskytter ikke hørselen.</string>
+    <string name="core_dynamics">Komprimering</string>
+    <string name="core_drive_mode">Kjøremodus</string>
+    <string name="core_floating_player">Flytende spiller</string>
+    <string name="core_local_match">Gjenopprett sanger fra lokale kopier</string>
+    <string name="core_audio_fingerprint">Finn duplikater etter lyd</string>
+    <string name="core_schedule_hint">Nye nedlastinger fra denne tiden via ubegrenset wifi.</string>
 </resources>

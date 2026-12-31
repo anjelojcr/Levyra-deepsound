@@ -8,6 +8,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocalLibraryReconcilerTest {
+    @Test
+    fun playerDetailsUseTheExactDeviceGroupAndNeverGuessFromAnAlbumTitle() {
+        val first = row(mediaId = 1)
+        val second = row(mediaId = 2)
+        val unrelated = row(mediaId = 3).copy(artist = "Other", artistKey = "other", albumKey = "other-album")
+        val catalog = buildLocalLibraryCatalog(listOf(unrelated, second, first))
+        val song = first.toLocalTrack()
+        val expected = listOf(first.contentUri, second.contentUri)
+        assertEquals(expected, catalog.playerAlbumTracks(song, " Album ").map { it.streamUrl })
+        assertEquals(expected, catalog.playerArtistTracks(song, "artist").map { it.streamUrl })
+        assertTrue(catalog.playerAlbumTracks(song, "Different").isEmpty())
+        assertTrue(catalog.playerArtistTracks(song, "Other").isEmpty())
+        val online = song.copy(streamUrl = "")
+        assertTrue(catalog.playerAlbumTracks(online, song.album).isEmpty())
+        assertTrue(catalog.playerArtistTracks(online, song.artist).isEmpty())
+    }
+
 
     @Test
     fun newFilesAreInsertedAndUnchangedFilesAreNotRewrittenByQuickScan() {

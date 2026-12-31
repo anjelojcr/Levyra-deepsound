@@ -8,8 +8,19 @@ internal data class FlowRequest(
     val mood: String? = null,
     val forgotten: Boolean = false,
     val infinite: Boolean = false,
-    val capsuleDays: Int = 0
+    val capsuleDays: Int = 0,
+    val activity: FlowActivity? = null,
+    val minutes: Int = 0,
+    val discovery: Boolean = false
 )
+
+internal enum class FlowActivity(val titleKey: String, val energy: Int, val styles: Set<String>) {
+    Workout("collectionWorkout", 85, setOf("dance", "rock", "workout", "house", "edm")),
+    Drive("driveMode", 63, setOf("pop", "indie", "rock", "road", "drive")),
+    Focus("collectionFocus", 35, setOf("piano", "ambient", "instrumental", "lofi")),
+    Party("collectionParty", 90, setOf("dance", "party", "reggaeton", "disco", "techno")),
+    Relax("collectionChill", 22, setOf("chill", "ambient", "sleep", "acoustic"))
+}
 
 internal data class FlowLibrary(
     val candidates: List<Track>,

@@ -6186,7 +6186,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     fun openArtistFromPlayer(track: Track) {
         val reference = artistReferenceOf(track) ?: return
         restorePlayerReturnDetail()
-        openArtistReference(name = reference.name, browseId = reference.browseId)
+        openArtistReference(name = reference.name, browseId = reference.browseId, playerTrack = track)
         if (_state.value.selectedTab == LevyraTab.Player) {
             moveToTab(previousTab(LevyraTab.Player), rememberCurrent = false)
         }
@@ -6197,7 +6197,8 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         openArtistReference(
             name = hit.name,
             browseId = hit.browseId,
-            artworkHint = hit.thumbnailUrl
+            artworkHint = hit.thumbnailUrl,
+            playerTrack = _state.value.currentTrack
         )
         if (_state.value.selectedTab == LevyraTab.Player) {
             moveToTab(previousTab(LevyraTab.Player), rememberCurrent = false)
@@ -6206,7 +6207,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun openAlbumFromPlayer(album: AlbumHit) {
         restorePlayerReturnDetail()
-        openAlbum(album)
+        openAlbumInternal(album, DetailReturnTarget.None, _state.value.currentTrack)
         if (_state.value.selectedTab == LevyraTab.Player) {
             moveToTab(previousTab(LevyraTab.Player), rememberCurrent = false)
         }
@@ -6235,7 +6236,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         openArtistReference(name = name, browseId = "")
     }
 
-    private fun openArtistReference(name: String, browseId: String, artworkHint: String = "") {
+    private fun openArtistReference(name: String, browseId: String, artworkHint: String = "", playerTrack: Track? = null) {
         if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) return
         playerReturnDetail = null
         val clean = name.trim()
@@ -6266,7 +6267,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 )
             )
         }
-        artistProfiles.load(clean, normalizedBrowseId, artworkHint, requestedArtistListStateKey)
+        artistProfiles.load(clean, normalizedBrowseId, artworkHint, requestedArtistListStateKey, playerTrack)
     }
 
     fun closeArtist() {
@@ -6298,7 +6299,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun openAlbumInternal(album: AlbumHit, returnTarget: DetailReturnTarget) {
+    private fun openAlbumInternal(album: AlbumHit, returnTarget: DetailReturnTarget, playerTrack: Track? = null) {
         if (com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.isEnabled()) return
         playerReturnDetail = null
         albumDetailController.cancelLoad()
@@ -6309,7 +6310,9 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         }
         val previous = _state.value
         val current = previous.albumDetail
-        val sameAlbum = current != null && current.album.title.equals(album.title, ignoreCase = true) && current.album.artist.equals(album.artist, ignoreCase = true)
+        val sameAlbum = current != null && current.album.browseId == album.browseId &&
+            current.album.title.equals(album.title, ignoreCase = true) && current.album.artist.equals(album.artist, ignoreCase = true) &&
+            (playerTrack == null || playerTrack.streamUrl !in previous.localLibrary.catalog.mediaByUri)
         val keepsArtistParent = returnTarget == DetailReturnTarget.Artist && previous.showArtist
         if (previous.showAlbum && current != null && !sameAlbum) {
             pushDetailPage(DetailPage.AlbumPage(current))
@@ -6338,7 +6341,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 detailReturnTarget = if (keepArtistParent) DetailReturnTarget.Artist else DetailReturnTarget.None
             )
         }
-        albumDetailController.load(album)
+        albumDetailController.load(album, playerTrack)
     }
 
     fun closeAlbum() {

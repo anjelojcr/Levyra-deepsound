@@ -1502,4 +1502,11 @@
     <string name="core_predictive_preload">Tải trước dự đoán</string>
     <string name="core_waveform">Dạng sóng</string>
     <string name="core_doctor_duplicates_title">Tệp trùng lặp</string>
+    <string name="core_boom_warning">Âm lượng lớn có thể gây hại thính giác. Hãy giảm âm lượng trước khi bật BOOM. Bộ giới hạn không bảo vệ thính giác.</string>
+    <string name="core_dynamics">Nén âm</string>
+    <string name="core_drive_mode">Chế độ lái xe</string>
+    <string name="core_floating_player">Trình phát nổi</string>
+    <string name="core_local_match">Khôi phục bài hát từ bản sao cục bộ</string>
+    <string name="core_audio_fingerprint">Tìm bản trùng theo âm thanh</string>
+    <string name="core_schedule_hint">Tải xuống mới bắt đầu từ giờ này qua Wi-Fi không giới hạn.</string>
 </resources>

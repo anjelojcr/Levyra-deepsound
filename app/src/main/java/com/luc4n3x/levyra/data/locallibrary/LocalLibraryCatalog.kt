@@ -173,6 +173,18 @@ data class LocalLibraryCatalog(
     val folderTree: LocalFolderTree = LocalFolderTree(emptyMap(), emptyList())
 )
 
+internal fun LocalLibraryCatalog.playerAlbumTracks(track: Track, title: String): List<Track> {
+    if (title.isBlank() || !track.album.trim().equals(title.trim(), ignoreCase = true)) return emptyList()
+    val row = mediaByUri[track.streamUrl] ?: return emptyList()
+    return albums.firstOrNull { it.key == row.albumKey }?.tracks.orEmpty()
+}
+
+internal fun LocalLibraryCatalog.playerArtistTracks(track: Track, name: String): List<Track> {
+    val row = mediaByUri[track.streamUrl] ?: return emptyList()
+    val artist = artists.firstOrNull { it.key == row.artistKey } ?: return emptyList()
+    return if (name.isNotBlank() && artist.name.equals(name.trim(), ignoreCase = true)) artist.tracks else emptyList()
+}
+
 internal fun localMediaIdentityKey(track: Track): String? =
     track.id.takeIf { it.startsWith(LOCAL_MEDIA_TRACK_ID_PREFIX) }
         ?.removePrefix(LOCAL_MEDIA_TRACK_ID_PREFIX)

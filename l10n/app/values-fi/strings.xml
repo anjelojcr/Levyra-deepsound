@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Ennakoiva esilataus</string>
     <string name="core_waveform">Aaltomuoto</string>
     <string name="core_doctor_duplicates_title">Tiedostojen kaksoiskappaleet</string>
+    <string name="core_boom_warning">Kova ääni voi vaurioittaa kuuloa. Hiljennä ennen BOOMin käyttöönottoa. Rajoitin ei suojaa kuuloa.</string>
+    <string name="core_dynamics">Kompressio</string>
+    <string name="core_drive_mode">Ajotila</string>
+    <string name="core_floating_player">Kelluva soitin</string>
+    <string name="core_local_match">Palauta kappaleet paikallisista kopioista</string>
+    <string name="core_audio_fingerprint">Etsi kaksoiskappaleita äänen perusteella</string>
+    <string name="core_schedule_hint">Uudet lataukset tästä ajasta alkaen rajattomassa wifissä.</string>
 </resources>

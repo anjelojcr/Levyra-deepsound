@@ -458,6 +458,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        com.luc4n3x.levyra.domain.ListeningStudio.visible.value = true
         ForegroundUiPriority.boost()
         CrashReporting.record("app foreground")
     }
@@ -465,6 +466,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         ForegroundUiPriority.restore()
         CrashReporting.record("app background")
+        com.luc4n3x.levyra.domain.ListeningStudio.visible.value = false
         super.onStop()
     }
 

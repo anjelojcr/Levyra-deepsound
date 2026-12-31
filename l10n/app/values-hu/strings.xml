@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Prediktív előtöltés</string>
     <string name="core_waveform">Hullámforma</string>
     <string name="core_doctor_duplicates_title">Ismétlődő fájlok</string>
+    <string name="core_boom_warning">A nagy hangerő károsíthatja a hallást. A BOOM bekapcsolása előtt halkíts. A limiter nem védi a hallást.</string>
+    <string name="core_dynamics">Kompresszió</string>
+    <string name="core_drive_mode">Vezetési mód</string>
+    <string name="core_floating_player">Lebegő lejátszó</string>
+    <string name="core_local_match">Dalok helyreállítása helyi másolatból</string>
+    <string name="core_audio_fingerprint">Ismétlődések keresése hang alapján</string>
+    <string name="core_schedule_hint">Új letöltések ettől az órától korlátlan wifin.</string>
 </resources>

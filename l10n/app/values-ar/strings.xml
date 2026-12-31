@@ -1522,4 +1522,11 @@
     <string name="core_predictive_preload">التحميل المسبق التنبؤي</string>
     <string name="core_waveform">شكل الموجة</string>
     <string name="core_doctor_duplicates_title">ملفات مكررة</string>
+    <string name="core_boom_warning">الصوت المرتفع قد يضر بالسمع. اخفض الصوت قبل تشغيل BOOM. محدد الصوت لا يحمي السمع.</string>
+    <string name="core_dynamics">الضغط</string>
+    <string name="core_drive_mode">وضع القيادة</string>
+    <string name="core_floating_player">مشغل عائم</string>
+    <string name="core_local_match">استعادة الأغاني من النسخ المحلية</string>
+    <string name="core_audio_fingerprint">البحث عن التكرارات بالصوت</string>
+    <string name="core_schedule_hint">تبدأ التنزيلات الجديدة من هذه الساعة عبر شبكة واي فاي غير محدودة.</string>
 </resources>

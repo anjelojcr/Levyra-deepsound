@@ -1502,4 +1502,11 @@
     <string name="core_predictive_preload">予測先読み</string>
     <string name="core_waveform">波形</string>
     <string name="core_doctor_duplicates_title">重複ファイル</string>
+    <string name="core_boom_warning">大音量は聴力を損なうおそれがあります。BOOM を有効にする前に音量を下げてください。リミッターは聴力を保護しません。</string>
+    <string name="core_dynamics">コンプレッション</string>
+    <string name="core_drive_mode">運転モード</string>
+    <string name="core_floating_player">フローティングプレーヤー</string>
+    <string name="core_local_match">端末のコピーから曲を復元</string>
+    <string name="core_audio_fingerprint">音で重複を検索</string>
+    <string name="core_schedule_hint">指定時刻以降に無制限の Wi-Fi で新規ダウンロードを開始します。</string>
 </resources>

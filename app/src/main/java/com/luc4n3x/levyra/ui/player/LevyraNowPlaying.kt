@@ -234,6 +234,9 @@ fun LevyraNowPlaying(
                     )
                 }
             }
+            if (!state.isVideoMode && !playerSheetOpen && !motionSuspended && state.currentTrack != null) {
+                LiveStageEntry(viewModel, state, Modifier.align(Alignment.TopCenter))
+            }
         }
         AnimatedVisibility(
             visible = spectrumShown,
@@ -372,6 +375,8 @@ private fun LevyraNowPlayingContent(
         )
     }
     var showActions by remember { mutableStateOf(false) }
+    val localMode by com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.enabled.collectAsStateWithLifecycle()
+    var devicePage by remember(track?.id, track?.streamUrl, localMode) { mutableStateOf<DevicePlayerPage?>(null) }
     var showRelay by remember { mutableStateOf(false) }
     var showMomentsSheet by remember { mutableStateOf(false) }
     var showDjAssistant by remember { mutableStateOf(false) }
@@ -401,7 +406,6 @@ private fun LevyraNowPlayingContent(
     var downloadRemovalTrackId by rememberSaveable { mutableStateOf<String?>(null) }
     val artistPicker = remember(track?.id) { PlayerArtistPickerState() }
     val artistHits = remember(track?.id, track?.artist, track?.artistBrowseIds) { PlayerArtistHits() }
-    val localMode by com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.enabled.collectAsStateWithLifecycle()
     LaunchedEffect(track?.id, track?.artist, track?.artistBrowseIds, localMode) {
         val activeTrack = track
         artistHits.list = emptyList()
@@ -1923,12 +1927,23 @@ private fun LevyraNowPlayingContent(
             }
         }
 
-        val sheetOpen = showActions || artistPicker.visible || storySharePositionMs != null || showTechnicalAudioInfo ||
+        val sheetOpen = showActions || devicePage != null || artistPicker.visible || storySharePositionMs != null || showTechnicalAudioInfo ||
             showTrackCredits || showAudioRouteCenter || showDeck || showArtworkPreview || downloadRemovalTrackId != null ||
             showMomentsSheet || showDjAssistant
         val currentSheetOpenChange by rememberUpdatedState(onSheetOpenChange)
         LaunchedEffect(sheetOpen) { currentSheetOpenChange(sheetOpen) }
         DisposableEffect(Unit) { onDispose { currentSheetOpenChange(false) } }
+        if (track != null && localMode) {
+            devicePage?.let { page ->
+                DevicePlayerDialog(
+                    track = track,
+                    page = page,
+                    catalog = viewModel.relayViewModel.state.value.localLibrary.catalog,
+                    onPlay = viewModel.relayViewModel::playLocalTracks,
+                    onClose = { devicePage = null }
+                )
+            }
+        }
         if (showActions && track != null) {
             WithPlaybackTick(viewModel.playbackTick) { sheetTick ->
                 val sectionLoop by viewModel.sectionLoop.collectAsStateWithLifecycle()
@@ -1994,9 +2009,11 @@ private fun LevyraNowPlayingContent(
                         hapticFeedback.perform(LevyraHapticAction.Confirm)
                     },
                     onAmbient = viewModel::openAmbient,
-                    onOpenAlbum = { viewModel.openAlbum(trackAlbumHit(track)) },
+                    onOpenAlbum = {
+                        if (localMode) devicePage = DevicePlayerPage.Album else viewModel.openAlbum(trackAlbumHit(track))
+                    },
                     onOpenArtist = {
-                        artistPicker.openAfterActions = true
+                        if (localMode) devicePage = DevicePlayerPage.Artist else artistPicker.openAfterActions = true
                     }
                 )
                 PlayerActionsSheet(
@@ -2648,12 +2665,16 @@ private fun playerSheetActions(
         } else {
             null
         },
-        PlayerSheetAction(
-            key = "artist",
-            icon = icons.artist,
-            label = strings.openArtist,
-            onClick = onOpenArtist
-        )
+        if (isPlayerArtistNavigable(track)) {
+            PlayerSheetAction(
+                key = "artist",
+                icon = icons.artist,
+                label = strings.openArtist,
+                onClick = onOpenArtist
+            )
+        } else {
+            null
+        }
     )
 }
 

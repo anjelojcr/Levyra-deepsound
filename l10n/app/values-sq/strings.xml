@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Parangarkim parashikues</string>
     <string name="core_waveform">Forma e valës</string>
     <string name="core_doctor_duplicates_title">Skedarë të dyfishtë</string>
+    <string name="core_boom_warning">Volumi i lartë mund të dëmtojë dëgjimin. Ule volumin para aktivizimit të BOOM. Kufizuesi nuk mbron dëgjimin.</string>
+    <string name="core_dynamics">Kompresimi</string>
+    <string name="core_drive_mode">Modaliteti i drejtimit</string>
+    <string name="core_floating_player">Luajtës lundrues</string>
+    <string name="core_local_match">Rikthe këngët nga kopjet lokale</string>
+    <string name="core_audio_fingerprint">Gjej dublikatat sipas tingullit</string>
+    <string name="core_schedule_hint">Shkarkime të reja nga kjo orë me Wi-Fi pa kufi.</string>
 </resources>

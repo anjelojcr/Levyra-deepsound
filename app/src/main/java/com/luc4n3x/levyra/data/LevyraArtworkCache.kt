@@ -407,17 +407,19 @@ object LevyraArtworkCache {
 
     private fun trimPersistentDirectory(context: Context) {
         val files = persistentDirectory(context).listFiles()?.filter { it.isFile }.orEmpty()
-        if (files.size <= MAX_PERSISTENT_FILES) return
-        files
-            .map { it to it.lastModified() }
-            .sortedBy { it.second }
-            .map { it.first }
-            .take(files.size - MAX_PERSISTENT_FILES)
-            .forEach { file ->
-                if (runCatching { file.delete() }.getOrDefault(false)) {
-                    localIndex.remove(file.name)
-                }
+        val budget = if (context.isMemoryConstrainedDevice()) 48L * 1024 * 1024 else 112L * 1024 * 1024
+        var bytes = 0L
+        var kept = 0
+        val entries = files.map { it to it.lastModified() }.sortedByDescending { it.second }
+        for ((file, _) in entries) {
+            val length = file.length()
+            if (kept < MAX_PERSISTENT_FILES && bytes + length <= budget) {
+                bytes += length
+                kept++
+            } else if (file.delete() || !file.exists()) {
+                localIndex.remove(file.name)
             }
+        }
     }
 
     private fun resize(url: String, size: Int): String {

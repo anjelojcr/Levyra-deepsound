@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">અનુમાન આધારિત પ્રીલોડ</string>
     <string name="core_waveform">તરંગ સ્વરૂપ</string>
     <string name="core_doctor_duplicates_title">ડુપ્લિકેટ ફાઇલો</string>
+    <string name="core_boom_warning">મોટો અવાજ સાંભળવાની શક્તિને નુકસાન કરી શકે છે. BOOM ચાલુ કરતા પહેલાં અવાજ ઓછો કરો. લિમિટર કાનને સુરક્ષિત રાખતું નથી.</string>
+    <string name="core_dynamics">કમ્પ્રેશન</string>
+    <string name="core_drive_mode">ડ્રાઇવિંગ મોડ</string>
+    <string name="core_floating_player">તરતું પ્લેયર</string>
+    <string name="core_local_match">સ્થાનિક નકલોમાંથી ગીતો પાછાં મેળવો</string>
+    <string name="core_audio_fingerprint">અવાજથી નકલો શોધો</string>
+    <string name="core_schedule_hint">આ સમયથી અમર્યાદિત વાઇ-ફાઇ પર નવા ડાઉનલોડ શરૂ થશે.</string>
 </resources>

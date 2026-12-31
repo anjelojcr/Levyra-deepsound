@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">پیش‌بارگذاری پیش‌بینانه</string>
     <string name="core_waveform">شکل موج</string>
     <string name="core_doctor_duplicates_title">فایل‌های تکراری</string>
+    <string name="core_boom_warning">صدای بلند به شنوایی آسیب می‌زند. پیش از فعال‌کردن BOOM صدا را کم کنید. محدودکننده از شنوایی محافظت نمی‌کند.</string>
+    <string name="core_dynamics">فشرده‌سازی</string>
+    <string name="core_drive_mode">حالت رانندگی</string>
+    <string name="core_floating_player">پخش‌کننده شناور</string>
+    <string name="core_local_match">بازیابی آهنگ از نسخه‌های محلی</string>
+    <string name="core_audio_fingerprint">یافتن موارد تکراری از روی صدا</string>
+    <string name="core_schedule_hint">دانلودهای جدید از این ساعت با وای‌فای نامحدود آغاز می‌شوند.</string>
 </resources>

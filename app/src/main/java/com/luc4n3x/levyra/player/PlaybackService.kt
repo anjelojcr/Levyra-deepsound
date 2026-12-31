@@ -287,7 +287,7 @@ class PlaybackService : MediaLibraryService() {
     private val nightListeningProcessor = NightListeningAudioProcessor()
     private val sleepTimbreProcessor = SleepTimbreAudioProcessor()
     private val adaptiveGainProcessor = AdaptiveGainAudioProcessor(meterOutput = true)
-    private val limiterProcessor = TruePeakLimiterAudioProcessor()
+    private val limiterProcessor = TruePeakLimiterAudioProcessor(useBoom = true, meter = true)
     private val smartResumeTracker = SmartResumeTracker(SystemClock::elapsedRealtime)
     private val visualizerProcessor = VisualizerAudioProcessor()
     private var spectrumClockPublisher: SpectrumClockPublisher? = null
@@ -322,6 +322,7 @@ class PlaybackService : MediaLibraryService() {
     }
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+            if (addedDevices.any { it.isSink }) Boom.stop()
             refreshAudioOutputProfile()
             refreshAudioRouteCenterState()
             if (addedDevices.any { it.isSink && isBluetoothOutputType(it.type) }) {
@@ -330,6 +331,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
+            if (removedDevices.any { it.isSink }) Boom.stop()
             if (routedOutputIsBluetooth && removedDevices.any { it.isSink && isBluetoothOutputType(it.type) }) {
                 lostRouteWasBluetooth = true
             }
@@ -900,7 +902,7 @@ class PlaybackService : MediaLibraryService() {
                 sleepTimbreSofteningActive = sleepTimbreProcessor.currentTargetSoftness() > 0.001f,
                 trackQueue = !isLiveRadioMediaItem(player.currentMediaItem),
                 spectrumObserved = SpectrumEngine.active.value
-            ).let { if (studioPeakGuard) it.copy(dspActive = true) else it }
+            ).let { if (studioPeakGuard || Boom.session.value.active != null) it.copy(dspActive = true) else it }
         )
     }
 
@@ -2287,14 +2289,19 @@ class PlaybackService : MediaLibraryService() {
         startQueueTransitionMonitor(player)
         startMemoryGuard(player)
         serviceScope.launch {
+            Boom.session.map { it.active != null }.distinctUntilChanged().collect { refreshAudioOffloadPolicy() }
+        }
+        serviceScope.launch {
             kotlinx.coroutines.flow.combine(
                 queueEngine.state.map { it.currentTrack }.distinctUntilChanged(),
                 ListeningStudio.options,
-                ListeningStudio.original
-            ) { track, options, original ->
-                val analyzing = StudioFeature.Travel !in options && options.enabled.any {
-                    it == StudioFeature.Analysis || it == StudioFeature.SmartEq || it == StudioFeature.PeakGuard
-                }
+                ListeningStudio.original,
+                ListeningStudio.visible
+            ) { track, options, original, visible ->
+                val analyzing = StudioFeature.Travel !in options && (
+                    (visible && StudioFeature.Analysis in options) ||
+                        StudioFeature.SmartEq in options || StudioFeature.PeakGuard in options
+                    )
                 Triple(track.takeIf { analyzing }, options, original)
             }.distinctUntilChanged().collectLatest { (track, options, _) ->
                 LocalSound.active.value = track?.let { current -> LocalSound.cached(current)?.let { current.streamUrl to it } }
@@ -3371,7 +3378,11 @@ class PlaybackService : MediaLibraryService() {
         val preferences = autoMixPreferences(currentAudioSettings, current, target)
         val dj = StudioFeature.AutoDj in ListeningStudio.options.value && !ListeningStudio.original.value
         val intensity = if (dj) {
-            djIntensity(outgoing.bpm, incoming.bpm, outgoing.tail?.energy, incoming.head?.energy)
+            djIntensity(
+                outgoing.bpm, incoming.bpm, outgoing.tail?.energy, incoming.head?.energy,
+                if (preferences.harmonicMixing) outgoing.tail?.key ?: outgoing.key else null,
+                if (preferences.harmonicMixing) incoming.head?.key ?: incoming.key else null
+            )
                 ?: return abandonAutoMix(AutoMixFallbackReason.INCOMPATIBLE_OUTPUT, attempt)
         } else preferences.intensity
         val plan = TransitionPlanner.plan(
@@ -3839,7 +3850,7 @@ class PlaybackService : MediaLibraryService() {
                 currentAudioSettings.nightListeningTrimDb
             )
         }
-        val limiter = TruePeakLimiterAudioProcessor().apply {
+        val limiter = TruePeakLimiterAudioProcessor(useBoom = true).apply {
             enabled = studioPeakGuard || truePeakLimiterRequired(currentAudioSettings, parametricActive, currentAudioNormalization)
         }
         val enhancedAudio = EnhancedAudioProcessor().apply {
@@ -4627,6 +4638,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        Boom.routeChanged(null)
         LocalSound.active.value = null
         CrashReporting.record("playback service destroyed")
         AdaptiveListeningBus.setPlaybackActive(false)
@@ -4783,6 +4795,7 @@ class PlaybackService : MediaLibraryService() {
                 audioRouteSelectionState
             )
         }
+        Boom.routeChanged(snapshot.active)
         LevyraAudioOutputRepository.publish(snapshot)
         reapplySmartAudioProfileIfRouteChanged(snapshot.active)
     }
@@ -5495,8 +5508,11 @@ class PlaybackService : MediaLibraryService() {
             positionMs > watchdogPositionMs + WATCHDOG_PROGRESS_THRESHOLD_MS ||
             positionMs < watchdogPositionMs
 
-    private fun isWatchdogStalled(now: Long): Boolean =
-        now - watchdogAdvancedAtMs >= WATCHDOG_STALL_TIMEOUT_MS
+    private fun isWatchdogStalled(now: Long): Boolean {
+        val unstable = StudioFeature.Stability in ListeningStudio.options.value &&
+            stabilitySignals.isEscalated() && !isCurrentPlaybackLocal()
+        return now - watchdogAdvancedAtMs >= if (unstable) 10000L else WATCHDOG_STALL_TIMEOUT_MS
+    }
 
     private fun scheduleWatchdogRecovery(positionMs: Long) {
         if (hasCurrentServiceRecovery()) return

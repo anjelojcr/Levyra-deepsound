@@ -70,14 +70,14 @@ internal fun LibraryFlow(
             failed = true
         }
     }
-    var history by remember(library, request.capsuleDays, request.forgotten) { mutableStateOf<Map<String, Long>?>(null) }
+    var history by remember(library, request.capsuleDays, request.forgotten, request.discovery) { mutableStateOf<Map<String, Long>?>(null) }
     var reasons by remember { mutableStateOf(false) }
     LaunchedEffect(library, request) {
         val source = library ?: return@LaunchedEffect
         failed = false
         try {
             if (request.description.isNotEmpty()) delay(300)
-            if (history == null && (request.forgotten || request.capsuleDays > 0)) {
+            if (history == null && (request.forgotten || request.capsuleDays > 0 || request.discovery)) {
                 history = viewModel.flowHistory(source, request.capsuleDays)
             }
             tracks = viewModel.listeningFlow(source, request, history.orEmpty())
@@ -114,6 +114,33 @@ internal fun LibraryFlow(
                             "${trend.name} $previous${trend.current}%"
                         })
                     }
+                    FingerprintScan(source.candidates)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        com.luc4n3x.levyra.domain.FlowActivity.entries.forEach { activity ->
+                            FilterChip(
+                                selected = request.activity == activity,
+                                onClick = { request = request.copy(activity = if (activity == request.activity) null else activity) },
+                                label = { Text(strings.value(activity.titleKey)) }
+                            )
+                        }
+                    }
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(15, 30, 45, 60, 90, 120).forEach { minutes ->
+                            FilterChip(
+                                selected = request.minutes == minutes,
+                                onClick = { request = request.copy(minutes = if (minutes == request.minutes) 0 else minutes, infinite = false) },
+                                label = { Text(strings.formatSleepTimerMinutes(minutes)) }
+                            )
+                        }
+                    }
+                    FilterChip(
+                        selected = request.discovery,
+                        onClick = {
+                            val enable = !request.discovery
+                            request = request.copy(discovery = enable, infinite = enable && request.minutes == 0)
+                        },
+                        label = { Text("Radio · " + strings.value("collectionDiscovery")) }
+                    )
                     Text(strings.value("timeCapsule"))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(30, 180, 365).forEach { days ->
@@ -150,7 +177,7 @@ internal fun LibraryFlow(
                     )
                     FilterChip(
                         selected = request.infinite,
-                        onClick = { request = request.copy(infinite = !request.infinite) },
+                        onClick = { request = request.copy(infinite = !request.infinite, minutes = 0) },
                         label = { Text(strings.value("flowInfinite")) }
                     )
                 }
@@ -160,6 +187,10 @@ internal fun LibraryFlow(
                     CircularProgressIndicator()
                 } else {
                     Text(strings.formatTrackCount(tracks.size))
+                    if (request.minutes > 0) {
+                        val total = remember(tracks) { tracks.sumOf { it.durationMs } }
+                        Text(android.text.format.DateUtils.formatElapsedTime(total / 1000L))
+                    }
                     if (tracks.size > 1) {
                         TextButton(onClick = {
                             val shuffled = tracks.shuffled()
@@ -179,6 +210,8 @@ internal fun LibraryFlow(
                             val reason = when {
                                 request.capsuleDays > 0 -> strings.value("timeCapsule") + " · " + strings.formatReplayPeriod(request.capsuleDays)
                                 request.forgotten -> strings.value("flowForgotten")
+                                request.activity != null -> strings.value(checkNotNull(request.activity).titleKey)
+                                request.discovery && key !in history.orEmpty() -> strings.value("collectionDiscovery")
                                 key in source.profile.favoriteKeys -> strings.value("favorites")
                                 key in source.profile.playlistKeys -> strings.value("playlists")
                                 track.artist.isNotBlank() && track.artist.equals(source.contextArtist, true) -> strings.value("artists") + " · " + track.artist

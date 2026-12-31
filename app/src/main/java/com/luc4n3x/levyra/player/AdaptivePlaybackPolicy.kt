@@ -14,6 +14,18 @@ import com.luc4n3x.levyra.isMemoryConstrainedDevice
 import java.util.Locale
 import kotlin.math.roundToInt
 
+internal fun canPrimeOnWifi(
+    enabled: Boolean,
+    wifi: Boolean,
+    validated: Boolean,
+    unmetered: Boolean,
+    downstreamKbps: Int,
+    interactive: Boolean,
+    constrained: Boolean,
+    videoMode: Boolean
+): Boolean = enabled && wifi && validated && unmetered && downstreamKbps >= 20_000 &&
+    interactive && !constrained && !videoMode
+
 class AdaptivePlaybackPolicy(context: Context) {
     private val appContext = context.applicationContext
     private val preferences by lazy { LevyraPreferences(appContext) }
@@ -40,6 +52,16 @@ class AdaptivePlaybackPolicy(context: Context) {
         val quiet = travel || (predict && !powerManager.isInteractive)
         val saving = quiet || limitBackgroundPrefetch(preferences.smartPowerSaving(), charging, powerSave)
         val constrained = saving || lowRam || powerSave || (!charging && battery <= 20)
+        val wifiPrime = canPrimeOnWifi(
+            enabled = com.luc4n3x.levyra.domain.StudioFeature.Stability in studio,
+            wifi = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true,
+            validated = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true,
+            unmetered = unmetered,
+            downstreamKbps = capabilities?.linkDownstreamBandwidthKbps ?: 0,
+            interactive = powerManager.isInteractive,
+            constrained = constrained,
+            videoMode = videoMode
+        )
         val resolveCount = when {
             videoMode -> 1
             constrained -> 1
@@ -58,8 +80,13 @@ class AdaptivePlaybackPolicy(context: Context) {
             resolveCount = resolveCount,
             primeCount = if (quiet || (saving && (!unmetered || powerSave || battery <= 20))) 0 else primeCount,
             concurrency = if (!constrained && (charging || !aggressiveOem) && unmetered && fastTransport) 2 else 1,
-            primeBytes = primeBytes(videoMode, constrained, unmetered, fastAndCharging = fastTransport && charging),
-            staggerMs = if (constrained) 120L else if (unmetered) 30L else 70L,
+            primeBytes = if (wifiPrime) 1024L * 1024L else primeBytes(videoMode, constrained, unmetered, fastAndCharging = fastTransport && charging),
+            staggerMs = when {
+                constrained -> 120L
+                wifiPrime -> 10L
+                unmetered -> 30L
+                else -> 70L
+            },
             lowRam = lowRam,
             powerConstrained = constrained,
             manufacturer = manufacturer

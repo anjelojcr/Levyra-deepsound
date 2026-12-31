@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Paunang pag-load batay sa hula</string>
     <string name="core_waveform">Anyo ng alon</string>
     <string name="core_doctor_duplicates_title">Mga duplicate na file</string>
+    <string name="core_boom_warning">Maaaring makasira ng pandinig ang malakas na tunog. Hinaan bago buksan ang BOOM. Hindi proteksiyon sa pandinig ang limiter.</string>
+    <string name="core_dynamics">Kompresyon</string>
+    <string name="core_drive_mode">Mode sa pagmamaneho</string>
+    <string name="core_floating_player">Lumulutang na player</string>
+    <string name="core_local_match">Ibalik ang mga kanta mula sa lokal na kopya</string>
+    <string name="core_audio_fingerprint">Hanapin ang mga duplicate gamit ang tunog</string>
+    <string name="core_schedule_hint">Magsisimula ang mga bagong download mula sa oras na ito sa walang limitasyong Wi-Fi.</string>
 </resources>

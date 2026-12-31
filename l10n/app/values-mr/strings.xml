@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">अंदाजावर आधारित प्रीलोड</string>
     <string name="core_waveform">तरंगरूप</string>
     <string name="core_doctor_duplicates_title">डुप्लिकेट फाइल्स</string>
+    <string name="core_boom_warning">मोठ्या आवाजाने श्रवणशक्ती कमी होऊ शकते. BOOM सुरू करण्यापूर्वी आवाज कमी करा. लिमिटर कानांचे रक्षण करत नाही.</string>
+    <string name="core_dynamics">संपीडन</string>
+    <string name="core_drive_mode">वाहन मोड</string>
+    <string name="core_floating_player">तरंगता प्लेअर</string>
+    <string name="core_local_match">स्थानिक प्रतींमधून गाणी परत मिळवा</string>
+    <string name="core_audio_fingerprint">आवाजावरून सारखी गाणी शोधा</string>
+    <string name="core_schedule_hint">या वेळेपासून अमर्याद वाय-फायवर नवीन डाउनलोड सुरू होतील.</string>
 </resources>

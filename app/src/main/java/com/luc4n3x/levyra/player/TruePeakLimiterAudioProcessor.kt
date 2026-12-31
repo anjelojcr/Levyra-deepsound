@@ -13,7 +13,11 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-class TruePeakLimiterAudioProcessor : AudioProcessor {
+class TruePeakLimiterAudioProcessor(private val useBoom: Boolean = false, private val meter: Boolean = false) : AudioProcessor {
+    private var dsp: BoomDsp? = null
+    private var processing = false
+    private var limited = false
+    private var reduction = 0f
     @Volatile var enabled: Boolean = true
 
     @Volatile var currentGain: Float = 1f
@@ -44,6 +48,7 @@ class TruePeakLimiterAudioProcessor : AudioProcessor {
             throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
         }
         format = inputAudioFormat
+        if (useBoom) dsp = BoomDsp(format.sampleRate, format.channelCount)
         configured = true
         lookaheadFrames = (inputAudioFormat.sampleRate * LOOKAHEAD_MS / 1_000).coerceAtLeast(1)
         ringFrameCapacity = lookaheadFrames + 2
@@ -69,11 +74,24 @@ class TruePeakLimiterAudioProcessor : AudioProcessor {
         }
         val outputFrames = (inputFrameIndex + frames - lookaheadFrames - outputFrameIndex).coerceAtLeast(0L).toInt()
         val output = replaceOutputBuffer(outputFrames * frameSize)
+        val active = if (useBoom) Boom.session.value.active else null
+        if (processing && active == null) {
+            ring.fill(0f)
+            oversamplingHistory.fill(0f)
+        }
+        dsp?.select(active)
+        processing = active != null
+        limited = processing || enabled
+        reduction = 0f
         repeat(frames) {
             val peak = readFrame(inputBuffer, inputFrameIndex)
             pushPeak((inputFrameIndex - TRUE_PEAK_GROUP_DELAY).coerceAtLeast(0L), peak)
             inputFrameIndex++
             if (inputFrameIndex - outputFrameIndex > lookaheadFrames) writeNextFrame(output)
+        }
+        if (processing && meter) {
+            Boom.reduction = reduction
+            Boom.gain = dsp?.gain ?: 1f
         }
         inputBuffer.position(inputLimit)
         output.flip()
@@ -84,9 +102,12 @@ class TruePeakLimiterAudioProcessor : AudioProcessor {
         repeat(format.channelCount) { channel ->
             val sample = if (format.encoding == C.ENCODING_PCM_FLOAT) input.float else input.short / 32768f
             ring[ringOffset + channel] = sample
-            oversamplingHistory[channel * TRUE_PEAK_TAPS + oversamplingWriteIndex] = sample
         }
-        val framePeak = if (enabled) oversampledFramePeak() else 0f
+        if (processing) dsp?.frame(ring, ringOffset)
+        repeat(format.channelCount) { channel ->
+            oversamplingHistory[channel * TRUE_PEAK_TAPS + oversamplingWriteIndex] = ring[ringOffset + channel]
+        }
+        val framePeak = if (limited) oversampledFramePeak() else 0f
         oversamplingWriteIndex = (oversamplingWriteIndex + 1) % TRUE_PEAK_TAPS
         return framePeak
     }
@@ -133,8 +154,10 @@ class TruePeakLimiterAudioProcessor : AudioProcessor {
         while (dequeTail > dequeHead && dequeIndices[(dequeHead % dequeIndices.size).toInt()] < outputFrameIndex) dequeHead++
         val peakSlot = (dequeHead % dequePeaks.size).toInt()
         val peak = if (dequeTail > dequeHead) dequePeaks[peakSlot] else 0f
-        val targetGain = if (enabled && peak > CEILING_LINEAR) CEILING_LINEAR / peak else 1f
-        currentGain = if (targetGain < currentGain) {
+        val targetGain = if (limited && peak > CEILING_LINEAR) CEILING_LINEAR / peak else 1f
+        currentGain = if (processing && targetGain < currentGain) {
+            targetGain
+        } else if (targetGain < currentGain) {
             val peakIndex = dequeIndices[peakSlot]
             val attackFrames = (peakIndex - outputFrameIndex).coerceAtLeast(1L).toFloat()
             currentGain + (targetGain - currentGain) / attackFrames
@@ -142,6 +165,12 @@ class TruePeakLimiterAudioProcessor : AudioProcessor {
             currentGain + (targetGain - currentGain) * RELEASE_COEFFICIENT
         }
         val ringOffset = (outputFrameIndex % ringFrameCapacity).toInt() * format.channelCount
+        if (processing) {
+            var largest = 0f
+            repeat(format.channelCount) { channel -> largest = max(largest, abs(ring[ringOffset + channel])) }
+            if (largest * currentGain > CEILING_LINEAR) currentGain = CEILING_LINEAR / largest
+            reduction = max(reduction, 1f - currentGain)
+        }
         repeat(format.channelCount) { channel ->
             val sample = ring[ringOffset + channel] * currentGain
             if (format.encoding == C.ENCODING_PCM_FLOAT) {
@@ -186,6 +215,9 @@ class TruePeakLimiterAudioProcessor : AudioProcessor {
     }
 
     private fun clearState() {
+        dsp?.reset()
+        processing = false
+        limited = enabled
         outputBuffer = AudioProcessor.EMPTY_BUFFER
         inputEnded = false
         inputFrameIndex = 0L

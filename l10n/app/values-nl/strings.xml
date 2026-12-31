@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Voorspellend voorladen</string>
     <string name="core_waveform">Golfvorm</string>
     <string name="core_doctor_duplicates_title">Dubbele bestanden</string>
+    <string name="core_boom_warning">Hard geluid kan je gehoor beschadigen. Zet het volume lager voordat je BOOM inschakelt. De begrenzer beschermt je gehoor niet.</string>
+    <string name="core_dynamics">Compressie</string>
+    <string name="core_drive_mode">Rijmodus</string>
+    <string name="core_floating_player">Zwevende speler</string>
+    <string name="core_local_match">Nummers via lokale kopieën herstellen</string>
+    <string name="core_audio_fingerprint">Dubbele nummers op geluid zoeken</string>
+    <string name="core_schedule_hint">Nieuwe downloads starten vanaf dit tijdstip via onbeperkte wifi.</string>
 </resources>

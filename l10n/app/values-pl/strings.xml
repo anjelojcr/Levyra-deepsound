@@ -1514,4 +1514,11 @@
     <string name="core_predictive_preload">Przewidywanie kolejnych utworów</string>
     <string name="core_waveform">Kształt fali</string>
     <string name="core_doctor_duplicates_title">Duplikaty plików</string>
+    <string name="core_boom_warning">Głośny dźwięk może uszkodzić słuch. Ścisz urządzenie przed włączeniem BOOM. Ogranicznik nie chroni słuchu.</string>
+    <string name="core_dynamics">Kompresja</string>
+    <string name="core_drive_mode">Tryb jazdy</string>
+    <string name="core_floating_player">Pływający odtwarzacz</string>
+    <string name="core_local_match">Odzyskaj utwory z lokalnych kopii</string>
+    <string name="core_audio_fingerprint">Szukaj duplikatów po dźwięku</string>
+    <string name="core_schedule_hint">Nowe pobrania od tej godziny przez Wi-Fi bez limitu.</string>
 </resources>

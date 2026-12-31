@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Болжамды алдын ала жүктеу</string>
     <string name="core_waveform">Толқын пішіні</string>
     <string name="core_doctor_duplicates_title">Қайталанатын файлдар</string>
+    <string name="core_boom_warning">Қатты дыбыс естуге зиян. BOOM қоспас бұрын дыбысты азайтыңыз. Шектегіш құлақты қорғамайды.</string>
+    <string name="core_dynamics">Сығымдау</string>
+    <string name="core_drive_mode">Көлік жүргізу режимі</string>
+    <string name="core_floating_player">Қалқымалы ойнатқыш</string>
+    <string name="core_local_match">Әндерді жергілікті көшірмелерден қалпына келтіру</string>
+    <string name="core_audio_fingerprint">Қайталанатын әндерді дыбыстан табу</string>
+    <string name="core_schedule_hint">Жаңа жүктеулер осы сағаттан бастап шексіз Wi-Fi арқылы.</string>
 </resources>

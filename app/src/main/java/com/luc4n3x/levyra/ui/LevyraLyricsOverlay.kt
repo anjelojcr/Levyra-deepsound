@@ -286,7 +286,9 @@ internal fun LyricsOverlay(
     var calibrateMode by remember(track?.id) { mutableStateOf(false) }
     var showSyncBar by rememberSaveable { mutableStateOf(false) }
     var showSyncSheet by remember(track?.id) { mutableStateOf(false) }
-    val estimateWords = state.lyricsSynced && state.lyricsStudioSettings.progressiveKaraokeEnabled
+    val studio by com.luc4n3x.levyra.domain.ListeningStudio.options.collectAsStateWithLifecycle()
+    val estimateWords = state.lyricsSynced && (state.lyricsStudioSettings.progressiveKaraokeEnabled ||
+        com.luc4n3x.levyra.domain.StudioFeature.Cinema in studio)
     val visibleLyrics = remember(state.lyrics, showSecondaryVoices, estimateWords) {
         val voices = if (showSecondaryVoices) {
             state.lyrics
@@ -555,13 +557,13 @@ internal fun LyricsOverlay(
             .fillMaxSize()
             .consumeOverlayTouches()
     ) {
-        val studio by com.luc4n3x.levyra.domain.ListeningStudio.options.collectAsStateWithLifecycle()
         val studioSettings = when {
             com.luc4n3x.levyra.domain.StudioFeature.Black in studio || com.luc4n3x.levyra.domain.StudioFeature.Travel in studio ->
                 state.lyricsStudioSettings.copy(backgroundMode = LyricsBackgroundMode.AMOLED, blurEnabled = false)
             com.luc4n3x.levyra.domain.StudioFeature.Cinema in studio ->
                 state.lyricsStudioSettings.copy(
                     backgroundMode = LyricsBackgroundMode.CINEMATIC,
+                    glowEffect = com.luc4n3x.levyra.domain.LyricsGlowEffect.SUBTLE,
                     inactiveScale = 0.88f,
                     inactiveOpacity = 0.38f,
                     progressiveKaraokeEnabled = true

@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">অনুমানভিত্তিক প্রিলোড</string>
     <string name="core_waveform">তরঙ্গরূপ</string>
     <string name="core_doctor_duplicates_title">সদৃশ ফাইল</string>
+    <string name="core_boom_warning">উচ্চ শব্দে শ্রবণশক্তি ক্ষতিগ্রস্ত হতে পারে। BOOM চালু করার আগে ভলিউম কমান। লিমিটার কান রক্ষা করে না।</string>
+    <string name="core_dynamics">কম্প্রেশন</string>
+    <string name="core_drive_mode">ড্রাইভিং মোড</string>
+    <string name="core_floating_player">ভাসমান প্লেয়ার</string>
+    <string name="core_local_match">স্থানীয় কপি থেকে গান ফেরান</string>
+    <string name="core_audio_fingerprint">শব্দ দিয়ে সদৃশ গান খুঁজুন</string>
+    <string name="core_schedule_hint">এই সময় থেকে সীমাহীন ওয়াই-ফাইয়ে নতুন ডাউনলোড শুরু হবে।</string>
 </resources>

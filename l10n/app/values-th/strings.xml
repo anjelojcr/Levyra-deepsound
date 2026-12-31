@@ -1502,4 +1502,11 @@
     <string name="core_predictive_preload">โหลดล่วงหน้าแบบคาดการณ์</string>
     <string name="core_waveform">รูปคลื่น</string>
     <string name="core_doctor_duplicates_title">ไฟล์ซ้ำ</string>
+    <string name="core_boom_warning">เสียงดังอาจทำลายการได้ยิน ลดเสียงก่อนเปิด BOOM ตัวจำกัดเสียงไม่ปกป้องการได้ยิน</string>
+    <string name="core_dynamics">การบีบอัด</string>
+    <string name="core_drive_mode">โหมดขับรถ</string>
+    <string name="core_floating_player">เครื่องเล่นลอย</string>
+    <string name="core_local_match">กู้เพลงจากสำเนาในเครื่อง</string>
+    <string name="core_audio_fingerprint">ค้นหาเพลงซ้ำด้วยเสียง</string>
+    <string name="core_schedule_hint">เริ่มดาวน์โหลดใหม่ตั้งแต่เวลานี้ผ่าน Wi-Fi แบบไม่จำกัด</string>
 </resources>

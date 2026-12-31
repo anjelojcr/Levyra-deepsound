@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Tahmine dayalı ön yükleme</string>
     <string name="core_waveform">Dalga biçimi</string>
     <string name="core_doctor_duplicates_title">Yinelenen dosyalar</string>
+    <string name="core_boom_warning">Yüksek ses işitmeye zarar verebilir. BOOM öncesi sesi kısın. Sınırlayıcı işitmenizi korumaz.</string>
+    <string name="core_dynamics">Sıkıştırma</string>
+    <string name="core_drive_mode">Sürüş modu</string>
+    <string name="core_floating_player">Yüzen oynatıcı</string>
+    <string name="core_local_match">Yerel kopyalardan şarkıları kurtar</string>
+    <string name="core_audio_fingerprint">Sesle yinelenenleri bul</string>
+    <string name="core_schedule_hint">Yeni indirmeler bu saatten itibaren sınırsız Wi-Fi ile başlar.</string>
 </resources>

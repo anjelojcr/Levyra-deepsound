@@ -1510,4 +1510,11 @@
     <string name="core_predictive_preload">Предиктивно учитавање</string>
     <string name="core_waveform">Таласни облик</string>
     <string name="core_doctor_duplicates_title">Дупликати датотека</string>
+    <string name="core_boom_warning">Гласан звук може оштетити слух. Смањите јачину пре укључивања BOOM. Лимитер не штити слух.</string>
+    <string name="core_dynamics">Компресија</string>
+    <string name="core_drive_mode">Режим вожње</string>
+    <string name="core_floating_player">Плутајући плејер</string>
+    <string name="core_local_match">Врати песме из локалних копија</string>
+    <string name="core_audio_fingerprint">Пронађи дупликате по звуку</string>
+    <string name="core_schedule_hint">Нова преузимања од овог сата преко неограниченог Wi-Fi-ја.</string>
 </resources>

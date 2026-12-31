@@ -9,6 +9,7 @@ import com.luc4n3x.levyra.data.LevyraArtworkCache
 import com.luc4n3x.levyra.data.YoutubeMusicRepository
 import com.luc4n3x.levyra.data.areAllFavoriteTracks
 import com.luc4n3x.levyra.data.runCatchingPreservingCancellation
+import com.luc4n3x.levyra.data.locallibrary.playerAlbumTracks
 import com.luc4n3x.levyra.domain.AlbumDetail
 import com.luc4n3x.levyra.domain.AlbumHit
 import com.luc4n3x.levyra.domain.Track
@@ -18,7 +19,9 @@ import com.luc4n3x.levyra.ui.albumSuggestionsSupported
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.ui.i18n.moreByArtist
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -54,9 +57,17 @@ internal class AlbumDetailController(
         albumJob?.cancel()
     }
 
-    fun load(album: AlbumHit) {
+    fun load(album: AlbumHit, playerTrack: Track?) {
         albumJob = scope.launch {
-            val languageCode = uiState.value.languageCode
+            val snapshot = uiState.value
+            val languageCode = snapshot.languageCode
+            val catalog = snapshot.localLibrary.catalog
+            if (playerTrack != null && playerTrack.streamUrl in catalog.mediaByUri) {
+                val local = withContext(Dispatchers.Default) { catalog.playerAlbumTracks(playerTrack, album.title) }
+                if (local.isNotEmpty()) {
+                    uiState.update { it.copy(albumDetail = AlbumDetail(album, "", local)) }
+                }
+            }
             val providerResult = runCatchingPreservingCancellation { repository.albumDetail(album, languageCode) }
                 .onFailure { Timber.w(it, "Album detail lookup failed") }
             val providerDetail = providerResult.getOrNull()
@@ -94,10 +105,15 @@ internal class AlbumDetailController(
         val transientFailure = providerFailed || !hasInternetCapableNetwork()
         uiState.update {
             val strings = LevyraStrings.forCode(it.languageCode)
+            val preview = it.albumDetail?.takeIf { shown -> shown.tracks.isNotEmpty() }
             it.copy(
                 albumLoading = false,
-                albumError = if (transientFailure) strings.albumTracksLoadFailed else strings.albumTracksUnavailable,
-                albumDetail = detail ?: AlbumDetail(album, "", emptyList())
+                albumError = when {
+                    preview != null -> null
+                    transientFailure -> strings.albumTracksLoadFailed
+                    else -> strings.albumTracksUnavailable
+                },
+                albumDetail = preview ?: detail ?: AlbumDetail(album, "", emptyList())
             )
         }
     }

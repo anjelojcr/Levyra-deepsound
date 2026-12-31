@@ -669,11 +669,19 @@ class ArtistRepository(private val music: YoutubeMusicRepository, private val co
         browseId: String,
         fallbackName: String,
         onPreview: ((ArtistProfile) -> Unit)? = null
-    ): ArtistProfile? = withContext(Dispatchers.IO) {
-        val cleanBrowseId = browseId.trim()
+    ): ArtistProfile? {
         val cleanFallbackName = fallbackName.trim()
         val lookupName = primaryArtistSegment(cleanFallbackName).ifBlank { cleanFallbackName }
-        if (cleanBrowseId.isBlank()) return@withContext profileFor(lookupName, onPreview)
+        return browseId.trim().takeIf { it.isNotEmpty() }?.let { profileByBrowseId(it, cleanFallbackName, onPreview) }
+            ?: profileFor(lookupName, onPreview)
+    }
+
+    internal suspend fun profileByBrowseId(
+        cleanBrowseId: String,
+        cleanFallbackName: String,
+        onPreview: ((ArtistProfile) -> Unit)?
+    ): ArtistProfile? = withContext(Dispatchers.IO) {
+        val lookupName = primaryArtistSegment(cleanFallbackName).ifBlank { cleanFallbackName }
 
         val browseKey = profileBrowseKey(cleanBrowseId)
         val cacheKey = artistIdentityKey(lookupName)
@@ -695,9 +703,6 @@ class ArtistRepository(private val music: YoutubeMusicRepository, private val co
                 memory[cacheKey] = profile
                 memory[artistIdentityKey(profile.name)] = profile
             }
-            ?.let { return@withContext it }
-
-        profileFor(lookupName, onPreview)
     }
 
     private suspend fun resolveArtist(query: String): ArtistHit? {

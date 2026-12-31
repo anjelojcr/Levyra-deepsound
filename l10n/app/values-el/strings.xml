@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Προληπτική προφόρτωση</string>
     <string name="core_waveform">Κυματομορφή</string>
     <string name="core_doctor_duplicates_title">Διπλότυπα αρχεία</string>
+    <string name="core_boom_warning">Η υψηλή ένταση μπορεί να βλάψει την ακοή. Χαμήλωσε την ένταση πριν ενεργοποιήσεις το BOOM. Ο περιοριστής δεν προστατεύει την ακοή.</string>
+    <string name="core_dynamics">Συμπίεση</string>
+    <string name="core_drive_mode">Λειτουργία οδήγησης</string>
+    <string name="core_floating_player">Πλωτό πρόγραμμα αναπαραγωγής</string>
+    <string name="core_local_match">Ανάκτηση από τοπικά αντίγραφα</string>
+    <string name="core_audio_fingerprint">Εύρεση διπλοτύπων με βάση τον ήχο</string>
+    <string name="core_schedule_hint">Νέες λήψεις από αυτή την ώρα με απεριόριστο Wi-Fi.</string>
 </resources>

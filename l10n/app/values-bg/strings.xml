@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Предварително зареждане с прогноза</string>
     <string name="core_waveform">Вълнова форма</string>
     <string name="core_doctor_duplicates_title">Дублирани файлове</string>
+    <string name="core_boom_warning">Силният звук може да увреди слуха. Намалете звука преди включване на BOOM. Ограничителят не защитава слуха.</string>
+    <string name="core_dynamics">Компресия</string>
+    <string name="core_drive_mode">Режим на шофиране</string>
+    <string name="core_floating_player">Плаващ плейър</string>
+    <string name="core_local_match">Възстановяване от местни копия</string>
+    <string name="core_audio_fingerprint">Търсене на дубликати по звук</string>
+    <string name="core_schedule_hint">Новите изтегляния започват от този час през неограничен Wi-Fi.</string>
 </resources>

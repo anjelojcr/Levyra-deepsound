@@ -354,7 +354,7 @@ class LocalLibraryRepository internal constructor(
         plan: LocalLibraryPlan,
         candidates: List<LocalMediaEntity>
     ): Boolean {
-        val candidatesByIdentity = candidates.associateBy { it.identityKey }
+        val identities = candidates.mapTo(HashSet(candidates.size)) { it.identityKey }
         val enrichmentSeeds = HashMap<String, LocalMediaEntity>()
         var essentialPublished = false
         publishAndEnrichLocalRows(
@@ -362,8 +362,14 @@ class LocalLibraryRepository internal constructor(
                 if (_status.value.excludedFolders != excluded) return@publishAndEnrichLocalRows emptyList()
                 if (!plan.isEmpty) dao.apply(plan.inserts, plan.updates, plan.missingIds, plan.deleteIds, now)
                 essentialPublished = true
+                if (mode == LocalScanMode.Quick && plan.isEmpty &&
+                    candidates.none { it.deepTagVersion < LOCAL_DEEP_TAG_VERSION }
+                ) {
+                    _status.update { it.copy(enriching = false) }
+                    return@publishAndEnrichLocalRows emptyList()
+                }
                 dao.all().filter { row ->
-                    row.available && row.identityKey in candidatesByIdentity &&
+                    row.available && row.identityKey in identities &&
                         (mode != LocalScanMode.Quick || row.deepTagVersion < LOCAL_DEEP_TAG_VERSION)
                 }.also { rows ->
                     rows.forEach { enrichmentSeeds[it.identityKey] = it }

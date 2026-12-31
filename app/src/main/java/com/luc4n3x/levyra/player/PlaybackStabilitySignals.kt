@@ -142,15 +142,18 @@ class PlaybackStabilitySignals(
             }
             val count = (consecutiveFailuresByTrack[trackType] ?: 0) + 1
             consecutiveFailuresByTrack[trackType] = count
-            if (count >= LoadFailureThreshold) escalateLocked()
+            if (count >= LoadFailureThreshold || (count >= 2 && earlyRecovery())) escalateLocked()
         }
     }
+
+    private fun earlyRecovery() = com.luc4n3x.levyra.domain.StudioFeature.Stability in
+        com.luc4n3x.levyra.domain.ListeningStudio.options.value
 
     private fun registerRebufferLocked() {
         val now = nowMs()
         rebufferTimestamps.addLast(now)
         pruneRebufferWindowLocked()
-        if (rebufferTimestamps.size >= RebufferThreshold) escalateLocked()
+        if (rebufferTimestamps.size >= RebufferThreshold || earlyRecovery()) escalateLocked()
     }
 
     private fun pruneRebufferWindowLocked() {

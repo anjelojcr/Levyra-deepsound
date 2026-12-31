@@ -1502,4 +1502,11 @@
     <string name="core_predictive_preload">Pramuat prediktif</string>
     <string name="core_waveform">Bentuk gelombang</string>
     <string name="core_doctor_duplicates_title">File duplikat</string>
+    <string name="core_boom_warning">Suara keras dapat merusak pendengaran. Turunkan volume sebelum mengaktifkan BOOM. Pembatas tidak melindungi pendengaran.</string>
+    <string name="core_dynamics">Kompresi</string>
+    <string name="core_drive_mode">Mode berkendara</string>
+    <string name="core_floating_player">Pemutar mengambang</string>
+    <string name="core_local_match">Pulihkan lagu dari salinan lokal</string>
+    <string name="core_audio_fingerprint">Cari duplikat melalui suara</string>
+    <string name="core_schedule_hint">Unduhan baru dimulai dari jam ini melalui Wi-Fi tanpa batas.</string>
 </resources>

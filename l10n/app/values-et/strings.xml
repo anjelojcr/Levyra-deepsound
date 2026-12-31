@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Ennustav eellaadimine</string>
     <string name="core_waveform">Lainekuju</string>
     <string name="core_doctor_duplicates_title">Duplikaatfailid</string>
+    <string name="core_boom_warning">Vali heli võib kahjustada kuulmist. Enne BOOMi vähenda helitugevust. Piirik ei kaitse kuulmist.</string>
+    <string name="core_dynamics">Kompressioon</string>
+    <string name="core_drive_mode">Sõidurežiim</string>
+    <string name="core_floating_player">Ujuv mängija</string>
+    <string name="core_local_match">Taasta lood kohalikest koopiatest</string>
+    <string name="core_audio_fingerprint">Otsi duplikaate heli järgi</string>
+    <string name="core_schedule_hint">Uued allalaadimised sellest kellaajast piiramatu Wi-Fi kaudu.</string>
 </resources>

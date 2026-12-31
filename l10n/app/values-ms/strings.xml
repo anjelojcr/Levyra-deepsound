@@ -1502,4 +1502,11 @@
     <string name="core_predictive_preload">Pramuat ramalan</string>
     <string name="core_waveform">Bentuk gelombang</string>
     <string name="core_doctor_duplicates_title">Fail pendua</string>
+    <string name="core_boom_warning">Bunyi kuat boleh merosakkan pendengaran. Rendahkan kelantangan sebelum mengaktifkan BOOM. Pengehad tidak melindungi pendengaran.</string>
+    <string name="core_dynamics">Pemampatan</string>
+    <string name="core_drive_mode">Mod pemanduan</string>
+    <string name="core_floating_player">Pemain terapung</string>
+    <string name="core_local_match">Pulihkan lagu daripada salinan tempatan</string>
+    <string name="core_audio_fingerprint">Cari pendua melalui bunyi</string>
+    <string name="core_schedule_hint">Muat turun baharu bermula dari jam ini melalui Wi-Fi tanpa had.</string>
 </resources>

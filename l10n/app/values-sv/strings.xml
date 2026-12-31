@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Förutseende förladdning</string>
     <string name="core_waveform">Vågform</string>
     <string name="core_doctor_duplicates_title">Dubblettfiler</string>
+    <string name="core_boom_warning">Hög volym kan skada hörseln. Sänk volymen innan du aktiverar BOOM. Begränsaren skyddar inte hörseln.</string>
+    <string name="core_dynamics">Kompression</string>
+    <string name="core_drive_mode">Körläge</string>
+    <string name="core_floating_player">Flytande spelare</string>
+    <string name="core_local_match">Återställ låtar från lokala kopior</string>
+    <string name="core_audio_fingerprint">Hitta dubbletter via ljudet</string>
+    <string name="core_schedule_hint">Nya hämtningar startar från denna tid via obegränsat wifi.</string>
 </resources>

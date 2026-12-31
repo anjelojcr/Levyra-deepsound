@@ -185,6 +185,9 @@ class LevyraApplication : Application() {
         }
         startupScope.launch {
             delay(2500L)
+            if (!com.luc4n3x.levyra.domain.ListeningStudio.visible.value || isMemoryConstrainedDevice() ||
+                com.luc4n3x.levyra.domain.StudioFeature.Travel in com.luc4n3x.levyra.domain.ListeningStudio.options.value
+            ) return@launch
             runCatching { YoutubeLocalDecoder.prewarm() }
                 .onFailure { Timber.w(it, "Local decoder prewarm failed") }
         }

@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Forudsigende indlæsning</string>
     <string name="core_waveform">Bølgeform</string>
     <string name="core_doctor_duplicates_title">Dubletfiler</string>
+    <string name="core_boom_warning">Høj lydstyrke kan skade hørelsen. Skru ned, før du aktiverer BOOM. Begrænseren beskytter ikke hørelsen.</string>
+    <string name="core_dynamics">Komprimering</string>
+    <string name="core_drive_mode">Køretilstand</string>
+    <string name="core_floating_player">Flydende afspiller</string>
+    <string name="core_local_match">Gendan numre fra lokale kopier</string>
+    <string name="core_audio_fingerprint">Find dubletter via lyd</string>
+    <string name="core_schedule_hint">Nye downloads starter fra dette tidspunkt via ubegrænset wi-fi.</string>
 </resources>

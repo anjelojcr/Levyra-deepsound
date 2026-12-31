@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.luc4n3x.levyra.automix.analysis.FeatureExtractor
+import com.luc4n3x.levyra.automix.analysis.MusicalKey
 import com.luc4n3x.levyra.automix.analysis.TrackAnalyzer
 import com.luc4n3x.levyra.automix.plan.MixIntensity
 import com.luc4n3x.levyra.data.locallibrary.isLocalPlaybackUri
@@ -85,6 +86,32 @@ internal object LocalSound {
     fun cached(track: Track) = synchronized(entries) { entries[track.streamUrl to track.durationMs] }
     fun trim() = synchronized(entries) { entries.clear() }
 
+    suspend fun fingerprint(context: Context, track: Track): AudioSignature? = withContext(Dispatchers.Default) {
+        if (!isLocalPlaybackUri(track.streamUrl) || track.durationMs < 12000L) return@withContext null
+        decoderLock.withLock {
+            val start = minOf(20000L, track.durationMs / 4)
+            val end = minOf(track.durationMs, start + 30000L)
+            val collector = FingerprintCollector()
+            try {
+                withTimeoutOrNull(20000L) {
+                    val decoder = AutoMixPcmDecoder(context, DefaultMediaSourceFactory(context))
+                    decoder.decode(MediaItem.fromUri(track.streamUrl), start, end) { samples, frames, rate, _ ->
+                        collector.accept(samples, frames, rate)
+                    }
+                    collector.finish()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: IOException) {
+                Timber.w("Fingerprint unavailable (%s)", failure.javaClass.simpleName)
+                null
+            } catch (failure: RuntimeException) {
+                Timber.w("Fingerprint decode failed (%s)", failure.javaClass.simpleName)
+                null
+            }
+        }
+    }
+
     suspend fun analyze(context: Context, track: Track): SoundPrint? = withContext(Dispatchers.Default) {
         if (!isLocalPlaybackUri(track.streamUrl) || track.durationMs !in 1L..720000L) return@withContext null
         decoderLock.withLock {
@@ -155,14 +182,26 @@ internal fun studioAudio(base: LevyraAudioSettings, options: StudioOptions, sign
     )
 }
 
-internal fun djIntensity(from: Double, to: Double, tail: FloatArray?, head: FloatArray?): MixIntensity? {
+internal fun djIntensity(
+    from: Double,
+    to: Double,
+    tail: FloatArray?,
+    head: FloatArray?,
+    outgoingKey: MusicalKey? = null,
+    incomingKey: MusicalKey? = null
+): MixIntensity? {
     if (from <= 0 || to <= 0 || !from.isFinite() || !to.isFinite()) return null
+    val clash = outgoingKey != null && incomingKey != null &&
+        outgoingKey.confidence >= 0.6f && incomingKey.confidence >= 0.6f &&
+        outgoingKey.distanceTo(incomingKey) >= 3
     val ratio = to / from
     val drift = minOf(abs(ratio - 1), abs(ratio * 2 - 1), abs(ratio / 2 - 1))
     val difference = if (tail == null || head == null || tail.isEmpty() || head.isEmpty()) 0.4
         else abs(tail.takeLast(64).average() - head.take(64).average())
     return when {
         drift > 0.10 || difference > 0.6 -> null
+        clash && (drift > 0.04 || difference > 0.35) -> null
+        clash -> MixIntensity.SUBTLE
         drift <= 0.04 && difference < 0.18 -> MixIntensity.CLUB
         drift <= 0.07 && difference < 0.35 -> MixIntensity.BALANCED
         else -> MixIntensity.SUBTLE

@@ -1559,9 +1559,16 @@ internal fun PlaybackQueueSnapshot.flowOrder(order: List<Int>, cursor: Int): Seq
     val skipped = flowSkips.orEmpty().mapNotNull(tracks::getOrNull)
     val recent = history.takeLast(minOf(12, (tracks.size - 1) / 2))
     val scores = IntArray(tracks.size)
+    val artists = recent.takeLast(3)
     for (index in order) {
         val next = tracks[index]
         scores[index] = (recent.lastIndexOf(index) + 1) * 100
+        if (rotation != null && next.artist.isNotBlank()) {
+            if (currentTrack?.artist.equals(next.artist, ignoreCase = true)) scores[index] += 8
+            for (slot in artists) {
+                if (tracks[slot].artist.equals(next.artist, ignoreCase = true)) scores[index] += 3
+            }
+        }
         for (track in skipped) {
             scores[index] += when {
                 next.id.isNotBlank() && next.id == track.id -> 12

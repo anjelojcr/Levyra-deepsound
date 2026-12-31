@@ -1510,4 +1510,11 @@
     <string name="core_predictive_preload">טעינה מראש לפי חיזוי</string>
     <string name="core_waveform">צורת גל</string>
     <string name="core_doctor_duplicates_title">קבצים כפולים</string>
+    <string name="core_boom_warning">עוצמה גבוהה עלולה לפגוע בשמיעה. יש להנמיך את העוצמה לפני הפעלת BOOM. המגביל אינו מגן על השמיעה.</string>
+    <string name="core_dynamics">דחיסה</string>
+    <string name="core_drive_mode">מצב נהיגה</string>
+    <string name="core_floating_player">נגן צף</string>
+    <string name="core_local_match">שחזור שירים מעותקים מקומיים</string>
+    <string name="core_audio_fingerprint">איתור כפילויות לפי צליל</string>
+    <string name="core_schedule_hint">הורדות חדשות יתחילו משעה זו בחיבור Wi-Fi ללא הגבלה.</string>
 </resources>

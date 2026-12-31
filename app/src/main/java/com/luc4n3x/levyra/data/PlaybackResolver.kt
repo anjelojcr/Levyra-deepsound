@@ -1288,8 +1288,12 @@ class PlaybackResolver private constructor(private val context: Context) {
             isLocalPlaybackUri(track.streamUrl)
 
     internal suspend fun withLocalLibraryStream(track: Track): Track {
-        if (isLocalPlaybackUri(track.streamUrl)) return track
         val identityKey = localMediaIdentityKey(track) ?: return track
+        val matchLocal = com.luc4n3x.levyra.domain.StudioFeature.MatchLocal in com.luc4n3x.levyra.domain.ListeningStudio.options.value
+        if (matchLocal && (track.streamUrl.isBlank() || isLocalPlaybackUri(track.streamUrl))) {
+            preferredLocalAudio.replacement(track)?.let { return it }
+        }
+        if (isLocalPlaybackUri(track.streamUrl)) return track
         val media = withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation { localMediaDao.byIdentityKey(identityKey) }.getOrNull()
         }

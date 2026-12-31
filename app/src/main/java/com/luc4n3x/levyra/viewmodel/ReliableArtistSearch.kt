@@ -1,5 +1,6 @@
 package com.luc4n3x.levyra.viewmodel
 
+import com.luc4n3x.levyra.data.runCatchingPreservingCancellation
 import com.luc4n3x.levyra.domain.ArtistHit
 import com.luc4n3x.levyra.domain.ArtistProfile
 import com.luc4n3x.levyra.domain.SearchResults
@@ -75,13 +76,13 @@ internal suspend fun resolveArtistProfileReference(
 ): ArtistProfile? {
     val normalizedBrowseId = browseId.trim()
     val direct = if (normalizedBrowseId.isNotBlank()) {
-        runCatching { profileByBrowseId(normalizedBrowseId, name) }.getOrNull()
+        runCatchingPreservingCancellation { profileByBrowseId(normalizedBrowseId, name) }.getOrNull()
     } else {
         null
     }
     if (direct != null) return direct
     if (!isActive()) return null
-    return runCatching { profileByName(name) }.getOrNull()
+    return runCatchingPreservingCancellation { profileByName(name) }.getOrNull()
 }
 
 private fun allowedArtistTypoDistance(query: String): Int {

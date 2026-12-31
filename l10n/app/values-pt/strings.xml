@@ -1506,4 +1506,11 @@
     <string name="core_predictive_preload">Pré-carregamento preditivo</string>
     <string name="core_waveform">Forma de onda</string>
     <string name="core_doctor_duplicates_title">Ficheiros duplicados</string>
+    <string name="core_boom_warning">O volume alto pode lesar a audição. Baixe o volume antes de ativar o BOOM. O limitador não protege a audição.</string>
+    <string name="core_dynamics">Compressão</string>
+    <string name="core_drive_mode">Modo de condução</string>
+    <string name="core_floating_player">Leitor flutuante</string>
+    <string name="core_local_match">Recuperar faixas de cópias locais</string>
+    <string name="core_audio_fingerprint">Encontrar duplicados pelo som</string>
+    <string name="core_schedule_hint">As novas transferências começam a partir desta hora com Wi-Fi ilimitado.</string>
 </resources>

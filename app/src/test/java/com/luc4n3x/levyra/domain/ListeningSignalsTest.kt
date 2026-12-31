@@ -169,6 +169,37 @@ class ListeningSignalsTest {
         assertEquals(listOf(match), device.similar)
     }
 
+    @Test
+    fun durationMixKeepsCompleteTracksAndNeverExceedsBudget() {
+        val pool = listOf(4L, 8L, 7L, 3L).mapIndexed { i, minutes -> local("s$i").copy(durationMs = minutes * 60000) }
+        val result = timedMix(pool, 15)
+        assertEquals(15L * 60000, result.sumOf { it.durationMs })
+        assertTrue(result.all { it in pool })
+        assertTrue(timedMix(pool, 1).isEmpty())
+    }
+
+    @Test
+    fun acousticScanRequiresTwoDistinctLocalFilesOfSimilarDuration() {
+        val song = local("a").copy(durationMs = 180000)
+        val same = local("b").copy(durationMs = 181000)
+        val remote = same.copy(streamUrl = "https://example.invalid")
+        val other = local("z").copy(durationMs = 161000)
+        val candidates = com.luc4n3x.levyra.player.fingerprintCandidates(listOf(same, song, remote, song, other))
+        assertEquals(listOf(song, same), candidates)
+    }
+
+    @Test
+    fun exerciseFlowUsesEnergyAndStyleAsSignals() {
+        val a = local("a").copy(energy = 20, genre = "ambient")
+        val b = local("b").copy(energy = 85, genre = "rock")
+        fun first(activity: FlowActivity) = buildListeningFlow(
+            listOf(a, b), ListeningSignalProfile(), "", null, ArtistExclusions(), ContentFilterRules.Inactive,
+            emptySet(), kotlin.random.Random(1), FlowRequest(activity = activity)
+        ).first()
+        assertEquals(b, first(FlowActivity.Workout))
+        assertEquals(a, first(FlowActivity.Relax))
+    }
+
     private fun flow(
         songs: List<Track>,
         profile: ListeningSignalProfile = ListeningSignalProfile(),

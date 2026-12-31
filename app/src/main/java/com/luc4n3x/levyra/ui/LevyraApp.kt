@@ -3013,6 +3013,12 @@ fun LevyraApp(
                                     )
                                     val miniStudio = skinMiniSettings(miniPlayerStudio.settings)
                                     val miniMotionActive by remember { derivedStateOf { playerExpansion.value < PlayerExpansionExpanded } }
+                                    if (miniMotionActive) {
+                                        com.luc4n3x.levyra.ui.player.FloatingTransport(
+                                            track, state.isPlaying, miniPlaybackActions.open, miniPlaybackActions.toggle,
+                                            miniPlaybackActions.previous, miniPlaybackActions.next
+                                        )
+                                    }
                                     if (miniStudio.style == MiniPlayerStyle.Original) {
                                         MiniPlayer(
                                             model = miniModel,
