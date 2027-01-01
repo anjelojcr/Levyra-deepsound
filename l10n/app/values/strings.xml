@@ -1661,4 +1661,9 @@
     <string name="core_dj_choose_local">Play a song from Device first.</string>
     <string name="core_dj_switch">On or off</string>
     <string name="core_dj_switch_help">Switches turn effects on or off. Save to apply. No music is deleted.</string>
+    <string name="core_dj_learn">Learn from favorites and recent plays on this device</string>
+    <string name="core_dj_surroundings">Use light and motion to adjust mix energy</string>
+    <string name="core_dj_announce">Announce songs with an offline voice</string>
+    <string name="core_dj_model">AI model</string>
+    <string name="core_dj_compare">Listen to A and B. Pick your favorite or keep 0.</string>
 </resources>

@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">ముందు పరికరంలో పాట వినండి.</string>
     <string name="core_dj_switch">ఆన్ లేదా ఆఫ్</string>
     <string name="core_dj_switch_help">స్విచ్‌లు ప్రభావాలను నియంత్రిస్తాయి. అమలు చేయడానికి సేవ్ చేయండి. సంగీతం తొలగించబడదు.</string>
+    <string name="core_dj_learn">పరికరంలో ఇష్టమైనవి, ఇటీవల విన్న పాటల నుంచి నేర్చుకోండి</string>
+    <string name="core_dj_surroundings">వెలుతురు, కదలికకు అనుగుణంగా మిక్స్ ఉత్సాహాన్ని మార్చండి</string>
+    <string name="core_dj_announce">ఆఫ్‌లైన్ స్వరంతో పాటలను ప్రకటించండి</string>
+    <string name="core_dj_model">AI మోడల్</string>
+    <string name="core_dj_compare">A, B వినండి. నచ్చినది ఎంచుకోండి లేదా 0 ఉంచండి.</string>
 </resources>

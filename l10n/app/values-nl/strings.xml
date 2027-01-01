@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Speel eerst een nummer van het apparaat af.</string>
     <string name="core_dj_switch">Aan of uit</string>
     <string name="core_dj_switch_help">De schakelaars zetten effecten aan of uit. Sla op om toe te passen. Je muziek blijft bewaard.</string>
+    <string name="core_dj_learn">Leer op dit apparaat van favorieten en recent afgespeelde nummers</string>
+    <string name="core_dj_surroundings">Pas de energie van de mix aan licht en beweging aan</string>
+    <string name="core_dj_announce">Kondig nummers aan met een offline stem</string>
+    <string name="core_dj_model">AI-model</string>
+    <string name="core_dj_compare">Luister naar A en B. Kies je favoriet of laat 0 staan.</string>
 </resources>

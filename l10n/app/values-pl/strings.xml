@@ -1547,4 +1547,9 @@
     <string name="core_dj_choose_local">Najpierw odtwórz utwór z urządzenia.</string>
     <string name="core_dj_switch">Włącz lub wyłącz</string>
     <string name="core_dj_switch_help">Przełączniki włączają i wyłączają efekty. Zapisz, aby zastosować. Muzyka nie zostanie usunięta.</string>
+    <string name="core_dj_learn">Ucz się na urządzeniu z ulubionych i ostatnio odtwarzanych utworów</string>
+    <string name="core_dj_surroundings">Dostosuj energię miksu do światła i ruchu</string>
+    <string name="core_dj_announce">Zapowiadaj utwory głosem offline</string>
+    <string name="core_dj_model">Model AI</string>
+    <string name="core_dj_compare">Posłuchaj A i B. Wybierz lepsze brzmienie lub zostaw 0.</string>
 </resources>

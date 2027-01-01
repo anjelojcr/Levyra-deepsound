@@ -18,6 +18,9 @@ import kotlinx.coroutines.withContext
 
 internal val boomFrequencies = listOf(25, 35, 50, 71, 100, 140, 200, 280, 400, 560, 800, 1100, 1600, 2200, 3200, 4500, 6400, 9000, 12800, 18000)
 
+internal fun BoomProfile.guidedBands(choices: List<Int>): BoomProfile =
+    copy(bands = bands.mapIndexed { index, gain -> (gain + choices[index / 4]).coerceIn(-6, 6) })
+
 internal data class BoomProfile(
     val percent: Int = 100,
     val automatic: Boolean = false,

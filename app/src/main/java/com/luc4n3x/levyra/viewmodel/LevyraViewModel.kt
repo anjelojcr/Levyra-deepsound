@@ -153,6 +153,7 @@ import com.luc4n3x.levyra.domain.FlowRequest
 import com.luc4n3x.levyra.domain.ListenIdentity
 import com.luc4n3x.levyra.domain.reasonFor
 import com.luc4n3x.levyra.feature.assistant.DjCandidate
+import com.luc4n3x.levyra.feature.assistant.announceDjMix
 import com.luc4n3x.levyra.feature.assistant.mixKey
 import com.luc4n3x.levyra.feature.assistant.AssistantAction
 import com.luc4n3x.levyra.domain.ListeningDnaEngine
@@ -4773,15 +4774,22 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 val sound = com.luc4n3x.levyra.player.LocalSound.cached(track)
                 val last = if (forgotten) lastPlayed[ListenIdentity.trackKey(track.id, track.title, track.artist)] else null
                 DjCandidate(track, sound?.energy ?: track.energy.takeIf { it > 0 } ?: 50,
-                    sound?.bpm, mixKey(track) in favorites, com.luc4n3x.levyra.domain.isForgotten(last, now),
+                    sound?.bpm, favorites.isNotEmpty() && mixKey(track) in favorites, com.luc4n3x.levyra.domain.isForgotten(last, now),
                     revisions[track.streamUrl]?.savedAt ?: 0, revisions[track.streamUrl]?.sizeBytes ?: 0)
             }
         }
+
+    private var djVoice: Job? = null
 
     fun executeAssistantAction(action: AssistantAction): String {
         val spanish = _state.value.languageCode.startsWith("es", ignoreCase = true)
         return when (action) {
             AssistantAction.None -> ""
+            AssistantAction.StopAnnouncements -> {
+                djVoice?.cancel()
+                djVoice = null
+                ""
+            }
             AssistantAction.Pause -> {
                 if (!_state.value.jam.isActive) pause()
                 ""
@@ -4799,6 +4807,11 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                     ) return strings.value("djUnavailable")
                     refreshQueuePrefetch()
                 }
+                djVoice?.cancel()
+                djVoice = if (action.announce) viewModelScope.launch {
+                    val first = if (anchor == null) 0 else queueEngine.state.value.currentIndex + 1
+                    announceDjMix(levyraContext, first, _state, queueEngine.state)
+                } else null
                 strings.value("queue") + " · " + strings.formatTrackCount(action.tracks.size)
             }
             is AssistantAction.PlayTracks -> {

@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">પહેલા ઉપકરણ પરથી ગીત વગાડો.</string>
     <string name="core_dj_switch">ચાલુ કે બંધ</string>
     <string name="core_dj_switch_help">સ્વિચ અસર ચાલુ અથવા બંધ કરે છે. લાગુ કરવા સાચવો. સંગીત કાઢી નાખવામાં આવશે નહીં.</string>
+    <string name="core_dj_learn">ઉપકરણ પર મનપસંદ અને તાજેતરમાં સાંભળેલાં ગીતોમાંથી શીખો</string>
+    <string name="core_dj_surroundings">પ્રકાશ અને હલનચલન મુજબ મિક્સની ઊર્જા બદલો</string>
+    <string name="core_dj_announce">ઑફલાઇન અવાજથી ગીતોની જાહેરાત કરો</string>
+    <string name="core_dj_model">AI મૉડલ</string>
+    <string name="core_dj_compare">A અને B સાંભળો. ગમતો અવાજ પસંદ કરો અથવા 0 રાખો.</string>
 </resources>

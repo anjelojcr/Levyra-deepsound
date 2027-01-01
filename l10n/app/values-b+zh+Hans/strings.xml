@@ -1535,4 +1535,9 @@
     <string name="core_dj_choose_local">请先播放设备上的歌曲。</string>
     <string name="core_dj_switch">开启或关闭</string>
     <string name="core_dj_switch_help">开关控制相应效果。点保存生效，不会删除音乐。</string>
+    <string name="core_dj_learn">在本机从收藏和最近播放中学习</string>
+    <string name="core_dj_surroundings">根据光线和运动调整混音活力</string>
+    <string name="core_dj_announce">用离线语音播报歌曲</string>
+    <string name="core_dj_model">AI 模型</string>
+    <string name="core_dj_compare">试听 A 和 B，选择更喜欢的效果或保留 0。</string>
 </resources>

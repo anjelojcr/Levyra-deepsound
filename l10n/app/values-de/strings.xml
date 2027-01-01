@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Spiele zuerst einen Titel vom Gerät ab.</string>
     <string name="core_dj_switch">Ein oder aus</string>
     <string name="core_dj_switch_help">Die Schalter steuern die Effekte. Zum Übernehmen speichern. Deine Musik bleibt erhalten.</string>
+    <string name="core_dj_learn">Auf dem Gerät aus Favoriten und zuletzt gespielten Titeln lernen</string>
+    <string name="core_dj_surroundings">Energie des Mixes an Licht und Bewegung anpassen</string>
+    <string name="core_dj_announce">Titel mit einer Offline-Stimme ansagen</string>
+    <string name="core_dj_model">KI-Modell</string>
+    <string name="core_dj_compare">Hör dir A und B an. Wähle deinen Favoriten oder behalte 0 bei.</string>
 </resources>

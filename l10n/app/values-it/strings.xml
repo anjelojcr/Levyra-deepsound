@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Prima riproduci un brano dal dispositivo.</string>
     <string name="core_dj_switch">Attiva o disattiva</string>
     <string name="core_dj_switch_help">Gli interruttori attivano o disattivano gli effetti. Salva per applicare. La musica resta intatta.</string>
+    <string name="core_dj_learn">Impara sul dispositivo dai preferiti e dagli ascolti recenti</string>
+    <string name="core_dj_surroundings">Adatta l’energia del mix alla luce e al movimento</string>
+    <string name="core_dj_announce">Annuncia i brani con voce offline</string>
+    <string name="core_dj_model">Modello IA</string>
+    <string name="core_dj_compare">Ascolta A e B. Scegli il suono che preferisci o lascia 0.</string>
 </resources>

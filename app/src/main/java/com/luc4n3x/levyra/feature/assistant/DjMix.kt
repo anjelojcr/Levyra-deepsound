@@ -35,7 +35,11 @@ private val lastCount = Regex("""(?:ultim[oa]s?|last)\s+(\d{1,3}|uno|una|dos|tre
 private val numbers = mapOf("uno" to 1, "una" to 1, "un" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4,
     "cinco" to 5, "diez" to 10, "one" to 1, "two" to 2, "three" to 3, "four" to 4, "five" to 5, "ten" to 10)
 private val genres = listOf("reggaeton", "rock", "salsa", "pop", "jazz", "metal", "cumbia", "dance", "hip hop", "rap", "techno", "house", "electronica")
-private fun clean(text: String) = accents.replace(Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD), "")
+private fun clean(text: String): String {
+    val lower = text.lowercase()
+    return if (lower.all { it.code < 128 }) lower
+    else accents.replace(Normalizer.normalize(lower, Normalizer.Form.NFD), "")
+}
 private fun MatchResult?.number() = this?.groupValues?.get(1)?.let { it.toIntOrNull() ?: numbers[it] }
 
 internal fun djInstruction(text: String): Boolean {
@@ -76,15 +80,20 @@ internal fun offlinePlan(prompt: String, previous: DjPlan): DjPlan {
 
 internal fun mixKey(track: Track) = clean(track.title.trim()) + "\u0000" + clean(track.artist.trim())
 
+private class RankedCandidate(val row: DjCandidate, val artist: String, val adjustment: Int)
+
 internal fun arrangeMix(
     pool: List<DjCandidate>,
     plan: DjPlan,
     previous: List<Track>,
     current: Track?,
-    locked: Set<String>
+    locked: Set<String>,
+    taste: DjTaste? = null
 ): List<Track> {
     val eligible = pool.filter { isLocalPlaybackUri(it.track.streamUrl) && it.track.durationMs > 0 }
-    val available = eligible.associateBy { it.track.streamUrl }
+    val available = if (previous.isNotEmpty() && (plan.replaceLast > 0 || locked.isNotEmpty())) {
+        eligible.associateBy { it.track.streamUrl }
+    } else emptyMap()
     val kept = if (plan.replaceLast > 0) previous.dropLast(plan.replaceLast) else emptyList()
     val fixed = previous.withIndex().filter { (index, track) -> index < kept.size || track.streamUrl in locked }
         .mapNotNull { (index, track) -> available[track.streamUrl]?.let { index to it.track } }.toMap()
@@ -98,9 +107,17 @@ internal fun arrangeMix(
         .filter { !plan.favorites || plan.forgotten || it.favorite }
         .filter { !plan.forgotten || plan.favorites || it.forgotten }
         .filter { !plan.favorites || !plan.forgotten || it.favorite || it.forgotten }
-        .filterNot { mixKey(it.track) in used }
-        .distinctBy { mixKey(it.track) }
-        .toMutableList()
+        .filter { used.add(mixKey(it.track)) }
+        .map { row ->
+            val track = row.track
+            val artist = if (plan.unique || taste != null) track.artist.trim().lowercase() else ""
+            val similarity = if (plan.similar && current != null) {
+                (if (track.artist.equals(current.artist, true)) -42 else 0) +
+                    (if (track.genre.isNotBlank() && track.genre.equals(current.genre, true)) -32 else 0) +
+                    (if (current.energy > 0) abs(row.energy - current.energy) else 0)
+            } else 0
+            RankedCandidate(row, artist, similarity - (taste?.bonus(row, artist) ?: 0))
+        }.toMutableList()
     val limit = if (plan.replaceLast > 0 && previous.isNotEmpty()) previous.size else 100
     val duration = plan.minutes * 60_000L
     var elapsed = 0L
@@ -112,23 +129,28 @@ internal fun arrangeMix(
         val target = plan.curve[((elapsed.toDouble() / duration).coerceAtMost(1.0) * plan.curve.lastIndex).roundToInt()]
         val prior = tracks.lastOrNull()?.artist
         val bpm = lastBpm
-        val chosen = fixed[index]?.let { available[it.streamUrl] } ?: candidates.minByOrNull { row ->
-            val track = row.track
-            val transition = if (bpm == null || row.bpm == null) 0 else abs(row.bpm - bpm).coerceAtMost(35)
-            val similarity = if (plan.similar && current != null) {
-                (if (track.artist.equals(current.artist, true)) -42 else 0) +
-                    (if (track.genre.isNotBlank() && track.genre.equals(current.genre, true)) -32 else 0) +
-                    (if (current.energy > 0) abs(row.energy - current.energy) else 0)
-            } else 0
-            val balance = if (plan.favorites && plan.forgotten && (if (index % 2 == 0) row.favorite else row.forgotten)) -80 else 0
-            abs(row.energy - target) + transition + similarity + balance +
-                (if (prior != null && track.artist.equals(prior, true)) 65 else 0) +
-                (if (plan.unique && track.artist.trim().lowercase() in artists) 10000 else 0)
+        val chosen = fixed[index]?.let { available[it.streamUrl] } ?: run {
+            var best = -1
+            var bestCost = Int.MAX_VALUE
+            for (position in candidates.indices) {
+                val candidate = candidates[position]
+                val row = candidate.row
+                val balance = if (plan.favorites && plan.forgotten &&
+                    (if (index % 2 == 0) row.favorite else row.forgotten)) -80 else 0
+                val base = abs(row.energy - target) + candidate.adjustment + balance
+                if (base >= bestCost) continue
+                if (plan.unique && candidate.artist in artists) continue
+                val transition = if (bpm == null || row.bpm == null) 0 else abs(row.bpm - bpm).coerceAtMost(35)
+                val cost = base + transition + if (prior != null && row.track.artist.equals(prior, true)) 65 else 0
+                if (cost < bestCost) {
+                    bestCost = cost
+                    best = position
+                }
+            }
+            if (best < 0) null else candidates.removeAt(best).also {
+                if (plan.unique) artists.add(it.artist)
+            }.row
         } ?: break
-        val artist = chosen.track.artist.trim().lowercase()
-        if (index !in fixed && plan.unique && artist in artists) break
-        candidates.remove(chosen)
-        artists.add(artist)
         tracks.add(chosen.track)
         lastBpm = chosen.bpm
         elapsed += chosen.track.durationMs

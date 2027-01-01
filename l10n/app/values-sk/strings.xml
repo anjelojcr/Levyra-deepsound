@@ -1547,4 +1547,9 @@
     <string name="core_dj_choose_local">Najprv prehrajte skladbu zo zariadenia.</string>
     <string name="core_dj_switch">Zapnúť alebo vypnúť</string>
     <string name="core_dj_switch_help">Prepínače zapínajú a vypínajú efekty. Zmeny uložte. Hudba sa nevymaže.</string>
+    <string name="core_dj_learn">Učiť sa v zariadení z obľúbených a nedávno počúvaných skladieb</string>
+    <string name="core_dj_surroundings">Prispôsobiť energiu mixu svetlu a pohybu</string>
+    <string name="core_dj_announce">Oznamovať skladby hlasom offline</string>
+    <string name="core_dj_model">Model AI</string>
+    <string name="core_dj_compare">Vypočuj si A a B. Vyber lepší zvuk alebo nechaj 0.</string>
 </resources>

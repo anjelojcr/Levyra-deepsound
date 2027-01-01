@@ -1,6 +1,13 @@
 package com.luc4n3x.levyra.ui.assistant
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import com.luc4n3x.levyra.feature.assistant.DjOptions
+import com.luc4n3x.levyra.feature.assistant.acceptsModel
+import com.luc4n3x.levyra.feature.assistant.defaultModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +40,13 @@ internal fun DjControls(
     memory: Boolean,
     usage: String,
     busy: Boolean,
+    options: DjOptions,
+    change: (DjOptions) -> Unit,
+    model: String,
+    models: List<String>,
+    refresh: () -> Unit,
+    use: (String) -> Unit,
+    online: Boolean,
     choose: (AssistantAiProvider) -> Unit,
     configure: (Int, Boolean) -> Unit,
     save: (String) -> Unit,
@@ -42,7 +56,10 @@ internal fun DjControls(
     val strings = LocalLevyraStrings.current
     var key by remember(provider) { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.value("djPrivacy"), color = LevyraMuted)
+        DjToggle(strings.value("djLearn"), options.learn, busy) { change(options.copy(learn = it)) }
+        DjToggle(strings.value("djSurroundings"), options.surroundings, busy) { change(options.copy(surroundings = it)) }
+        DjToggle(strings.value("djAnnounce"), options.announce, busy) { change(options.copy(announce = it)) }
+        DjToggle(strings.value("djMemory"), memory, busy) { configure(budget, it) }
         AssistantAiProvider.entries.chunked(2).forEach { providers ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 providers.forEach { option ->
@@ -53,7 +70,7 @@ internal fun DjControls(
             }
         }
         if (provider != AssistantAiProvider.Offline) {
-            Text(provider.displayName, color = LevyraText)
+            Text(strings.value("djPrivacy"), color = LevyraMuted)
             OutlinedTextField(
                 key, { key = it.take(512) },
                 modifier = Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
@@ -65,18 +82,62 @@ internal fun DjControls(
                 Button({ save(key.trim()); key = "" }, enabled = !busy && key.isNotBlank()) { Text(strings.save) }
                 if (hasKey) TextButton(delete, enabled = !busy) { Text(strings.delete) }
             }
-            if (hasKey) TextButton(test, enabled = !busy && budget > 0 && key.isEmpty()) {
+            DjModelPicker(provider, model, models, busy, online && key.isBlank(), refresh, use)
+            if (hasKey) TextButton(test, enabled = !busy && online && key.isEmpty()) {
                 Text(strings.value("networkTest") + " · " + provider.name)
             }
-        }
-        Text(strings.value("djBudget") + " · " + usage, color = LevyraText)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(0, 1, 5, 10, 25).forEach { mb ->
-                FilterChip(budget == mb, { configure(mb, memory) }, { Text("$mb MB") }, enabled = !busy)
+            Text(strings.value("djBudget") + " · " + usage, color = LevyraText)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(0, 1, 5, 10, 25).forEach { mb ->
+                    FilterChip(budget == mb, { configure(mb, memory) }, { Text("$mb MB") }, enabled = !busy)
+                }
             }
         }
-        FilterChip(memory, { configure(budget, !memory) }, {
-            Text(strings.value("djMemory") + " · " + strings.value(if (memory) "lyricsProviderEnabled" else "lyricsProviderDisabled"))
-        }, enabled = !busy)
+    }
+}
+
+@Composable
+private fun DjToggle(label: String, checked: Boolean, busy: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, enabled = !busy, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(label, Modifier.weight(1f), color = LevyraText)
+        Switch(checked, onCheckedChange = null, enabled = !busy)
+    }
+}
+
+@Composable
+private fun DjModelPicker(
+    provider: AssistantAiProvider,
+    model: String,
+    models: List<String>,
+    busy: Boolean,
+    online: Boolean,
+    refresh: () -> Unit,
+    use: (String) -> Unit
+) {
+    val strings = LocalLevyraStrings.current
+    var query by remember(provider, model) { mutableStateOf("") }
+    val matches = remember(models, query) {
+        models.asSequence().filter { it.contains(query.trim(), ignoreCase = true) }.take(8).toList()
+    }
+    Text(strings.value("djModel") + " · " + model, color = LevyraText)
+    OutlinedTextField(
+        query, { query = it.take(160) }, Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+        label = { Text(strings.value("search") + " / ID") }
+    )
+    Row(Modifier.horizontalScroll(rememberScrollState())) {
+        TextButton(refresh, enabled = online && !busy) { Text(strings.value("update")) }
+        TextButton({ use(query.trim()); query = "" }, enabled = !busy && provider.acceptsModel(query.trim())) {
+            Text(strings.save)
+        }
+        TextButton({ use(provider.defaultModel) }, enabled = !busy && model != provider.defaultModel) {
+            Text(strings.value("playerDeckDefaultBadge"))
+        }
+    }
+    matches.forEach { id ->
+        FilterChip(model == id, { use(id); query = "" }, { Text(id) }, enabled = !busy)
     }
 }

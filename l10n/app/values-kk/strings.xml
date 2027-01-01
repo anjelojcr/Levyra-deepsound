@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Алдымен құрылғыдан ән қосыңыз.</string>
     <string name="core_dj_switch">Қосу немесе өшіру</string>
     <string name="core_dj_switch_help">Ауыстырғыштар әсерлерді басқарады. Қолдану үшін сақтаңыз. Музыка жойылмайды.</string>
+    <string name="core_dj_learn">Құрылғыда таңдаулылар мен соңғы тыңдаулардан үйрену</string>
+    <string name="core_dj_surroundings">Микс қарқынын жарық пен қозғалысқа бейімдеу</string>
+    <string name="core_dj_announce">Әндерді желісіз дауыспен хабарлау</string>
+    <string name="core_dj_model">ЖИ моделі</string>
+    <string name="core_dj_compare">A және B нұсқаларын тыңдаңыз. Ұнағанын таңдаңыз немесе 0 қалдырыңыз.</string>
 </resources>

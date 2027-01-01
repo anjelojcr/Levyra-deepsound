@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Spill en sang fra enheten først.</string>
     <string name="core_dj_switch">På eller av</string>
     <string name="core_dj_switch_help">Bryterne slår effektene på eller av. Lagre for å bruke. Ingen musikk slettes.</string>
+    <string name="core_dj_learn">Lær av favoritter og nylige avspillinger på enheten</string>
+    <string name="core_dj_surroundings">Tilpass energien i miksen til lys og bevegelse</string>
+    <string name="core_dj_announce">Annonser sanger med frakoblet stemme</string>
+    <string name="core_dj_model">KI-modell</string>
+    <string name="core_dj_compare">Lytt til A og B. Velg favoritten eller behold 0.</string>
 </resources>

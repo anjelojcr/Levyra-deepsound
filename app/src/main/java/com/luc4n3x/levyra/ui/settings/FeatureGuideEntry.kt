@@ -85,7 +85,7 @@ internal fun FeatureGuideEntry(
     }
 
     if (!opened) return
-    val links = remember(guide, query) { searchFeatures(guide, query) }
+    val links = remember(guide, query) { guideRows(guide, query) }
     val listState = rememberLazyListState()
     LaunchedEffect(query) { listState.scrollToItem(0) }
 

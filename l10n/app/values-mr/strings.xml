@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">आधी डिव्हाइसवरील गाणे वाजवा.</string>
     <string name="core_dj_switch">चालू किंवा बंद</string>
     <string name="core_dj_switch_help">स्विचने प्रभाव चालू किंवा बंद होतात. लागू करण्यासाठी जतन करा. संगीत हटवले जाणार नाही.</string>
+    <string name="core_dj_learn">डिव्हाइसवर आवडती व अलीकडे ऐकलेली गाणी वापरून शिका</string>
+    <string name="core_dj_surroundings">प्रकाश व हालचालीनुसार मिक्सची ऊर्जा बदला</string>
+    <string name="core_dj_announce">ऑफलाइन आवाजात गाण्यांची घोषणा करा</string>
+    <string name="core_dj_model">एआय मॉडेल</string>
+    <string name="core_dj_compare">A आणि B ऐका. आवडता आवाज निवडा किंवा 0 ठेवा.</string>
 </resources>

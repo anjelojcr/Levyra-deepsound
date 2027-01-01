@@ -67,7 +67,6 @@ import com.luc4n3x.levyra.data.locallibrary.LocalArtistGroup
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.data.locallibrary.LocalFolderGroup
 import com.luc4n3x.levyra.data.locallibrary.LocalLibraryCatalog
-import com.luc4n3x.levyra.data.locallibrary.matchesFullTagQuery
 import com.luc4n3x.levyra.data.locallibrary.pinnedFoldersFirst
 import com.luc4n3x.levyra.data.storypost.StoryPost
 import com.luc4n3x.levyra.domain.Track
@@ -1046,7 +1045,7 @@ internal fun List<Track>.filterLocalTracks(
     val clean = normalizeLibraryText(query)
     if (clean.isEmpty()) return this
     return filter { track ->
-        mediaByUri[track.streamUrl]?.matchesFullTagQuery(query) == true ||
+        mediaByUri[track.streamUrl]?.fullTagSearchText?.contains(clean) == true ||
             normalizeLibraryText(track.title).contains(clean) ||
             normalizeLibraryText(track.artist).contains(clean) ||
             normalizeLibraryText(track.album).contains(clean)
@@ -1062,7 +1061,7 @@ internal fun List<LocalAlbumGroup>.filterLocalAlbums(
     return filter { group ->
         normalizeLibraryText(group.title).contains(clean) ||
             normalizeLibraryText(group.artist).contains(clean) ||
-            group.tracks.any { mediaByUri[it.streamUrl]?.matchesFullTagQuery(query) == true }
+            group.tracks.any { mediaByUri[it.streamUrl]?.fullTagSearchText?.contains(clean) == true }
     }
 }
 
@@ -1074,7 +1073,7 @@ internal fun List<LocalArtistGroup>.filterLocalArtists(
     if (clean.isEmpty()) return this
     return filter { group ->
         normalizeLibraryText(group.name).contains(clean) ||
-            group.tracks.any { mediaByUri[it.streamUrl]?.matchesFullTagQuery(query) == true }
+            group.tracks.any { mediaByUri[it.streamUrl]?.fullTagSearchText?.contains(clean) == true }
     }
 }
 
@@ -1087,9 +1086,16 @@ internal fun List<LocalFolderGroup>.filterLocalFolders(
     return filter { group ->
         normalizeLibraryText(group.name).contains(clean) ||
             normalizeLibraryText(group.path).contains(clean) ||
-            group.tracks.any { mediaByUri[it.streamUrl]?.matchesFullTagQuery(query) == true }
+            group.tracks.any { mediaByUri[it.streamUrl]?.fullTagSearchText?.contains(clean) == true }
     }
 }
+
+private fun LocalLibraryCatalog.effectiveLocalFilter(
+    filter: LocalLibraryQualityFilter,
+    nowMs: Long
+): LocalLibraryQualityFilter = if (filter == LocalLibraryQualityFilter.All ||
+    mediaByUri.values.any { it.matchesLocalQualityFilter(filter, nowMs) }
+) filter else LocalLibraryQualityFilter.All
 
 internal fun LocalLibraryCatalog.visibleLocalCatalog(
     tab: LocalLibraryTab,
@@ -1098,10 +1104,10 @@ internal fun LocalLibraryCatalog.visibleLocalCatalog(
     nowMs: Long,
     pinnedFolderKey: String?
 ): LocalLibraryCatalog {
-    if (tab == LocalLibraryTab.Posts) return this
+    if (tab == LocalLibraryTab.Posts || (query.isBlank() && qualityFilter == LocalLibraryQualityFilter.All &&
+            (tab != LocalLibraryTab.Songs || pinnedFolderKey == null))) return this
     if (tab == LocalLibraryTab.Songs) return copy(songs = visibleLocalSongs(query, qualityFilter, nowMs, pinnedFolderKey))
-    val filter = qualityFilter.takeIf { it in localLibraryQualityFilters(mediaByUri.values, nowMs) }
-        ?: LocalLibraryQualityFilter.All
+    val filter = effectiveLocalFilter(qualityFilter, nowMs)
     val searching = normalizeLibraryText(query).isNotEmpty()
     if (!searching && filter == LocalLibraryQualityFilter.All) return this
     return when (tab) {
@@ -1134,7 +1140,6 @@ internal fun LocalLibraryCatalog.visibleLocalSongs(
     val base = if (pinnedFolderKey != null && folders.any { it.key == pinnedFolderKey }) {
         songs.filter { mediaByUri[it.streamUrl]?.folderKey == pinnedFolderKey }
     } else songs
-    val effective = qualityFilter.takeIf { it in localLibraryQualityFilters(mediaByUri.values, nowMs) }
-        ?: LocalLibraryQualityFilter.All
+    val effective = effectiveLocalFilter(qualityFilter, nowMs)
     return base.filterLocalTracks(query, mediaByUri).filterByLocalQuality(effective, mediaByUri, nowMs)
 }

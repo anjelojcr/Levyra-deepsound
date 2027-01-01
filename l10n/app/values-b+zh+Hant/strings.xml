@@ -1535,4 +1535,9 @@
     <string name="core_dj_choose_local">請先播放裝置上的歌曲。</string>
     <string name="core_dj_switch">開啟或關閉</string>
     <string name="core_dj_switch_help">開關控制對應效果。按儲存後生效，不會刪除音樂。</string>
+    <string name="core_dj_learn">在裝置上從喜愛的歌曲與最近播放中學習</string>
+    <string name="core_dj_surroundings">依光線與動作調整混音活力</string>
+    <string name="core_dj_announce">用離線語音播報歌曲</string>
+    <string name="core_dj_model">AI 模型</string>
+    <string name="core_dj_compare">試聽 A 和 B，選擇喜歡的效果或保留 0。</string>
 </resources>

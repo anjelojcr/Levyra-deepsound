@@ -1547,4 +1547,9 @@
     <string name="core_dj_choose_local">Спочатку увімкніть трек із пристрою.</string>
     <string name="core_dj_switch">Увімкнути або вимкнути</string>
     <string name="core_dj_switch_help">Перемикачі керують ефектами. Збережіть зміни для застосування. Музика не видаляється.</string>
+    <string name="core_dj_learn">Навчатися на пристрої з улюблених і нещодавніх прослуховувань</string>
+    <string name="core_dj_surroundings">Підлаштовувати енергію міксу під світло та рух</string>
+    <string name="core_dj_announce">Оголошувати пісні голосом офлайн</string>
+    <string name="core_dj_model">Модель ШІ</string>
+    <string name="core_dj_compare">Послухай A і B. Вибери кращий звук або залиш 0.</string>
 </resources>

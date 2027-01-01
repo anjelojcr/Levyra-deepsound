@@ -147,7 +147,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luc4n3x.levyra.ui.i18n.LevyraStoryPostCatalog
 import com.luc4n3x.levyra.viewmodel.StoryPostImportState
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.material3.LinearProgressIndicator
+import com.luc4n3x.levyra.data.locallibrary.LocalLibraryCatalog
+import com.luc4n3x.levyra.data.ContextDjPick
 import kotlinx.coroutines.flow.first
 import com.luc4n3x.levyra.viewmodel.PersonalCollectionEvent
 import com.luc4n3x.levyra.ui.i18n.LevyraPersonalCollectionCatalog
@@ -552,41 +558,42 @@ private fun LevyraLibraryBrowseScreen(
     val localFilterNowMs = remember(state.localLibrary.catalog.mediaByUri) { System.currentTimeMillis() }
     val showLocalToolbar = localTab == LocalLibraryTab.Songs && state.localLibrary.permissionGranted &&
         state.localLibrary.catalog.totalCount > 0
-    val deviceCatalog = remember(
-        category, localTab, state.localLibrary.catalog, query, localQualityFilter, localFilterNowMs,
-        selectedPinnedLocalFolderKey, state.interfaceSettings.pinnedLocalFolders
-    ) {
-        if (category == LibraryCategory.Device) state.localLibrary.catalog.visibleLocalCatalog(
-            localTab, query, localQualityFilter, localFilterNowMs,
-            selectedPinnedLocalFolderKey?.takeIf { it in state.interfaceSettings.pinnedLocalFolders }
-        ) else state.localLibrary.catalog
+    val localCatalog = state.localLibrary.catalog
+    val folder = selectedPinnedLocalFolderKey?.takeIf { it in state.interfaceSettings.pinnedLocalFolders }
+    val device = category == LibraryCategory.Device
+    val alphabetical = sort == LibrarySort.Title && direction == LibrarySortDirection.Ascending
+    val filterState = remember(device, localTab, localCatalog, query, localQualityFilter, localFilterNowMs, folder) {
+        val unfiltered = query.isBlank() && localQualityFilter == LocalLibraryQualityFilter.All && folder == null
+        mutableStateOf(if (device && !unfiltered) null else localCatalog)
     }
-    val visibleDeviceSongs = if (category == LibraryCategory.Device && showLocalToolbar) {
-        deviceCatalog.songs
-    } else emptyList()
-    val localAlphabetIndex = remember(
-        category, deviceCatalog,
-        state.localLibrary,
-        localTab,
-        localQualityFilter,
-        query,
-        localFilterNowMs,
-        sort,
-        direction,
-        selectedPinnedLocalFolderKey
-    ) {
-        if (category != LibraryCategory.Device) LocalLibraryAlphabetIndex() else localLibraryAlphabetIndex(
-            library = state.localLibrary,
-            tab = localTab,
-            qualityFilter = localQualityFilter,
-            query = query,
-            nowMs = localFilterNowMs,
-            songsAlphabetical = sort == LibrarySort.Title &&
-                direction == LibrarySortDirection.Ascending,
-            selectedPinnedFolderKey = selectedPinnedLocalFolderKey,
-            visible = deviceCatalog
-        )
+    LaunchedEffect(filterState) {
+        if (filterState.value != null) return@LaunchedEffect
+        if (query.isNotBlank()) delay(100)
+        filterState.value = withContext(Dispatchers.Default) {
+            localCatalog.visibleLocalCatalog(localTab, query, localQualityFilter, localFilterNowMs, folder)
+        }
     }
+    val deviceCatalog = filterState.value ?: remember { LocalLibraryCatalog() }
+    val visibleDeviceSongs = if (device && showLocalToolbar) deviceCatalog.songs else emptyList()
+    val alphabet = remember(filterState, alphabetical, state.localLibrary.permissionGranted) {
+        mutableStateOf(LocalLibraryAlphabetIndex())
+    }
+    LaunchedEffect(alphabet, deviceCatalog) {
+        if (!device || filterState.value == null) return@LaunchedEffect
+        alphabet.value = withContext(Dispatchers.Default) {
+            localLibraryAlphabetIndex(
+                library = state.localLibrary,
+                tab = localTab,
+                qualityFilter = localQualityFilter,
+                query = query,
+                nowMs = localFilterNowMs,
+                songsAlphabetical = alphabetical,
+                selectedPinnedFolderKey = folder,
+                visible = deviceCatalog
+            )
+        }
+    }
+    val localAlphabetIndex = alphabet.value
     val localParentLeadingItems = DEVICE_LIBRARY_PARENT_LEADING_ITEMS -
         (if (deviceOnly) 1 else 0) - (if (showLocalToolbar) 0 else 1)
     val localColumns = localSongColumns(localTab, layout)
@@ -706,17 +713,22 @@ private fun LevyraLibraryBrowseScreen(
     var showLocalDoctor by rememberSaveable { mutableStateOf(false) }
     var showDjAssistant by rememberSaveable { mutableStateOf(false) }
     val contextDjEntries by viewModel.contextDjEntries.collectAsStateWithLifecycle()
-    val contextDjPick = remember(contextDjEntries, state.localLibrary.catalog.songs, state.favorites) {
-        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        val bucket = com.luc4n3x.levyra.data.ContextTimeBucket.forHour(hour)
-        val route = com.luc4n3x.levyra.data.detectCurrentAudioRoute(localM3uContext)
-        com.luc4n3x.levyra.data.resolveContextDjPick(
-            entries = contextDjEntries,
-            bucket = bucket,
-            route = route,
-            candidates = (state.localLibrary.catalog.songs + state.favorites).distinctBy { it.id }
-        )
+    val djPickState = remember(device, contextDjEntries, localCatalog.songs, state.favorites) {
+        mutableStateOf<ContextDjPick?>(null)
     }
+    LaunchedEffect(djPickState) {
+        if (!device || contextDjEntries.isEmpty()) return@LaunchedEffect
+        djPickState.value = withContext(Dispatchers.Default) {
+            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            com.luc4n3x.levyra.data.resolveContextDjPick(
+                entries = contextDjEntries,
+                bucket = com.luc4n3x.levyra.data.ContextTimeBucket.forHour(hour),
+                route = com.luc4n3x.levyra.data.detectCurrentAudioRoute(localM3uContext),
+                candidates = if (state.favorites.isEmpty()) localCatalog.songs else (localCatalog.songs + state.favorites).distinctBy { it.id }
+            )
+        }
+    }
+    val contextDjPick = djPickState.value
     val localM3uImportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -1624,7 +1636,9 @@ private fun LevyraLibraryBrowseScreen(
                     onPlay = { collectionId -> playPersonalCollection(collectionId) }
                 )
 
-                LibraryCategory.Device -> localLibrarySection(
+                LibraryCategory.Device -> if (filterState.value == null) {
+                    item(key = "device-filter-progress") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                } else localLibrarySection(
                     library = state.localLibrary,
                     tab = localTab,
                     onTab = { localTabName = it.name },

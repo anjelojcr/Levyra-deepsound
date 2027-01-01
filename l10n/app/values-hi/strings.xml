@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">पहले डिवाइस का गाना चलाएँ।</string>
     <string name="core_dj_switch">चालू या बंद</string>
     <string name="core_dj_switch_help">स्विच से प्रभाव चालू या बंद होते हैं। लागू करने के लिए सहेजें। संगीत नहीं मिटेगा।</string>
+    <string name="core_dj_learn">डिवाइस पर पसंदीदा और हाल में सुने गानों से सीखें</string>
+    <string name="core_dj_surroundings">रोशनी और हलचल के अनुसार मिक्स का जोश बदलें</string>
+    <string name="core_dj_announce">ऑफ़लाइन आवाज़ में गानों की घोषणा करें</string>
+    <string name="core_dj_model">एआई मॉडल</string>
+    <string name="core_dj_compare">A और B सुनें। पसंद का विकल्प चुनें या 0 रखें।</string>
 </resources>

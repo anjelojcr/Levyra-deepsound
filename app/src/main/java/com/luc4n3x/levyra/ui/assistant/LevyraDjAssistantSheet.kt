@@ -61,6 +61,8 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.TextButton
 import com.luc4n3x.levyra.feature.assistant.DjPlan
 import com.luc4n3x.levyra.feature.assistant.DjSession
+import com.luc4n3x.levyra.feature.assistant.DjOptions
+import com.luc4n3x.levyra.feature.assistant.adaptToRoom
 import com.luc4n3x.levyra.feature.assistant.applyDjPlan
 import com.luc4n3x.levyra.feature.assistant.djInstruction
 import com.luc4n3x.levyra.feature.assistant.djJson
@@ -94,6 +96,10 @@ internal fun LevyraDjAssistantSheet(
     var promptDraft by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(true) }
     var memory by remember { mutableStateOf(false) }
+    var options by remember { mutableStateOf(DjOptions()) }
+    var model by remember { mutableStateOf("") }
+    var models by remember { mutableStateOf(emptyList<String>()) }
+    var customCurve by remember { mutableStateOf(false) }
     var budget by remember { mutableStateOf(1) }
     var usage by remember { mutableStateOf("0 KB") }
     var status by remember { mutableStateOf("") }
@@ -119,6 +125,8 @@ internal fun LevyraDjAssistantSheet(
         hasKey = saved.second
         plan = saved.third
         memory = session.memory
+        options = session.options()
+        model = session.model(provider)
         budget = session.budget
         busy = false
     }
@@ -148,6 +156,8 @@ internal fun LevyraDjAssistantSheet(
         }
         if (present == null) status = unavailable else {
             if (key.isNotBlank() || provider != option) client.resetHistory()
+            model = session.model(option)
+            models = emptyList()
             provider = option
             hasKey = present
             if (key.isNotBlank()) status = option.name + " · " + strings.value("assistantApiKeyLabel") + " ✓"
@@ -175,7 +185,7 @@ internal fun LevyraDjAssistantSheet(
             }
             val json = if (enabled && !manual) {
                 val key = withContext(Dispatchers.IO) { credentials.apiKey(provider) }
-                client.interpret(provider, key, clean, budget)?.let(::djJson)
+                client.interpret(provider, key, clean, budget, model = model)?.let(::djJson)
             } else null
             val answer = json?.optString("reply").orEmpty().take(800)
             if (!wantsMix && json?.optBoolean("mix") != true && answer.isNotBlank()) {
@@ -189,7 +199,11 @@ internal fun LevyraDjAssistantSheet(
             val previous = if (draft.isEmpty() && next.replaceLast > 0) withContext(Dispatchers.Default) {
                 ctx.queue()
             } else draft
-            val mix = session.prepare(ctx, next, previous, locked, measure)
+            val useRoom = options.surroundings && !customCurve && next.replaceLast == 0 &&
+                next.curve == DjPlan().curve && json?.has("curve") != true
+            val shift = if (useRoom) session.roomShift() else null
+            val adjusted = next.adaptToRoom(shift ?: 0)
+            val mix = session.prepare(ctx, adjusted, previous, locked, measure, options.learn)
             if (mix.isEmpty() || next.replaceLast > 0 && mix.size != previous.size) {
                 status = if (ctx.localSongs.isEmpty() && !next.downloads && mix.isEmpty()) strings.value("djChooseLocal")
                     else strings.value("relayLibraryEmpty") + " · " + source
@@ -200,7 +214,12 @@ internal fun LevyraDjAssistantSheet(
             draft = mix
             dirty = false
             plan = next.copy(replaceLast = 0)
-            record(clean.ifBlank { "Mix Studio" }, source + " · " + strings.formatTrackCount(mix.size))
+            val summary = buildList {
+                add(source)
+                add(strings.formatTrackCount(mix.size))
+                if (useRoom) add(strings.value("djCurve") + " " + (shift?.let { if (it > 0) "+$it" else "$it" } ?: "—"))
+            }
+            record(clean.ifBlank { "Mix Studio" }, summary.joinToString(" · "))
         }
     }
 
@@ -209,7 +228,7 @@ internal fun LevyraDjAssistantSheet(
             status = unavailable
             return
         }
-        val response = onExecuteAction(AssistantAction.ApplyMix(draft, if (live) anchor else null))
+        val response = onExecuteAction(AssistantAction.ApplyMix(draft, if (live) anchor else null, options.announce))
         if (response == unavailable) {
             status = response
             return
@@ -227,7 +246,7 @@ internal fun LevyraDjAssistantSheet(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("AI DJ · " + copy.assistantTitle, color = LevyraText, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Text(if (enabled) provider.displayName else offline, color = LevyraMuted)
+                    Text(if (enabled) provider.name + " · " + model else offline, color = LevyraMuted)
                 }
                 TextButton({ showConfig = !showConfig }, enabled = !busy) {
                     Icon(Icons.Rounded.Key, null)
@@ -236,6 +255,28 @@ internal fun LevyraDjAssistantSheet(
             }
             if (showConfig) {
                 DjControls(provider, hasKey, budget, memory, usage, busy,
+                    options = options,
+                    change = { next ->
+                        if (options.announce && !next.announce) onExecuteAction(AssistantAction.StopAnnouncements)
+                        if (options.learn != next.learn || options.surroundings != next.surroundings) dirty = true
+                        session.saveOptions(next)
+                        options = next
+                    },
+                    model = model,
+                    models = models,
+                    refresh = {
+                        launchWork {
+                            val key = withContext(Dispatchers.IO) { credentials.apiKey(provider) }
+                            models = client.models(provider, key, budget)
+                            if (models.isEmpty()) status = unavailable
+                        }
+                    },
+                    use = { id ->
+                        session.selectModel(provider, id)
+                        model = id
+                        status = ""
+                    },
+                    online = enabled,
                     choose = { select(it) },
                     configure = { mb, remember ->
                         session.configure(remember, mb)
@@ -246,7 +287,7 @@ internal fun LevyraDjAssistantSheet(
                     test = {
                         launchWork {
                             val key = withContext(Dispatchers.IO) { credentials.apiKey(provider) }
-                            val response = client.interpret(provider, key, "JSON", budget, test = true)
+                            val response = client.interpret(provider, key, "JSON", budget, test = true, model = model)
                             status = if (response?.let(::djJson)?.optBoolean("ok") == true)
                                 strings.value("networkTestSuccess") else strings.value("djFallback")
                         }
@@ -255,6 +296,7 @@ internal fun LevyraDjAssistantSheet(
                         launchWork {
                             withContext(Dispatchers.IO) { credentials.clearApiKey(provider) }
                             client.resetHistory()
+                            models = emptyList()
                             hasKey = false
                         }
                     }
@@ -288,7 +330,11 @@ internal fun LevyraDjAssistantSheet(
             if (!showConfig && !busy) {
                 Surface(shape = RoundedCornerShape(20.dp), color = LevyraPanelSoft) {
                     Column(Modifier.padding(14.dp)) {
-                        DjCurve(plan) { plan = it; dirty = true }
+                        DjCurve(plan) {
+                        customCurve = it.curve != DjPlan().curve
+                        plan = it
+                        dirty = true
+                    }
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(15, 30, 45, 60, 90, 120).forEach { minutes ->
                                 FilterChip(minutes == plan.minutes, {

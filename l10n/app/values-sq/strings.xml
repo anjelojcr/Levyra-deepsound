@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Luaj fillimisht një këngë nga pajisja.</string>
     <string name="core_dj_switch">Aktivizo ose çaktivizo</string>
     <string name="core_dj_switch_help">Çelësat kontrollojnë efektet. Ruaji për t’i zbatuar. Muzika nuk fshihet.</string>
+    <string name="core_dj_learn">Mëso në pajisje nga të preferuarat dhe dëgjimet e fundit</string>
+    <string name="core_dj_surroundings">Përshtat energjinë e miksit me dritën dhe lëvizjen</string>
+    <string name="core_dj_announce">Njofto këngët me zë pa internet</string>
+    <string name="core_dj_model">Modeli i IA-së</string>
+    <string name="core_dj_compare">Dëgjo A dhe B. Zgjidh tingullin që të pëlqen ose lër 0.</string>
 </resources>

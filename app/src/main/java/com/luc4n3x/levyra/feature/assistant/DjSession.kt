@@ -1,5 +1,6 @@
 package com.luc4n3x.levyra.feature.assistant
 
+import android.app.ActivityManager
 import android.content.Context
 import android.os.BatteryManager
 import android.os.PowerManager
@@ -23,6 +24,30 @@ internal class DjSession(context: Context) {
     private val analysis by lazy { app.getSharedPreferences("dj_signal_v1", Context.MODE_PRIVATE) }
     val memory get() = settings.getBoolean("memory", false)
     val budget get() = settings.getInt("budget", 1).coerceIn(0, 25)
+
+    fun options() = DjOptions(
+        settings.getBoolean("learn", false),
+        settings.getBoolean("surroundings", false),
+        settings.getBoolean("announce", false)
+    )
+
+    fun saveOptions(options: DjOptions) {
+        settings.edit().putBoolean("learn", options.learn)
+            .putBoolean("surroundings", options.surroundings)
+            .putBoolean("announce", options.announce).apply()
+    }
+
+    fun model(provider: AssistantAiProvider): String =
+        settings.getString("model_" + provider.storageId, null)?.takeIf(provider::acceptsModel) ?: provider.defaultModel
+
+    fun selectModel(provider: AssistantAiProvider, id: String) {
+        require(provider.acceptsModel(id))
+        settings.edit().putString("model_" + provider.storageId, id).apply()
+    }
+
+    suspend fun roomShift(): Int? = withContext(Dispatchers.Default) {
+        if (canAnalyze()) sampleDjRoom(app) else null
+    }
 
     fun configure(remember: Boolean, megabytes: Int) {
         val edit = settings.edit().putBoolean("memory", remember).putInt("budget", megabytes)
@@ -56,14 +81,16 @@ internal class DjSession(context: Context) {
         plan: DjPlan,
         previous: List<Track>,
         locked: Set<String>,
-        measure: Boolean
+        measure: Boolean,
+        learn: Boolean = false
     ): List<Track> = withContext(Dispatchers.Default) {
         val pool = library.catalog(plan.downloads, plan.forgotten)
         val cache = withContext(Dispatchers.IO) { analysis.all }
         val edits = mutableMapOf<String, Int>()
         var remaining = if (measure) 6 else 0
-        val measured = pool.map { row ->
+        val measured = if (cache.isEmpty() && remaining == 0) pool else pool.map { row ->
             ensureActive()
+            if (cache.isEmpty() && remaining == 0) return@map row
             val track = row.track
             val media = library.localMediaByUri[track.streamUrl]
             val key = analysisKey(track, media?.dateModifiedMs ?: row.savedAt, media?.sizeBytes ?: row.size)
@@ -86,6 +113,11 @@ internal class DjSession(context: Context) {
             edit.apply()
         }
         ensureActive()
-        arrangeMix(measured, plan, previous, library.currentTrack, locked)
+        val taste = if (learn) {
+            val activity = app.getSystemService(ActivityManager::class.java)
+            val limit = djTrainingLimit(activity?.isLowRamDevice != false, activity?.memoryClass ?: 0)
+            DjTaste.fit(library.favorites, library.recentListens, measured, limit)
+        } else null
+        arrangeMix(measured, plan, previous, library.currentTrack, locked, taste)
     }
 }

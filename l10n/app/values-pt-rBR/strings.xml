@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Primeiro toque uma música do dispositivo.</string>
     <string name="core_dj_switch">Ativar ou desativar</string>
     <string name="core_dj_switch_help">Cada chave liga ou desliga um efeito. Toque em Salvar para aplicar. Nenhuma música é apagada.</string>
+    <string name="core_dj_learn">Aprender no dispositivo com favoritos e músicas ouvidas recentemente</string>
+    <string name="core_dj_surroundings">Adaptar a energia do mix à luz e ao movimento</string>
+    <string name="core_dj_announce">Anunciar músicas com voz offline</string>
+    <string name="core_dj_model">Modelo de IA</string>
+    <string name="core_dj_compare">Ouça A e B. Escolha o som que preferir ou mantenha 0.</string>
 </resources>

@@ -1555,4 +1555,9 @@
     <string name="core_dj_choose_local">شغّل أغنية من الجهاز أولاً.</string>
     <string name="core_dj_switch">تشغيل أو إيقاف</string>
     <string name="core_dj_switch_help">تتحكم المفاتيح في المؤثرات. احفظ للتطبيق. لن تُحذف الموسيقى.</string>
+    <string name="core_dj_learn">التعلم من المفضلات والاستماعات الأخيرة على الجهاز</string>
+    <string name="core_dj_surroundings">ضبط طاقة المزيج حسب الضوء والحركة</string>
+    <string name="core_dj_announce">الإعلان عن الأغاني بصوت دون إنترنت</string>
+    <string name="core_dj_model">نموذج الذكاء الاصطناعي</string>
+    <string name="core_dj_compare">استمع إلى A وB واختر ما تفضله أو اترك 0.</string>
 </resources>

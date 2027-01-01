@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Előbb játssz le egy számot az eszközről.</string>
     <string name="core_dj_switch">Be vagy ki</string>
     <string name="core_dj_switch_help">A kapcsolók az effekteket vezérlik. Mentsd a módosításokat. A zene megmarad.</string>
+    <string name="core_dj_learn">Tanulás az eszközön a kedvencekből és a legutóbbi lejátszásokból</string>
+    <string name="core_dj_surroundings">A mix lendületének igazítása a fényhez és a mozgáshoz</string>
+    <string name="core_dj_announce">Számok bemondása offline hanggal</string>
+    <string name="core_dj_model">MI-modell</string>
+    <string name="core_dj_compare">Hallgasd meg az A és B változatot. Válassz vagy hagyd 0-n.</string>
 </resources>

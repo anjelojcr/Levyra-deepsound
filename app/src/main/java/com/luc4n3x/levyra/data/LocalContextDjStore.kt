@@ -104,16 +104,16 @@ internal fun resolveContextDjPick(
             .thenByDescending { it.lastPlayedAtMs }
     )
     for (entry in ranked) {
-        val matched = candidates.filter { track ->
+        val matched = candidates.asSequence().filter { track ->
             normalizeArtistKey(track.artist) == entry.artistKey ||
                 track.artist.contains(entry.artistDisplay, ignoreCase = true)
-        }.distinctBy { it.id }
+        }.distinctBy { it.id }.take(25).toList()
         if (matched.isNotEmpty()) {
             return ContextDjPick(
                 bucket = bucket,
                 route = route,
                 artistLabel = entry.artistDisplay,
-                tracks = matched.take(25)
+                tracks = matched
             )
         }
     }

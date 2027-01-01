@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Reprodueix primer una cançó del dispositiu.</string>
     <string name="core_dj_switch">Activa o desactiva</string>
     <string name="core_dj_switch_help">Els interruptors activen o desactiven els efectes. Desa per aplicar. La música es conserva.</string>
+    <string name="core_dj_learn">Aprèn al dispositiu dels preferits i les escoltes recents</string>
+    <string name="core_dj_surroundings">Ajusta la intensitat de la mescla segons la llum i el moviment</string>
+    <string name="core_dj_announce">Anuncia les cançons amb veu sense connexió</string>
+    <string name="core_dj_model">Model d’IA</string>
+    <string name="core_dj_compare">Escolta A i B. Tria el que prefereixis o deixa 0.</string>
 </resources>

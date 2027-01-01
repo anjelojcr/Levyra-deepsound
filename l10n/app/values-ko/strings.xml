@@ -1535,4 +1535,9 @@
     <string name="core_dj_choose_local">먼저 기기의 노래를 재생하세요.</string>
     <string name="core_dj_switch">켜기 또는 끄기</string>
     <string name="core_dj_switch_help">스위치로 효과를 켜거나 끕니다. 저장하면 적용되며 음악은 삭제되지 않습니다.</string>
+    <string name="core_dj_learn">기기에서 즐겨찾기 및 최근 재생 기록 학습</string>
+    <string name="core_dj_surroundings">빛과 움직임에 맞춰 믹스 활력 조절</string>
+    <string name="core_dj_announce">오프라인 음성으로 곡 소개</string>
+    <string name="core_dj_model">AI 모델</string>
+    <string name="core_dj_compare">A와 B를 듣고 선호하는 소리를 선택하거나 0을 유지하세요.</string>
 </resources>

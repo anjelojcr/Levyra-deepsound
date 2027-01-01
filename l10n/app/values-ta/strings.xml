@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">முதலில் சாதனத்தில் ஒரு பாடலை இயக்கு.</string>
     <string name="core_dj_switch">இயக்கு அல்லது நிறுத்து</string>
     <string name="core_dj_switch_help">சுவிட்சுகள் விளைவுகளைக் கட்டுப்படுத்தும். பயன்படுத்தச் சேமிக்கவும். இசை நீக்கப்படாது.</string>
+    <string name="core_dj_learn">சாதனத்தில் பிடித்த மற்றும் சமீபத்தில் கேட்ட பாடல்களிலிருந்து கற்றுக்கொள்</string>
+    <string name="core_dj_surroundings">ஒளி, அசைவுக்கு ஏற்ப கலவையின் உற்சாகத்தை மாற்று</string>
+    <string name="core_dj_announce">இணையமில்லா குரலில் பாடல்களை அறிவி</string>
+    <string name="core_dj_model">AI மாதிரி</string>
+    <string name="core_dj_compare">A, B ஆகியவற்றைக் கேளுங்கள். பிடித்ததைத் தேர்ந்தெடுங்கள் அல்லது 0 என விடுங்கள்.</string>
 </resources>

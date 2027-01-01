@@ -1543,4 +1543,9 @@
     <string name="core_dj_choose_local">Redă întâi o piesă de pe dispozitiv.</string>
     <string name="core_dj_switch">Activare sau dezactivare</string>
     <string name="core_dj_switch_help">Comutatoarele activează sau dezactivează efectele. Salvează pentru aplicare. Muzica rămâne intactă.</string>
+    <string name="core_dj_learn">Învață pe dispozitiv din favorite și audiții recente</string>
+    <string name="core_dj_surroundings">Adaptează energia mixului la lumină și mișcare</string>
+    <string name="core_dj_announce">Anunță piesele cu o voce offline</string>
+    <string name="core_dj_model">Model IA</string>
+    <string name="core_dj_compare">Ascultă A și B. Alege sunetul preferat sau păstrează 0.</string>
 </resources>

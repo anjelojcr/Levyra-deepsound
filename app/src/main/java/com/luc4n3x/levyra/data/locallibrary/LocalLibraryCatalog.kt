@@ -171,17 +171,20 @@ data class LocalLibraryCatalog(
     val levyraDownloadCount: Int = 0,
     val hiddenDuplicateCount: Int = 0,
     val folderTree: LocalFolderTree = LocalFolderTree(emptyMap(), emptyList())
-)
+) {
+    internal val albumsByKey by lazy { albums.associateBy { it.key } }
+    internal val artistsByKey by lazy { artists.associateBy { it.key } }
+}
 
 internal fun LocalLibraryCatalog.playerAlbumTracks(track: Track, title: String): List<Track> {
     if (title.isBlank() || !track.album.trim().equals(title.trim(), ignoreCase = true)) return emptyList()
     val row = mediaByUri[track.streamUrl] ?: return emptyList()
-    return albums.firstOrNull { it.key == row.albumKey }?.tracks.orEmpty()
+    return albumsByKey[row.albumKey]?.tracks.orEmpty()
 }
 
 internal fun LocalLibraryCatalog.playerArtistTracks(track: Track, name: String): List<Track> {
     val row = mediaByUri[track.streamUrl] ?: return emptyList()
-    val artist = artists.firstOrNull { it.key == row.artistKey } ?: return emptyList()
+    val artist = artistsByKey[row.artistKey] ?: return emptyList()
     return if (name.isNotBlank() && artist.name.equals(name.trim(), ignoreCase = true)) artist.tracks else emptyList()
 }
 

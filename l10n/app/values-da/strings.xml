@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Afspil først en sang fra enheden.</string>
     <string name="core_dj_switch">Til eller fra</string>
     <string name="core_dj_switch_help">Kontakterne slår effekter til eller fra. Gem for at anvende. Ingen musik slettes.</string>
+    <string name="core_dj_learn">Lær af favoritter og seneste afspilninger på enheden</string>
+    <string name="core_dj_surroundings">Tilpas mixets energi efter lys og bevægelse</string>
+    <string name="core_dj_announce">Annoncer sange med en offlinestemme</string>
+    <string name="core_dj_model">AI-model</string>
+    <string name="core_dj_compare">Lyt til A og B. Vælg din favorit eller behold 0.</string>
 </resources>

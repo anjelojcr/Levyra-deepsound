@@ -11,8 +11,8 @@ internal enum class GuideTarget {
     Studio, Boom, Schedule, Dj, DjSettings, Flow, Doctor, Storage, Device, Player, Offline, Repair, Recognize, Theme, Widget, Mix, Sound, Ambient, Power, Adaptive, Lyrics, Audio
 }
 
-internal data class GuideLink(val title: String, val path: String, val target: GuideTarget, val version: String, val feature: StudioFeature? = null) {
-    val index = guideSearchKey("$title $path $version")
+internal data class GuideLink(val title: String, val path: String, val target: GuideTarget, val version: String, val feature: StudioFeature? = null, val keywords: String = "") {
+    val index = guideSearchKey("$title $path $version $keywords")
 }
 
 private fun guideSearchKey(text: String) =
@@ -27,6 +27,18 @@ internal fun searchFeatures(entries: List<GuideLink>, query: String): List<Guide
     return if (words.isEmpty()) entries else entries.filter { entry -> words.all { it in entry.index } }
 }
 
+internal fun guideRows(entries: List<GuideLink>, query: String): List<GuideLink> {
+    val matches = searchFeatures(entries, query)
+    if (query.isNotBlank()) return matches
+    val shown = mutableSetOf<GuideTarget>()
+    return matches.filter { link ->
+        when (link.target) {
+            GuideTarget.Dj, GuideTarget.DjSettings -> shown.add(link.target)
+            else -> true
+        }
+    }
+}
+
 internal fun featureGuide(strings: LevyraStrings): List<GuideLink> = buildList {
     val device = strings.value("navDevice")
     val doctor = "$device › " + strings.value("doctorTitle")
@@ -38,16 +50,21 @@ internal fun featureGuide(strings: LevyraStrings): List<GuideLink> = buildList {
     val settings = strings.value("settings")
     val design = "$settings › " + strings.value("design")
     val repair = strings.value("repairTitle")
-    fun entry(title: String, path: String, target: GuideTarget, version: String) {
-        add(GuideLink(title, path, target, version))
+    fun entry(title: String, path: String, target: GuideTarget, version: String, keywords: String = "") {
+        add(GuideLink(title, path, target, version, keywords = keywords))
     }
     val dj = strings.value("assistantTitle")
-    entry("AI DJ · $dj · Mix Studio", more, GuideTarget.Dj, "4.2")
+    entry("AI DJ · Mix Studio", "$more › $dj", GuideTarget.Dj, "4.2")
+    entry(
+        "$dj · " + strings.value("djModel") + " · " + strings.value("voice"), "$more › $dj › $settings",
+        GuideTarget.DjSettings, "4.3", listOf("djLearn", "djSurroundings", "djAnnounce").joinToString(" ") { strings.value(it) }
+    )
+    entry(strings.value("equalizer") + " · A/B · 5 × 4", "$studio › BOOM", GuideTarget.Boom, "4.3", strings.value("djCompare"))
     entry(strings.value("djCurve") + " · BPM", dj, GuideTarget.Dj, "4.2")
     entry(strings.value("voice") + " · " + strings.value("djLive"), dj, GuideTarget.Dj, "4.2")
     entry(strings.value("djPreview") + " · " + strings.value("flowForgotten"), dj, GuideTarget.Dj, "4.2")
-    entry("OpenAI · ChatGPT · Gemini · Groq · DeepSeek · OpenRouter · $offline", "$dj › " + strings.value("assistantConfigTitle"), GuideTarget.DjSettings, "4.2")
-    entry(strings.value("djBudget") + " · " + strings.value("djMemory"), dj, GuideTarget.DjSettings, "4.2")
+    entry("OpenAI · ChatGPT · Gemini · Groq · DeepSeek · OpenRouter · $offline", "$dj › $settings › " + strings.value("djModel"), GuideTarget.DjSettings, "4.2")
+    entry(strings.value("djBudget") + " · " + strings.value("djMemory"), "$dj › $settings", GuideTarget.DjSettings, "4.2")
     entry(strings.value("recognizeMusic"), "$device › $more", GuideTarget.Recognize, "4.1")
     entry(repair, doctor, GuideTarget.Repair, "4.1")
     entry(strings.value("repairMissing"), "$doctor › $repair", GuideTarget.Repair, "4.1")

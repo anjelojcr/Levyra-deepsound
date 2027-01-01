@@ -1535,4 +1535,9 @@
     <string name="core_dj_choose_local">Mainkan lagu daripada peranti dahulu.</string>
     <string name="core_dj_switch">Hidup atau mati</string>
     <string name="core_dj_switch_help">Suis mengawal kesan. Simpan untuk guna. Muzik tidak dipadam.</string>
+    <string name="core_dj_learn">Belajar pada peranti daripada kegemaran dan lagu terkini</string>
+    <string name="core_dj_surroundings">Laraskan tenaga adunan mengikut cahaya dan pergerakan</string>
+    <string name="core_dj_announce">Umumkan lagu dengan suara luar talian</string>
+    <string name="core_dj_model">Model AI</string>
+    <string name="core_dj_compare">Dengar A dan B. Pilih bunyi kegemaran atau kekalkan 0.</string>
 </resources>

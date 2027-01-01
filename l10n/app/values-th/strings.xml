@@ -1535,4 +1535,9 @@
     <string name="core_dj_choose_local">เล่นเพลงจากอุปกรณ์ก่อน</string>
     <string name="core_dj_switch">เปิดหรือปิด</string>
     <string name="core_dj_switch_help">สวิตช์ใช้เปิดหรือปิดเอฟเฟกต์ บันทึกเพื่อใช้การเปลี่ยนแปลง เพลงจะไม่ถูกลบ</string>
+    <string name="core_dj_learn">เรียนรู้จากเพลงโปรดและเพลงที่เพิ่งฟังในอุปกรณ์</string>
+    <string name="core_dj_surroundings">ปรับพลังของมิกซ์ตามแสงและการเคลื่อนไหว</string>
+    <string name="core_dj_announce">ประกาศเพลงด้วยเสียงออฟไลน์</string>
+    <string name="core_dj_model">โมเดล AI</string>
+    <string name="core_dj_compare">ฟัง A และ B เลือกเสียงที่ชอบหรือคงค่า 0</string>
 </resources>

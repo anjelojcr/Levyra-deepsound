@@ -74,7 +74,8 @@ internal data class AssistantLibraryContext(
 sealed interface AssistantAction {
     data object None : AssistantAction
     data object Pause : AssistantAction
-    data class ApplyMix(val tracks: List<Track>, val after: PlaybackQueueSnapshot?) : AssistantAction
+    data object StopAnnouncements : AssistantAction
+    data class ApplyMix(val tracks: List<Track>, val after: PlaybackQueueSnapshot?, val announce: Boolean = false) : AssistantAction
     data class PlayTracks(val tracks: List<Track>, val shuffle: Boolean = false) : AssistantAction
     data class QueueTracks(val tracks: List<Track>) : AssistantAction
     data class CreatePlaylist(val name: String, val tracks: List<Track>) : AssistantAction
@@ -289,13 +290,15 @@ private fun extractJsonObjectSlice(raw: String): String? {
 internal class LevyraDjAssistantClient {
     private val httpClient by lazy {
         LevyraHttpClientFactory.externalIntegrations().newBuilder()
-            .connectTimeout(8, TimeUnit.SECONDS)
+            .followRedirects(false)
+        .followSslRedirects(false)
+        .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .callTimeout(25, TimeUnit.SECONDS)
             .build()
     }
 
-    private val history = LinkedHashMap<Pair<AssistantAiProvider, String>, String>()
+    private val history = LinkedHashMap<Triple<AssistantAiProvider, String, String>, String>()
     private val lock = Mutex()
     private val traffic = AtomicLong()
     private val requests = AtomicLong()
@@ -304,22 +307,35 @@ internal class LevyraDjAssistantClient {
 
     suspend fun resetHistory() = lock.withLock { history.clear() }
 
+    suspend fun models(provider: AssistantAiProvider, apiKey: String, budgetMb: Int): List<String> =
+        withContext(Dispatchers.IO) {
+            lock.withLock {
+                if (apiKey.isBlank() || apiKey.any { it.code !in 33..126 } || LocalModePolicy.isEnabled() ||
+                    !hasDjBudget(budgetMb, bytes)) return@withLock emptyList()
+                val request = provider.modelRequest(apiKey) ?: return@withLock emptyList()
+                val limit = minOf(budgetMb * 1_000_000L - bytes - 8192, 2_000_000L)
+                executeRequest(request, limit, provider::parseModels).orEmpty()
+            }
+        }
+
     suspend fun interpret(
         provider: AssistantAiProvider,
         apiKey: String,
         prompt: String,
         budgetMb: Int,
-        test: Boolean = false
+        test: Boolean = false,
+        model: String = provider.defaultModel
     ): String? = withContext(Dispatchers.IO) {
         if (provider == AssistantAiProvider.Offline || apiKey.isBlank() || apiKey.any { it.code !in 33..126 } || LocalModePolicy.isEnabled() || budgetMb <= 0) return@withContext null
         lock.withLock {
-            val cacheKey = provider to prompt
+            if (!provider.acceptsModel(model)) return@withLock null
+            val cacheKey = Triple(provider, model, prompt)
             if (!test) history[cacheKey]?.let { return@withLock it }
             val instruction = if (test) """Return JSON {"ok":true}.""" else DJ_SYSTEM_PROMPT
             if (!hasDjBudget(budgetMb, bytes)) return@withLock null
             val raw = when (provider) {
-                AssistantAiProvider.Gemini -> callGemini(apiKey, instruction, prompt)
-                else -> provider.chatRoute?.let { (endpoint, model) ->
+                AssistantAiProvider.Gemini -> callGemini(apiKey, model, instruction, prompt)
+                else -> provider.chatRoute?.let { (endpoint, _) ->
                     callChat(endpoint, model, apiKey, instruction, prompt)
                 }
             } ?: return@withLock null
@@ -331,7 +347,7 @@ internal class LevyraDjAssistantClient {
         }
     }
 
-    private fun callGemini(apiKey: String, systemPrompt: String, userPrompt: String): String? {
+    private fun callGemini(apiKey: String, model: String, systemPrompt: String, userPrompt: String): String? {
         val payload = JSONObject()
             .put(
                 "system_instruction",
@@ -350,7 +366,7 @@ internal class LevyraDjAssistantClient {
                 JSONObject().put("responseMimeType", "application/json").put("temperature", 0.4)
             )
         val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
+            .url(geminiGenerationUrl(model))
             .header("x-goog-api-key", apiKey)
             .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
@@ -389,18 +405,21 @@ internal class LevyraDjAssistantClient {
         }
     }
 
-    private fun executeTextRequest(request: Request, extractor: (String) -> String?): String? {
-        val size = request.body?.contentLength() ?: return null
-        if (size !in 1..16384L) return null
+    private fun executeTextRequest(request: Request, extractor: (String) -> String?): String? =
+        executeRequest(request, MAX_ASSISTANT_RESPONSE_BYTES.toLong(), extractor)?.trim()?.takeIf(String::isNotEmpty)
+
+    private fun <T> executeRequest(request: Request, limit: Long, extractor: (String) -> T?): T? {
+        val size = request.body?.contentLength() ?: 0
+        if (size !in 0..16384L || LocalModePolicy.isEnabled()) return null
         traffic.addAndGet(size)
         requests.incrementAndGet()
         return try {
             httpClient.newCall(request).execute().use { response ->
                 val source = response.body.source()
-                source.request(MAX_ASSISTANT_RESPONSE_BYTES.toLong() + 1L)
+                source.request(limit + 1L)
                 traffic.addAndGet(source.buffer.size)
-                if (!response.isSuccessful || source.buffer.size > MAX_ASSISTANT_RESPONSE_BYTES) return@use null
-                extractor(source.buffer.clone().readUtf8())?.trim()?.takeIf(String::isNotEmpty)
+                if (!response.isSuccessful || source.buffer.size > limit) return@use null
+                extractor(source.buffer.readUtf8())
             }
         } catch (failure: IOException) {
             Timber.w("DJ connection failed (%s)", failure.javaClass.simpleName)

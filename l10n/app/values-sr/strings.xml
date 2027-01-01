@@ -1543,4 +1543,9 @@
     <string name="core_dj_choose_local">Прво пусти песму са уређаја.</string>
     <string name="core_dj_switch">Укључи или искључи</string>
     <string name="core_dj_switch_help">Прекидачи управљају ефектима. Сачувај да примениш. Музика се не брише.</string>
+    <string name="core_dj_learn">Учи на уређају из омиљених и недавно слушаних песама</string>
+    <string name="core_dj_surroundings">Прилагоди енергију микса светлу и кретању</string>
+    <string name="core_dj_announce">Најави песме гласом ван мреже</string>
+    <string name="core_dj_model">Модел ВИ</string>
+    <string name="core_dj_compare">Послушај A и B. Изабери бољи звук или остави 0.</string>
 </resources>

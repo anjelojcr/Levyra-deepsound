@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Spela först en låt från enheten.</string>
     <string name="core_dj_switch">På eller av</string>
     <string name="core_dj_switch_help">Reglagen slår på eller av effekterna. Spara för att tillämpa. Ingen musik raderas.</string>
+    <string name="core_dj_learn">Lär av favoriter och senaste spelningar på enheten</string>
+    <string name="core_dj_surroundings">Anpassa mixens energi efter ljus och rörelse</string>
+    <string name="core_dj_announce">Presentera låtar med en offlineröst</string>
+    <string name="core_dj_model">AI-modell</string>
+    <string name="core_dj_compare">Lyssna på A och B. Välj din favorit eller behåll 0.</string>
 </resources>

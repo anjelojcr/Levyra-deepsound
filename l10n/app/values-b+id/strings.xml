@@ -1535,4 +1535,9 @@
     <string name="core_dj_choose_local">Putar lagu dari perangkat dahulu.</string>
     <string name="core_dj_switch">Aktif atau nonaktif</string>
     <string name="core_dj_switch_help">Sakelar mengaktifkan atau menonaktifkan efek. Simpan untuk menerapkan. Musik tidak dihapus.</string>
+    <string name="core_dj_learn">Belajar dari favorit dan riwayat putar terbaru di perangkat</string>
+    <string name="core_dj_surroundings">Sesuaikan energi mix dengan cahaya dan gerakan</string>
+    <string name="core_dj_announce">Umumkan lagu dengan suara offline</string>
+    <string name="core_dj_model">Model AI</string>
+    <string name="core_dj_compare">Dengarkan A dan B. Pilih yang disukai atau biarkan 0.</string>
 </resources>

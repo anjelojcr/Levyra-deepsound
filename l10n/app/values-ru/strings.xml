@@ -1547,4 +1547,9 @@
     <string name="core_dj_choose_local">Сначала включите трек с устройства.</string>
     <string name="core_dj_switch">Включить или выключить</string>
     <string name="core_dj_switch_help">Переключатели управляют эффектами. Сохраните изменения для применения. Музыка не удаляется.</string>
+    <string name="core_dj_learn">Учиться на устройстве по избранному и недавним прослушиваниям</string>
+    <string name="core_dj_surroundings">Менять энергию микса с учётом света и движения</string>
+    <string name="core_dj_announce">Объявлять треки голосом без интернета</string>
+    <string name="core_dj_model">Модель ИИ</string>
+    <string name="core_dj_compare">Послушай A и B. Выбери лучший звук или оставь 0.</string>
 </resources>

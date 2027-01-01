@@ -77,6 +77,7 @@ internal fun BoomDialog(close: () -> Unit) {
     var accepted by remember(output) { mutableStateOf(false) }
     var warning by remember(output) { mutableStateOf(false) }
     var bands by remember { mutableStateOf(false) }
+    var guided by remember(output) { mutableStateOf(false) }
     var audition by remember(output) { mutableIntStateOf(-1) }
     val before = remember(output) { current.active }
     var committed by remember(output) { mutableStateOf(false) }
@@ -95,18 +96,25 @@ internal fun BoomDialog(close: () -> Unit) {
     }
     if (warning) {
         AlertDialog(
-            onDismissRequest = { warning = false },
+            onDismissRequest = { warning = false; guided = false; audition = -1 },
             title = { Text("BOOM · 200%") },
             text = { Text(strings.value("boomWarning")) },
             confirmButton = {
                 Button(onClick = {
                     warning = false
                     accepted = true
-                    if (audition >= 0) update(draft.copy(percent = 100)) else update(draft)
+                    if (!guided) update(if (audition >= 0) draft.copy(percent = 100) else draft)
                 }) { Text(strings.value("autoEqApply")) }
             },
-            dismissButton = { TextButton({ warning = false; audition = -1 }) { Text(strings.value("cancel")) } }
+            dismissButton = { TextButton({ warning = false; audition = -1; guided = false }) { Text(strings.value("cancel")) } }
         )
+        return
+    }
+    if (guided && accepted) {
+        GuidedEqualizer(draft, { Boom.activate(output, it) }) {
+            guided = false
+            update(it)
+        }
         return
     }
     AlertDialog(
@@ -132,6 +140,10 @@ internal fun BoomDialog(close: () -> Unit) {
                     label = { Text(strings.value("audioEfficiencyAutomatic") + " · " + strings.value("volume")) })
                 val labels = listOf(strings.value("bassBoost"), strings.value("voice"), "12 kHz", strings.value("audioSectionSpatial"))
                 if (audition < 0) {
+                    Button({
+                        guided = true
+                        if (!accepted) warning = true
+                    }, enabled = !busy) { Text(strings.value("equalizer") + " · A/B · 5 × 4") }
                     TextButton({ audition = 0; if (!accepted) warning = true else update(draft.copy(percent = 100)) }) {
                         Text("Sound DNA · A/B")
                     }

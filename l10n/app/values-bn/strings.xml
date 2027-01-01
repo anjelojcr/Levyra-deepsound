@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">আগে ডিভাইস থেকে গান চালান।</string>
     <string name="core_dj_switch">চালু বা বন্ধ</string>
     <string name="core_dj_switch_help">সুইচ দিয়ে প্রভাব চালু বা বন্ধ হয়। প্রয়োগ করতে সংরক্ষণ করুন। গান মুছবে না।</string>
+    <string name="core_dj_learn">এই ডিভাইসে পছন্দের ও সম্প্রতি শোনা গান থেকে শিখুন</string>
+    <string name="core_dj_surroundings">আলো ও নড়াচড়া অনুযায়ী মিক্সের উদ্দীপনা বদলান</string>
+    <string name="core_dj_announce">অফলাইন কণ্ঠে গানের নাম ঘোষণা করুন</string>
+    <string name="core_dj_model">এআই মডেল</string>
+    <string name="core_dj_compare">A ও B শুনুন। পছন্দেরটি বাছুন বা 0 রাখুন।</string>
 </resources>

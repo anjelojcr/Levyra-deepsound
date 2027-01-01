@@ -1535,4 +1535,9 @@
     <string name="core_dj_choose_local">まず端末内の曲を再生してください。</string>
     <string name="core_dj_switch">オンとオフ</string>
     <string name="core_dj_switch_help">スイッチで効果を切り替えます。保存すると反映されます。音楽は削除されません。</string>
+    <string name="core_dj_learn">端末上でお気に入りと最近の再生履歴から学習</string>
+    <string name="core_dj_surroundings">明るさと動きに合わせてミックスの活気を調整</string>
+    <string name="core_dj_announce">オフライン音声で曲を紹介</string>
+    <string name="core_dj_model">AI モデル</string>
+    <string name="core_dj_compare">A と B を聴き比べて好みの音を選ぶか、0 のままにします。</string>
 </resources>

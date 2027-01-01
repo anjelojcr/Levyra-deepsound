@@ -1543,4 +1543,9 @@
     <string name="core_dj_choose_local">Prvo pusti pjesmu s uređaja.</string>
     <string name="core_dj_switch">Uključi ili isključi</string>
     <string name="core_dj_switch_help">Prekidači upravljaju efektima. Spremi za primjenu. Glazba se ne briše.</string>
+    <string name="core_dj_learn">Uči na uređaju iz omiljenih i nedavno slušanih pjesama</string>
+    <string name="core_dj_surroundings">Prilagodi energiju miksa svjetlu i kretanju</string>
+    <string name="core_dj_announce">Najavi pjesme izvanmrežnim glasom</string>
+    <string name="core_dj_model">Model umjetne inteligencije</string>
+    <string name="core_dj_compare">Poslušaj A i B. Odaberi bolji zvuk ili ostavi 0.</string>
 </resources>

@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">ابتدا آهنگی از دستگاه پخش کنید.</string>
     <string name="core_dj_switch">روشن یا خاموش</string>
     <string name="core_dj_switch_help">کلیدها جلوه‌ها را کنترل می‌کنند. برای اعمال ذخیره کنید. موسیقی حذف نمی‌شود.</string>
+    <string name="core_dj_learn">یادگیری روی دستگاه از موارد دلخواه و شنیده‌های اخیر</string>
+    <string name="core_dj_surroundings">تنظیم انرژی میکس بر اساس نور و حرکت</string>
+    <string name="core_dj_announce">اعلام آهنگ‌ها با صدای آفلاین</string>
+    <string name="core_dj_model">مدل هوش مصنوعی</string>
+    <string name="core_dj_compare">به A و B گوش دهید. یکی را انتخاب کنید یا 0 را نگه دارید.</string>
 </resources>

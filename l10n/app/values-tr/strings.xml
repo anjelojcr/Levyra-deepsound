@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Önce cihazdan bir şarkı çal.</string>
     <string name="core_dj_switch">Aç veya kapat</string>
     <string name="core_dj_switch_help">Anahtarlar efektleri açıp kapatır. Uygulamak için kaydet. Müzik silinmez.</string>
+    <string name="core_dj_learn">Cihazda favorilerden ve son dinlemelerden öğren</string>
+    <string name="core_dj_surroundings">Miksin enerjisini ışığa ve harekete göre ayarla</string>
+    <string name="core_dj_announce">Şarkıları çevrimdışı sesle duyur</string>
+    <string name="core_dj_model">Yapay zekâ modeli</string>
+    <string name="core_dj_compare">A ve B seçeneklerini dinle. Beğendiğini seç veya 0 olarak bırak.</string>
 </resources>

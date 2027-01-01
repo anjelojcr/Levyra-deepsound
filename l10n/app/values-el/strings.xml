@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Παίξτε πρώτα ένα κομμάτι από τη συσκευή.</string>
     <string name="core_dj_switch">Ενεργοποίηση ή απενεργοποίηση</string>
     <string name="core_dj_switch_help">Οι διακόπτες ελέγχουν τα εφέ. Αποθηκεύστε για εφαρμογή. Η μουσική δεν διαγράφεται.</string>
+    <string name="core_dj_learn">Εκμάθηση στη συσκευή από αγαπημένα και πρόσφατες ακροάσεις</string>
+    <string name="core_dj_surroundings">Προσαρμογή της έντασης του μιξ στο φως και την κίνηση</string>
+    <string name="core_dj_announce">Αναγγελία τραγουδιών με φωνή εκτός σύνδεσης</string>
+    <string name="core_dj_model">Μοντέλο ΤΝ</string>
+    <string name="core_dj_compare">Άκου το A και το B. Επίλεξε αυτό που προτιμάς ή κράτησε το 0.</string>
 </resources>

@@ -1656,4 +1656,9 @@
     <string name="core_dj_choose_local">Primero reproduce una canción de Dispositivo.</string>
     <string name="core_dj_switch">Activar o desactivar</string>
     <string name="core_dj_switch_help">Cada interruptor activa o desactiva ese efecto. Pulsa Guardar para aplicar los cambios. Tu música se conserva.</string>
+    <string name="core_dj_learn">Aprender de tus favoritos y escuchas recientes en este dispositivo</string>
+    <string name="core_dj_surroundings">Adaptar la energía del mix a la luz y al movimiento</string>
+    <string name="core_dj_announce">Anunciar canciones con voz sin conexión</string>
+    <string name="core_dj_model">Modelo de IA</string>
+    <string name="core_dj_compare">Escucha A y B. Elige el sonido que prefieras o deja 0.</string>
 </resources>

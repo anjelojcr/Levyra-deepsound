@@ -1535,4 +1535,9 @@
     <string name="core_dj_choose_local">Hãy phát một bài trên thiết bị trước.</string>
     <string name="core_dj_switch">Bật hoặc tắt</string>
     <string name="core_dj_switch_help">Công tắc bật hoặc tắt hiệu ứng. Lưu để áp dụng. Nhạc không bị xóa.</string>
+    <string name="core_dj_learn">Học trên thiết bị từ bài yêu thích và các lượt nghe gần đây</string>
+    <string name="core_dj_surroundings">Điều chỉnh năng lượng bản phối theo ánh sáng và chuyển động</string>
+    <string name="core_dj_announce">Giới thiệu bài hát bằng giọng nói ngoại tuyến</string>
+    <string name="core_dj_model">Mô hình AI</string>
+    <string name="core_dj_compare">Nghe A và B. Chọn âm thanh bạn thích hoặc giữ 0.</string>
 </resources>

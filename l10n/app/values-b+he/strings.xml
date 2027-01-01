@@ -1543,4 +1543,9 @@
     <string name="core_dj_choose_local">תחילה יש לנגן שיר מהמכשיר.</string>
     <string name="core_dj_switch">הפעלה או כיבוי</string>
     <string name="core_dj_switch_help">המתגים שולטים באפקטים. יש לשמור כדי להחיל. מוזיקה לא תימחק.</string>
+    <string name="core_dj_learn">למידה במכשיר ממועדפים ומהאזנות אחרונות</string>
+    <string name="core_dj_surroundings">התאמת האנרגיה של המיקס לאור ולתנועה</string>
+    <string name="core_dj_announce">הכרזה על שירים בקול לא מקוון</string>
+    <string name="core_dj_model">מודל בינה מלאכותית</string>
+    <string name="core_dj_compare">האזינו ל־A ול־B ובחרו מה עדיף או השאירו 0.</string>
 </resources>

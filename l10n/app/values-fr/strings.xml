@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Lancez d’abord un titre de l’appareil.</string>
     <string name="core_dj_switch">Activer ou désactiver</string>
     <string name="core_dj_switch_help">Les interrupteurs activent ou coupent les effets. Enregistrez pour appliquer. Aucun morceau ne sera effacé.</string>
+    <string name="core_dj_learn">Apprendre des favoris et écoutes récentes sur cet appareil</string>
+    <string name="core_dj_surroundings">Adapter l’énergie du mix à la lumière et au mouvement</string>
+    <string name="core_dj_announce">Annoncer les titres avec une voix hors ligne</string>
+    <string name="core_dj_model">Modèle d’IA</string>
+    <string name="core_dj_compare">Écoute A et B. Choisis le son préféré ou garde 0.</string>
 </resources>

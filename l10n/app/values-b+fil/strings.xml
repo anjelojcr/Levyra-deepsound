@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Magpatugtog muna ng kanta mula sa device.</string>
     <string name="core_dj_switch">I-on o i-off</string>
     <string name="core_dj_switch_help">Kinokontrol ng mga switch ang mga effect. I-save para mailapat. Walang mabuburang musika.</string>
+    <string name="core_dj_learn">Matuto sa device mula sa mga paborito at huling pinatugtog</string>
+    <string name="core_dj_surroundings">Iayon ang sigla ng mix sa liwanag at galaw</string>
+    <string name="core_dj_announce">Ipakilala ang mga kanta gamit ang offline na boses</string>
+    <string name="core_dj_model">Modelo ng AI</string>
+    <string name="core_dj_compare">Pakinggan ang A at B. Piliin ang gusto mo o panatilihin ang 0.</string>
 </resources>

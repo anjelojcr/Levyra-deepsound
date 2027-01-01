@@ -1539,4 +1539,9 @@
     <string name="core_dj_choose_local">Първо пусни песен от устройството.</string>
     <string name="core_dj_switch">Включване или изключване</string>
     <string name="core_dj_switch_help">Ключовете управляват ефектите. Запази промените, за да се приложат. Музиката остава.</string>
+    <string name="core_dj_learn">Учене на устройството от любими и скорошни слушания</string>
+    <string name="core_dj_surroundings">Енергия на микса според светлина и движение</string>
+    <string name="core_dj_announce">Обявяване на песните с офлайн глас</string>
+    <string name="core_dj_model">Модел с ИИ</string>
+    <string name="core_dj_compare">Чуй A и B. Избери предпочитания звук или остави 0.</string>
 </resources>
