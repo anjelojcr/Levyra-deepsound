@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">ऑफलाइन आवाजात गाण्यांची घोषणा करा</string>
     <string name="core_dj_model">एआय मॉडेल</string>
     <string name="core_dj_compare">A आणि B ऐका. आवडता आवाज निवडा किंवा 0 ठेवा.</string>
+    <string name="core_dj_journey">A ते B संगीत प्रवास</string>
+    <string name="core_dj_sound_match">या भागासारखी गाणी शोधा</string>
+    <string name="core_dj_duel">जास्त आवडलेले गाणे निवडा</string>
+    <string name="core_dj_live_learn">लाइव्ह डीजे · सुरुवातीलाच गाणे वगळल्यास क्रम बदला</string>
+    <string name="core_dj_auto_models">की जतन करताना मॉडेल लोड करा</string>
+    <string name="core_dj_send_backup">विनंती अयशस्वी झाल्यास येथे पाठवा</string>
 </resources>

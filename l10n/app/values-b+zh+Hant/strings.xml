@@ -1540,4 +1540,10 @@
     <string name="core_dj_announce">用離線語音播報歌曲</string>
     <string name="core_dj_model">AI 模型</string>
     <string name="core_dj_compare">試聽 A 和 B，選擇喜歡的效果或保留 0。</string>
+    <string name="core_dj_journey">從 A 到 B 的音樂之旅</string>
+    <string name="core_dj_sound_match">尋找與此片段相似的歌曲</string>
+    <string name="core_dj_duel">選出較喜歡的歌曲</string>
+    <string name="core_dj_live_learn">即時 DJ · 提早跳歌後重新排序</string>
+    <string name="core_dj_auto_models">儲存金鑰時載入模型</string>
+    <string name="core_dj_send_backup">請求失敗時轉送到</string>
 </resources>

@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Annuncia i brani con voce offline</string>
     <string name="core_dj_model">Modello IA</string>
     <string name="core_dj_compare">Ascolta A e B. Scegli il suono che preferisci o lascia 0.</string>
+    <string name="core_dj_journey">Viaggio musicale da A a B</string>
+    <string name="core_dj_sound_match">Cerca brani simili a questo estratto</string>
+    <string name="core_dj_duel">Scegli il brano che preferisci</string>
+    <string name="core_dj_live_learn">DJ dal vivo · Riordina dopo un salto a inizio brano</string>
+    <string name="core_dj_auto_models">Carica i modelli quando salvi la chiave</string>
+    <string name="core_dj_send_backup">Se la richiesta non riesce, inviala a</string>
 </resources>

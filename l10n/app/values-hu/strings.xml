@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Számok bemondása offline hanggal</string>
     <string name="core_dj_model">MI-modell</string>
     <string name="core_dj_compare">Hallgasd meg az A és B változatot. Válassz vagy hagyd 0-n.</string>
+    <string name="core_dj_journey">Zenei utazás A-ból B-be</string>
+    <string name="core_dj_sound_match">A részlethez hasonló dalok keresése</string>
+    <string name="core_dj_duel">Válaszd ki a kedveltebb dalt</string>
+    <string name="core_dj_live_learn">Élő DJ · Új sorrend korai átugráskor</string>
+    <string name="core_dj_auto_models">Modellek betöltése a kulcs mentésekor</string>
+    <string name="core_dj_send_backup">Ha a kérés sikertelen, küldés ide</string>
 </resources>

@@ -1548,4 +1548,10 @@
     <string name="core_dj_announce">הכרזה על שירים בקול לא מקוון</string>
     <string name="core_dj_model">מודל בינה מלאכותית</string>
     <string name="core_dj_compare">האזינו ל־A ול־B ובחרו מה עדיף או השאירו 0.</string>
+    <string name="core_dj_journey">מסע מוזיקלי מ־A ל־B</string>
+    <string name="core_dj_sound_match">חיפוש שירים דומים לקטע הזה</string>
+    <string name="core_dj_duel">בחרו את השיר המועדף</string>
+    <string name="core_dj_live_learn">די־ג’יי חי · סידור מחדש אחרי דילוג מוקדם</string>
+    <string name="core_dj_auto_models">טעינת מודלים בעת שמירת מפתח</string>
+    <string name="core_dj_send_backup">אם הבקשה נכשלת, לשלוח אל</string>
 </resources>

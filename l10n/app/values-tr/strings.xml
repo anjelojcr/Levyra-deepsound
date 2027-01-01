@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Şarkıları çevrimdışı sesle duyur</string>
     <string name="core_dj_model">Yapay zekâ modeli</string>
     <string name="core_dj_compare">A ve B seçeneklerini dinle. Beğendiğini seç veya 0 olarak bırak.</string>
+    <string name="core_dj_journey">A’dan B’ye müzik yolculuğu</string>
+    <string name="core_dj_sound_match">Bu bölüme benzeyen şarkıları bul</string>
+    <string name="core_dj_duel">Daha çok sevdiğin şarkıyı seç</string>
+    <string name="core_dj_live_learn">Canlı DJ · Erken atlayınca yeniden sırala</string>
+    <string name="core_dj_auto_models">Anahtar kaydedilince modelleri yükle</string>
+    <string name="core_dj_send_backup">İstek başarısız olursa şuraya gönder</string>
 </resources>

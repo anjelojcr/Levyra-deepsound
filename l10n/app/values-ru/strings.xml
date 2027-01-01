@@ -1552,4 +1552,10 @@
     <string name="core_dj_announce">Объявлять треки голосом без интернета</string>
     <string name="core_dj_model">Модель ИИ</string>
     <string name="core_dj_compare">Послушай A и B. Выбери лучший звук или оставь 0.</string>
+    <string name="core_dj_journey">Музыкальное путешествие от A до B</string>
+    <string name="core_dj_sound_match">Найти треки, похожие на этот фрагмент</string>
+    <string name="core_dj_duel">Выбери трек, который нравится больше</string>
+    <string name="core_dj_live_learn">Живой диджей · Менять порядок при пропуске в начале</string>
+    <string name="core_dj_auto_models">Загружать модели при сохранении ключа</string>
+    <string name="core_dj_send_backup">Если запрос не удался, отправить его в</string>
 </resources>

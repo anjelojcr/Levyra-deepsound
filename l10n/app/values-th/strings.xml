@@ -1540,4 +1540,10 @@
     <string name="core_dj_announce">ประกาศเพลงด้วยเสียงออฟไลน์</string>
     <string name="core_dj_model">โมเดล AI</string>
     <string name="core_dj_compare">ฟัง A และ B เลือกเสียงที่ชอบหรือคงค่า 0</string>
+    <string name="core_dj_journey">การเดินทางทางดนตรีจาก A ไป B</string>
+    <string name="core_dj_sound_match">ค้นหาเพลงที่คล้ายกับช่วงนี้</string>
+    <string name="core_dj_duel">เลือกเพลงที่ชอบมากกว่า</string>
+    <string name="core_dj_live_learn">ดีเจสด · จัดลำดับใหม่เมื่อข้ามช่วงต้นเพลง</string>
+    <string name="core_dj_auto_models">โหลดโมเดลเมื่อบันทึกคีย์</string>
+    <string name="core_dj_send_backup">หากคำขอล้มเหลว ให้ส่งไปยัง</string>
 </resources>

@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">இணையமில்லா குரலில் பாடல்களை அறிவி</string>
     <string name="core_dj_model">AI மாதிரி</string>
     <string name="core_dj_compare">A, B ஆகியவற்றைக் கேளுங்கள். பிடித்ததைத் தேர்ந்தெடுங்கள் அல்லது 0 என விடுங்கள்.</string>
+    <string name="core_dj_journey">A முதல் B வரை இசைப் பயணம்</string>
+    <string name="core_dj_sound_match">இந்தப் பகுதி போன்ற பாடல்களைக் கண்டறி</string>
+    <string name="core_dj_duel">விரும்பும் பாடலைத் தேர்ந்தெடுங்கள்</string>
+    <string name="core_dj_live_learn">நேரலை DJ · தொடக்கத்தில் தவிர்த்தால் வரிசையை மாற்று</string>
+    <string name="core_dj_auto_models">விசையைச் சேமிக்கும்போது மாதிரிகளை ஏற்று</string>
+    <string name="core_dj_send_backup">கோரிக்கை தோல்வியுற்றால் இங்கே அனுப்பு</string>
 </resources>

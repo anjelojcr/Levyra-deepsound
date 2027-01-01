@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Ipakilala ang mga kanta gamit ang offline na boses</string>
     <string name="core_dj_model">Modelo ng AI</string>
     <string name="core_dj_compare">Pakinggan ang A at B. Piliin ang gusto mo o panatilihin ang 0.</string>
+    <string name="core_dj_journey">Paglalakbay mula A hanggang B</string>
+    <string name="core_dj_sound_match">Maghanap ng katunog ng bahaging ito</string>
+    <string name="core_dj_duel">Piliin ang mas gusto mong kanta</string>
+    <string name="core_dj_live_learn">Live DJ · Ayusin muli kapag maagang nilaktawan</string>
+    <string name="core_dj_auto_models">I-load ang mga modelo kapag nag-save ng key</string>
+    <string name="core_dj_send_backup">Kung mabigo ang kahilingan, ipadala sa</string>
 </resources>

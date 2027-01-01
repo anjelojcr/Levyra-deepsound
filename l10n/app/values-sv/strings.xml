@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Presentera låtar med en offlineröst</string>
     <string name="core_dj_model">AI-modell</string>
     <string name="core_dj_compare">Lyssna på A och B. Välj din favorit eller behåll 0.</string>
+    <string name="core_dj_journey">Musikresa från A till B</string>
+    <string name="core_dj_sound_match">Hitta låtar som liknar det här klippet</string>
+    <string name="core_dj_duel">Välj låten du gillar bäst</string>
+    <string name="core_dj_live_learn">Live-DJ · Ändra ordning vid tidig överhoppning</string>
+    <string name="core_dj_auto_models">Läs in modeller när nyckeln sparas</string>
+    <string name="core_dj_send_backup">Om begäran misslyckas, skicka den till</string>
 </resources>

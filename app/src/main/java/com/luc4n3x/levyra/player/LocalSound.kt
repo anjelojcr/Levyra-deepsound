@@ -87,6 +87,39 @@ internal object LocalSound {
     fun cached(track: Track) = synchronized(entries) { entries[track.streamUrl to track.durationMs] }
     fun trim() = synchronized(entries) { entries.clear() }
 
+    suspend fun djSegment(context: Context, track: Track, offset: Long): DjSegment? = withContext(Dispatchers.Default) {
+        if (!isLocalPlaybackUri(track.streamUrl) || track.durationMs < 6000L) return@withContext null
+        val start = offset.coerceIn(0L, (track.durationMs - 18_000L).coerceAtLeast(0L))
+        val end = minOf(start + 18_000L, track.durationMs)
+        decoderLock.withLock {
+            val collector = SignalCollector(end - start)
+            var extractor: FeatureExtractor? = null
+            try {
+                withTimeoutOrNull(15_000L) {
+                    AutoMixPcmDecoder(context, DefaultMediaSourceFactory(context))
+                        .decode(MediaItem.fromUri(track.streamUrl), start, end) { pcm, frames, rate, _ ->
+                            collector.accept(pcm, frames, rate)
+                            val features = extractor ?: FeatureExtractor(rate, 2, 18.0).also { extractor = it }
+                            features.accept(pcm, frames)
+                        }
+                    val features = extractor?.finish()?.takeIf { it.frames >= 500 } ?: return@withTimeoutOrNull null
+                    val window = TrackAnalyzer.analyzeWindow(features, 0.0, null).analysis
+                    val bpm = window.grid?.bpm?.takeIf { it in 30.0..300.0 }?.roundToInt()
+                    val signal = collector.finish(bpm)?.takeIf { it.rmsDb > -55 } ?: return@withTimeoutOrNull null
+                    DjSegment.from(signal, window, features)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: IOException) {
+                Timber.w("DJ excerpt unavailable (%s)", failure.javaClass.simpleName)
+                null
+            } catch (failure: RuntimeException) {
+                Timber.w("DJ excerpt decoding failed (%s)", failure.javaClass.simpleName)
+                null
+            }
+        }
+    }
+
     suspend fun recognitionClip(context: Context, track: Track): AudioFingerprint? = withContext(Dispatchers.Default) {
         if (!isLocalPlaybackUri(track.streamUrl)) return@withContext null
         val length = LocalRecognitionClip.SECONDS * 1000L

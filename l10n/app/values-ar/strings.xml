@@ -1560,4 +1560,10 @@
     <string name="core_dj_announce">الإعلان عن الأغاني بصوت دون إنترنت</string>
     <string name="core_dj_model">نموذج الذكاء الاصطناعي</string>
     <string name="core_dj_compare">استمع إلى A وB واختر ما تفضله أو اترك 0.</string>
+    <string name="core_dj_journey">رحلة موسيقية من A إلى B</string>
+    <string name="core_dj_sound_match">البحث عن أغانٍ تشبه هذا المقطع</string>
+    <string name="core_dj_duel">اختر الأغنية المفضلة</string>
+    <string name="core_dj_live_learn">منسق مباشر · أعد الترتيب بعد التخطي المبكر</string>
+    <string name="core_dj_auto_models">تحميل النماذج عند حفظ المفتاح</string>
+    <string name="core_dj_send_backup">عند فشل الطلب أرسله إلى</string>
 </resources>

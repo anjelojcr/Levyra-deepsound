@@ -99,7 +99,7 @@ internal fun FeatureGuideEntry(
         val state = owner.state.value
         val current = state.currentTrack
         when (link.target) {
-            GuideTarget.Studio, GuideTarget.Dj, GuideTarget.DjSettings, GuideTarget.Doctor,
+            GuideTarget.Studio, GuideTarget.Dj, GuideTarget.DjSettings, GuideTarget.DjWorkbench, GuideTarget.Doctor,
             GuideTarget.Flow, GuideTarget.Storage, GuideTarget.Device, GuideTarget.Player,
             GuideTarget.Offline, GuideTarget.Lyrics, GuideTarget.Ambient -> selected = link
             GuideTarget.Power, GuideTarget.Adaptive, GuideTarget.Boom, GuideTarget.Schedule -> selected = link
@@ -199,9 +199,9 @@ internal fun FeatureGuideEntry(
                 )
             }
             link.target == GuideTarget.Studio -> StudioDialog(link.feature, link.title, close)
-            link.target == GuideTarget.Dj || link.target == GuideTarget.DjSettings ->
+            link.target == GuideTarget.Dj || link.target == GuideTarget.DjSettings || link.target == GuideTarget.DjWorkbench ->
                 LevyraDjAssistantSheet(owner.buildAssistantLibraryContext(), owner::executeAssistantAction,
-                    onDismiss = { leaveGuide() }, startConfig = link.target == GuideTarget.DjSettings)
+                    onDismiss = { leaveGuide() }, startConfig = link.target == GuideTarget.DjSettings, startTool = link.tool)
             link.target == GuideTarget.Flow && catalog.songs.isNotEmpty() ->
                 LibraryFlowDialog(library, catalog.songs, emptyList(), close)
             link.target == GuideTarget.Doctor && catalog.songs.isNotEmpty() ->

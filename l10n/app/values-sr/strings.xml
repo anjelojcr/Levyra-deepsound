@@ -1548,4 +1548,10 @@
     <string name="core_dj_announce">Најави песме гласом ван мреже</string>
     <string name="core_dj_model">Модел ВИ</string>
     <string name="core_dj_compare">Послушај A и B. Изабери бољи звук или остави 0.</string>
+    <string name="core_dj_journey">Музичко путовање од A до B</string>
+    <string name="core_dj_sound_match">Нађи песме сличне овом исечку</string>
+    <string name="core_dj_duel">Изабери омиљену песму</string>
+    <string name="core_dj_live_learn">Ди-џеј уживо · Промени редослед после раног прескакања</string>
+    <string name="core_dj_auto_models">Учитај моделе при чувању кључа</string>
+    <string name="core_dj_send_backup">Ако захтев не успе, пошаљи га на</string>
 </resources>

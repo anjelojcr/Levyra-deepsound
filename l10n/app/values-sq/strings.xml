@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Njofto këngët me zë pa internet</string>
     <string name="core_dj_model">Modeli i IA-së</string>
     <string name="core_dj_compare">Dëgjo A dhe B. Zgjidh tingullin që të pëlqen ose lër 0.</string>
+    <string name="core_dj_journey">Udhëtim muzikor nga A në B</string>
+    <string name="core_dj_sound_match">Gjej këngë të ngjashme me këtë pjesë</string>
+    <string name="core_dj_duel">Zgjidh këngën që parapëlqen</string>
+    <string name="core_dj_live_learn">DJ drejtpërdrejt · Rirendit pas kapërcimit në fillim</string>
+    <string name="core_dj_auto_models">Ngarko modelet kur ruhet çelësi</string>
+    <string name="core_dj_send_backup">Nëse kërkesa dështon, dërgoje te</string>
 </resources>

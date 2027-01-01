@@ -1540,4 +1540,10 @@
     <string name="core_dj_announce">Umumkan lagu dengan suara offline</string>
     <string name="core_dj_model">Model AI</string>
     <string name="core_dj_compare">Dengarkan A dan B. Pilih yang disukai atau biarkan 0.</string>
+    <string name="core_dj_journey">Perjalanan musik dari A ke B</string>
+    <string name="core_dj_sound_match">Cari lagu seperti cuplikan ini</string>
+    <string name="core_dj_duel">Pilih lagu yang lebih disukai</string>
+    <string name="core_dj_live_learn">DJ langsung · Urutkan ulang saat lagu dilewati lebih awal</string>
+    <string name="core_dj_auto_models">Muat model saat menyimpan kunci</string>
+    <string name="core_dj_send_backup">Jika permintaan gagal, kirim ke</string>
 </resources>

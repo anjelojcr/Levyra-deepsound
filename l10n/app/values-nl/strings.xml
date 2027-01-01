@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Kondig nummers aan met een offline stem</string>
     <string name="core_dj_model">AI-model</string>
     <string name="core_dj_compare">Luister naar A en B. Kies je favoriet of laat 0 staan.</string>
+    <string name="core_dj_journey">Muziekreis van A naar B</string>
+    <string name="core_dj_sound_match">Zoek nummers die op dit fragment lijken</string>
+    <string name="core_dj_duel">Kies je favoriete nummer</string>
+    <string name="core_dj_live_learn">Live-dj · Opnieuw ordenen na vroeg overslaan</string>
+    <string name="core_dj_auto_models">Modellen laden bij het opslaan van de sleutel</string>
+    <string name="core_dj_send_backup">Mislukte verzoeken doorsturen naar</string>
 </resources>

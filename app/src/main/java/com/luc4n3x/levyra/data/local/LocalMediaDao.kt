@@ -8,8 +8,22 @@ import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
+data class DjMediaRevision(
+    val id: Long,
+    val contentUri: String,
+    val durationMs: Long,
+    val dateModifiedMs: Long,
+    val sizeBytes: Long
+)
+
 @Dao
 interface LocalMediaDao {
+    @Query(
+        "SELECT id, contentUri, durationMs, dateModifiedMs, sizeBytes FROM local_media " +
+            "WHERE available = 1 AND durationMs >= 6000 AND id > :after ORDER BY id LIMIT 512"
+    )
+    suspend fun djRevisionWindow(after: Long): List<DjMediaRevision>
+
     @Query("SELECT * FROM local_media WHERE available = 1 ORDER BY title COLLATE NOCASE ASC, id ASC")
     fun observeAvailable(): Flow<List<LocalMediaEntity>>
 

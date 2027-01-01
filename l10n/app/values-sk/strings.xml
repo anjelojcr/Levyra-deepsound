@@ -1552,4 +1552,10 @@
     <string name="core_dj_announce">Oznamovať skladby hlasom offline</string>
     <string name="core_dj_model">Model AI</string>
     <string name="core_dj_compare">Vypočuj si A a B. Vyber lepší zvuk alebo nechaj 0.</string>
+    <string name="core_dj_journey">Hudobná cesta z A do B</string>
+    <string name="core_dj_sound_match">Nájsť skladby podobné tejto ukážke</string>
+    <string name="core_dj_duel">Vyber si obľúbenejšiu skladbu</string>
+    <string name="core_dj_live_learn">Živý DJ · Zmeniť poradie po skorom preskočení</string>
+    <string name="core_dj_auto_models">Načítať modely pri uložení kľúča</string>
+    <string name="core_dj_send_backup">Pri zlyhaní odoslať požiadavku na</string>
 </resources>

@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">اعلام آهنگ‌ها با صدای آفلاین</string>
     <string name="core_dj_model">مدل هوش مصنوعی</string>
     <string name="core_dj_compare">به A و B گوش دهید. یکی را انتخاب کنید یا 0 را نگه دارید.</string>
+    <string name="core_dj_journey">سفر موسیقایی از A تا B</string>
+    <string name="core_dj_sound_match">یافتن آهنگ‌های شبیه این بخش</string>
+    <string name="core_dj_duel">آهنگ دلخواهتان را انتخاب کنید</string>
+    <string name="core_dj_live_learn">دی‌جی زنده · تغییر ترتیب پس از رد کردن زودهنگام</string>
+    <string name="core_dj_auto_models">بارگیری مدل‌ها هنگام ذخیره کلید</string>
+    <string name="core_dj_send_backup">در صورت شکست درخواست، ارسال به</string>
 </resources>

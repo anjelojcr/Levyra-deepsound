@@ -1540,4 +1540,10 @@
     <string name="core_dj_announce">오프라인 음성으로 곡 소개</string>
     <string name="core_dj_model">AI 모델</string>
     <string name="core_dj_compare">A와 B를 듣고 선호하는 소리를 선택하거나 0을 유지하세요.</string>
+    <string name="core_dj_journey">A에서 B로 가는 음악 여행</string>
+    <string name="core_dj_sound_match">이 구간과 비슷한 곡 찾기</string>
+    <string name="core_dj_duel">더 좋아하는 곡 선택</string>
+    <string name="core_dj_live_learn">라이브 DJ · 초반에 건너뛰면 순서 변경</string>
+    <string name="core_dj_auto_models">키를 저장할 때 모델 불러오기</string>
+    <string name="core_dj_send_backup">요청 실패 시 다음으로 전송</string>
 </resources>

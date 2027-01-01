@@ -43,7 +43,7 @@ internal suspend fun announceDjMix(
     val spaceId = queue.value.spaceId
     val tracks = queue.value.tracks.drop(startIndex)
     if (tracks.isEmpty()) return
-    val identities = tracks.map(::playbackQueueIdentity)
+    val identities = tracks.mapTo(hashSetOf(), ::playbackQueueIdentity)
     val intros = DjIntroductions(tracks)
     val language = state.value.languageCode
     val locale = Locale.forLanguageTag(language.replace('_', '-'))
@@ -71,8 +71,8 @@ internal suspend fun announceDjMix(
             before.spaceId == after.spaceId && before.tracks === after.tracks
         }.map { snapshot ->
             snapshot.spaceId == spaceId && snapshot.tracks.size == startIndex + tracks.size &&
-                identities.indices.all { index ->
-                    playbackQueueIdentity(snapshot.tracks[startIndex + index]) == identities[index]
+                (startIndex until snapshot.tracks.size).all { index ->
+                    playbackQueueIdentity(snapshot.tracks[index]) in identities
                 }
         }.distinctUntilChanged()
         val playback = state.map { snapshot ->

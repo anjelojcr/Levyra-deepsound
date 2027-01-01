@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">অফলাইন কণ্ঠে গানের নাম ঘোষণা করুন</string>
     <string name="core_dj_model">এআই মডেল</string>
     <string name="core_dj_compare">A ও B শুনুন। পছন্দেরটি বাছুন বা 0 রাখুন।</string>
+    <string name="core_dj_journey">A থেকে B পর্যন্ত সংগীতযাত্রা</string>
+    <string name="core_dj_sound_match">এই অংশের মতো গান খুঁজুন</string>
+    <string name="core_dj_duel">পছন্দের গানটি বেছে নিন</string>
+    <string name="core_dj_live_learn">লাইভ ডিজে · শুরুতেই এড়ালে ক্রম বদলান</string>
+    <string name="core_dj_auto_models">কী সংরক্ষণ করলে মডেল লোড করুন</string>
+    <string name="core_dj_send_backup">অনুরোধ ব্যর্থ হলে এখানে পাঠান</string>
 </resources>

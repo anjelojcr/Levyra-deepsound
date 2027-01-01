@@ -1548,4 +1548,10 @@
     <string name="core_dj_announce">Najavi pjesme izvanmrežnim glasom</string>
     <string name="core_dj_model">Model umjetne inteligencije</string>
     <string name="core_dj_compare">Poslušaj A i B. Odaberi bolji zvuk ili ostavi 0.</string>
+    <string name="core_dj_journey">Glazbeno putovanje od A do B</string>
+    <string name="core_dj_sound_match">Nađi pjesme slične ovom isječku</string>
+    <string name="core_dj_duel">Izaberi dražu pjesmu</string>
+    <string name="core_dj_live_learn">DJ uživo · Promijeni redoslijed nakon ranog preskakanja</string>
+    <string name="core_dj_auto_models">Učitaj modele pri spremanju ključa</string>
+    <string name="core_dj_send_backup">Ako zahtjev ne uspije, pošalji ga na</string>
 </resources>

@@ -70,3 +70,35 @@ internal class DjTaste private constructor() {
         }
     }
 }
+
+internal class DjTrainingCache {
+    private var key: Long? = null
+    private var cached: DjTaste? = null
+
+    fun get(favorites: List<Track>, recent: List<Track>, pool: List<DjCandidate>, limit: Int): DjTaste? {
+        var signature = limit.toLong()
+        fun add(n: Int) {
+            signature = signature * 1000003 + n
+        }
+        fun track(song: Track) {
+            add(song.streamUrl.hashCode())
+            add(song.artist.hashCode())
+            add(song.genre.hashCode())
+            add(song.energy)
+        }
+        for (history in listOf(favorites, recent)) {
+            add(history.size)
+            for (i in 0 until minOf(history.size, limit)) track(history[i])
+        }
+        add(pool.size)
+        for (row in pool) {
+            track(row.track)
+            add(row.energy)
+        }
+        if (signature != key) {
+            cached = DjTaste.fit(favorites, recent, pool, limit)
+            key = signature
+        }
+        return cached
+    }
+}

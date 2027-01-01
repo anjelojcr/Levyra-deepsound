@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Обявяване на песните с офлайн глас</string>
     <string name="core_dj_model">Модел с ИИ</string>
     <string name="core_dj_compare">Чуй A и B. Избери предпочитания звук или остави 0.</string>
+    <string name="core_dj_journey">Музикално пътешествие от A до B</string>
+    <string name="core_dj_sound_match">Търси песни като този откъс</string>
+    <string name="core_dj_duel">Избери предпочитаната песен</string>
+    <string name="core_dj_live_learn">DJ на живо · Пренареждане при ранно пропускане</string>
+    <string name="core_dj_auto_models">Зареждане на модели при запис на ключ</string>
+    <string name="core_dj_send_backup">При неуспех изпрати заявката до</string>
 </resources>

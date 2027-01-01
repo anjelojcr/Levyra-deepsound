@@ -1,368 +1,372 @@
-# Levyra 4.3.0
+# Levyra 4.4.0
 
 ## Highlights
 
-On Android, open the player menu and choose DJ Assistant, then Settings. Local learning, light and motion sensing, and spoken song introductions are separate options. All three start off.
+On Android, open DJ Assistant in the player menu. Choose two local tracks and a target duration for a musical journey. The DJ uses tempo, energy and available key estimates to choose the tracks between them.
 
-## Personal mixes
+## Find a sound or a memory
 
-When you request a mix, the DJ can train a small ranking model on your phone using favorites and recent plays. The number of examples depends on available memory. A brief light and motion reading can adjust the default energy curve. Drawing a custom curve takes priority.
+Select up to 18 seconds of a song to find similar tracks in your analyzed library. Optional background analysis runs in batches while charging. The DJ pauses new scans on low battery or when Android reports thermal pressure.
 
-Spoken introductions use an installed offline voice in the selected language. To use an online provider, choose a model from its list or enter its ID. Each provider remembers its selection. Model support and charges vary by provider.
+Pick a date and time of day to find recent listens. You can also ask what you heard last Sunday evening.
 
-## Sound DNA and Device
+## Shape the next mix
 
-In BOOM, open the A/B equalizer to compare five groups of frequencies while your music plays. Choose zero to keep a group unchanged. Save the profile to keep your choices.
+Choose between pairs of songs to teach the DJ which artists you prefer. Save a daily mix to get the selection for the day when you open it. Live DJ can reorder upcoming songs after an early skip in an unshuffled mix. Pinned songs keep their places.
 
-Device search and alphabetical indexing run off the UI thread. Album and artist links from the player reuse local group indexes.
+## AI settings
+
+Chat and Mix Studio can use different models. You can mark favorites, load models when you save a key, and test a model. The DJ shows reported token counts and estimates costs when pricing is available.
+
+If you enable chat history, the selected provider can receive up to three recent exchanges for context. If you choose a fallback provider, it can receive a failed request and charge for it.
 
 ## Validation
 
-Android unit tests cover ranking, voice announcements, model selection, equalizer limits and local links in a 12,000-track library.
+The local library query was checked against 12,000 rows, including unavailable and short tracks.
 
 ## Versioning
 
-- Version name: `4.3.0`
-- Version code: `4030000`
+- Version name: `4.4.0`
+- Version code: `4040000`
 
 ## Upgrade notes
 
-Install the ARM64 APK over version 4.2.0 from this fork. Keep the app installed and retain its data to preserve downloads and settings.
+Install the ARM64 APK over version 4.3.0 from this fork. Keep the app installed and retain its data to preserve downloads and settings.
 
 ## Final note
 
-Search for 4.3 in Settings › New features to find the DJ controls and the equalizer.
+Search for 4.4 in Settings › New features to open the DJ tools.
 
 <!-- levyra-highlights
 {
   "en": [
-    "Learn from favorites and recent plays on this device",
-    "Use light and motion to adjust mix energy",
-    "Announce songs with an offline voice",
-    "AI model",
-    "Sound DNA · Equalizer · A/B"
+    "Musical journey A to B",
+    "Find songs like this excerpt",
+    "Choose the song you prefer",
+    "Live DJ · Reorder after early skips",
+    "Load models when saving a key"
   ],
   "ar": [
-    "التعلم من المفضلات والاستماعات الأخيرة على الجهاز",
-    "ضبط طاقة المزيج حسب الضوء والحركة",
-    "الإعلان عن الأغاني بصوت دون إنترنت",
-    "نموذج الذكاء الاصطناعي",
-    "Sound DNA · معادل الصوت · A/B"
+    "رحلة موسيقية من A إلى B",
+    "البحث عن أغانٍ تشبه هذا المقطع",
+    "اختر الأغنية المفضلة",
+    "منسق مباشر · أعد الترتيب بعد التخطي المبكر",
+    "تحميل النماذج عند حفظ المفتاح"
   ],
   "fil": [
-    "Matuto sa device mula sa mga paborito at huling pinatugtog",
-    "Iayon ang sigla ng mix sa liwanag at galaw",
-    "Ipakilala ang mga kanta gamit ang offline na boses",
-    "Modelo ng AI",
-    "Sound DNA · Equalizer · A/B"
+    "Paglalakbay mula A hanggang B",
+    "Maghanap ng katunog ng bahaging ito",
+    "Piliin ang mas gusto mong kanta",
+    "Live DJ · Ayusin muli kapag maagang nilaktawan",
+    "I-load ang mga modelo kapag nag-save ng key"
   ],
   "he": [
-    "למידה במכשיר ממועדפים ומהאזנות אחרונות",
-    "התאמת האנרגיה של המיקס לאור ולתנועה",
-    "הכרזה על שירים בקול לא מקוון",
-    "מודל בינה מלאכותית",
-    "Sound DNA · אקולייזר · A/B"
+    "מסע מוזיקלי מ־A ל־B",
+    "חיפוש שירים דומים לקטע הזה",
+    "בחרו את השיר המועדף",
+    "די־ג’יי חי · סידור מחדש אחרי דילוג מוקדם",
+    "טעינת מודלים בעת שמירת מפתח"
   ],
   "id": [
-    "Belajar dari favorit dan riwayat putar terbaru di perangkat",
-    "Sesuaikan energi mix dengan cahaya dan gerakan",
-    "Umumkan lagu dengan suara offline",
-    "Model AI",
-    "Sound DNA · Equalizer · A/B"
+    "Perjalanan musik dari A ke B",
+    "Cari lagu seperti cuplikan ini",
+    "Pilih lagu yang lebih disukai",
+    "DJ langsung · Urutkan ulang saat lagu dilewati lebih awal",
+    "Muat model saat menyimpan kunci"
   ],
   "zh": [
-    "在本机从收藏和最近播放中学习",
-    "根据光线和运动调整混音活力",
-    "用离线语音播报歌曲",
-    "AI 模型",
-    "Sound DNA · 均衡器 · A/B"
+    "从 A 到 B 的音乐之旅",
+    "查找与此片段相似的歌曲",
+    "选出更喜欢的歌曲",
+    "实时 DJ · 提前切歌后重新排序",
+    "保存密钥时加载模型"
   ],
   "zh-Hant": [
-    "在裝置上從喜愛的歌曲與最近播放中學習",
-    "依光線與動作調整混音活力",
-    "用離線語音播報歌曲",
-    "AI 模型",
-    "Sound DNA · 等化器 · A/B"
+    "從 A 到 B 的音樂之旅",
+    "尋找與此片段相似的歌曲",
+    "選出較喜歡的歌曲",
+    "即時 DJ · 提早跳歌後重新排序",
+    "儲存金鑰時載入模型"
   ],
   "bg": [
-    "Учене на устройството от любими и скорошни слушания",
-    "Енергия на микса според светлина и движение",
-    "Обявяване на песните с офлайн глас",
-    "Модел с ИИ",
-    "Sound DNA · Еквалайзер · A/B"
+    "Музикално пътешествие от A до B",
+    "Търси песни като този откъс",
+    "Избери предпочитаната песен",
+    "DJ на живо · Пренареждане при ранно пропускане",
+    "Зареждане на модели при запис на ключ"
   ],
   "bn": [
-    "এই ডিভাইসে পছন্দের ও সম্প্রতি শোনা গান থেকে শিখুন",
-    "আলো ও নড়াচড়া অনুযায়ী মিক্সের উদ্দীপনা বদলান",
-    "অফলাইন কণ্ঠে গানের নাম ঘোষণা করুন",
-    "এআই মডেল",
-    "Sound DNA · ইকুয়ালাইজার · A/B"
+    "A থেকে B পর্যন্ত সংগীতযাত্রা",
+    "এই অংশের মতো গান খুঁজুন",
+    "পছন্দের গানটি বেছে নিন",
+    "লাইভ ডিজে · শুরুতেই এড়ালে ক্রম বদলান",
+    "কী সংরক্ষণ করলে মডেল লোড করুন"
   ],
   "ca": [
-    "Aprèn al dispositiu dels preferits i les escoltes recents",
-    "Ajusta la intensitat de la mescla segons la llum i el moviment",
-    "Anuncia les cançons amb veu sense connexió",
-    "Model d’IA",
-    "Sound DNA · Equalitzador · A/B"
+    "Viatge musical d’A a B",
+    "Busca cançons com aquest fragment",
+    "Tria la cançó que prefereixis",
+    "DJ en directe · Reordena si saltes al principi",
+    "Carrega els models en desar una clau"
   ],
   "cs": [
-    "Učit se v zařízení z oblíbených a nedávno přehrávaných skladeb",
-    "Upravit energii mixu podle světla a pohybu",
-    "Oznamovat skladby hlasem offline",
-    "Model AI",
-    "Sound DNA · Ekvalizér · A/B"
+    "Hudební cesta z A do B",
+    "Najít skladby podobné této ukázce",
+    "Vyber si oblíbenější skladbu",
+    "Živý DJ · Změnit pořadí po časném přeskočení",
+    "Načíst modely při uložení klíče"
   ],
   "da": [
-    "Lær af favoritter og seneste afspilninger på enheden",
-    "Tilpas mixets energi efter lys og bevægelse",
-    "Annoncer sange med en offlinestemme",
-    "AI-model",
-    "Sound DNA · Equalizer · A/B"
+    "Musikrejse fra A til B",
+    "Find sange der ligner dette klip",
+    "Vælg den sang du foretrækker",
+    "Live DJ · Skift rækkefølge ved tidligt spring",
+    "Hent modeller når nøglen gemmes"
   ],
   "de": [
-    "Auf dem Gerät aus Favoriten und zuletzt gespielten Titeln lernen",
-    "Energie des Mixes an Licht und Bewegung anpassen",
-    "Titel mit einer Offline-Stimme ansagen",
-    "KI-Modell",
-    "Sound DNA · Equalizer · A/B"
+    "Musikreise von A nach B",
+    "Ähnliche Songs zu diesem Ausschnitt finden",
+    "Wähle deinen Favoriten",
+    "Live-DJ · Nach frühem Überspringen neu sortieren",
+    "Modelle beim Speichern des Schlüssels laden"
   ],
   "el": [
-    "Εκμάθηση στη συσκευή από αγαπημένα και πρόσφατες ακροάσεις",
-    "Προσαρμογή της έντασης του μιξ στο φως και την κίνηση",
-    "Αναγγελία τραγουδιών με φωνή εκτός σύνδεσης",
-    "Μοντέλο ΤΝ",
-    "Sound DNA · Ισοσταθμιστής · A/B"
+    "Μουσικό ταξίδι από A σε B",
+    "Βρες τραγούδια σαν αυτό το απόσπασμα",
+    "Διάλεξε το τραγούδι που προτιμάς",
+    "Ζωντανός DJ · Αλλαγή σειράς μετά από πρόωρη παράλειψη",
+    "Φόρτωση μοντέλων με την αποθήκευση κλειδιού"
   ],
   "es": [
-    "Aprender de tus favoritos y escuchas recientes en este dispositivo",
-    "Adaptar la energía del mix a la luz y al movimiento",
-    "Anunciar canciones con voz sin conexión",
-    "Modelo de IA",
-    "Sound DNA · Ecualizador · A/B"
+    "Viaje musical de A a B",
+    "Buscar canciones parecidas a este fragmento",
+    "Elige la canción que prefieras",
+    "DJ en vivo · Reordenar si saltas antes de 30 s",
+    "Cargar modelos al guardar una clave"
   ],
   "et": [
-    "Õpi seadmes lemmikutest ja viimastest kuulamistest",
-    "Kohanda miksi energiat valguse ja liikumise järgi",
-    "Teata lugusid võrguühenduseta häälega",
-    "Tehisaru mudel",
-    "Sound DNA · Ekvalaiser · A/B"
+    "Muusikareis A-st B-sse",
+    "Leia selle lõiguga sarnaseid lugusid",
+    "Vali meeldivam lugu",
+    "Reaalajas DJ · Järjesta varase vahelejätmise järel uuesti",
+    "Laadi mudelid võtme salvestamisel"
   ],
   "fa": [
-    "یادگیری روی دستگاه از موارد دلخواه و شنیده‌های اخیر",
-    "تنظیم انرژی میکس بر اساس نور و حرکت",
-    "اعلام آهنگ‌ها با صدای آفلاین",
-    "مدل هوش مصنوعی",
-    "Sound DNA · اکولایزر · A/B"
+    "سفر موسیقایی از A تا B",
+    "یافتن آهنگ‌های شبیه این بخش",
+    "آهنگ دلخواهتان را انتخاب کنید",
+    "دی‌جی زنده · تغییر ترتیب پس از رد کردن زودهنگام",
+    "بارگیری مدل‌ها هنگام ذخیره کلید"
   ],
   "fi": [
-    "Opi laitteella suosikeista ja viime kuunteluista",
-    "Säädä miksauksen energiaa valon ja liikkeen mukaan",
-    "Ilmoita kappaleet offline-äänellä",
-    "Tekoälymalli",
-    "Sound DNA · Taajuuskorjain · A/B"
+    "Musiikkimatka A:sta B:hen",
+    "Etsi tätä katkelmaa muistuttavia kappaleita",
+    "Valitse mieluisampi kappale",
+    "Live-DJ · Järjestä uudelleen aikaisen ohituksen jälkeen",
+    "Lataa mallit avainta tallennettaessa"
   ],
   "fr": [
-    "Apprendre des favoris et écoutes récentes sur cet appareil",
-    "Adapter l’énergie du mix à la lumière et au mouvement",
-    "Annoncer les titres avec une voix hors ligne",
-    "Modèle d’IA",
-    "Sound DNA · Égaliseur · A/B"
+    "Voyage musical de A à B",
+    "Trouver des titres proches de cet extrait",
+    "Choisis le morceau que tu préfères",
+    "DJ en direct · Réorganiser après un saut en début de titre",
+    "Charger les modèles à l’enregistrement de la clé"
   ],
   "gu": [
-    "ઉપકરણ પર મનપસંદ અને તાજેતરમાં સાંભળેલાં ગીતોમાંથી શીખો",
-    "પ્રકાશ અને હલનચલન મુજબ મિક્સની ઊર્જા બદલો",
-    "ઑફલાઇન અવાજથી ગીતોની જાહેરાત કરો",
-    "AI મૉડલ",
-    "Sound DNA · બરાબરી · A/B"
+    "A થી B સુધીની સંગીતયાત્રા",
+    "આ અંશ જેવાં ગીતો શોધો",
+    "તમને ગમતું ગીત પસંદ કરો",
+    "લાઇવ ડીજે · શરૂઆતમાં ગીત છોડતાં ક્રમ બદલો",
+    "કી સાચવતી વખતે મૉડલ લોડ કરો"
   ],
   "hi": [
-    "डिवाइस पर पसंदीदा और हाल में सुने गानों से सीखें",
-    "रोशनी और हलचल के अनुसार मिक्स का जोश बदलें",
-    "ऑफ़लाइन आवाज़ में गानों की घोषणा करें",
-    "एआई मॉडल",
-    "Sound DNA · इक्वलाइज़र · A/B"
+    "A से B तक संगीत यात्रा",
+    "इस अंश जैसे गाने खोजें",
+    "ज़्यादा पसंद आया गाना चुनें",
+    "लाइव डीजे · शुरुआत में गाना छोड़ने पर क्रम बदलें",
+    "कुंजी सहेजते समय मॉडल लोड करें"
   ],
   "hr": [
-    "Uči na uređaju iz omiljenih i nedavno slušanih pjesama",
-    "Prilagodi energiju miksa svjetlu i kretanju",
-    "Najavi pjesme izvanmrežnim glasom",
-    "Model umjetne inteligencije",
-    "Sound DNA · Ekvilajzer · A/B"
+    "Glazbeno putovanje od A do B",
+    "Nađi pjesme slične ovom isječku",
+    "Izaberi dražu pjesmu",
+    "DJ uživo · Promijeni redoslijed nakon ranog preskakanja",
+    "Učitaj modele pri spremanju ključa"
   ],
   "hu": [
-    "Tanulás az eszközön a kedvencekből és a legutóbbi lejátszásokból",
-    "A mix lendületének igazítása a fényhez és a mozgáshoz",
-    "Számok bemondása offline hanggal",
-    "MI-modell",
-    "Sound DNA · Hangszínszabályzó · A/B"
+    "Zenei utazás A-ból B-be",
+    "A részlethez hasonló dalok keresése",
+    "Válaszd ki a kedveltebb dalt",
+    "Élő DJ · Új sorrend korai átugráskor",
+    "Modellek betöltése a kulcs mentésekor"
   ],
   "it": [
-    "Impara sul dispositivo dai preferiti e dagli ascolti recenti",
-    "Adatta l’energia del mix alla luce e al movimento",
-    "Annuncia i brani con voce offline",
-    "Modello IA",
-    "Sound DNA · Equalizer · A/B"
+    "Viaggio musicale da A a B",
+    "Cerca brani simili a questo estratto",
+    "Scegli il brano che preferisci",
+    "DJ dal vivo · Riordina dopo un salto a inizio brano",
+    "Carica i modelli quando salvi la chiave"
   ],
   "ja": [
-    "端末上でお気に入りと最近の再生履歴から学習",
-    "明るさと動きに合わせてミックスの活気を調整",
-    "オフライン音声で曲を紹介",
-    "AI モデル",
-    "Sound DNA · イコライザー · A/B"
+    "A から B への音楽の旅",
+    "この部分に似た曲を探す",
+    "好きな方の曲を選択",
+    "ライブ DJ · 曲の冒頭でスキップしたら並べ替え",
+    "キーの保存時にモデルを読み込む"
   ],
   "kk": [
-    "Құрылғыда таңдаулылар мен соңғы тыңдаулардан үйрену",
-    "Микс қарқынын жарық пен қозғалысқа бейімдеу",
-    "Әндерді желісіз дауыспен хабарлау",
-    "ЖИ моделі",
-    "Sound DNA · Эквалайзер · A/B"
+    "A-дан B-ге музыкалық саяхат",
+    "Осы үзіндіге ұқсас әндерді табу",
+    "Ұнаған әнді таңдаңыз",
+    "Тікелей DJ · Әнді басында өткізіп жібергенде ретті өзгерту",
+    "Кілтті сақтағанда үлгілерді жүктеу"
   ],
   "ko": [
-    "기기에서 즐겨찾기 및 최근 재생 기록 학습",
-    "빛과 움직임에 맞춰 믹스 활력 조절",
-    "오프라인 음성으로 곡 소개",
-    "AI 모델",
-    "Sound DNA · 이퀄라이저 · A/B"
+    "A에서 B로 가는 음악 여행",
+    "이 구간과 비슷한 곡 찾기",
+    "더 좋아하는 곡 선택",
+    "라이브 DJ · 초반에 건너뛰면 순서 변경",
+    "키를 저장할 때 모델 불러오기"
   ],
   "mr": [
-    "डिव्हाइसवर आवडती व अलीकडे ऐकलेली गाणी वापरून शिका",
-    "प्रकाश व हालचालीनुसार मिक्सची ऊर्जा बदला",
-    "ऑफलाइन आवाजात गाण्यांची घोषणा करा",
-    "एआय मॉडेल",
-    "Sound DNA · तुल्यकारक · A/B"
+    "A ते B संगीत प्रवास",
+    "या भागासारखी गाणी शोधा",
+    "जास्त आवडलेले गाणे निवडा",
+    "लाइव्ह डीजे · सुरुवातीलाच गाणे वगळल्यास क्रम बदला",
+    "की जतन करताना मॉडेल लोड करा"
   ],
   "ms": [
-    "Belajar pada peranti daripada kegemaran dan lagu terkini",
-    "Laraskan tenaga adunan mengikut cahaya dan pergerakan",
-    "Umumkan lagu dengan suara luar talian",
-    "Model AI",
-    "Sound DNA · Penyama · A/B"
+    "Perjalanan muzik dari A ke B",
+    "Cari lagu seperti petikan ini",
+    "Pilih lagu yang lebih disukai",
+    "DJ langsung · Susun semula apabila lagu dilangkau awal",
+    "Muatkan model semasa menyimpan kunci"
   ],
   "nb": [
-    "Lær av favoritter og nylige avspillinger på enheten",
-    "Tilpass energien i miksen til lys og bevegelse",
-    "Annonser sanger med frakoblet stemme",
-    "KI-modell",
-    "Sound DNA · Equalizer · A/B"
+    "Musikkreise fra A til B",
+    "Finn sanger som ligner på dette klippet",
+    "Velg sangen du liker best",
+    "Live DJ · Endre rekkefølge ved tidlig hopp",
+    "Last inn modeller når nøkkelen lagres"
   ],
   "nl": [
-    "Leer op dit apparaat van favorieten en recent afgespeelde nummers",
-    "Pas de energie van de mix aan licht en beweging aan",
-    "Kondig nummers aan met een offline stem",
-    "AI-model",
-    "Sound DNA · Equalizer · A/B"
+    "Muziekreis van A naar B",
+    "Zoek nummers die op dit fragment lijken",
+    "Kies je favoriete nummer",
+    "Live-dj · Opnieuw ordenen na vroeg overslaan",
+    "Modellen laden bij het opslaan van de sleutel"
   ],
   "pl": [
-    "Ucz się na urządzeniu z ulubionych i ostatnio odtwarzanych utworów",
-    "Dostosuj energię miksu do światła i ruchu",
-    "Zapowiadaj utwory głosem offline",
-    "Model AI",
-    "Sound DNA · Korektor · A/B"
+    "Muzyczna podróż od A do B",
+    "Znajdź utwory podobne do tego fragmentu",
+    "Wybierz utwór, który bardziej lubisz",
+    "DJ na żywo · Zmień kolejność po szybkim pominięciu",
+    "Wczytaj modele przy zapisie klucza"
   ],
   "pt": [
-    "Aprender no dispositivo com os favoritos e as últimas reproduções",
-    "Ajustar a energia da mistura à luz e ao movimento",
-    "Anunciar músicas com voz offline",
-    "Modelo de IA",
-    "Sound DNA · Equalizador · A/B"
+    "Viagem musical de A a B",
+    "Procurar músicas parecidas com este excerto",
+    "Escolhe a música que preferes",
+    "DJ ao vivo · Reordenar ao saltar no início",
+    "Carregar modelos ao guardar uma chave"
   ],
   "pt-BR": [
-    "Aprender no dispositivo com favoritos e músicas ouvidas recentemente",
-    "Adaptar a energia do mix à luz e ao movimento",
-    "Anunciar músicas com voz offline",
-    "Modelo de IA",
-    "Sound DNA · Equalizador · A/B"
+    "Viagem musical de A a B",
+    "Buscar músicas parecidas com este trecho",
+    "Escolha a música que preferir",
+    "DJ ao vivo · Reordenar ao pular no início",
+    "Carregar modelos ao salvar a chave"
   ],
   "ro": [
-    "Învață pe dispozitiv din favorite și audiții recente",
-    "Adaptează energia mixului la lumină și mișcare",
-    "Anunță piesele cu o voce offline",
-    "Model IA",
-    "Sound DNA · Egalizator · A/B"
+    "Călătorie muzicală de la A la B",
+    "Caută piese similare cu acest fragment",
+    "Alege piesa preferată",
+    "DJ live · Schimbă ordinea când sari peste început",
+    "Încarcă modelele când salvezi cheia"
   ],
   "ru": [
-    "Учиться на устройстве по избранному и недавним прослушиваниям",
-    "Менять энергию микса с учётом света и движения",
-    "Объявлять треки голосом без интернета",
-    "Модель ИИ",
-    "Sound DNA · Эквалайзер · A/B"
+    "Музыкальное путешествие от A до B",
+    "Найти треки, похожие на этот фрагмент",
+    "Выбери трек, который нравится больше",
+    "Живой диджей · Менять порядок при пропуске в начале",
+    "Загружать модели при сохранении ключа"
   ],
   "sk": [
-    "Učiť sa v zariadení z obľúbených a nedávno počúvaných skladieb",
-    "Prispôsobiť energiu mixu svetlu a pohybu",
-    "Oznamovať skladby hlasom offline",
-    "Model AI",
-    "Sound DNA · Ekvalizér · A/B"
+    "Hudobná cesta z A do B",
+    "Nájsť skladby podobné tejto ukážke",
+    "Vyber si obľúbenejšiu skladbu",
+    "Živý DJ · Zmeniť poradie po skorom preskočení",
+    "Načítať modely pri uložení kľúča"
   ],
   "sq": [
-    "Mëso në pajisje nga të preferuarat dhe dëgjimet e fundit",
-    "Përshtat energjinë e miksit me dritën dhe lëvizjen",
-    "Njofto këngët me zë pa internet",
-    "Modeli i IA-së",
-    "Sound DNA · Barazuesi · A/B"
+    "Udhëtim muzikor nga A në B",
+    "Gjej këngë të ngjashme me këtë pjesë",
+    "Zgjidh këngën që parapëlqen",
+    "DJ drejtpërdrejt · Rirendit pas kapërcimit në fillim",
+    "Ngarko modelet kur ruhet çelësi"
   ],
   "sr": [
-    "Учи на уређају из омиљених и недавно слушаних песама",
-    "Прилагоди енергију микса светлу и кретању",
-    "Најави песме гласом ван мреже",
-    "Модел ВИ",
-    "Sound DNA · Еквилајзер · A/B"
+    "Музичко путовање од A до B",
+    "Нађи песме сличне овом исечку",
+    "Изабери омиљену песму",
+    "Ди-џеј уживо · Промени редослед после раног прескакања",
+    "Учитај моделе при чувању кључа"
   ],
   "sv": [
-    "Lär av favoriter och senaste spelningar på enheten",
-    "Anpassa mixens energi efter ljus och rörelse",
-    "Presentera låtar med en offlineröst",
-    "AI-modell",
-    "Sound DNA · Equalizer · A/B"
+    "Musikresa från A till B",
+    "Hitta låtar som liknar det här klippet",
+    "Välj låten du gillar bäst",
+    "Live-DJ · Ändra ordning vid tidig överhoppning",
+    "Läs in modeller när nyckeln sparas"
   ],
   "ta": [
-    "சாதனத்தில் பிடித்த மற்றும் சமீபத்தில் கேட்ட பாடல்களிலிருந்து கற்றுக்கொள்",
-    "ஒளி, அசைவுக்கு ஏற்ப கலவையின் உற்சாகத்தை மாற்று",
-    "இணையமில்லா குரலில் பாடல்களை அறிவி",
-    "AI மாதிரி",
-    "Sound DNA · சமநிலைப்படுத்தி · A/B"
+    "A முதல் B வரை இசைப் பயணம்",
+    "இந்தப் பகுதி போன்ற பாடல்களைக் கண்டறி",
+    "விரும்பும் பாடலைத் தேர்ந்தெடுங்கள்",
+    "நேரலை DJ · தொடக்கத்தில் தவிர்த்தால் வரிசையை மாற்று",
+    "விசையைச் சேமிக்கும்போது மாதிரிகளை ஏற்று"
   ],
   "te": [
-    "పరికరంలో ఇష్టమైనవి, ఇటీవల విన్న పాటల నుంచి నేర్చుకోండి",
-    "వెలుతురు, కదలికకు అనుగుణంగా మిక్స్ ఉత్సాహాన్ని మార్చండి",
-    "ఆఫ్‌లైన్ స్వరంతో పాటలను ప్రకటించండి",
-    "AI మోడల్",
-    "Sound DNA · ఈక్వలైజర్ · A/B"
+    "A నుంచి B వరకు సంగీత ప్రయాణం",
+    "ఈ భాగం లాంటి పాటలను కనుగొనండి",
+    "ఎక్కువ నచ్చిన పాటను ఎంచుకోండి",
+    "లైవ్ డీజే · ప్రారంభంలో దాటవేస్తే క్రమం మార్చండి",
+    "కీ సేవ్ చేస్తున్నప్పుడు మోడళ్లను లోడ్ చేయండి"
   ],
   "th": [
-    "เรียนรู้จากเพลงโปรดและเพลงที่เพิ่งฟังในอุปกรณ์",
-    "ปรับพลังของมิกซ์ตามแสงและการเคลื่อนไหว",
-    "ประกาศเพลงด้วยเสียงออฟไลน์",
-    "โมเดล AI",
-    "Sound DNA · อีควอไลเซอร์ · A/B"
+    "การเดินทางทางดนตรีจาก A ไป B",
+    "ค้นหาเพลงที่คล้ายกับช่วงนี้",
+    "เลือกเพลงที่ชอบมากกว่า",
+    "ดีเจสด · จัดลำดับใหม่เมื่อข้ามช่วงต้นเพลง",
+    "โหลดโมเดลเมื่อบันทึกคีย์"
   ],
   "tr": [
-    "Cihazda favorilerden ve son dinlemelerden öğren",
-    "Miksin enerjisini ışığa ve harekete göre ayarla",
-    "Şarkıları çevrimdışı sesle duyur",
-    "Yapay zekâ modeli",
-    "Sound DNA · Ekolayzır · A/B"
+    "A’dan B’ye müzik yolculuğu",
+    "Bu bölüme benzeyen şarkıları bul",
+    "Daha çok sevdiğin şarkıyı seç",
+    "Canlı DJ · Erken atlayınca yeniden sırala",
+    "Anahtar kaydedilince modelleri yükle"
   ],
   "uk": [
-    "Навчатися на пристрої з улюблених і нещодавніх прослуховувань",
-    "Підлаштовувати енергію міксу під світло та рух",
-    "Оголошувати пісні голосом офлайн",
-    "Модель ШІ",
-    "Sound DNA · Еквалайзер · A/B"
+    "Музична подорож від A до B",
+    "Знайти пісні, схожі на цей уривок",
+    "Вибери пісню, яка подобається більше",
+    "Живий діджей · Змінювати порядок після пропуску на початку",
+    "Завантажувати моделі під час збереження ключа"
   ],
   "ur": [
-    "ڈیوائس پر پسندیدہ اور حال ہی میں سنے گئے گانوں سے سیکھیں",
-    "روشنی اور حرکت کے مطابق مکس کی توانائی بدلیں",
-    "آف لائن آواز میں گانوں کا اعلان کریں",
-    "اے آئی ماڈل",
-    "Sound DNA · برابر کرنے والا · A/B"
+    "A سے B تک موسیقی کا سفر",
+    "اس حصے سے ملتے جلتے گانے تلاش کریں",
+    "زیادہ پسندیدہ گانا منتخب کریں",
+    "لائیو ڈی جے · شروع میں گانا چھوڑنے پر ترتیب بدلیں",
+    "کلید محفوظ کرتے وقت ماڈلز لوڈ کریں"
   ],
   "vi": [
-    "Học trên thiết bị từ bài yêu thích và các lượt nghe gần đây",
-    "Điều chỉnh năng lượng bản phối theo ánh sáng và chuyển động",
-    "Giới thiệu bài hát bằng giọng nói ngoại tuyến",
-    "Mô hình AI",
-    "Sound DNA · Equalizer · A/B"
+    "Hành trình âm nhạc từ A đến B",
+    "Tìm bài hát giống đoạn này",
+    "Chọn bài bạn thích hơn",
+    "DJ trực tiếp · Đổi thứ tự khi bỏ qua sớm",
+    "Tải mô hình khi lưu khóa"
   ]
 }
 -->

@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Teata lugusid võrguühenduseta häälega</string>
     <string name="core_dj_model">Tehisaru mudel</string>
     <string name="core_dj_compare">Kuula valikuid A ja B. Vali meeldivam või jäta 0.</string>
+    <string name="core_dj_journey">Muusikareis A-st B-sse</string>
+    <string name="core_dj_sound_match">Leia selle lõiguga sarnaseid lugusid</string>
+    <string name="core_dj_duel">Vali meeldivam lugu</string>
+    <string name="core_dj_live_learn">Reaalajas DJ · Järjesta varase vahelejätmise järel uuesti</string>
+    <string name="core_dj_auto_models">Laadi mudelid võtme salvestamisel</string>
+    <string name="core_dj_send_backup">Kui päring nurjub, saada see teenusele</string>
 </resources>

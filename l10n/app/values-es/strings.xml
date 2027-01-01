@@ -1661,4 +1661,10 @@
     <string name="core_dj_announce">Anunciar canciones con voz sin conexión</string>
     <string name="core_dj_model">Modelo de IA</string>
     <string name="core_dj_compare">Escucha A y B. Elige el sonido que prefieras o deja 0.</string>
+    <string name="core_dj_journey">Viaje musical de A a B</string>
+    <string name="core_dj_sound_match">Buscar canciones parecidas a este fragmento</string>
+    <string name="core_dj_duel">Elige la canción que prefieras</string>
+    <string name="core_dj_live_learn">DJ en vivo · Reordenar si saltas antes de 30 s</string>
+    <string name="core_dj_auto_models">Cargar modelos al guardar una clave</string>
+    <string name="core_dj_send_backup">Si falla una solicitud, enviarla a</string>
 </resources>

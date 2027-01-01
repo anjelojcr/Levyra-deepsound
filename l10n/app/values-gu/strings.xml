@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">ઑફલાઇન અવાજથી ગીતોની જાહેરાત કરો</string>
     <string name="core_dj_model">AI મૉડલ</string>
     <string name="core_dj_compare">A અને B સાંભળો. ગમતો અવાજ પસંદ કરો અથવા 0 રાખો.</string>
+    <string name="core_dj_journey">A થી B સુધીની સંગીતયાત્રા</string>
+    <string name="core_dj_sound_match">આ અંશ જેવાં ગીતો શોધો</string>
+    <string name="core_dj_duel">તમને ગમતું ગીત પસંદ કરો</string>
+    <string name="core_dj_live_learn">લાઇવ ડીજે · શરૂઆતમાં ગીત છોડતાં ક્રમ બદલો</string>
+    <string name="core_dj_auto_models">કી સાચવતી વખતે મૉડલ લોડ કરો</string>
+    <string name="core_dj_send_backup">વિનંતી નિષ્ફળ જાય તો અહીં મોકલો</string>
 </resources>

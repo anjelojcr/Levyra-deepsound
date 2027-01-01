@@ -38,10 +38,12 @@ internal fun AssistantAiProvider.modelRequest(key: String): Request? {
     }
 }
 
-internal fun AssistantAiProvider.parseModels(body: String): List<String> {
+internal fun AssistantAiProvider.parseModels(body: String): List<String> = catalogModels(body).map { it.id }
+
+internal fun AssistantAiProvider.catalogModels(body: String): List<DjModel> {
     val gemini = this == AssistantAiProvider.Gemini
     val entries = JSONObject(body).optJSONArray(if (gemini) "models" else "data") ?: return emptyList()
-    val ids = mutableSetOf<String>()
+    val ids = mutableMapOf<String, DjModel>()
     for (index in 0 until entries.length()) {
         val entry = entries.optJSONObject(index) ?: continue
         val id = if (gemini) {
@@ -54,8 +56,8 @@ internal fun AssistantAiProvider.parseModels(body: String): List<String> {
             if (outputs != null && (0 until outputs.length()).none { outputs.optString(it) == "text" }) continue
             entry.optString("id")
         }
-        if (acceptsModel(id)) ids.add(id)
+        if (acceptsModel(id)) ids[id] = DjModel(id, entry.modelRate())
         if (ids.size == 1500) break
     }
-    return ids.sorted()
+    return ids.values.sortedBy { it.id }
 }

@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Anuncia les cançons amb veu sense connexió</string>
     <string name="core_dj_model">Model d’IA</string>
     <string name="core_dj_compare">Escolta A i B. Tria el que prefereixis o deixa 0.</string>
+    <string name="core_dj_journey">Viatge musical d’A a B</string>
+    <string name="core_dj_sound_match">Busca cançons com aquest fragment</string>
+    <string name="core_dj_duel">Tria la cançó que prefereixis</string>
+    <string name="core_dj_live_learn">DJ en directe · Reordena si saltes al principi</string>
+    <string name="core_dj_auto_models">Carrega els models en desar una clau</string>
+    <string name="core_dj_send_backup">Si falla la petició, envia-la a</string>
 </resources>

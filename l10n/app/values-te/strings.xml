@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">ఆఫ్‌లైన్ స్వరంతో పాటలను ప్రకటించండి</string>
     <string name="core_dj_model">AI మోడల్</string>
     <string name="core_dj_compare">A, B వినండి. నచ్చినది ఎంచుకోండి లేదా 0 ఉంచండి.</string>
+    <string name="core_dj_journey">A నుంచి B వరకు సంగీత ప్రయాణం</string>
+    <string name="core_dj_sound_match">ఈ భాగం లాంటి పాటలను కనుగొనండి</string>
+    <string name="core_dj_duel">ఎక్కువ నచ్చిన పాటను ఎంచుకోండి</string>
+    <string name="core_dj_live_learn">లైవ్ డీజే · ప్రారంభంలో దాటవేస్తే క్రమం మార్చండి</string>
+    <string name="core_dj_auto_models">కీ సేవ్ చేస్తున్నప్పుడు మోడళ్లను లోడ్ చేయండి</string>
+    <string name="core_dj_send_backup">అభ్యర్థన విఫలమైతే ఇక్కడికి పంపండి</string>
 </resources>

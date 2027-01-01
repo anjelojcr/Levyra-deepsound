@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Annoncer sange med en offlinestemme</string>
     <string name="core_dj_model">AI-model</string>
     <string name="core_dj_compare">Lyt til A og B. Vælg din favorit eller behold 0.</string>
+    <string name="core_dj_journey">Musikrejse fra A til B</string>
+    <string name="core_dj_sound_match">Find sange der ligner dette klip</string>
+    <string name="core_dj_duel">Vælg den sang du foretrækker</string>
+    <string name="core_dj_live_learn">Live DJ · Skift rækkefølge ved tidligt spring</string>
+    <string name="core_dj_auto_models">Hent modeller når nøglen gemmes</string>
+    <string name="core_dj_send_backup">Hvis anmodningen fejler, send den til</string>
 </resources>

@@ -1666,4 +1666,10 @@
     <string name="core_dj_announce">Announce songs with an offline voice</string>
     <string name="core_dj_model">AI model</string>
     <string name="core_dj_compare">Listen to A and B. Pick your favorite or keep 0.</string>
+    <string name="core_dj_journey">Musical journey A to B</string>
+    <string name="core_dj_sound_match">Find songs like this excerpt</string>
+    <string name="core_dj_duel">Choose the song you prefer</string>
+    <string name="core_dj_live_learn">Live DJ · Reorder after early skips</string>
+    <string name="core_dj_auto_models">Load models when saving a key</string>
+    <string name="core_dj_send_backup">If a request fails, send it to</string>
 </resources>

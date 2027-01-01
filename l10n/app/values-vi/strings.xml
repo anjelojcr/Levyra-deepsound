@@ -1540,4 +1540,10 @@
     <string name="core_dj_announce">Giới thiệu bài hát bằng giọng nói ngoại tuyến</string>
     <string name="core_dj_model">Mô hình AI</string>
     <string name="core_dj_compare">Nghe A và B. Chọn âm thanh bạn thích hoặc giữ 0.</string>
+    <string name="core_dj_journey">Hành trình âm nhạc từ A đến B</string>
+    <string name="core_dj_sound_match">Tìm bài hát giống đoạn này</string>
+    <string name="core_dj_duel">Chọn bài bạn thích hơn</string>
+    <string name="core_dj_live_learn">DJ trực tiếp · Đổi thứ tự khi bỏ qua sớm</string>
+    <string name="core_dj_auto_models">Tải mô hình khi lưu khóa</string>
+    <string name="core_dj_send_backup">Nếu yêu cầu thất bại, hãy gửi đến</string>
 </resources>

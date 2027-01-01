@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Annonser sanger med frakoblet stemme</string>
     <string name="core_dj_model">KI-modell</string>
     <string name="core_dj_compare">Lytt til A og B. Velg favoritten eller behold 0.</string>
+    <string name="core_dj_journey">Musikkreise fra A til B</string>
+    <string name="core_dj_sound_match">Finn sanger som ligner på dette klippet</string>
+    <string name="core_dj_duel">Velg sangen du liker best</string>
+    <string name="core_dj_live_learn">Live DJ · Endre rekkefølge ved tidlig hopp</string>
+    <string name="core_dj_auto_models">Last inn modeller når nøkkelen lagres</string>
+    <string name="core_dj_send_backup">Hvis forespørselen mislykkes, send den til</string>
 </resources>

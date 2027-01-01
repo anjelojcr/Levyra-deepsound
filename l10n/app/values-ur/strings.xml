@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">آف لائن آواز میں گانوں کا اعلان کریں</string>
     <string name="core_dj_model">اے آئی ماڈل</string>
     <string name="core_dj_compare">A اور B سنیں۔ پسندیدہ آواز منتخب کریں یا 0 رہنے دیں۔</string>
+    <string name="core_dj_journey">A سے B تک موسیقی کا سفر</string>
+    <string name="core_dj_sound_match">اس حصے سے ملتے جلتے گانے تلاش کریں</string>
+    <string name="core_dj_duel">زیادہ پسندیدہ گانا منتخب کریں</string>
+    <string name="core_dj_live_learn">لائیو ڈی جے · شروع میں گانا چھوڑنے پر ترتیب بدلیں</string>
+    <string name="core_dj_auto_models">کلید محفوظ کرتے وقت ماڈلز لوڈ کریں</string>
+    <string name="core_dj_send_backup">درخواست ناکام ہونے پر یہاں بھیجیں</string>
 </resources>

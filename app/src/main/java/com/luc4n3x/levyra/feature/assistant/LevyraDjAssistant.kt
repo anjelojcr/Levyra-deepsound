@@ -75,7 +75,14 @@ sealed interface AssistantAction {
     data object None : AssistantAction
     data object Pause : AssistantAction
     data object StopAnnouncements : AssistantAction
-    data class ApplyMix(val tracks: List<Track>, val after: PlaybackQueueSnapshot?, val announce: Boolean = false) : AssistantAction
+    data object StopLive : AssistantAction
+    data class ApplyMix(
+        val tracks: List<Track>,
+        val after: PlaybackQueueSnapshot?,
+        val announce: Boolean = false,
+        val live: Boolean = false,
+        val pinned: Set<String> = emptySet()
+    ) : AssistantAction
     data class PlayTracks(val tracks: List<Track>, val shuffle: Boolean = false) : AssistantAction
     data class QueueTracks(val tracks: List<Track>) : AssistantAction
     data class CreatePlaylist(val name: String, val tracks: List<Track>) : AssistantAction
@@ -302,19 +309,21 @@ internal class LevyraDjAssistantClient {
     private val lock = Mutex()
     private val traffic = AtomicLong()
     private val requests = AtomicLong()
+    var usage = DjUsage()
+        private set
     val bytes get() = traffic.get()
     val calls get() = requests.get()
 
     suspend fun resetHistory() = lock.withLock { history.clear() }
 
-    suspend fun models(provider: AssistantAiProvider, apiKey: String, budgetMb: Int): List<String> =
+    suspend fun models(provider: AssistantAiProvider, apiKey: String, budgetMb: Int): List<DjModel> =
         withContext(Dispatchers.IO) {
             lock.withLock {
                 if (apiKey.isBlank() || apiKey.any { it.code !in 33..126 } || LocalModePolicy.isEnabled() ||
                     !hasDjBudget(budgetMb, bytes)) return@withLock emptyList()
                 val request = provider.modelRequest(apiKey) ?: return@withLock emptyList()
                 val limit = minOf(budgetMb * 1_000_000L - bytes - 8192, 2_000_000L)
-                executeRequest(request, limit, provider::parseModels).orEmpty()
+                executeRequest(request, limit, provider::catalogModels).orEmpty()
             }
         }
 
@@ -324,7 +333,8 @@ internal class LevyraDjAssistantClient {
         prompt: String,
         budgetMb: Int,
         test: Boolean = false,
-        model: String = provider.defaultModel
+        model: String = provider.defaultModel,
+        rate: DjRate? = null
     ): String? = withContext(Dispatchers.IO) {
         if (provider == AssistantAiProvider.Offline || apiKey.isBlank() || apiKey.any { it.code !in 33..126 } || LocalModePolicy.isEnabled() || budgetMb <= 0) return@withContext null
         lock.withLock {
@@ -334,9 +344,9 @@ internal class LevyraDjAssistantClient {
             val instruction = if (test) """Return JSON {"ok":true}.""" else DJ_SYSTEM_PROMPT
             if (!hasDjBudget(budgetMb, bytes)) return@withLock null
             val raw = when (provider) {
-                AssistantAiProvider.Gemini -> callGemini(apiKey, model, instruction, prompt)
+                AssistantAiProvider.Gemini -> callGemini(apiKey, model, instruction, prompt, rate)
                 else -> provider.chatRoute?.let { (endpoint, _) ->
-                    callChat(endpoint, model, apiKey, instruction, prompt)
+                    callChat(endpoint, model, apiKey, instruction, prompt, rate)
                 }
             } ?: return@withLock null
             if (!test && djJson(raw) != null) {
@@ -347,7 +357,7 @@ internal class LevyraDjAssistantClient {
         }
     }
 
-    private fun callGemini(apiKey: String, model: String, systemPrompt: String, userPrompt: String): String? {
+    private fun callGemini(apiKey: String, model: String, systemPrompt: String, userPrompt: String, rate: DjRate?): String? {
         val payload = JSONObject()
             .put(
                 "system_instruction",
@@ -372,6 +382,7 @@ internal class LevyraDjAssistantClient {
             .build()
         return executeTextRequest(request) { body ->
             val root = JSONObject(body)
+            usage = usage.plusResponse(root, rate)
             root.optJSONArray("candidates")
                 ?.optJSONObject(0)
                 ?.optJSONObject("content")
@@ -381,7 +392,7 @@ internal class LevyraDjAssistantClient {
         }
     }
 
-    private fun callChat(endpoint: String, model: String, apiKey: String, systemPrompt: String, userPrompt: String): String? {
+    private fun callChat(endpoint: String, model: String, apiKey: String, systemPrompt: String, userPrompt: String, rate: DjRate?): String? {
         val payload = JSONObject()
             .put("model", model)
             .put("response_format", JSONObject().put("type", "json_object"))
@@ -398,6 +409,7 @@ internal class LevyraDjAssistantClient {
             .build()
         return executeTextRequest(request) { body ->
             val root = JSONObject(body)
+            usage = usage.plusResponse(root, rate)
             root.optJSONArray("choices")
                 ?.optJSONObject(0)
                 ?.optJSONObject("message")

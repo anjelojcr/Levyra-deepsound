@@ -1548,4 +1548,10 @@
     <string name="core_dj_announce">Anunță piesele cu o voce offline</string>
     <string name="core_dj_model">Model IA</string>
     <string name="core_dj_compare">Ascultă A și B. Alege sunetul preferat sau păstrează 0.</string>
+    <string name="core_dj_journey">Călătorie muzicală de la A la B</string>
+    <string name="core_dj_sound_match">Caută piese similare cu acest fragment</string>
+    <string name="core_dj_duel">Alege piesa preferată</string>
+    <string name="core_dj_live_learn">DJ live · Schimbă ordinea când sari peste început</string>
+    <string name="core_dj_auto_models">Încarcă modelele când salvezi cheia</string>
+    <string name="core_dj_send_backup">Dacă solicitarea eșuează, trimite-o la</string>
 </resources>

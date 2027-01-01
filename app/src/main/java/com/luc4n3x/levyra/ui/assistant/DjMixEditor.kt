@@ -123,7 +123,7 @@ internal fun DjTrackList(
 }
 
 @Composable
-private fun DjPreview(outgoing: Track, incoming: Track, finish: (Boolean) -> Unit) {
+internal fun DjPreview(outgoing: Track, incoming: Track?, finish: (Boolean) -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(outgoing, incoming, lifecycle) {
@@ -146,10 +146,15 @@ private fun DjPreview(outgoing: Track, incoming: Track, finish: (Boolean) -> Uni
                 .setStartPositionMs(start).setEndPositionMs(end).build()).build()
         player.setAudioAttributes(AudioAttributes.DEFAULT, true)
         player.setHandleAudioBecomingNoisy(true)
-        player.setMediaItems(listOf(
-            clip(outgoing, (outgoing.durationMs - 5000).coerceAtLeast(0), outgoing.durationMs),
-            clip(incoming, 0, incoming.durationMs.coerceAtMost(5000))
-        ))
+        if (incoming == null) {
+            val start = outgoing.durationMs / 3
+            player.setMediaItem(clip(outgoing, start, (start + 12_000L).coerceAtMost(outgoing.durationMs)))
+        } else {
+            player.setMediaItems(listOf(
+                clip(outgoing, (outgoing.durationMs - 5000).coerceAtLeast(0), outgoing.durationMs),
+                clip(incoming, 0, incoming.durationMs.coerceAtMost(5000))
+            ))
+        }
         player.prepare()
         player.play()
         onDispose {

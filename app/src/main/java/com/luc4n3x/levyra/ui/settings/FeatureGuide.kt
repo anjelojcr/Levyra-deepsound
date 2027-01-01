@@ -2,16 +2,17 @@ package com.luc4n3x.levyra.ui.settings
 
 import com.luc4n3x.levyra.data.locallibrary.localGroupKey
 import com.luc4n3x.levyra.domain.StudioFeature
+import com.luc4n3x.levyra.ui.assistant.DjTool
 import com.luc4n3x.levyra.ui.i18n.LevyraStrings
 import com.luc4n3x.levyra.ui.i18n.WidgetStudioText
 import com.luc4n3x.levyra.ui.i18n.widgetStudioCopy
 import com.luc4n3x.levyra.ui.player.studioFeatureLabel
 
 internal enum class GuideTarget {
-    Studio, Boom, Schedule, Dj, DjSettings, Flow, Doctor, Storage, Device, Player, Offline, Repair, Recognize, Theme, Widget, Mix, Sound, Ambient, Power, Adaptive, Lyrics, Audio
+    Studio, Boom, Schedule, Dj, DjSettings, DjWorkbench, Flow, Doctor, Storage, Device, Player, Offline, Repair, Recognize, Theme, Widget, Mix, Sound, Ambient, Power, Adaptive, Lyrics, Audio
 }
 
-internal data class GuideLink(val title: String, val path: String, val target: GuideTarget, val version: String, val feature: StudioFeature? = null, val keywords: String = "") {
+internal data class GuideLink(val title: String, val path: String, val target: GuideTarget, val version: String, val feature: StudioFeature? = null, val keywords: String = "", val tool: DjTool? = null) {
     val index = guideSearchKey("$title $path $version $keywords")
 }
 
@@ -55,6 +56,14 @@ internal fun featureGuide(strings: LevyraStrings): List<GuideLink> = buildList {
     }
     val dj = strings.value("assistantTitle")
     entry("AI DJ · Mix Studio", "$more › $dj", GuideTarget.Dj, "4.2")
+    for (tool in DjTool.entries) {
+        val label = strings.value(tool.label)
+        val title = if (tool == DjTool.Daily) strings.value("playlists") + " · " + label else label
+        add(GuideLink(title, "$more › $dj", GuideTarget.DjWorkbench, "4.4", tool = tool))
+    }
+    entry(strings.value("djLiveLearn"), "$dj › $settings", GuideTarget.DjSettings, "4.4",
+        listOf("djAutoModels", "djSendBackup", "djModel", "djLearn", "djSurroundings", "djAnnounce")
+            .joinToString(" ") { strings.value(it) })
     entry(
         "$dj · " + strings.value("djModel") + " · " + strings.value("voice"), "$more › $dj › $settings",
         GuideTarget.DjSettings, "4.3", listOf("djLearn", "djSurroundings", "djAnnounce").joinToString(" ") { strings.value(it) }

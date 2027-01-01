@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Әндерді желісіз дауыспен хабарлау</string>
     <string name="core_dj_model">ЖИ моделі</string>
     <string name="core_dj_compare">A және B нұсқаларын тыңдаңыз. Ұнағанын таңдаңыз немесе 0 қалдырыңыз.</string>
+    <string name="core_dj_journey">A-дан B-ге музыкалық саяхат</string>
+    <string name="core_dj_sound_match">Осы үзіндіге ұқсас әндерді табу</string>
+    <string name="core_dj_duel">Ұнаған әнді таңдаңыз</string>
+    <string name="core_dj_live_learn">Тікелей DJ · Әнді басында өткізіп жібергенде ретті өзгерту</string>
+    <string name="core_dj_auto_models">Кілтті сақтағанда үлгілерді жүктеу</string>
+    <string name="core_dj_send_backup">Сұрау сәтсіз болса, мынаған жіберу</string>
 </resources>

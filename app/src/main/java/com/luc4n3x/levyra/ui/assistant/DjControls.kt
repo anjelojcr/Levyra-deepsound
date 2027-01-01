@@ -6,6 +6,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import com.luc4n3x.levyra.feature.assistant.DjOptions
+import com.luc4n3x.levyra.feature.assistant.DjCloudOptions
+import com.luc4n3x.levyra.feature.assistant.DjModel
 import com.luc4n3x.levyra.feature.assistant.acceptsModel
 import com.luc4n3x.levyra.feature.assistant.defaultModel
 import androidx.compose.foundation.layout.Arrangement
@@ -43,14 +45,17 @@ internal fun DjControls(
     options: DjOptions,
     change: (DjOptions) -> Unit,
     model: String,
-    models: List<String>,
+    models: List<DjModel>,
+    cloud: DjCloudOptions,
+    saveCloud: (DjCloudOptions) -> Unit,
+    providersWithKeys: Set<AssistantAiProvider>,
     refresh: () -> Unit,
     use: (String) -> Unit,
     online: Boolean,
     choose: (AssistantAiProvider) -> Unit,
     configure: (Int, Boolean) -> Unit,
     save: (String) -> Unit,
-    test: () -> Unit,
+    test: (String) -> Unit,
     delete: () -> Unit
 ) {
     val strings = LocalLevyraStrings.current
@@ -82,9 +87,21 @@ internal fun DjControls(
                 Button({ save(key.trim()); key = "" }, enabled = !busy && key.isNotBlank()) { Text(strings.save) }
                 if (hasKey) TextButton(delete, enabled = !busy) { Text(strings.delete) }
             }
-            DjModelPicker(provider, model, models, busy, online && key.isBlank(), refresh, use)
-            if (hasKey) TextButton(test, enabled = !busy && online && key.isEmpty()) {
-                Text(strings.value("networkTest") + " · " + provider.name)
+            DjToggle(strings.value("djAutoModels"), cloud.autoLoad, busy) { saveCloud(cloud.copy(autoLoad = it)) }
+            DjToggle("Chat · " + strings.value("insightsHistory") + " (3) → " + provider.name, cloud.conversation, busy) {
+                saveCloud(cloud.copy(conversation = it))
+            }
+            DjModelPicker(provider, model, models, cloud, saveCloud, busy, online && key.isBlank(), refresh, use, test)
+            val backups = providersWithKeys - provider
+            if (backups.isNotEmpty() || cloud.backup != AssistantAiProvider.Offline) {
+                Text(strings.value("djSendBackup"), color = LevyraMuted)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (backup in listOf(AssistantAiProvider.Offline) + backups) {
+                        FilterChip(cloud.backup == backup, { saveCloud(cloud.copy(backup = backup)) }, {
+                            Text(if (backup == AssistantAiProvider.Offline) strings.value("lyricsProviderDisabled") else backup.name)
+                        }, enabled = !busy)
+                    }
+                }
             }
             Text(strings.value("djBudget") + " · " + usage, color = LevyraText)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -97,7 +114,7 @@ internal fun DjControls(
 }
 
 @Composable
-private fun DjToggle(label: String, checked: Boolean, busy: Boolean, onChange: (Boolean) -> Unit) {
+internal fun DjToggle(label: String, checked: Boolean, busy: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().toggleable(checked, enabled = !busy, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
@@ -112,32 +129,76 @@ private fun DjToggle(label: String, checked: Boolean, busy: Boolean, onChange: (
 private fun DjModelPicker(
     provider: AssistantAiProvider,
     model: String,
-    models: List<String>,
+    models: List<DjModel>,
+    cloud: DjCloudOptions,
+    saveCloud: (DjCloudOptions) -> Unit,
     busy: Boolean,
     online: Boolean,
     refresh: () -> Unit,
-    use: (String) -> Unit
+    use: (String) -> Unit,
+    test: (String) -> Unit
 ) {
     val strings = LocalLevyraStrings.current
-    var query by remember(provider, model) { mutableStateOf("") }
-    val matches = remember(models, query) {
-        models.asSequence().filter { it.contains(query.trim(), ignoreCase = true) }.take(8).toList()
+    var chat by remember(provider) { mutableStateOf(false) }
+    var onlyFree by remember(provider) { mutableStateOf(false) }
+    var onlyStars by remember(provider) { mutableStateOf(false) }
+    val selected = if (chat) cloud.chat.ifBlank { model } else model
+    var query by remember(provider, selected, chat) { mutableStateOf("") }
+    val matches = remember(models, query, cloud.favorites, onlyFree, onlyStars) {
+        val all = models + cloud.favorites.filter { id -> models.none { it.id == id } }.map { DjModel(it) }
+        all.asSequence().filter { it.id.contains(query.trim(), ignoreCase = true) }
+            .filter { !onlyFree || it.rate?.free == true }
+            .filter { !onlyStars || it.id in cloud.favorites }
+            .sortedByDescending { it.id in cloud.favorites }.take(8).toList()
     }
-    Text(strings.value("djModel") + " · " + model, color = LevyraText)
+    fun choose(id: String) {
+        if (chat) saveCloud(cloud.copy(chat = id)) else use(id)
+        query = ""
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(!chat, { chat = false }, { Text("Mix Studio") }, enabled = !busy)
+        FilterChip(chat, { chat = true }, { Text("Chat") }, enabled = !busy)
+    }
+    Text(strings.value("djModel") + " · " + selected, color = LevyraText)
+    if (selected in cloud.tested) Text(strings.value("networkTestSuccess"), color = LevyraText)
     OutlinedTextField(
         query, { query = it.take(160) }, Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
         label = { Text(strings.value("search") + " / ID") }
     )
     Row(Modifier.horizontalScroll(rememberScrollState())) {
         TextButton(refresh, enabled = online && !busy) { Text(strings.value("update")) }
-        TextButton({ use(query.trim()); query = "" }, enabled = !busy && provider.acceptsModel(query.trim())) {
-            Text(strings.save)
-        }
-        TextButton({ use(provider.defaultModel) }, enabled = !busy && model != provider.defaultModel) {
+        TextButton({ choose(query.trim()) }, enabled = !busy && provider.acceptsModel(query.trim())) { Text(strings.save) }
+        TextButton({ choose(if (chat) "" else provider.defaultModel) },
+            enabled = !busy && if (chat) cloud.chat.isNotEmpty() else model != provider.defaultModel) {
             Text(strings.value("playerDeckDefaultBadge"))
         }
     }
-    matches.forEach { id ->
-        FilterChip(model == id, { use(id); query = "" }, { Text(id) }, enabled = !busy)
+    val starred = selected in cloud.favorites
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(starred, {
+            val stars = if (starred) cloud.favorites - selected else cloud.favorites + selected
+            saveCloud(cloud.copy(favorites = stars))
+        }, { Text(strings.value(if (starred) "removeFromFavorites" else "addToFavorites")) },
+            enabled = !busy && selected.isNotBlank() && (starred || cloud.favorites.size < 50))
+        FilterChip(onlyStars, { onlyStars = !onlyStars }, { Text(strings.value("favorites")) })
+        if (onlyFree || models.any { it.rate?.free == true }) {
+            FilterChip(onlyFree, { onlyFree = !onlyFree }, { Text("0 USD") })
+        }
+    }
+    if (matches.isEmpty() && (onlyStars || onlyFree || query.isNotBlank())) {
+        Text(strings.value("recognitionNoMatch"), color = LevyraMuted)
+    }
+    for (entry in matches) {
+        FilterChip(selected == entry.id, { choose(entry.id) }, {
+            Text(buildString {
+                if (entry.id in cloud.favorites) append("★ ")
+                append(entry.id)
+                if (entry.rate?.free == true) append(" · 0 USD")
+                if (entry.id in cloud.tested) append(" ✓")
+            })
+        }, enabled = !busy)
+    }
+    TextButton({ test(selected) }, enabled = !busy && online) {
+        Text(strings.value("networkTest") + " · " + provider.name)
     }
 }

@@ -2,10 +2,6 @@ package com.luc4n3x.levyra.feature.assistant
 
 import android.app.ActivityManager
 import android.content.Context
-import android.os.BatteryManager
-import android.os.PowerManager
-import com.luc4n3x.levyra.domain.ListeningStudio
-import com.luc4n3x.levyra.domain.StudioFeature
 import com.luc4n3x.levyra.domain.Track
 import com.luc4n3x.levyra.player.LocalSound
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +9,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 internal fun analysisKey(track: Track, modified: Long, size: Long) =
-    track.streamUrl + "|" + track.durationMs + "|" + modified + "|" + size
+    analysisKey(track.streamUrl, track.durationMs, modified, size)
+
+internal fun analysisKey(uri: String, duration: Long, modified: Long, size: Long) =
+    uri + "|" + duration + "|" + modified + "|" + size
 
 internal fun allowDjAnalysis(powerSave: Boolean, battery: Int, travel: Boolean): Boolean =
     !powerSave && !travel && battery !in 0..20
@@ -46,7 +45,7 @@ internal class DjSession(context: Context) {
     }
 
     suspend fun roomShift(): Int? = withContext(Dispatchers.Default) {
-        if (canAnalyze()) sampleDjRoom(app) else null
+        if (app.canAnalyzeMusic()) sampleDjRoom(app) else null
     }
 
     fun configure(remember: Boolean, megabytes: Int) {
@@ -70,11 +69,9 @@ internal class DjSession(context: Context) {
             .putString("curve", plan.curve.joinToString(",")).putBoolean("unique", plan.unique).apply()
     }
 
-    private fun canAnalyze() = allowDjAnalysis(
-        app.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true,
-        app.getSystemService(BatteryManager::class.java)?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1,
-        StudioFeature.Travel in ListeningStudio.options.value
-    )
+    val tools = DjTools(app)
+    val cloud = DjCloud(app, this)
+    private val trained = DjTrainingCache()
 
     suspend fun prepare(
         library: AssistantLibraryContext,
@@ -82,7 +79,8 @@ internal class DjSession(context: Context) {
         previous: List<Track>,
         locked: Set<String>,
         measure: Boolean,
-        learn: Boolean = false
+        learn: Boolean = false,
+        day: Long? = null
     ): List<Track> = withContext(Dispatchers.Default) {
         val pool = library.catalog(plan.downloads, plan.forgotten)
         val cache = withContext(Dispatchers.IO) { analysis.all }
@@ -97,7 +95,7 @@ internal class DjSession(context: Context) {
             val packed = cache[key] as? Int
             if (packed != null) return@map row.copy(energy = packed / 1000, bpm = (packed % 1000).takeIf { it > 0 })
             if (remaining <= 0) return@map row
-            if (!canAnalyze()) {
+            if (!app.canAnalyzeMusic()) {
                 remaining = 0
                 return@map row
             }
@@ -116,8 +114,9 @@ internal class DjSession(context: Context) {
         val taste = if (learn) {
             val activity = app.getSystemService(ActivityManager::class.java)
             val limit = djTrainingLimit(activity?.isLowRamDevice != false, activity?.memoryClass ?: 0)
-            DjTaste.fit(library.favorites, library.recentListens, measured, limit)
+            trained.get(library.favorites, library.recentListens, measured, limit)
         } else null
-        arrangeMix(measured, plan, previous, library.currentTrack, locked, taste)
+        val ranked = if (day == null) measured else dailyPool(measured, day)
+        arrangeMix(ranked, plan, previous, library.currentTrack, locked, taste, tools.votes())
     }
 }

@@ -153,6 +153,8 @@ import com.luc4n3x.levyra.domain.FlowRequest
 import com.luc4n3x.levyra.domain.ListenIdentity
 import com.luc4n3x.levyra.domain.reasonFor
 import com.luc4n3x.levyra.feature.assistant.DjCandidate
+import com.luc4n3x.levyra.feature.assistant.DjLiveMix
+import com.luc4n3x.levyra.feature.assistant.warmDjTrack
 import com.luc4n3x.levyra.feature.assistant.announceDjMix
 import com.luc4n3x.levyra.feature.assistant.mixKey
 import com.luc4n3x.levyra.feature.assistant.AssistantAction
@@ -333,6 +335,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.coroutineScope
@@ -2231,8 +2234,10 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun loadPlaylists() = playlistLibrary.loadPlaylists()
 
-    fun setTrackFeedback(track: Track, kind: RecommendationFeedbackKind) =
+    fun setTrackFeedback(track: Track, kind: RecommendationFeedbackKind) {
+        adjustLiveMix(track, kind == RecommendationFeedbackKind.MORE_LIKE_THIS)
         favoritesController.setTrackFeedback(track, kind)
+    }
 
     fun dislikeTracks(tracks: List<Track>) = favoritesController.dislikeTracks(tracks)
 
@@ -4775,16 +4780,62 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 val last = if (forgotten) lastPlayed[ListenIdentity.trackKey(track.id, track.title, track.artist)] else null
                 DjCandidate(track, sound?.energy ?: track.energy.takeIf { it > 0 } ?: 50,
                     sound?.bpm, favorites.isNotEmpty() && mixKey(track) in favorites, com.luc4n3x.levyra.domain.isForgotten(last, now),
-                    revisions[track.streamUrl]?.savedAt ?: 0, revisions[track.streamUrl]?.sizeBytes ?: 0)
+                    catalog.mediaByUri[track.streamUrl]?.dateModifiedMs ?: revisions[track.streamUrl]?.savedAt ?: 0,
+                catalog.mediaByUri[track.streamUrl]?.sizeBytes ?: revisions[track.streamUrl]?.sizeBytes ?: 0)
             }
         }
 
     private var djVoice: Job? = null
+    private var liveMix: DjLiveMix? = null
+    private var djPrefetch: Job? = null
+
+    private fun adjustLiveMix(track: Track, prefer: Boolean) {
+        val live = liveMix ?: return
+        if (_state.value.isVideoMode || _state.value.jam.isActive || PlaybackService.isQueueTransitionInProgress) return
+        val queue = queueEngine.state.value
+        val next = live.decision(queue, track, prefer) ?: return
+        if (queueEngine.applyDjTail(queue, next)) {
+            live.updated(queueEngine.state.value)
+            refreshQueuePrefetch()
+        }
+    }
+
+    private fun startLiveMix(enabled: Boolean, first: Int, pinned: Set<String>) {
+        djPrefetch?.cancel()
+        liveMix = null
+        if (!enabled) return
+        val live = DjLiveMix(queueEngine.state.value, first, pinned)
+        liveMix = live
+        djPrefetch = viewModelScope.launch {
+            queueEngine.state.distinctUntilChanged { old, new ->
+                old.generation == new.generation && old.currentIndex == new.currentIndex && old.spaceId == new.spaceId
+            }.collectLatest { queue ->
+                kotlinx.coroutines.yield()
+                if (!live.valid(queue)) {
+                    if (liveMix === live) liveMix = null
+                    this@launch.cancel()
+                    return@collectLatest
+                }
+                delay(700)
+                val state = _state.value
+                if (liveMix !== live || state.isVideoMode || state.jam.isActive || !state.isPlaying) return@collectLatest
+                val upcoming = queue.tracks.drop(queue.currentIndex + 1).take(3)
+                val predicted = upcoming.firstOrNull { it.id in state.favoriteIds ||
+                    state.recentListens.take(24).any { recent -> recent.artist.equals(it.artist, true) } }
+                upcoming.firstOrNull()?.let { warmDjTrack(levyraContext, it) }
+                if (predicted != null && predicted != upcoming.firstOrNull()) warmDjTrack(levyraContext, predicted)
+            }
+        }
+    }
 
     fun executeAssistantAction(action: AssistantAction): String {
         val spanish = _state.value.languageCode.startsWith("es", ignoreCase = true)
         return when (action) {
             AssistantAction.None -> ""
+            AssistantAction.StopLive -> {
+                startLiveMix(false, 0, emptySet())
+                ""
+            }
             AssistantAction.StopAnnouncements -> {
                 djVoice?.cancel()
                 djVoice = null
@@ -4807,9 +4858,10 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                     ) return strings.value("djUnavailable")
                     refreshQueuePrefetch()
                 }
+                val first = if (anchor == null) 0 else queueEngine.state.value.currentIndex + 1
+                startLiveMix(action.live, first, action.pinned)
                 djVoice?.cancel()
                 djVoice = if (action.announce) viewModelScope.launch {
-                    val first = if (anchor == null) 0 else queueEngine.state.value.currentIndex + 1
                     announceDjMix(levyraContext, first, _state, queueEngine.state)
                 } else null
                 strings.value("queue") + " · " + strings.formatTrackCount(action.tracks.size)
@@ -9236,6 +9288,9 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun nextLocal() {
+        if (liveMix != null && player.positionMs < 30_000L) {
+            _state.value.currentTrack?.let { adjustLiveMix(it, prefer = false) }
+        }
         if (_state.value.currentTrack?.isLiveRadio() == true) {
             skipLiveRadioStation(forward = true)
             return

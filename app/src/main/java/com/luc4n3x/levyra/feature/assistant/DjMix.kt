@@ -35,7 +35,7 @@ private val lastCount = Regex("""(?:ultim[oa]s?|last)\s+(\d{1,3}|uno|una|dos|tre
 private val numbers = mapOf("uno" to 1, "una" to 1, "un" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4,
     "cinco" to 5, "diez" to 10, "one" to 1, "two" to 2, "three" to 3, "four" to 4, "five" to 5, "ten" to 10)
 private val genres = listOf("reggaeton", "rock", "salsa", "pop", "jazz", "metal", "cumbia", "dance", "hip hop", "rap", "techno", "house", "electronica")
-private fun clean(text: String): String {
+internal fun clean(text: String): String {
     val lower = text.lowercase()
     return if (lower.all { it.code < 128 }) lower
     else accents.replace(Normalizer.normalize(lower, Normalizer.Form.NFD), "")
@@ -88,7 +88,8 @@ internal fun arrangeMix(
     previous: List<Track>,
     current: Track?,
     locked: Set<String>,
-    taste: DjTaste? = null
+    taste: DjTaste? = null,
+    votes: Map<String, Int> = emptyMap()
 ): List<Track> {
     val eligible = pool.filter { isLocalPlaybackUri(it.track.streamUrl) && it.track.durationMs > 0 }
     val available = if (previous.isNotEmpty() && (plan.replaceLast > 0 || locked.isNotEmpty())) {
@@ -110,13 +111,13 @@ internal fun arrangeMix(
         .filter { used.add(mixKey(it.track)) }
         .map { row ->
             val track = row.track
-            val artist = if (plan.unique || taste != null) track.artist.trim().lowercase() else ""
+            val artist = if (plan.unique || taste != null || votes.isNotEmpty()) track.artist.trim().lowercase() else ""
             val similarity = if (plan.similar && current != null) {
                 (if (track.artist.equals(current.artist, true)) -42 else 0) +
                     (if (track.genre.isNotBlank() && track.genre.equals(current.genre, true)) -32 else 0) +
                     (if (current.energy > 0) abs(row.energy - current.energy) else 0)
             } else 0
-            RankedCandidate(row, artist, similarity - (taste?.bonus(row, artist) ?: 0))
+            RankedCandidate(row, artist, similarity - (taste?.bonus(row, artist) ?: 0) - (votes[artist] ?: 0) * 5)
         }.toMutableList()
     val limit = if (plan.replaceLast > 0 && previous.isNotEmpty()) previous.size else 100
     val duration = plan.minutes * 60_000L

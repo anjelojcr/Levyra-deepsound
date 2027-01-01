@@ -1552,4 +1552,10 @@
     <string name="core_dj_announce">Оголошувати пісні голосом офлайн</string>
     <string name="core_dj_model">Модель ШІ</string>
     <string name="core_dj_compare">Послухай A і B. Вибери кращий звук або залиш 0.</string>
+    <string name="core_dj_journey">Музична подорож від A до B</string>
+    <string name="core_dj_sound_match">Знайти пісні, схожі на цей уривок</string>
+    <string name="core_dj_duel">Вибери пісню, яка подобається більше</string>
+    <string name="core_dj_live_learn">Живий діджей · Змінювати порядок після пропуску на початку</string>
+    <string name="core_dj_auto_models">Завантажувати моделі під час збереження ключа</string>
+    <string name="core_dj_send_backup">Якщо запит не вдався, надіслати його до</string>
 </resources>

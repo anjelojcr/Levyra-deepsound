@@ -62,6 +62,13 @@ import androidx.compose.material3.TextButton
 import com.luc4n3x.levyra.feature.assistant.DjPlan
 import com.luc4n3x.levyra.feature.assistant.DjSession
 import com.luc4n3x.levyra.feature.assistant.DjOptions
+import com.luc4n3x.levyra.feature.assistant.DjModel
+import com.luc4n3x.levyra.feature.assistant.DjStyle
+import com.luc4n3x.levyra.feature.assistant.DjRecall
+import com.luc4n3x.levyra.feature.assistant.DjCloudOptions
+import com.luc4n3x.levyra.feature.assistant.djFollowUp
+import com.luc4n3x.levyra.feature.assistant.djRecall
+import com.luc4n3x.levyra.feature.assistant.keepFirst
 import com.luc4n3x.levyra.feature.assistant.adaptToRoom
 import com.luc4n3x.levyra.feature.assistant.applyDjPlan
 import com.luc4n3x.levyra.feature.assistant.djInstruction
@@ -81,7 +88,8 @@ internal fun LevyraDjAssistantSheet(
     libraryContext: AssistantLibraryContext,
     onExecuteAction: (AssistantAction) -> String,
     onDismiss: () -> Unit,
-    startConfig: Boolean = false
+    startConfig: Boolean = false,
+    startTool: DjTool? = null
 ) {
     val context = LocalContext.current
     val strings = LocalLevyraStrings.current
@@ -92,17 +100,24 @@ internal fun LevyraDjAssistantSheet(
     val session = remember(context) { DjSession(context) }
     var provider by remember { mutableStateOf(AssistantAiProvider.Offline) }
     var hasKey by remember { mutableStateOf(false) }
+    var tool by remember { mutableStateOf(startTool) }
     var showConfig by remember { mutableStateOf(startConfig) }
     var promptDraft by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(true) }
     var memory by remember { mutableStateOf(false) }
     var options by remember { mutableStateOf(DjOptions()) }
     var model by remember { mutableStateOf("") }
-    var models by remember { mutableStateOf(emptyList<String>()) }
+    var models by remember { mutableStateOf(emptyList<DjModel>()) }
+    var cloud by remember { mutableStateOf(DjCloudOptions()) }
+    var providersWithKeys by remember { mutableStateOf(emptySet<AssistantAiProvider>()) }
+    var liveMode by remember { mutableStateOf(false) }
+    var charging by remember { mutableStateOf(false) }
+    var cacheBytes by remember { mutableStateOf(0L) }
     var customCurve by remember { mutableStateOf(false) }
     var budget by remember { mutableStateOf(1) }
     var usage by remember { mutableStateOf("0 KB") }
     var status by remember { mutableStateOf("") }
+    var style by remember { mutableStateOf(DjStyle.Standard) }
     var plan by remember { mutableStateOf(DjPlan()) }
     var draft by remember { mutableStateOf(emptyList<Track>()) }
     var locked by remember { mutableStateOf(emptySet<String>()) }
@@ -128,7 +143,18 @@ internal fun LevyraDjAssistantSheet(
         options = session.options()
         model = session.model(provider)
         budget = session.budget
+        liveMode = session.tools.live
+        charging = session.tools.charging
+        cloud = session.cloud.options(provider)
+        models = session.cloud.cached(provider)
+        providersWithKeys = withContext(Dispatchers.IO) {
+            AssistantAiProvider.entries.filterTo(mutableSetOf()) { credentials.apiKey(it).isNotBlank() }
+        }
         busy = false
+    }
+
+    LaunchedEffect(showConfig, busy, models) {
+        if (showConfig && !busy) cacheBytes = session.tools.cacheBytes()
     }
 
     fun launchWork(block: suspend () -> Unit) {
@@ -144,7 +170,7 @@ internal fun LevyraDjAssistantSheet(
                 Timber.w("DJ operation unavailable (%s)", failure.javaClass.simpleName)
                 status = unavailable
             } finally {
-                usage = "${client.bytes / 1000} KB · ${client.calls} API"
+                usage = "${client.bytes / 1000} KB · ${client.calls} API" + client.usage.label()
                 busy = false
             }
         }
@@ -155,12 +181,24 @@ internal fun LevyraDjAssistantSheet(
             if (!credentials.select(option, key)) null else credentials.apiKey(option).isNotEmpty()
         }
         if (present == null) status = unavailable else {
-            if (key.isNotBlank() || provider != option) client.resetHistory()
+            if (key.isNotBlank() || provider != option) {
+                client.resetHistory()
+                session.cloud.reset()
+            }
+            if (key.isNotBlank()) session.cloud.forgetKey(option)
+            if (present) providersWithKeys = providersWithKeys + option
             model = session.model(option)
-            models = emptyList()
+            cloud = session.cloud.options(option)
+            models = session.cloud.cached(option)
             provider = option
             hasKey = present
-            if (key.isNotBlank()) status = option.name + " · " + strings.value("assistantApiKeyLabel") + " ✓"
+            if (key.isNotBlank()) {
+                status = option.name + " · " + strings.value("assistantApiKeyLabel") + " ✓"
+                if (cloud.autoLoad && present && budget > 0 && !LocalModePolicy.isEnabled()) {
+                    models = session.cloud.refresh(option, credentials, client, budget)
+                    if (models.isEmpty()) status += " · " + strings.value("djModel") + " " + unavailable
+                }
+            }
         }
     }
 
@@ -168,14 +206,25 @@ internal fun LevyraDjAssistantSheet(
         message = AssistantChatMessage(prompt, reply)
     }
 
-    fun sendPrompt(text: String, manual: Boolean = false, measure: Boolean = false) {
+    fun sendPrompt(text: String, manual: Boolean = false, measure: Boolean = false, recall: DjRecall? = null) {
         val clean = text.trim().take(MAX_ASSISTANT_PROMPT_CHARS)
         if (clean.isEmpty() && !manual) return
         val base = plan.copy(replaceLast = 0)
         val ctx = libraryContext
         launchWork {
             promptDraft = ""
-            val wantsMix = manual || djInstruction(clean)
+            tool = null
+            val range = recall ?: if (manual) null else djRecall(clean, System.currentTimeMillis())
+            if (range != null) {
+                val recalled = session.tools.history(range, ctx)
+                draft = recalled.songs
+                locked = emptySet()
+                dirty = false
+                anchor = ctx.snapshot
+                record(clean, recalled.summary.ifBlank { strings.value("recognitionNoMatch") })
+                return@launchWork
+            }
+            val wantsMix = manual || djInstruction(clean) || (draft.isNotEmpty() && djFollowUp(clean))
             if (!wantsMix) {
                 val local = withContext(Dispatchers.Default) { parseOfflineAssistantCommand(clean, ctx) }
                 if (local != null) {
@@ -183,10 +232,10 @@ internal fun LevyraDjAssistantSheet(
                     return@launchWork
                 }
             }
-            val json = if (enabled && !manual) {
-                val key = withContext(Dispatchers.IO) { credentials.apiKey(provider) }
-                client.interpret(provider, key, clean, budget, model = model)?.let(::djJson)
+            val response = if (enabled && !manual) {
+                session.cloud.request(provider, model, cloud, budget, clean, wantsMix, credentials, client)
             } else null
+            val json = response?.json
             val answer = json?.optString("reply").orEmpty().take(800)
             if (!wantsMix && json?.optBoolean("mix") != true && answer.isNotBlank()) {
                 record(clean, answer)
@@ -194,7 +243,7 @@ internal fun LevyraDjAssistantSheet(
             }
             val localPlan = if (manual) base else offlinePlan(clean, base)
             val next = if (json != null) applyDjPlan(localPlan, json) else localPlan
-            val source = if (json != null) provider.name else offline
+            val source = response?.provider?.name ?: offline
             if (enabled && json == null && !manual) status = strings.value("djFallback")
             val previous = if (draft.isEmpty() && next.replaceLast > 0) withContext(Dispatchers.Default) {
                 ctx.queue()
@@ -203,13 +252,14 @@ internal fun LevyraDjAssistantSheet(
                 next.curve == DjPlan().curve && json?.has("curve") != true
             val shift = if (useRoom) session.roomShift() else null
             val adjusted = next.adaptToRoom(shift ?: 0)
-            val mix = session.prepare(ctx, adjusted, previous, locked, measure, options.learn)
+            val pinned = locked + previous.take(keepFirst(clean)).map { it.streamUrl }
+            val mix = session.prepare(ctx, adjusted, previous, pinned, measure, options.learn)
             if (mix.isEmpty() || next.replaceLast > 0 && mix.size != previous.size) {
                 status = if (ctx.localSongs.isEmpty() && !next.downloads && mix.isEmpty()) strings.value("djChooseLocal")
                     else strings.value("relayLibraryEmpty") + " · " + source
                 return@launchWork
             }
-            locked = locked.intersect(mix.mapTo(hashSetOf()) { it.streamUrl })
+            locked = pinned.intersect(mix.mapTo(hashSetOf()) { it.streamUrl })
             anchor = ctx.snapshot
             draft = mix
             dirty = false
@@ -228,7 +278,7 @@ internal fun LevyraDjAssistantSheet(
             status = unavailable
             return
         }
-        val response = onExecuteAction(AssistantAction.ApplyMix(draft, if (live) anchor else null, options.announce))
+        val response = onExecuteAction(AssistantAction.ApplyMix(draft, if (live) anchor else null, options.announce, liveMode, locked))
         if (response == unavailable) {
             status = response
             return
@@ -254,21 +304,44 @@ internal fun LevyraDjAssistantSheet(
                 }
             }
             if (showConfig) {
+                DjToggle(strings.value("djLiveLearn"), liveMode, busy) {
+                    session.tools.setLive(it)
+                    liveMode = it
+                    if (!it) status = onExecuteAction(AssistantAction.StopLive)
+                }
+                DjToggle(strings.value("djSoundMatch") + " · " + strings.value("chargingOnly"), charging, busy) {
+                    session.tools.setCharging(it)
+                    charging = it
+                }
+                TextButton({
+                    launchWork {
+                        session.tools.clearCache()
+                        client.resetHistory()
+                        models = emptyList()
+                        cacheBytes = 0L
+                        status = strings.value("done")
+                    }
+                }, enabled = !busy) { Text(strings.value("cacheClearTitle") + " · AI DJ · " + (cacheBytes / 1024) + " KB") }
                 DjControls(provider, hasKey, budget, memory, usage, busy,
                     options = options,
                     change = { next ->
-                        if (options.announce && !next.announce) onExecuteAction(AssistantAction.StopAnnouncements)
+                        if (options.announce && !next.announce) status = onExecuteAction(AssistantAction.StopAnnouncements)
                         if (options.learn != next.learn || options.surroundings != next.surroundings) dirty = true
                         session.saveOptions(next)
                         options = next
                     },
                     model = model,
                     models = models,
+                    cloud = cloud,
+                    saveCloud = {
+                        session.cloud.save(provider, it)
+                        cloud = it
+                    },
+                    providersWithKeys = providersWithKeys,
                     refresh = {
                         launchWork {
-                            val key = withContext(Dispatchers.IO) { credentials.apiKey(provider) }
-                            models = client.models(provider, key, budget)
-                            if (models.isEmpty()) status = unavailable
+                            val refreshed = session.cloud.refresh(provider, credentials, client, budget)
+                            if (refreshed.isEmpty()) status = unavailable else models = refreshed
                         }
                     },
                     use = { id ->
@@ -284,17 +357,23 @@ internal fun LevyraDjAssistantSheet(
                         budget = mb
                     },
                     save = { select(provider, it) },
-                    test = {
+                    test = { selected ->
                         launchWork {
                             val key = withContext(Dispatchers.IO) { credentials.apiKey(provider) }
-                            val response = client.interpret(provider, key, "JSON", budget, test = true, model = model)
-                            status = if (response?.let(::djJson)?.optBoolean("ok") == true)
-                                strings.value("networkTestSuccess") else strings.value("djFallback")
+                            val response = client.interpret(provider, key, "JSON", budget, test = true, model = selected,
+                                rate = models.firstOrNull { it.id == selected }?.rate)
+                            val ok = response?.let(::djJson)?.optBoolean("ok") == true
+                            cloud = cloud.copy(tested = if (ok) cloud.tested + selected else cloud.tested - selected)
+                            session.cloud.save(provider, cloud)
+                            status = strings.value(if (ok) "networkTestSuccess" else "djFallback")
                         }
                     },
                     delete = {
                         launchWork {
                             withContext(Dispatchers.IO) { credentials.clearApiKey(provider) }
+                            session.cloud.forgetKey(provider)
+                            providersWithKeys = providersWithKeys - provider
+                            cloud = session.cloud.options(provider)
                             client.resetHistory()
                             models = emptyList()
                             hasKey = false
@@ -328,13 +407,57 @@ internal fun LevyraDjAssistantSheet(
             }
             if (status.isNotEmpty()) Text(status, color = LevyraText)
             if (!showConfig && !busy) {
-                Surface(shape = RoundedCornerShape(20.dp), color = LevyraPanelSoft) {
+                DjWorkbench(libraryContext, session, plan, tool, { tool = it },
+                    render = { start, end, offset, minutes ->
+                        val ctx = libraryContext
+                        launchWork {
+                            val tracks = session.tools.clips(ctx, start, end, offset, minutes)
+                            if (tracks.isEmpty()) {
+                                status = strings.value("recognitionNoMatch") + " · " + strings.value("djUnavailable")
+                            } else {
+                                draft = tracks
+                                locked = if (end != null) setOf(start.streamUrl, end.streamUrl) else emptySet()
+                                if (end != null) plan = plan.copy(minutes = minutes)
+                                anchor = ctx.snapshot
+                                dirty = false
+                                tool = null
+                                status = strings.value(if (end == null) "djSoundMatch" else "djJourney") +
+                                    " · " + strings.formatTrackCount(tracks.size)
+                            }
+                        }
+                    },
+                    daily = { recipe ->
+                        val ctx = libraryContext
+                        launchWork {
+                            val tracks = session.tools.daily(session, recipe, ctx, options.learn)
+                            if (tracks.isEmpty()) status = strings.value("relayLibraryEmpty") else {
+                                plan = recipe.plan
+                                draft = tracks
+                                locked = emptySet()
+                                anchor = ctx.snapshot
+                                dirty = false
+                                tool = null
+                                status = recipe.name + " · " + strings.formatTrackCount(tracks.size)
+                            }
+                        }
+                    },
+                    recall = { label, range -> sendPrompt(label, recall = range) },
+                    trained = { dirty = true }
+                )
+                if (tool == null || tool == DjTool.Daily) Surface(shape = RoundedCornerShape(20.dp), color = LevyraPanelSoft) {
                     Column(Modifier.padding(14.dp)) {
+                        DjPersonalities(plan, style) { next, selected ->
+                            style = selected
+                            plan = next
+                            customCurve = next.curve != DjPlan().curve
+                            dirty = true
+                        }
                         DjCurve(plan) {
-                        customCurve = it.curve != DjPlan().curve
-                        plan = it
-                        dirty = true
-                    }
+                            style = DjStyle.Custom
+                            customCurve = it.curve != DjPlan().curve
+                            plan = it
+                            dirty = true
+                        }
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(15, 30, 45, 60, 90, 120).forEach { minutes ->
                                 FilterChip(minutes == plan.minutes, {
@@ -360,6 +483,9 @@ internal fun LevyraDjAssistantSheet(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Button({ sendPrompt("", manual = true) }, Modifier.weight(1f)) { Text(strings.value("mixForYou")) }
                             TextButton({
+                                session.cloud.reset()
+                                style = DjStyle.Standard
+                                customCurve = false
                                 plan = DjPlan()
                                 locked = emptySet()
                                 draft = emptyList()
@@ -373,7 +499,7 @@ internal fun LevyraDjAssistantSheet(
                         }
                     }
                 }
-                if (draft.isNotEmpty() && !dirty) {
+                if (tool == null && draft.isNotEmpty() && !dirty) {
                     if (libraryContext.canUpdate) Button({ applyMix(true) }, Modifier.fillMaxWidth()) {
                         Text(strings.value("djLive"))
                     }
@@ -385,7 +511,7 @@ internal fun LevyraDjAssistantSheet(
                         Text(strings.value("mixLabSaveAsPlaylist"))
                     }
                     if (libraryContext.playing && libraryContext.canUpdate) TextButton({
-                        onExecuteAction(AssistantAction.Pause)
+                        status = onExecuteAction(AssistantAction.Pause)
                     }) { Text(strings.value("pause") + " · " + strings.value("djPreview")) }
                     DjTrackList(draft, locked, { uri ->
                         locked = if (uri in locked) locked - uri else locked + uri

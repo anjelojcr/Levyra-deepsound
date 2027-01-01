@@ -1552,4 +1552,10 @@
     <string name="core_dj_announce">Zapowiadaj utwory głosem offline</string>
     <string name="core_dj_model">Model AI</string>
     <string name="core_dj_compare">Posłuchaj A i B. Wybierz lepsze brzmienie lub zostaw 0.</string>
+    <string name="core_dj_journey">Muzyczna podróż od A do B</string>
+    <string name="core_dj_sound_match">Znajdź utwory podobne do tego fragmentu</string>
+    <string name="core_dj_duel">Wybierz utwór, który bardziej lubisz</string>
+    <string name="core_dj_live_learn">DJ na żywo · Zmień kolejność po szybkim pominięciu</string>
+    <string name="core_dj_auto_models">Wczytaj modele przy zapisie klucza</string>
+    <string name="core_dj_send_backup">Jeśli żądanie się nie powiedzie, wyślij je do</string>
 </resources>

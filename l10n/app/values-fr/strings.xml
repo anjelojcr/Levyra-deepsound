@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Annoncer les titres avec une voix hors ligne</string>
     <string name="core_dj_model">Modèle d’IA</string>
     <string name="core_dj_compare">Écoute A et B. Choisis le son préféré ou garde 0.</string>
+    <string name="core_dj_journey">Voyage musical de A à B</string>
+    <string name="core_dj_sound_match">Trouver des titres proches de cet extrait</string>
+    <string name="core_dj_duel">Choisis le morceau que tu préfères</string>
+    <string name="core_dj_live_learn">DJ en direct · Réorganiser après un saut en début de titre</string>
+    <string name="core_dj_auto_models">Charger les modèles à l’enregistrement de la clé</string>
+    <string name="core_dj_send_backup">En cas d’échec, envoyer la demande à</string>
 </resources>

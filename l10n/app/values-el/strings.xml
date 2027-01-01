@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Αναγγελία τραγουδιών με φωνή εκτός σύνδεσης</string>
     <string name="core_dj_model">Μοντέλο ΤΝ</string>
     <string name="core_dj_compare">Άκου το A και το B. Επίλεξε αυτό που προτιμάς ή κράτησε το 0.</string>
+    <string name="core_dj_journey">Μουσικό ταξίδι από A σε B</string>
+    <string name="core_dj_sound_match">Βρες τραγούδια σαν αυτό το απόσπασμα</string>
+    <string name="core_dj_duel">Διάλεξε το τραγούδι που προτιμάς</string>
+    <string name="core_dj_live_learn">Ζωντανός DJ · Αλλαγή σειράς μετά από πρόωρη παράλειψη</string>
+    <string name="core_dj_auto_models">Φόρτωση μοντέλων με την αποθήκευση κλειδιού</string>
+    <string name="core_dj_send_backup">Αν αποτύχει το αίτημα, αποστολή σε</string>
 </resources>

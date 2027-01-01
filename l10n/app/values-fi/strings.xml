@@ -1544,4 +1544,10 @@
     <string name="core_dj_announce">Ilmoita kappaleet offline-äänellä</string>
     <string name="core_dj_model">Tekoälymalli</string>
     <string name="core_dj_compare">Kuuntele A ja B. Valitse mieluisampi tai jätä 0.</string>
+    <string name="core_dj_journey">Musiikkimatka A:sta B:hen</string>
+    <string name="core_dj_sound_match">Etsi tätä katkelmaa muistuttavia kappaleita</string>
+    <string name="core_dj_duel">Valitse mieluisampi kappale</string>
+    <string name="core_dj_live_learn">Live-DJ · Järjestä uudelleen aikaisen ohituksen jälkeen</string>
+    <string name="core_dj_auto_models">Lataa mallit avainta tallennettaessa</string>
+    <string name="core_dj_send_backup">Jos pyyntö epäonnistuu, lähetä se palveluun</string>
 </resources>
