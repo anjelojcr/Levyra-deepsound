@@ -21,12 +21,12 @@ import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun DownloadScheduleEntry() {
+internal fun DownloadScheduleEntry(expanded: Boolean = false) {
     val context = LocalContext.current.applicationContext
     val strings = LocalLevyraStrings.current
     val scope = rememberCoroutineScope()
     var hour by remember { mutableIntStateOf(-2) }
-    var editing by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(expanded) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     LaunchedEffect(context) { hour = DownloadWindow.hour(context) }

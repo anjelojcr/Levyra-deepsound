@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Nieuwe functies</string>
     <string name="core_feature_views">Lijst en raster</string>
     <string name="core_feature_profiles">Hoofdtelefoonprofielen</string>
+    <string name="core_dj_curve">Energiecurve</string>
+    <string name="core_dj_live">Alleen volgende nummers wijzigen</string>
+    <string name="core_dj_preview">Overgang beluisteren</string>
+    <string name="core_dj_pin">Vastzetten</string>
+    <string name="core_dj_unique">Geen dubbele artiesten</string>
+    <string name="core_dj_budget">AI-data per sessie</string>
+    <string name="core_dj_memory">Curve, duur en artiestenregel onthouden</string>
+    <string name="core_dj_privacy">Alleen je tekst gaat naar de gekozen AI. Verzoeken en tests kunnen geld kosten.</string>
+    <string name="core_dj_unavailable">Niet beschikbaar. Controleer je selectie.</string>
+    <string name="core_dj_fallback">AI niet beschikbaar. Offline modus actief.</string>
+    <string name="core_dj_choose_local">Speel eerst een nummer van het apparaat af.</string>
+    <string name="core_dj_switch">Aan of uit</string>
+    <string name="core_dj_switch_help">De schakelaars zetten effecten aan of uit. Sla op om toe te passen. Je muziek blijft bewaard.</string>
 </resources>

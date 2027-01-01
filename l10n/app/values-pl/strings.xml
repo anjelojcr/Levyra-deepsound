@@ -1534,4 +1534,17 @@
     <string name="core_feature_guide">Nowe funkcje</string>
     <string name="core_feature_views">Lista i siatka</string>
     <string name="core_feature_profiles">Profile słuchawek</string>
+    <string name="core_dj_curve">Krzywa energii</string>
+    <string name="core_dj_live">Zmień tylko kolejne utwory</string>
+    <string name="core_dj_preview">Odsłuchaj przejście</string>
+    <string name="core_dj_pin">Przypnij</string>
+    <string name="core_dj_unique">Bez powtarzania wykonawców</string>
+    <string name="core_dj_budget">Dane AI na sesję</string>
+    <string name="core_dj_memory">Zapamiętaj krzywą, czas i regułę wykonawców</string>
+    <string name="core_dj_privacy">Wybrana AI dostaje tylko tekst. Zapytania i testy mogą być płatne.</string>
+    <string name="core_dj_unavailable">Niedostępne. Sprawdź wybór.</string>
+    <string name="core_dj_fallback">AI niedostępna. Włączono tryb offline.</string>
+    <string name="core_dj_choose_local">Najpierw odtwórz utwór z urządzenia.</string>
+    <string name="core_dj_switch">Włącz lub wyłącz</string>
+    <string name="core_dj_switch_help">Przełączniki włączają i wyłączają efekty. Zapisz, aby zastosować. Muzyka nie zostanie usunięta.</string>
 </resources>

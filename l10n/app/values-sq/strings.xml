@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Funksione të reja</string>
     <string name="core_feature_views">Listë dhe rrjetë</string>
     <string name="core_feature_profiles">Profilet e kufjeve</string>
+    <string name="core_dj_curve">Kurba e energjisë</string>
+    <string name="core_dj_live">Ndrysho vetëm këngët vijuese</string>
+    <string name="core_dj_preview">Dëgjo kalimin</string>
+    <string name="core_dj_pin">Fikso</string>
+    <string name="core_dj_unique">Pa përsëritur artistët</string>
+    <string name="core_dj_budget">Të dhënat e IA për seancë</string>
+    <string name="core_dj_memory">Mbaj mend kurbën, kohën dhe rregullin e artistëve</string>
+    <string name="core_dj_privacy">Vetëm teksti i dërgohet IA së zgjedhur. Kërkesat dhe provat mund të kushtojnë.</string>
+    <string name="core_dj_unavailable">Nuk ofrohet. Kontrollo zgjedhjen.</string>
+    <string name="core_dj_fallback">IA nuk ofrohet. Regjimi pa internet.</string>
+    <string name="core_dj_choose_local">Luaj fillimisht një këngë nga pajisja.</string>
+    <string name="core_dj_switch">Aktivizo ose çaktivizo</string>
+    <string name="core_dj_switch_help">Çelësat kontrollojnë efektet. Ruaji për t’i zbatuar. Muzika nuk fshihet.</string>
 </resources>

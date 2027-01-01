@@ -673,6 +673,21 @@ class PersistentQueueEngine internal constructor(
 
     fun playNext(track: Track): PlaybackQueueSnapshot = playNext(listOf(track))
 
+    internal fun applyDjTail(expected: PlaybackQueueSnapshot, next: List<Track>): Boolean {
+        var applied = false
+        mutate(structural = true, immediatePersist = true) { current ->
+            val updated = current.withDjTail(expected, next)
+            if (updated !== current) {
+                playNextIntent = null
+                unreadQueue = null
+                tombstones.markManual(current.spaceId, next)
+                applied = true
+            }
+            updated
+        }
+        return applied
+    }
+
     fun playNext(tracks: List<Track>): PlaybackQueueSnapshot = mutate(structural = true, immediatePersist = true) { current ->
         if (tracks.isEmpty()) return@mutate current
         tombstones.markManual(current.spaceId, tracks)
@@ -1528,6 +1543,30 @@ data class PlaybackQueueSnapshot(
 ) {
     val currentTrack: Track?
         get() = tracks.getOrNull(currentIndex)
+}
+
+internal fun PlaybackQueueSnapshot.withDjTail(
+    expected: PlaybackQueueSnapshot,
+    next: List<Track>
+): PlaybackQueueSnapshot {
+    if (spaceId != expected.spaceId || generation != expected.generation || currentIndex != expected.currentIndex ||
+        currentTrack != expected.currentTrack || currentIndex !in tracks.indices
+    ) return this
+    val order = if (shuffleEnabled) shuffleOrder.takeIf {
+        it.size == tracks.size && it.getOrNull(shuffleCursor) == currentIndex
+    }?.take(shuffleCursor + 1) ?: return this else (0..currentIndex).toList()
+    val prefix = order.map(tracks::get)
+    val used = prefix.mapTo(hashSetOf(), ::playbackQueueIdentity)
+    val additions = next.filter { it.title.isNotBlank() && used.add(playbackQueueIdentity(it)) }
+    if (additions.isEmpty()) return this
+    val remap = order.withIndex().associate { it.value to it.index }
+    val updated = prefix + additions.map { it.queueStoredCopy() }
+    return copy(
+        tracks = updated, currentIndex = prefix.lastIndex, history = history.mapNotNull(remap::get),
+        shuffleOrder = if (shuffleEnabled) updated.indices.toList() else emptyList(),
+        shuffleCursor = if (shuffleEnabled) prefix.lastIndex else -1,
+        generation = generation + 1, radioEnabled = false, flowSkips = null, rotation = null
+    )
 }
 
 private const val FLOW_WINDOW = 90

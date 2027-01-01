@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Uued funktsioonid</string>
     <string name="core_feature_views">Loend ja ruudustik</string>
     <string name="core_feature_profiles">Kõrvaklapiprofiilid</string>
+    <string name="core_dj_curve">Energiakõver</string>
+    <string name="core_dj_live">Muuda ainult järgmisi lugusid</string>
+    <string name="core_dj_preview">Kuula üleminekut</string>
+    <string name="core_dj_pin">Kinnita</string>
+    <string name="core_dj_unique">Ära korda esitajaid</string>
+    <string name="core_dj_budget">TI andmemaht seansi kohta</string>
+    <string name="core_dj_memory">Jäta kõver, kestus ja esitajareegel meelde</string>
+    <string name="core_dj_privacy">Valitud TI saab ainult teksti. Päringud ja testid võivad olla tasulised.</string>
+    <string name="core_dj_unavailable">Pole saadaval. Kontrolli valikut.</string>
+    <string name="core_dj_fallback">TI pole saadaval. Kasutusel on võrguühenduseta režiim.</string>
+    <string name="core_dj_choose_local">Esita esmalt lugu seadmest.</string>
+    <string name="core_dj_switch">Sees või väljas</string>
+    <string name="core_dj_switch_help">Lülitid juhivad efekte. Rakendamiseks salvesta. Muusikat ei kustutata.</string>
 </resources>

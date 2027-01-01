@@ -54,6 +54,18 @@ internal fun LibraryFlow(
     }
     if (!open) return
 
+    LibraryFlowDialog(viewModel, songs, offline) { open = false }
+}
+
+@Composable
+internal fun LibraryFlowDialog(
+    viewModel: LibraryViewModel,
+    songs: List<Track>,
+    offline: List<LibraryOfflineItem>,
+    onClose: () -> Unit
+) {
+    val strings = LocalLevyraStrings.current
+    val title = "Flow · ${strings.mixForYou}"
     var library by remember { mutableStateOf<FlowLibrary?>(null) }
     var request by remember { mutableStateOf(FlowRequest()) }
     var failed by remember { mutableStateOf(false) }
@@ -89,7 +101,7 @@ internal fun LibraryFlow(
         }
     }
     AlertDialog(
-        onDismissRequest = { open = false },
+        onDismissRequest = { onClose() },
         title = { Text(title) },
         text = {
             Column(
@@ -234,13 +246,13 @@ internal fun LibraryFlow(
             FilledTonalButton(
                 enabled = tracks.isNotEmpty() && (!request.infinite || tracks.size > 1),
                 onClick = {
-                    open = false
+                    onClose()
                     viewModel.playListeningFlow(tracks, request.infinite)
                 }
             ) { Text(strings.play) }
         },
         dismissButton = {
-            TextButton(onClick = { open = false }) { Text(strings.cancel) }
+            TextButton(onClick = { onClose() }) { Text(strings.cancel) }
         }
     )
 }

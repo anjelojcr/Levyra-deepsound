@@ -1643,4 +1643,17 @@
     <string name="core_feature_guide">Nuevas funciones</string>
     <string name="core_feature_views">Vista de lista y miniaturas</string>
     <string name="core_feature_profiles">Perfiles de auriculares</string>
+    <string name="core_dj_curve">Curva de energía</string>
+    <string name="core_dj_live">Cambiar solo las próximas canciones</string>
+    <string name="core_dj_preview">Escuchar el cambio de canción</string>
+    <string name="core_dj_pin">Fijar</string>
+    <string name="core_dj_unique">Sin repetir artista</string>
+    <string name="core_dj_budget">Datos de IA por sesión</string>
+    <string name="core_dj_memory">Recordar mi curva, duración y regla de artistas</string>
+    <string name="core_dj_privacy">Solo se envía tu texto a la IA elegida. Las consultas y pruebas pueden tener coste.</string>
+    <string name="core_dj_unavailable">No disponible. Revisa tu selección.</string>
+    <string name="core_dj_fallback">IA no disponible. Se usará el modo sin conexión.</string>
+    <string name="core_dj_choose_local">Primero reproduce una canción de Dispositivo.</string>
+    <string name="core_dj_switch">Activar o desactivar</string>
+    <string name="core_dj_switch_help">Cada interruptor activa o desactiva ese efecto. Pulsa Guardar para aplicar los cambios. Tu música se conserva.</string>
 </resources>

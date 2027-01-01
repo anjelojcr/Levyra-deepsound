@@ -1530,4 +1530,17 @@
     <string name="core_feature_guide">Нове функције</string>
     <string name="core_feature_views">Листа и мрежа</string>
     <string name="core_feature_profiles">Профили слушалица</string>
+    <string name="core_dj_curve">Крива енергије</string>
+    <string name="core_dj_live">Промени само следеће песме</string>
+    <string name="core_dj_preview">Чуј прелаз</string>
+    <string name="core_dj_pin">Закачи</string>
+    <string name="core_dj_unique">Без понављања извођача</string>
+    <string name="core_dj_budget">Подаци за ВИ по сесији</string>
+    <string name="core_dj_memory">Запамти криву, трајање и правило за извођаче</string>
+    <string name="core_dj_privacy">Изабрана ВИ добија само текст. Захтеви и тестови могу да се наплате.</string>
+    <string name="core_dj_unavailable">Није доступно. Провери избор.</string>
+    <string name="core_dj_fallback">ВИ није доступна. Рад ван мреже.</string>
+    <string name="core_dj_choose_local">Прво пусти песму са уређаја.</string>
+    <string name="core_dj_switch">Укључи или искључи</string>
+    <string name="core_dj_switch_help">Прекидачи управљају ефектима. Сачувај да примениш. Музика се не брише.</string>
 </resources>

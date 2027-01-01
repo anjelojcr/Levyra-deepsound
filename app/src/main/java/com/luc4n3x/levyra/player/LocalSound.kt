@@ -129,10 +129,10 @@ internal object LocalSound {
         }
     }
 
-    suspend fun analyze(context: Context, track: Track): SoundPrint? = withContext(Dispatchers.Default) {
+    suspend fun analyze(context: Context, track: Track, refresh: Boolean = false): SoundPrint? = withContext(Dispatchers.Default) {
         if (!isLocalPlaybackUri(track.streamUrl) || track.durationMs !in 1L..720000L) return@withContext null
         decoderLock.withLock {
-            cached(track)?.let { return@withLock it }
+            if (!refresh) cached(track)?.let { return@withLock it }
             val collector = SignalCollector(track.durationMs)
             var features: FeatureExtractor? = null
             try {

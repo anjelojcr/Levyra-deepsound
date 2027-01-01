@@ -7,11 +7,17 @@ import com.luc4n3x.levyra.data.network.LevyraHttpClientFactory
 import com.luc4n3x.levyra.data.security.AndroidKeystoreCredentialStore
 import com.luc4n3x.levyra.domain.LyricLine
 import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.player.queue.PlaybackQueueSnapshot
 import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.luc4n3x.levyra.data.locallibrary.LocalModePolicy
+import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONException
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -27,9 +33,21 @@ private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 private val SLEEP_TIMER_REGEX = Regex("""(?:apaga|duerme|dormir|sleep|timer|temporizador)[^\d]{0,18}(\d{1,3})\s*(?:m|min|minuto|minutos|minute|minutes)?""", RegexOption.IGNORE_CASE)
 
 enum class AssistantAiProvider(val storageId: String, val displayName: String) {
-    Offline("offline", "Solo Offline"),
-    Gemini("gemini", "Gemini Flash (Gratis)"),
-    Groq("groq", "Groq Llama 3.3 (Gratis)");
+    Offline("offline", "Offline"),
+    Gemini("gemini", "Gemini 3.5 Flash-Lite"),
+    Groq("groq", "Groq · GPT-OSS 120B"),
+    OpenAI("openai", "OpenAI · GPT-4.1 mini"),
+    DeepSeek("deepseek", "DeepSeek · Flash"),
+    OpenRouter("openrouter", "OpenRouter · Free");
+
+    internal val chatRoute: Pair<String, String>?
+        get() = when (this) {
+            OpenAI -> "https://api.openai.com/v1/chat/completions" to "gpt-4.1-mini"
+            DeepSeek -> "https://api.deepseek.com/chat/completions" to "deepseek-flash"
+            OpenRouter -> "https://openrouter.ai/api/v1/chat/completions" to "openrouter/free"
+            Groq -> "https://api.groq.com/openai/v1/chat/completions" to "openai/gpt-oss-120b"
+            Offline, Gemini -> null
+        }
 
     companion object {
         fun fromStorage(raw: String?): AssistantAiProvider =
@@ -37,7 +55,7 @@ enum class AssistantAiProvider(val storageId: String, val displayName: String) {
     }
 }
 
-data class AssistantLibraryContext(
+internal data class AssistantLibraryContext(
     val currentTrack: Track?,
     val currentLyrics: List<LyricLine>,
     val localSongs: List<Track>,
@@ -45,11 +63,18 @@ data class AssistantLibraryContext(
     val localFolders: List<LocalFolderGroup>,
     val favorites: List<Track>,
     val recentListens: List<Track>,
-    val languageCode: String
+    val languageCode: String,
+    val queue: () -> List<Track> = { emptyList() },
+    val snapshot: PlaybackQueueSnapshot? = null,
+    val playing: Boolean = false,
+    val canUpdate: Boolean = false,
+    val catalog: suspend (Boolean, Boolean) -> List<DjCandidate> = { _, _ -> emptyList() }
 )
 
 sealed interface AssistantAction {
     data object None : AssistantAction
+    data object Pause : AssistantAction
+    data class ApplyMix(val tracks: List<Track>, val after: PlaybackQueueSnapshot?) : AssistantAction
     data class PlayTracks(val tracks: List<Track>, val shuffle: Boolean = false) : AssistantAction
     data class QueueTracks(val tracks: List<Track>) : AssistantAction
     data class CreatePlaylist(val name: String, val tracks: List<Track>) : AssistantAction
@@ -69,24 +94,36 @@ internal class AssistantCredentials(context: Context) {
 
     fun provider(): AssistantAiProvider = AssistantAiProvider.fromStorage(store.read(CRED_PROVIDER))
 
-    fun apiKey(): String = store.read(CRED_API_KEY).orEmpty()
+    fun apiKey(provider: AssistantAiProvider): String {
+        if (provider == AssistantAiProvider.Offline) return ""
+        return store.read(slot(provider)).orEmpty()
+    }
 
-    fun hasApiKey(): Boolean = apiKey().isNotBlank()
-
-    fun save(provider: AssistantAiProvider, apiKey: String) {
-        store.write(CRED_PROVIDER, provider.storageId)
-        val trimmed = apiKey.trim()
-        if (provider == AssistantAiProvider.Offline || trimmed.isEmpty()) {
+    fun select(provider: AssistantAiProvider, draft: String = ""): Boolean {
+        val old = this.provider()
+        val legacy = store.read(CRED_API_KEY)
+        if (legacy != null) {
+            if (old == AssistantAiProvider.Offline) return false
+            if (apiKey(old).isBlank()) store.write(slot(old), legacy)
+            if (apiKey(old).isBlank()) return false
             store.clear(CRED_API_KEY)
-        } else {
-            store.write(CRED_API_KEY, trimmed)
         }
+        if (provider != AssistantAiProvider.Offline && draft.isNotBlank()) {
+            val key = draft.trim()
+            if (key.any { it.code !in 33..126 }) return false
+            store.write(slot(provider), key)
+            if (apiKey(provider) != key) return false
+        }
+        if (old != provider) store.write(CRED_PROVIDER, provider.storageId)
+        return this.provider() == provider
     }
 
-    fun clearApiKey() {
-        store.clear(CRED_API_KEY)
-        store.write(CRED_PROVIDER, AssistantAiProvider.Offline.storageId)
+    fun clearApiKey(provider: AssistantAiProvider) {
+        store.clear(slot(provider))
+        if (this.provider() == provider) store.clear(CRED_API_KEY)
     }
+
+    private fun slot(provider: AssistantAiProvider) = CRED_API_KEY + "_" + provider.storageId
 }
 
 internal fun parseOfflineAssistantCommand(
@@ -249,80 +286,48 @@ private fun extractJsonObjectSlice(raw: String): String? {
     return raw.substring(start, end + 1)
 }
 
-internal class LevyraDjAssistantClient(context: Context) {
-    private val appContext = context.applicationContext
-    private val httpClient = LevyraHttpClientFactory.media(appContext).newBuilder()
-        .connectTimeout(8, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .callTimeout(25, TimeUnit.SECONDS)
-        .build()
-
-    suspend fun ask(
-        prompt: String,
-        provider: AssistantAiProvider,
-        apiKey: String,
-        ctx: AssistantLibraryContext
-    ): AssistantTurnOutcome {
-        parseOfflineAssistantCommand(prompt, ctx)?.let { return it }
-
-        val spanish = ctx.languageCode.startsWith("es", ignoreCase = true)
-        if (provider == AssistantAiProvider.Offline || apiKey.isBlank()) {
-            return AssistantTurnOutcome(
-                reply = if (spanish) {
-                    "Modo Offline: prueba comandos como \"pon favoritas en aleatorio\", \"pon recientes\", \"pon carpeta <nombre>\", \"duerme en 20 min\" o configura tu clave gratis de Gemini/Groq arriba."
-                } else {
-                    "Offline mode: try \"play favorites shuffle\", \"play recent\", \"play folder <name>\", \"sleep 20 min\", or add your free Gemini/Groq API key above."
-                },
-                action = AssistantAction.None,
-                usedAi = false
-            )
-        }
-
-        val catalog = (ctx.localSongs + ctx.favorites + ctx.recentListens).distinctBy { it.id }.take(45)
-        val systemPrompt = buildSystemPrompt(ctx, catalog, spanish)
-        val rawReply = withContext(Dispatchers.IO) {
-            when (provider) {
-                AssistantAiProvider.Gemini -> callGemini(apiKey, systemPrompt, prompt.take(MAX_ASSISTANT_PROMPT_CHARS))
-                AssistantAiProvider.Groq -> callGroq(apiKey, systemPrompt, prompt.take(MAX_ASSISTANT_PROMPT_CHARS))
-                AssistantAiProvider.Offline -> null
-            }
-        }
-        if (rawReply.isNullOrBlank()) {
-            return AssistantTurnOutcome(
-                reply = if (spanish) {
-                    "No se pudo conectar con ${provider.displayName}. Verifica tu conexión o API key gratuita."
-                } else {
-                    "Could not reach ${provider.displayName}. Check your connection or free API key."
-                },
-                action = AssistantAction.None,
-                usedAi = false
-            )
-        }
-        return parseAiAssistantJsonReply(rawReply, catalog)
+internal class LevyraDjAssistantClient {
+    private val httpClient by lazy {
+        LevyraHttpClientFactory.externalIntegrations().newBuilder()
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(25, TimeUnit.SECONDS)
+            .build()
     }
 
-    private fun buildSystemPrompt(ctx: AssistantLibraryContext, catalog: List<Track>, spanish: Boolean): String = buildString {
-        append(
-            if (spanish) {
-                "Eres el asistente DJ integrado en Levyra. Responde conciso en español. Devuelve SIEMPRE un JSON válido con las claves: reply (string), action (none|play_tracks|queue_tracks|create_playlist|set_sleep_timer|search_play), track_ids (array de ids exactos de la lista), playlist_name (string opcional), sleep_minutes (int opcional), search_query (string opcional).\n"
-            } else {
-                "You are Levyra's built-in DJ assistant. Reply concisely in English. Always return valid JSON with keys: reply, action (none|play_tracks|queue_tracks|create_playlist|set_sleep_timer|search_play), track_ids (exact ids from list), playlist_name, sleep_minutes, search_query.\n"
+    private val history = LinkedHashMap<Pair<AssistantAiProvider, String>, String>()
+    private val lock = Mutex()
+    private val traffic = AtomicLong()
+    private val requests = AtomicLong()
+    val bytes get() = traffic.get()
+    val calls get() = requests.get()
+
+    suspend fun resetHistory() = lock.withLock { history.clear() }
+
+    suspend fun interpret(
+        provider: AssistantAiProvider,
+        apiKey: String,
+        prompt: String,
+        budgetMb: Int,
+        test: Boolean = false
+    ): String? = withContext(Dispatchers.IO) {
+        if (provider == AssistantAiProvider.Offline || apiKey.isBlank() || apiKey.any { it.code !in 33..126 } || LocalModePolicy.isEnabled() || budgetMb <= 0) return@withContext null
+        lock.withLock {
+            val cacheKey = provider to prompt
+            if (!test) history[cacheKey]?.let { return@withLock it }
+            val instruction = if (test) """Return JSON {"ok":true}.""" else DJ_SYSTEM_PROMPT
+            if (!hasDjBudget(budgetMb, bytes)) return@withLock null
+            val raw = when (provider) {
+                AssistantAiProvider.Gemini -> callGemini(apiKey, instruction, prompt)
+                else -> provider.chatRoute?.let { (endpoint, model) ->
+                    callChat(endpoint, model, apiKey, instruction, prompt)
+                }
+            } ?: return@withLock null
+            if (!test && djJson(raw) != null) {
+                if (history.size >= 20) history.remove(history.keys.first())
+                history[cacheKey] = raw
             }
-        )
-        ctx.currentTrack?.let { t ->
-            append("NOW_PLAYING: ${t.title} - ${t.artist} (album: ${t.album})\n")
-        }
-        if (ctx.currentLyrics.isNotEmpty()) {
-            append("LYRICS_SNIPPET:\n")
-            ctx.currentLyrics.take(24).forEach { line ->
-                append(line.text.take(90)).append('\n')
-            }
-        }
-        if (catalog.isNotEmpty()) {
-            append("USER_TRACKS (id | title | artist):\n")
-            catalog.forEach { t ->
-                append(t.id).append(" | ").append(t.title.take(50)).append(" | ").append(t.artist.take(40)).append('\n')
-            }
+            raw
         }
     }
 
@@ -345,7 +350,7 @@ internal class LevyraDjAssistantClient(context: Context) {
                 JSONObject().put("responseMimeType", "application/json").put("temperature", 0.4)
             )
         val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
+            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
             .header("x-goog-api-key", apiKey)
             .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
@@ -360,10 +365,9 @@ internal class LevyraDjAssistantClient(context: Context) {
         }
     }
 
-    private fun callGroq(apiKey: String, systemPrompt: String, userPrompt: String): String? {
+    private fun callChat(endpoint: String, model: String, apiKey: String, systemPrompt: String, userPrompt: String): String? {
         val payload = JSONObject()
-            .put("model", "llama-3.3-70b-versatile")
-            .put("temperature", 0.4)
+            .put("model", model)
             .put("response_format", JSONObject().put("type", "json_object"))
             .put(
                 "messages",
@@ -372,7 +376,7 @@ internal class LevyraDjAssistantClient(context: Context) {
                     .put(JSONObject().put("role", "user").put("content", userPrompt))
             )
         val request = Request.Builder()
-            .url("https://api.groq.com/openai/v1/chat/completions")
+            .url(endpoint)
             .header("Authorization", "Bearer $apiKey")
             .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
@@ -385,19 +389,52 @@ internal class LevyraDjAssistantClient(context: Context) {
         }
     }
 
-    private fun executeTextRequest(request: Request, extractor: (String) -> String?): String? =
-        runCatching {
+    private fun executeTextRequest(request: Request, extractor: (String) -> String?): String? {
+        val size = request.body?.contentLength() ?: return null
+        if (size !in 1..16384L) return null
+        traffic.addAndGet(size)
+        requests.incrementAndGet()
+        return try {
             httpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@use null
                 val source = response.body.source()
                 source.request(MAX_ASSISTANT_RESPONSE_BYTES.toLong() + 1L)
-                if (source.buffer.size > MAX_ASSISTANT_RESPONSE_BYTES.toLong()) {
-                    throw IOException("Assistant response too large")
-                }
-                val text = source.buffer.clone().readUtf8()
-                extractor(text)?.trim()?.takeIf(String::isNotEmpty)
+                traffic.addAndGet(source.buffer.size)
+                if (!response.isSuccessful || source.buffer.size > MAX_ASSISTANT_RESPONSE_BYTES) return@use null
+                extractor(source.buffer.clone().readUtf8())?.trim()?.takeIf(String::isNotEmpty)
             }
-        }.onFailure { error ->
-            Timber.w(error, "DJ assistant request failed")
-        }.getOrNull()
+        } catch (failure: IOException) {
+            Timber.w("DJ connection failed (%s)", failure.javaClass.simpleName)
+            null
+        } catch (_: JSONException) {
+            Timber.w("Invalid DJ response")
+            null
+        }
+    }
+}
+
+internal fun hasDjBudget(megabytes: Int, used: Long) =
+    megabytes * 1_000_000L - used >= MAX_ASSISTANT_RESPONSE_BYTES + 32_768L
+
+private const val DJ_SYSTEM_PROMPT = """Interpret this music request. Return only a JSON object describing a LOCAL playlist. Never invent titles. Include only fields explicitly requested. Set "mix":true for a mix, music recommendation or editing a mix. Fields: minutes (integer 1..240), curve (exactly five integer energy levels 0..100 in chronological order), downloads (downloads only), favorites, forgotten, unique (no repeated artist), similar (similar to current song), genre (one short genre), replaceLast (number of last tracks to change). All flags are booleans. If asked a general question, return "mix":false and "reply" in the user's language. Do not claim access to user data."""
+
+internal fun djJson(raw: String): JSONObject? = try {
+    JSONObject(raw)
+} catch (_: JSONException) {
+    null
+}
+
+internal fun applyDjPlan(base: DjPlan, json: JSONObject): DjPlan {
+    val energy = json.optJSONArray("curve")
+    val points = if (energy?.length() == 5) List(5) { energy.optInt(it, -1) } else emptyList()
+    return base.copy(
+        minutes = json.optInt("minutes", base.minutes).takeIf { it in 1..240 } ?: base.minutes,
+        curve = points.takeIf { it.size == 5 && it.all { n -> n in 0..100 } } ?: base.curve,
+        downloads = base.downloads || json.optBoolean("downloads"),
+        favorites = json.optBoolean("favorites", base.favorites),
+        forgotten = json.optBoolean("forgotten", base.forgotten),
+        similar = json.optBoolean("similar", base.similar),
+        unique = json.optBoolean("unique", base.unique),
+        genre = json.optString("genre").trim().take(30).ifBlank { base.genre },
+        replaceLast = json.optInt("replaceLast", base.replaceLast).coerceIn(0, 100)
+    )
 }

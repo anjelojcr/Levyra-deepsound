@@ -1522,4 +1522,17 @@
     <string name="core_feature_guide">Tính năng mới</string>
     <string name="core_feature_views">Danh sách và lưới</string>
     <string name="core_feature_profiles">Hồ sơ tai nghe</string>
+    <string name="core_dj_curve">Đường cong năng lượng</string>
+    <string name="core_dj_live">Chỉ đổi các bài tiếp theo</string>
+    <string name="core_dj_preview">Nghe thử chuyển bài</string>
+    <string name="core_dj_pin">Ghim</string>
+    <string name="core_dj_unique">Không lặp nghệ sĩ</string>
+    <string name="core_dj_budget">Dữ liệu AI mỗi phiên</string>
+    <string name="core_dj_memory">Nhớ đường cong, thời lượng và quy tắc nghệ sĩ</string>
+    <string name="core_dj_privacy">Chỉ văn bản được gửi đến AI đã chọn. Yêu cầu và thử nghiệm có thể tính phí.</string>
+    <string name="core_dj_unavailable">Không khả dụng. Kiểm tra lựa chọn.</string>
+    <string name="core_dj_fallback">AI không khả dụng. Đang dùng chế độ ngoại tuyến.</string>
+    <string name="core_dj_choose_local">Hãy phát một bài trên thiết bị trước.</string>
+    <string name="core_dj_switch">Bật hoặc tắt</string>
+    <string name="core_dj_switch_help">Công tắc bật hoặc tắt hiệu ứng. Lưu để áp dụng. Nhạc không bị xóa.</string>
 </resources>

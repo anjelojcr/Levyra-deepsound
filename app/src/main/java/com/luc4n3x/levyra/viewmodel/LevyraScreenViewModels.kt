@@ -533,7 +533,7 @@ class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::li
     fun refreshLocalLibraryAccess() = root.refreshLocalLibraryAccess()
     fun togglePinnedLocalFolder(folderKey: String) = root.togglePinnedLocalFolder(folderKey)
     val contextDjEntries: StateFlow<List<com.luc4n3x.levyra.data.ContextDjEntry>> get() = root.contextDjEntries
-    fun buildAssistantLibraryContext() = root.buildAssistantLibraryContext()
+    internal fun buildAssistantLibraryContext() = root.buildAssistantLibraryContext()
     fun executeAssistantAction(action: com.luc4n3x.levyra.feature.assistant.AssistantAction): String =
         root.executeAssistantAction(action)
     fun importLocalM3uPlaylist(
@@ -666,7 +666,7 @@ class PlayerViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::pla
     fun toggleLoopTrackMoment(moment: com.luc4n3x.levyra.data.TrackMoment) = root.toggleLoopTrackMoment(moment)
     fun clearActiveLoopMoment() = root.clearActiveLoopMoment()
     fun saveMusicMemoryNote(track: Track, note: String) = root.saveMusicMemoryNote(track, note)
-    fun buildAssistantLibraryContext() = root.buildAssistantLibraryContext()
+    internal fun buildAssistantLibraryContext() = root.buildAssistantLibraryContext()
     fun executeAssistantAction(action: com.luc4n3x.levyra.feature.assistant.AssistantAction): String =
         root.executeAssistantAction(action)
     fun setNightListeningEnabled(value: Boolean) = root.setNightListeningEnabled(value)

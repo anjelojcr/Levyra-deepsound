@@ -1,368 +1,370 @@
-# Levyra 4.1.0
+# Levyra 4.2.0
 
 ## Highlights
 
-Open New features under Settings to search tools by name, location or version. Tap a result to open the tool or its parent screen.
+On Android, open DJ Assistant from the player menu or search for AI DJ under Settings › New features. Ask for a mix by text or dictate a request and review it before sending.
 
-Play an indexed device track and select Recognize music in the player menu. Check the title, artist, album, year, genre and artwork before saving a match.
+## Mix Studio
 
-## Device library
+Choose a duration, draw an energy curve and pin songs you want to keep. Use your device library or restrict the selection to downloads. Pause playback to hear the end of one track and the beginning of the next. Apply changes to upcoming songs while the current track keeps playing, or save the mix as a playlist.
 
-Library Doctor can scan tracks with incomplete tags or the whole device library. Review each suggestion separately. The app remembers recent matches and checks the file version before applying a repair. Version labels use the title and artist to help distinguish remixes, covers, live recordings and karaoke.
+The optional memory keeps your last approved curve, duration and artist rule. The BPM scan checks up to six files at a time, reuses measurements and defers new scans on low battery.
 
-## Privacy and tag editing
+## AI settings
 
-The app reads up to 12 seconds of local audio without the microphone. The standard lookup sends an acoustic fingerprint. Sending a clip to an optional provider requires a separate action for a single song. Local-only mode disables online lookups.
+Mix Studio works offline. You can add separate keys for Gemini, Groq, OpenAI, DeepSeek and OpenRouter. The selected service receives the request text. Levyra picks the tracks on the phone. Connection tests and requests may incur provider charges. The session budget covers AI request and response data.
 
-Save in app keeps the original file intact. For supported formats, embedding the text tags requires separate confirmation. Undo can restore the previous tags while the file still matches the saved entry. Cover art uses the app cache.
+## Settings
+
+Studio shortcuts open the selected switch and show its state. Save applies your edits. Cancel leaves the saved options in place. The guide explains when you need to start a device track first.
 
 ## Validation
 
-Android tests cover clip length, metadata previews, file changes, version conflicts and restoration of the original fields.
+Android tests cover offline selection, pinned tracks, session limits, queue edits and guide navigation.
 
 ## Versioning
 
-- Version name: `4.1.0`
-- Version code: `4010000`
+- Version name: `4.2.0`
+- Version code: `4020000`
 
 ## Upgrade notes
 
-Install the Android ARM64 APK over 4.0.0 from this fork without uninstalling or clearing data.
+Install the ARM64 APK over version 4.1.0 from this fork. Keep the app installed and retain its data to preserve downloads and settings.
 
 ## Final note
 
-Identification and artwork availability depend on the online catalog.
+You can create a local mix without an API key.
 
 <!-- levyra-highlights
 {
   "en": [
-    "Settings › New features",
-    "Recognize music · Repair metadata",
-    "Scan incomplete tags",
-    "Save in app · Undo",
-    "Live · Remix · Cover · Karaoke"
-  ],
-  "es": [
-    "Ajustes › Nuevas funciones",
-    "Reconocer música · Reparar metadatos",
-    "Buscar canciones con etiquetas incompletas",
-    "Guardar en la app · Deshacer",
-    "En vivo · Remix · Versión de otro intérprete · Karaoke"
-  ],
-  "it": [
-    "Impostazioni › Nuove funzioni",
-    "Riconosci musica · Correggi metadati",
-    "Cerca tag incompleti",
-    "Salva nell’app · Annulla",
-    "Dal vivo · Remix · Cover · Karaoke"
-  ],
-  "fr": [
-    "Paramètres › Nouvelles fonctionnalités",
-    "Reconnaître la musique · Corriger les métadonnées",
-    "Rechercher les balises incomplètes",
-    "Enregistrer dans l’application · Annuler",
-    "En concert · Remix · Reprise · Karaoké"
-  ],
-  "de": [
-    "Einstellungen › Neue Funktionen",
-    "Musik erkennen · Metadaten korrigieren",
-    "Unvollständige Tags suchen",
-    "In der App speichern · Rückgängig",
-    "Live · Remix · Coverversion · Karaoke"
-  ],
-  "pt": [
-    "Definições › Novas funcionalidades",
-    "Reconhecer música · Corrigir metadados",
-    "Procurar etiquetas incompletas",
-    "Guardar na aplicação · Anular",
-    "Ao vivo · Remistura · Versão de outro intérprete · Karaoke"
-  ],
-  "pt-BR": [
-    "Configurações › Novas funções",
-    "Reconhecer música · Corrigir metadados",
-    "Buscar tags incompletas",
-    "Salvar no app · Desfazer",
-    "Ao vivo · Remix · Cover · Karaokê"
-  ],
-  "nl": [
-    "Instellingen › Nieuwe functies",
-    "Muziek herkennen · Metadata herstellen",
-    "Zoek onvolledige tags",
-    "Opslaan in de app · Ongedaan maken",
-    "Live · Remix · Cover · Karaoke"
-  ],
-  "pl": [
-    "Ustawienia › Nowe funkcje",
-    "Rozpoznaj muzykę · Popraw metadane",
-    "Znajdź niepełne tagi",
-    "Zapisz w aplikacji · Cofnij",
-    "Na żywo · Remiks · Cover · Karaoke"
-  ],
-  "ro": [
-    "Setări › Funcții noi",
-    "Recunoaște muzica · Corectează metadatele",
-    "Caută etichete incomplete",
-    "Salvează în aplicație · Anulează",
-    "Live · Remix · Cover · Karaoke"
-  ],
-  "el": [
-    "Ρυθμίσεις › Νέες λειτουργίες",
-    "Αναγνώριση μουσικής · Διόρθωση μεταδεδομένων",
-    "Σάρωση για ελλιπείς ετικέτες",
-    "Αποθήκευση στην εφαρμογή · Αναίρεση",
-    "Ζωντανά · Remix · Διασκευή · Καραόκε"
-  ],
-  "sv": [
-    "Inställningar › Nya funktioner",
-    "Känn igen musik · Rätta metadata",
-    "Sök efter ofullständiga taggar",
-    "Spara i appen · Ångra",
-    "Live · Remix · Cover · Karaoke"
-  ],
-  "da": [
-    "Indstillinger › Nye funktioner",
-    "Genkend musik · Ret metadata",
-    "Find ufuldstændige tags",
-    "Gem i appen · Fortryd",
-    "Live · Remix · Coverversion · Karaoke"
-  ],
-  "cs": [
-    "Nastavení › Nové funkce",
-    "Rozpoznat hudbu · Opravit metadata",
-    "Vyhledat neúplné značky",
-    "Uložit v aplikaci · Zpět",
-    "Živě · Remix · Coververze · Karaoke"
-  ],
-  "sk": [
-    "Nastavenia › Nové funkcie",
-    "Recognize music · Opraviť metadáta",
-    "Vyhľadať neúplné značky",
-    "Uložiť v aplikácii · Undo",
-    "Naživo · Remix · Coververzia · Karaoke"
-  ],
-  "hr": [
-    "Postavke › Nove značajke",
-    "Recognize music · Ispravi metapodatke",
-    "Pronađi nepotpune oznake",
-    "Spremi u aplikaciji · Undo",
-    "Uživo · Remiks · Obrada · Karaoke"
-  ],
-  "sr": [
-    "Подешавања › Нове функције",
-    "Recognize music · Исправи метаподатке",
-    "Пронађи непотпуне ознаке",
-    "Сачувај у апликацији · Undo",
-    "Уживо · Ремикс · Обрада · Караоке"
-  ],
-  "sq": [
-    "Cilësimet › Funksione të reja",
-    "Recognize music · Korrigjo të dhënat",
-    "Kërko etiketa të paplota",
-    "Ruaj në aplikacion · Undo",
-    "Drejtpërdrejt · Remiks · Ripërpunim · Karaoke"
-  ],
-  "bg": [
-    "Настройки › Нови функции",
-    "Recognize music · Поправка на метаданни",
-    "Сканиране за непълни тагове",
-    "Запазване в приложението · Undo",
-    "На живо · Ремикс · Кавър · Караоке"
-  ],
-  "hu": [
-    "Beállítások › Új funkciók",
-    "Recognize music · Metaadatok javítása",
-    "Hiányos címkék keresése",
-    "Mentés az alkalmazásban · Undo",
-    "Élő · Remix · Feldolgozás · Karaoke"
-  ],
-  "fi": [
-    "Asetukset › Uudet ominaisuudet",
-    "Tunnista musiikki · Korjaa metatiedot",
-    "Etsi puutteelliset tunnisteet",
-    "Tallenna sovellukseen · Kumoa",
-    "Live · Remix · Cover · Karaoke"
-  ],
-  "et": [
-    "Seaded › Uued funktsioonid",
-    "Tuvasta muusika · Paranda metaandmed",
-    "Otsi puudulikke silte",
-    "Salvesta rakendusse · Võta tagasi",
-    "Kontsert · Remiks · Kaver · Karaoke"
-  ],
-  "nb": [
-    "Innstillinger › Nye funksjoner",
-    "Recognize music · Rett metadata",
-    "Finn ufullstendige tagger",
-    "Lagre i appen · Undo",
-    "Live · Remiks · Coverversjon · Karaoke"
-  ],
-  "ca": [
-    "Configuració › Funcions noves",
-    "Recognize music · Repara les metadades",
-    "Cerca etiquetes incompletes",
-    "Desa a l’aplicació · Undo",
-    "En directe · Remescla · Versió · Karaoke"
-  ],
-  "uk": [
-    "Налаштування › Нові функції",
-    "Розпізнати музику · Виправити метадані",
-    "Знайти неповні теги",
-    "Зберегти в застосунку · Скасувати",
-    "Наживо · Ремікс · Кавер · Караоке"
-  ],
-  "ru": [
-    "Настройки › Новые функции",
-    "Распознать музыку · Исправить метаданные",
-    "Найти неполные теги",
-    "Сохранить в приложении · Отменить",
-    "Концертная запись · Ремикс · Кавер · Караоке"
-  ],
-  "kk": [
-    "Баптаулар › Жаңа мүмкіндіктер",
-    "Recognize music · Метадеректерді түзету",
-    "Толық емес тегтерді іздеу",
-    "Қолданбада сақтау · Undo",
-    "Жанды орындау · Ремикс · Кавер · Караоке"
-  ],
-  "tr": [
-    "Ayarlar › Yeni özellikler",
-    "Müziği tanı · Üst verileri düzelt",
-    "Eksik etiketleri tara",
-    "Uygulamaya kaydet · Geri al",
-    "Canlı · Remiks · Yeniden yorum · Karaoke"
+    "AI DJ · Mix Studio",
+    "Energy curve · Pin",
+    "Preview transition",
+    "Change upcoming songs only",
+    "Settings › New features"
   ],
   "ar": [
-    "الإعدادات › الميزات الجديدة",
-    "التعرف على الموسيقى · إصلاح البيانات الوصفية",
-    "فحص الوسوم الناقصة",
-    "حفظ في التطبيق · تراجع",
-    "مباشر · ريمكس · إعادة أداء · كاريوكي"
-  ],
-  "fa": [
-    "تنظیمات › قابلیت‌های جدید",
-    "Recognize music · اصلاح فراداده",
-    "جستجوی برچسب‌های ناقص",
-    "ذخیره در برنامه · Undo",
-    "اجرای زنده · ریمیکس · بازخوانی · کارائوکه"
-  ],
-  "zh": [
-    "设置 › 新功能",
-    "识别音乐 · 修复元数据",
-    "扫描标签不完整的歌曲",
-    "保存在应用内 · 撤销",
-    "现场版 · 混音版 · 翻唱版 · 卡拉 OK"
-  ],
-  "zh-Hant": [
-    "設定 › 新功能",
-    "Recognize music · 修復中繼資料",
-    "掃描標籤不完整的歌曲",
-    "儲存在應用程式內 · Undo",
-    "現場版 · 混音版 · 翻唱版 · 卡拉 OK"
-  ],
-  "ja": [
-    "設定 › 新機能",
-    "音楽を認識 · メタデータを修正",
-    "タグが不完全な曲を検索",
-    "アプリ内に保存 · 元に戻す",
-    "ライブ · リミックス · カバー · カラオケ"
-  ],
-  "ko": [
-    "설정 › 새 기능",
-    "음악 인식 · 메타데이터 수정",
-    "태그가 불완전한 곡 찾기",
-    "앱에 저장 · 실행 취소",
-    "라이브 · 리믹스 · 커버 · 노래방"
-  ],
-  "hi": [
-    "सेटिंग्स › नई सुविधाएँ",
-    "संगीत पहचानें · मेटाडेटा सुधारें",
-    "अधूरे टैग खोजें",
-    "ऐप में सहेजें · पूर्ववत करें",
-    "लाइव · रीमिक्स · कवर · कराओके"
-  ],
-  "bn": [
-    "সেটিংস › নতুন ফিচার",
-    "Recognize music · মেটাডেটা ঠিক করুন",
-    "অসম্পূর্ণ ট্যাগ স্ক্যান করুন",
-    "অ্যাপে সংরক্ষণ করুন · Undo",
-    "লাইভ · রিমিক্স · কভার · কারাওকে"
-  ],
-  "ur": [
-    "ترتیبات › نئی خصوصیات",
-    "موسیقی کو پہچانیں۔ · میٹا ڈیٹا درست کریں",
-    "نامکمل ٹیگ تلاش کریں",
-    "ایپ میں محفوظ کریں · کالعدم",
-    "لائیو · ریمکس · کور · کراوکے"
-  ],
-  "ta": [
-    "அமைப்புகள் › புதிய அம்சங்கள்",
-    "இசையை அங்கீகரிக்கவும் · மெட்டாடேட்டாவைத் திருத்து",
-    "முழுமையற்ற குறிச்சொற்களைத் தேடு",
-    "செயலியில் சேமி · செயல்தவிர்",
-    "நேரலை · ரீமிக்ஸ் · மறுபாடல் · கரோக்கி"
-  ],
-  "te": [
-    "సెట్టింగ్‌లు › కొత్త ఫీచర్లు",
-    "సంగీతాన్ని గుర్తించండి · మెటాడేటాను సరిచేయండి",
-    "అసంపూర్ణ ట్యాగ్‌లను వెతకండి",
-    "యాప్‌లో సేవ్ చేయండి · అన్డు",
-    "ప్రత్యక్షం · రీమిక్స్ · కవర్ · కరాఓకే"
-  ],
-  "mr": [
-    "सेटिंग्ज › नवीन वैशिष्ट्ये",
-    "संगीत ओळखा · मेटाडेटा दुरुस्त करा",
-    "अपूर्ण टॅग शोधा",
-    "अ‍ॅपमध्ये सेव्ह करा · पूर्ववत करा",
-    "थेट सादरीकरण · रिमिक्स · कव्हर · कराओके"
-  ],
-  "gu": [
-    "સેટિંગ્સ › નવી સુવિધાઓ",
-    "સંગીતને ઓળખો · મેટાડેટા સુધારો",
-    "અધૂરા ટૅગ શોધો",
-    "ઍપમાં સાચવો · પૂર્વવત્ કરો",
-    "લાઇવ · રીમિક્સ · કવર · કેરાઓકે"
-  ],
-  "id": [
-    "Setelan › Fitur baru",
-    "Kenali musik · Perbaiki metadata",
-    "Pindai tag yang belum lengkap",
-    "Simpan di aplikasi · Urungkan",
-    "Langsung · Remiks · Kover · Karaoke"
-  ],
-  "ms": [
-    "Tetapan › Ciri baharu",
-    "Recognize music · Baiki metadata",
-    "Imbas tag yang tidak lengkap",
-    "Simpan dalam aplikasi · Undo",
-    "Langsung · Adunan semula · Nyanyian semula · Karaoke"
-  ],
-  "vi": [
-    "Cài đặt › Tính năng mới",
-    "Nhận diện nhạc · Sửa siêu dữ liệu",
-    "Tìm thẻ chưa đầy đủ",
-    "Lưu trong ứng dụng · Hoàn tác",
-    "Trực tiếp · Bản phối lại · Hát lại · Karaoke"
-  ],
-  "th": [
-    "การตั้งค่า › ฟีเจอร์ใหม่",
-    "จดจำเพลง · แก้ไขข้อมูลเมตา",
-    "ค้นหาแท็กที่ไม่สมบูรณ์",
-    "บันทึกในแอป · เลิกทำ",
-    "แสดงสด · รีมิกซ์ · คัฟเวอร์ · คาราโอเกะ"
+    "AI DJ · Mix Studio",
+    "منحنى الطاقة · تثبيت",
+    "سماع الانتقال",
+    "تغيير الأغاني التالية فقط",
+    "الإعدادات › الميزات الجديدة"
   ],
   "fil": [
-    "Mga Setting › Mga bagong feature",
-    "Kilalanin ang musika · Ayusin ang metadata",
-    "I-scan ang mga kulang na tag",
-    "I-save sa app · I-undo",
-    "Live · Remix · Cover · Karaoke"
+    "AI DJ · Mix Studio",
+    "Kurba ng enerhiya · I-pin",
+    "Pakinggan ang paglipat",
+    "Palitan lang ang mga susunod na kanta",
+    "Mga Setting › Mga bagong feature"
   ],
   "he": [
-    "הגדרות › תכונות חדשות",
-    "זיהוי מוזיקה · תיקון מטא־נתונים",
-    "סריקת תגיות חסרות",
-    "שמירה באפליקציה · ביטול",
-    "הופעה חיה · רמיקס · גרסת כיסוי · קריוקי"
+    "AI DJ · Mix Studio",
+    "עקומת אנרגיה · הצמדה",
+    "האזנה למעבר",
+    "שינוי השירים הבאים בלבד",
+    "הגדרות › תכונות חדשות"
+  ],
+  "id": [
+    "AI DJ · Mix Studio",
+    "Kurva energi · Sematkan",
+    "Dengarkan transisi",
+    "Ubah hanya lagu berikutnya",
+    "Setelan › Fitur baru"
+  ],
+  "zh": [
+    "AI DJ · Mix Studio",
+    "能量曲线 · 固定",
+    "试听衔接",
+    "仅更改接下来的歌曲",
+    "设置 › 新功能"
+  ],
+  "zh-Hant": [
+    "AI DJ · Mix Studio",
+    "能量曲線 · 固定",
+    "試聽轉場",
+    "只更改接下來的歌曲",
+    "設定 › 新功能"
+  ],
+  "bg": [
+    "AI DJ · Mix Studio",
+    "Крива на енергията · Закачи",
+    "Чуй прехода",
+    "Смени само следващите песни",
+    "Настройки › Нови функции"
+  ],
+  "bn": [
+    "AI DJ · Mix Studio",
+    "শক্তির রেখা · পিন করুন",
+    "পরিবর্তন শুনুন",
+    "শুধু পরের গানগুলি বদলান",
+    "সেটিংস › নতুন ফিচার"
+  ],
+  "ca": [
+    "AI DJ · Mix Studio",
+    "Corba d’energia · Fixa",
+    "Escolta la transició",
+    "Canvia només les cançons següents",
+    "Configuració › Funcions noves"
+  ],
+  "cs": [
+    "AI DJ · Mix Studio",
+    "Křivka energie · Připnout",
+    "Poslechnout přechod",
+    "Změnit jen další skladby",
+    "Nastavení › Nové funkce"
+  ],
+  "da": [
+    "AI DJ · Mix Studio",
+    "Energikurve · Fastgør",
+    "Hør overgang",
+    "Skift kun de næste numre",
+    "Indstillinger › Nye funktioner"
+  ],
+  "de": [
+    "AI DJ · Mix Studio",
+    "Energiekurve · Anheften",
+    "Übergang anhören",
+    "Nur die nächsten Titel ändern",
+    "Einstellungen › Neue Funktionen"
+  ],
+  "el": [
+    "AI DJ · Mix Studio",
+    "Καμπύλη ενέργειας · Καρφίτσωμα",
+    "Ακρόαση μετάβασης",
+    "Αλλαγή μόνο των επόμενων κομματιών",
+    "Ρυθμίσεις › Νέες λειτουργίες"
+  ],
+  "es": [
+    "AI DJ · Mix Studio",
+    "Curva de energía · Fijar",
+    "Escuchar el cambio de canción",
+    "Cambiar solo las próximas canciones",
+    "Ajustes › Nuevas funciones"
+  ],
+  "et": [
+    "AI DJ · Mix Studio",
+    "Energiakõver · Kinnita",
+    "Kuula üleminekut",
+    "Muuda ainult järgmisi lugusid",
+    "Seaded › Uued funktsioonid"
+  ],
+  "fa": [
+    "AI DJ · Mix Studio",
+    "منحنی انرژی · سنجاق",
+    "شنیدن گذار",
+    "فقط آهنگ‌های بعدی را تغییر بده",
+    "تنظیمات › قابلیت‌های جدید"
+  ],
+  "fi": [
+    "AI DJ · Mix Studio",
+    "Energiakäyrä · Kiinnitä",
+    "Kuuntele siirtymä",
+    "Vaihda vain seuraavat kappaleet",
+    "Asetukset › Uudet ominaisuudet"
+  ],
+  "fr": [
+    "AI DJ · Mix Studio",
+    "Courbe d’énergie · Épingler",
+    "Écouter la transition",
+    "Changer uniquement les titres suivants",
+    "Paramètres › Nouvelles fonctionnalités"
+  ],
+  "gu": [
+    "AI DJ · Mix Studio",
+    "ઊર્જા વક્ર · પિન કરો",
+    "પરિવર્તન સાંભળો",
+    "માત્ર આગળનાં ગીતો બદલો",
+    "સેટિંગ્સ › નવી સુવિધાઓ"
+  ],
+  "hi": [
+    "AI DJ · Mix Studio",
+    "ऊर्जा वक्र · पिन करें",
+    "बदलाव सुनें",
+    "सिर्फ़ अगले गाने बदलें",
+    "सेटिंग्स › नई सुविधाएँ"
+  ],
+  "hr": [
+    "AI DJ · Mix Studio",
+    "Krivulja energije · Prikvači",
+    "Poslušaj prijelaz",
+    "Promijeni samo sljedeće pjesme",
+    "Postavke › Nove značajke"
+  ],
+  "hu": [
+    "AI DJ · Mix Studio",
+    "Energiagörbe · Rögzítés",
+    "Átmenet meghallgatása",
+    "Csak a következő számok cseréje",
+    "Beállítások › Új funkciók"
+  ],
+  "it": [
+    "AI DJ · Mix Studio",
+    "Curva di energia · Fissa",
+    "Ascolta la transizione",
+    "Cambia solo i brani successivi",
+    "Impostazioni › Nuove funzioni"
+  ],
+  "ja": [
+    "AI DJ · Mix Studio",
+    "エネルギー曲線 · 固定",
+    "曲のつなぎを試聴",
+    "次の曲だけを変更",
+    "設定 › 新機能"
+  ],
+  "kk": [
+    "AI DJ · Mix Studio",
+    "Қуат қисығы · Бекіту",
+    "Ауысуды тыңдау",
+    "Тек келесі әндерді өзгерту",
+    "Баптаулар › Жаңа мүмкіндіктер"
+  ],
+  "ko": [
+    "AI DJ · Mix Studio",
+    "에너지 곡선 · 고정",
+    "전환 미리 듣기",
+    "다음 곡만 변경",
+    "설정 › 새 기능"
+  ],
+  "mr": [
+    "AI DJ · Mix Studio",
+    "ऊर्जा वक्र · पिन करा",
+    "संक्रमण ऐका",
+    "फक्त पुढील गाणी बदला",
+    "सेटिंग्ज › नवीन वैशिष्ट्ये"
+  ],
+  "ms": [
+    "AI DJ · Mix Studio",
+    "Lengkung tenaga · Semat",
+    "Dengar peralihan",
+    "Ubah lagu seterusnya sahaja",
+    "Tetapan › Ciri baharu"
+  ],
+  "nb": [
+    "AI DJ · Mix Studio",
+    "Energikurve · Fest",
+    "Hør overgangen",
+    "Endre bare de neste sangene",
+    "Innstillinger › Nye funksjoner"
+  ],
+  "nl": [
+    "AI DJ · Mix Studio",
+    "Energiecurve · Vastzetten",
+    "Overgang beluisteren",
+    "Alleen volgende nummers wijzigen",
+    "Instellingen › Nieuwe functies"
+  ],
+  "pl": [
+    "AI DJ · Mix Studio",
+    "Krzywa energii · Przypnij",
+    "Odsłuchaj przejście",
+    "Zmień tylko kolejne utwory",
+    "Ustawienia › Nowe funkcje"
+  ],
+  "pt": [
+    "AI DJ · Mix Studio",
+    "Curva de energia · Fixar",
+    "Ouvir transição",
+    "Mudar só as próximas músicas",
+    "Definições › Novas funcionalidades"
+  ],
+  "pt-BR": [
+    "AI DJ · Mix Studio",
+    "Curva de energia · Fixar",
+    "Ouvir transição",
+    "Trocar só as próximas músicas",
+    "Configurações › Novas funções"
+  ],
+  "ro": [
+    "AI DJ · Mix Studio",
+    "Curba energiei · Fixează",
+    "Ascultă tranziția",
+    "Schimbă doar piesele următoare",
+    "Setări › Funcții noi"
+  ],
+  "ru": [
+    "AI DJ · Mix Studio",
+    "Кривая энергии · Закрепить",
+    "Послушать переход",
+    "Изменить только следующие треки",
+    "Настройки › Новые функции"
+  ],
+  "sk": [
+    "AI DJ · Mix Studio",
+    "Krivka energie · Pripnúť",
+    "Vypočuť prechod",
+    "Zmeniť len ďalšie skladby",
+    "Nastavenia › Nové funkcie"
+  ],
+  "sq": [
+    "AI DJ · Mix Studio",
+    "Kurba e energjisë · Fikso",
+    "Dëgjo kalimin",
+    "Ndrysho vetëm këngët vijuese",
+    "Cilësimet › Funksione të reja"
+  ],
+  "sr": [
+    "AI DJ · Mix Studio",
+    "Крива енергије · Закачи",
+    "Чуј прелаз",
+    "Промени само следеће песме",
+    "Подешавања › Нове функције"
+  ],
+  "sv": [
+    "AI DJ · Mix Studio",
+    "Energikurva · Fäst",
+    "Lyssna på övergång",
+    "Ändra bara kommande låtar",
+    "Inställningar › Nya funktioner"
+  ],
+  "ta": [
+    "AI DJ · Mix Studio",
+    "ஆற்றல் வளைவு · பின் செய்",
+    "மாற்றத்தைக் கேள்",
+    "அடுத்த பாடல்களை மட்டும் மாற்று",
+    "அமைப்புகள் › புதிய அம்சங்கள்"
+  ],
+  "te": [
+    "AI DJ · Mix Studio",
+    "శక్తి వక్రరేఖ · పిన్ చేయి",
+    "మార్పు వినండి",
+    "తదుపరి పాటలను మాత్రమే మార్చు",
+    "సెట్టింగ్‌లు › కొత్త ఫీచర్లు"
+  ],
+  "th": [
+    "AI DJ · Mix Studio",
+    "เส้นโค้งพลังงาน · ปักหมุด",
+    "ฟังช่วงเปลี่ยนเพลง",
+    "เปลี่ยนเฉพาะเพลงถัดไป",
+    "การตั้งค่า › ฟีเจอร์ใหม่"
+  ],
+  "tr": [
+    "AI DJ · Mix Studio",
+    "Enerji eğrisi · Sabitle",
+    "Geçişi dinle",
+    "Yalnızca sıradaki şarkıları değiştir",
+    "Ayarlar › Yeni özellikler"
+  ],
+  "uk": [
+    "AI DJ · Mix Studio",
+    "Крива енергії · Закріпити",
+    "Прослухати перехід",
+    "Змінити лише наступні треки",
+    "Налаштування › Нові функції"
+  ],
+  "ur": [
+    "AI DJ · Mix Studio",
+    "توانائی کا منحنی خط · پن کریں",
+    "منتقلی سنیں",
+    "صرف اگلے گانے بدلیں",
+    "ترتیبات › نئی خصوصیات"
+  ],
+  "vi": [
+    "AI DJ · Mix Studio",
+    "Đường cong năng lượng · Ghim",
+    "Nghe thử chuyển bài",
+    "Chỉ đổi các bài tiếp theo",
+    "Cài đặt › Tính năng mới"
   ]
 }
 -->

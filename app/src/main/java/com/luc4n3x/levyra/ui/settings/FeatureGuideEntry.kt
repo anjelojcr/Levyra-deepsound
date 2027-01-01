@@ -1,6 +1,7 @@
 package com.luc4n3x.levyra.ui.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.luc4n3x.levyra.ui.library.LibraryFlowDialog
+import com.luc4n3x.levyra.ui.library.LocalLibraryDoctorSheet
+import com.luc4n3x.levyra.ui.assistant.LevyraDjAssistantSheet
+import com.luc4n3x.levyra.viewmodel.LibraryViewModel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,17 +52,17 @@ import com.luc4n3x.levyra.widget.studio.WidgetStudioActivity
 @Composable
 internal fun FeatureGuideEntry(
     owner: LevyraViewModel,
+    library: LibraryViewModel,
     guide: List<GuideLink>,
     matches: List<GuideLink>,
-    settingsQuery: String,
-    onDesign: (String) -> Unit
+    settingsQuery: String
 ) {
     val strings = LocalLevyraStrings.current
     val context = LocalContext.current
     val title = strings.value("featureGuide")
     var opened by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    var studio by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<GuideLink?>(null) }
     var repairRows by remember { mutableStateOf<Collection<LocalMediaEntity>?>(null) }
     var single by remember { mutableStateOf(false) }
 
@@ -69,7 +77,7 @@ internal fun FeatureGuideEntry(
             Icon(Icons.Rounded.Search, null)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(if (settingsQuery.isBlank()) "BOOM · Sound DNA · Flow · " + strings.value("repairTitle")
+                Text(if (settingsQuery.isBlank()) "AI DJ · BOOM · Sound DNA · Flow · " + strings.value("repairTitle")
                     else matches.take(2).joinToString(" · ") { it.title }, style = MaterialTheme.typography.bodyMedium)
             }
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
@@ -81,41 +89,31 @@ internal fun FeatureGuideEntry(
     val listState = rememberLazyListState()
     LaunchedEffect(query) { listState.scrollToItem(0) }
 
+    fun leaveGuide() {
+        selected = null
+        opened = false
+        owner.closeSettings()
+    }
+
     fun navigate(link: GuideLink) {
         val state = owner.state.value
         val current = state.currentTrack
         when (link.target) {
-            GuideTarget.Studio -> studio = true
-            GuideTarget.Design -> {
-                opened = false
-                onDesign(link.title)
-            }
+            GuideTarget.Studio, GuideTarget.Dj, GuideTarget.DjSettings, GuideTarget.Doctor,
+            GuideTarget.Flow, GuideTarget.Storage, GuideTarget.Device, GuideTarget.Player,
+            GuideTarget.Offline, GuideTarget.Lyrics, GuideTarget.Ambient -> selected = link
+            GuideTarget.Power, GuideTarget.Adaptive, GuideTarget.Boom, GuideTarget.Schedule -> selected = link
             GuideTarget.Widget -> context.startActivity(WidgetStudioActivity.intent(context))
             GuideTarget.Repair, GuideTarget.Recognize -> {
                 single = link.target == GuideTarget.Recognize
                 val indexed = state.localLibrary.catalog.mediaByUri
                 val entries = if (single) listOfNotNull(current?.let { indexed[it.streamUrl] }) else indexed.values
-                if (entries.isEmpty()) {
-                    opened = false
-                    owner.closeSettings()
-                    owner.selectTab(LevyraTab.Device)
-                } else repairRows = entries
+                if (entries.isEmpty()) selected = link else repairRows = entries
             }
-            else -> {
-                opened = false
-                owner.closeSettings()
-                when (link.target) {
-                    GuideTarget.Theme -> owner.openThemeStudio()
-                    GuideTarget.Ambient -> owner.openAmbient()
-                    GuideTarget.Mix -> owner.openAutoMixStudio()
-                    GuideTarget.Sound -> owner.openYourSound()
-                    GuideTarget.Audio -> owner.openAudioQualityPanel()
-                    GuideTarget.Offline -> owner.openDownloadsFolder()
-                    GuideTarget.Player -> if (current == null) owner.selectTab(LevyraTab.Device) else owner.openPlayerScreen()
-                    GuideTarget.Lyrics -> if (current == null) owner.selectTab(LevyraTab.Device) else owner.openLyrics()
-                    else -> owner.selectTab(LevyraTab.Device)
-                }
-            }
+            GuideTarget.Theme -> { leaveGuide(); owner.openThemeStudio() }
+            GuideTarget.Mix -> { leaveGuide(); owner.openAutoMixStudio() }
+            GuideTarget.Sound -> { leaveGuide(); owner.openYourSound() }
+            GuideTarget.Audio -> { leaveGuide(); owner.openAudioQualityPanel() }
         }
     }
 
@@ -145,7 +143,7 @@ internal fun FeatureGuideEntry(
                         ) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(link.title, style = MaterialTheme.typography.titleSmall)
-                                Text(link.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(if (link.feature != null) strings.value("djSwitch") else link.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text(link.version, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
@@ -156,7 +154,107 @@ internal fun FeatureGuideEntry(
         },
         confirmButton = { TextButton({ opened = false }) { Text(strings.close) } }
     )
-    if (studio) StudioDialog { studio = false }
+    selected?.let { link ->
+        val state by owner.state.collectAsStateWithLifecycle()
+        val catalog = state.localLibrary.catalog
+        val close = { selected = null }
+        when {
+            link.target == GuideTarget.Boom -> com.luc4n3x.levyra.ui.player.BoomDialog(close)
+            link.target == GuideTarget.Schedule -> AlertDialog(
+                onDismissRequest = close,
+                title = { Text(link.title) },
+                text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                    com.luc4n3x.levyra.ui.player.DownloadScheduleEntry(expanded = true)
+                } },
+                confirmButton = { TextButton(close) { Text(strings.close) } }
+            )
+            link.target == GuideTarget.Power || link.target == GuideTarget.Adaptive -> {
+                val power = link.target == GuideTarget.Power
+                val options = state.interfaceSettings
+                val saved = if (power) options.smartPowerSaving else options.adaptiveLocalPlayback
+                var active by remember(saved) { mutableStateOf(saved) }
+                AlertDialog(
+                    onDismissRequest = close,
+                    title = { Text(link.title) },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(strings.value(if (power) "smartPowerSavingSummary" else "adaptiveLocalPlaybackSummary"))
+                            Text(strings.value("djSwitchHelp"))
+                            Row(Modifier.fillMaxWidth().toggleable(active, role = Role.Switch) { active = it },
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(strings.value(if (active) "lyricsProviderEnabled" else "lyricsProviderDisabled"), Modifier.weight(1f))
+                                androidx.compose.material3.Switch(active, onCheckedChange = null)
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton({
+                            if (active != saved) owner.setInterfaceSettings(
+                                if (power) options.copy(smartPowerSaving = active) else options.copy(adaptiveLocalPlayback = active)
+                            )
+                            close()
+                        }) { Text(strings.save) }
+                    },
+                    dismissButton = { TextButton(close) { Text(strings.cancel) } }
+                )
+            }
+            link.target == GuideTarget.Studio -> StudioDialog(link.feature, link.title, close)
+            link.target == GuideTarget.Dj || link.target == GuideTarget.DjSettings ->
+                LevyraDjAssistantSheet(owner.buildAssistantLibraryContext(), owner::executeAssistantAction,
+                    onDismiss = { leaveGuide() }, startConfig = link.target == GuideTarget.DjSettings)
+            link.target == GuideTarget.Flow && catalog.songs.isNotEmpty() ->
+                LibraryFlowDialog(library, catalog.songs, emptyList(), close)
+            link.target == GuideTarget.Doctor && catalog.songs.isNotEmpty() ->
+                LocalLibraryDoctorSheet(
+                    repairs = owner.localRepairs,
+                    idle = state.downloadQueue.isEmpty() && state.downloadingTrackIds.isEmpty() && !state.isOfflineExporting,
+                    mediaByUri = catalog.mediaByUri,
+                    songs = catalog.songs,
+                    onApplyCleanup = { media, edits, done -> owner.saveLocalAudioTags(media.identityKey, edits, done) },
+                    onDismiss = close
+                )
+            else -> {
+                val destination = guideDestination(link.target, state.currentTrack != null)
+                val action = when (destination) {
+                    GuideTarget.Offline -> strings.value("offline")
+                    GuideTarget.Device -> strings.value("navDevice")
+                    GuideTarget.Lyrics -> strings.value("lyrics")
+                    GuideTarget.Ambient -> strings.value("ambientSettingsTitle")
+                    else -> strings.value("openPlayer")
+                }
+                AlertDialog(
+                    onDismissRequest = close,
+                    title = { Text(link.title) },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(link.path)
+                            if (destination == GuideTarget.Device) {
+                                if (catalog.songs.isEmpty()) Text(strings.value("localEmpty"))
+                                if (link.target == GuideTarget.Recognize || link.target != destination && state.currentTrack == null)
+                                    Text(strings.value("djChooseLocal"))
+                            }
+                            if (link.target == GuideTarget.Storage)
+                                com.luc4n3x.levyra.ui.DownloadStoragePanel(state.downloadStorageBytes)
+                            if (destination == GuideTarget.Offline) Text(strings.formatSavedTrackCount(state.downloads.size))
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            leaveGuide()
+                            when (destination) {
+                                GuideTarget.Offline -> owner.openDownloadsFolder()
+                                GuideTarget.Player -> owner.openPlayerScreen()
+                                GuideTarget.Lyrics -> owner.openLyrics()
+                                GuideTarget.Ambient -> owner.openAmbient()
+                                else -> owner.selectTab(LevyraTab.Device)
+                            }
+                        }) { Text(strings.value("open") + " · " + action) }
+                    },
+                    dismissButton = { TextButton(close) { Text(strings.close) } }
+                )
+            }
+        }
+    }
     repairRows?.let { rows ->
         LocalRepairDialog(owner.localRepairs, rows, single, onDismiss = { repairRows = null })
     }

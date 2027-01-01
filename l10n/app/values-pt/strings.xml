@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Novas funcionalidades</string>
     <string name="core_feature_views">Lista e grelha</string>
     <string name="core_feature_profiles">Perfis dos auscultadores</string>
+    <string name="core_dj_curve">Curva de energia</string>
+    <string name="core_dj_live">Mudar só as próximas músicas</string>
+    <string name="core_dj_preview">Ouvir transição</string>
+    <string name="core_dj_pin">Fixar</string>
+    <string name="core_dj_unique">Sem repetir artistas</string>
+    <string name="core_dj_budget">Dados de IA por sessão</string>
+    <string name="core_dj_memory">Lembrar curva, duração e regra de artistas</string>
+    <string name="core_dj_privacy">Só o texto é enviado à IA escolhida. Pedidos e testes podem ter custos.</string>
+    <string name="core_dj_unavailable">Indisponível. Verifique a seleção.</string>
+    <string name="core_dj_fallback">IA indisponível. Modo offline ativo.</string>
+    <string name="core_dj_choose_local">Reproduza primeiro uma música do dispositivo.</string>
+    <string name="core_dj_switch">Ativar ou desativar</string>
+    <string name="core_dj_switch_help">Os interruptores ligam ou desligam efeitos. Guarde para aplicar. A música é preservada.</string>
 </resources>

@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Mga bagong feature</string>
     <string name="core_feature_views">Listahan at grid</string>
     <string name="core_feature_profiles">Mga profile ng headphone</string>
+    <string name="core_dj_curve">Kurba ng enerhiya</string>
+    <string name="core_dj_live">Palitan lang ang mga susunod na kanta</string>
+    <string name="core_dj_preview">Pakinggan ang paglipat</string>
+    <string name="core_dj_pin">I-pin</string>
+    <string name="core_dj_unique">Huwag ulitin ang artist</string>
+    <string name="core_dj_budget">Data ng AI bawat session</string>
+    <string name="core_dj_memory">Tandaan ang kurba, tagal at tuntunin sa artist</string>
+    <string name="core_dj_privacy">Teksto lang ang ipinapadala sa napiling AI. Maaaring may bayad ang mga hiling at pagsubok.</string>
+    <string name="core_dj_unavailable">Hindi magagamit. Suriin ang pinili.</string>
+    <string name="core_dj_fallback">Hindi magamit ang AI. Naka-offline.</string>
+    <string name="core_dj_choose_local">Magpatugtog muna ng kanta mula sa device.</string>
+    <string name="core_dj_switch">I-on o i-off</string>
+    <string name="core_dj_switch_help">Kinokontrol ng mga switch ang mga effect. I-save para mailapat. Walang mabuburang musika.</string>
 </resources>

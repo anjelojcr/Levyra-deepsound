@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">نئی خصوصیات</string>
     <string name="core_feature_views">فہرست اور گرڈ</string>
     <string name="core_feature_profiles">ہیڈفون پروفائلز</string>
+    <string name="core_dj_curve">توانائی کا منحنی خط</string>
+    <string name="core_dj_live">صرف اگلے گانے بدلیں</string>
+    <string name="core_dj_preview">منتقلی سنیں</string>
+    <string name="core_dj_pin">پن کریں</string>
+    <string name="core_dj_unique">فنکار نہ دہرائیں</string>
+    <string name="core_dj_budget">ہر سیشن کا اے آئی ڈیٹا</string>
+    <string name="core_dj_memory">منحنی خط، دورانیہ اور فنکار کا اصول یاد رکھیں</string>
+    <string name="core_dj_privacy">منتخب اے آئی کو صرف متن بھیجا جاتا ہے۔ درخواستوں اور جانچ کی فیس ہو سکتی ہے۔</string>
+    <string name="core_dj_unavailable">دستیاب نہیں۔ انتخاب چیک کریں۔</string>
+    <string name="core_dj_fallback">اے آئی دستیاب نہیں۔ آف لائن موڈ فعال ہے۔</string>
+    <string name="core_dj_choose_local">پہلے آلے سے کوئی گانا چلائیں۔</string>
+    <string name="core_dj_switch">آن یا آف</string>
+    <string name="core_dj_switch_help">سوئچ اثرات کو کنٹرول کرتے ہیں۔ لاگو کرنے کے لیے محفوظ کریں۔ موسیقی حذف نہیں ہوگی۔</string>
 </resources>

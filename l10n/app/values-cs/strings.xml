@@ -1534,4 +1534,17 @@
     <string name="core_feature_guide">Nové funkce</string>
     <string name="core_feature_views">Seznam a mřížka</string>
     <string name="core_feature_profiles">Profily sluchátek</string>
+    <string name="core_dj_curve">Křivka energie</string>
+    <string name="core_dj_live">Změnit jen další skladby</string>
+    <string name="core_dj_preview">Poslechnout přechod</string>
+    <string name="core_dj_pin">Připnout</string>
+    <string name="core_dj_unique">Neopakovat interprety</string>
+    <string name="core_dj_budget">Data AI za relaci</string>
+    <string name="core_dj_memory">Pamatovat křivku, délku a pravidlo interpretů</string>
+    <string name="core_dj_privacy">Vybraná AI obdrží jen text. Dotazy a testy mohou být zpoplatněny.</string>
+    <string name="core_dj_unavailable">Nedostupné. Zkontrolujte výběr.</string>
+    <string name="core_dj_fallback">AI není dostupná. Režim offline.</string>
+    <string name="core_dj_choose_local">Nejprve přehrajte skladbu ze zařízení.</string>
+    <string name="core_dj_switch">Zapnout nebo vypnout</string>
+    <string name="core_dj_switch_help">Přepínače zapínají a vypínají efekty. Změny uložte. Hudba zůstane zachována.</string>
 </resources>

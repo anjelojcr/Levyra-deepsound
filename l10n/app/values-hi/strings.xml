@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">नई सुविधाएँ</string>
     <string name="core_feature_views">सूची और ग्रिड</string>
     <string name="core_feature_profiles">हेडफ़ोन प्रोफ़ाइल</string>
+    <string name="core_dj_curve">ऊर्जा वक्र</string>
+    <string name="core_dj_live">सिर्फ़ अगले गाने बदलें</string>
+    <string name="core_dj_preview">बदलाव सुनें</string>
+    <string name="core_dj_pin">पिन करें</string>
+    <string name="core_dj_unique">कलाकार न दोहराएँ</string>
+    <string name="core_dj_budget">प्रति सत्र एआई डेटा</string>
+    <string name="core_dj_memory">वक्र, अवधि और कलाकार का नियम याद रखें</string>
+    <string name="core_dj_privacy">चुने हुए एआई को सिर्फ़ टेक्स्ट भेजा जाता है। अनुरोध और जाँच के पैसे लग सकते हैं।</string>
+    <string name="core_dj_unavailable">उपलब्ध नहीं। चयन जाँचें।</string>
+    <string name="core_dj_fallback">एआई उपलब्ध नहीं। ऑफ़लाइन मोड चालू है।</string>
+    <string name="core_dj_choose_local">पहले डिवाइस का गाना चलाएँ।</string>
+    <string name="core_dj_switch">चालू या बंद</string>
+    <string name="core_dj_switch_help">स्विच से प्रभाव चालू या बंद होते हैं। लागू करने के लिए सहेजें। संगीत नहीं मिटेगा।</string>
 </resources>

@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Nye funksjoner</string>
     <string name="core_feature_views">Liste og rutenett</string>
     <string name="core_feature_profiles">Hodetelefonprofiler</string>
+    <string name="core_dj_curve">Energikurve</string>
+    <string name="core_dj_live">Endre bare de neste sangene</string>
+    <string name="core_dj_preview">Hør overgangen</string>
+    <string name="core_dj_pin">Fest</string>
+    <string name="core_dj_unique">Ikke gjenta artister</string>
+    <string name="core_dj_budget">KI-data per økt</string>
+    <string name="core_dj_memory">Husk kurve, varighet og artistregel</string>
+    <string name="core_dj_privacy">Bare teksten sendes til valgt KI. Forespørsler og tester kan koste penger.</string>
+    <string name="core_dj_unavailable">Utilgjengelig. Sjekk valget.</string>
+    <string name="core_dj_fallback">KI utilgjengelig. Frakoblet modus aktiv.</string>
+    <string name="core_dj_choose_local">Spill en sang fra enheten først.</string>
+    <string name="core_dj_switch">På eller av</string>
+    <string name="core_dj_switch_help">Bryterne slår effektene på eller av. Lagre for å bruke. Ingen musikk slettes.</string>
 </resources>

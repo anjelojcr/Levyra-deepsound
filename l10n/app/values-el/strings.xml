@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Νέες λειτουργίες</string>
     <string name="core_feature_views">Λίστα και πλέγμα</string>
     <string name="core_feature_profiles">Προφίλ ακουστικών</string>
+    <string name="core_dj_curve">Καμπύλη ενέργειας</string>
+    <string name="core_dj_live">Αλλαγή μόνο των επόμενων κομματιών</string>
+    <string name="core_dj_preview">Ακρόαση μετάβασης</string>
+    <string name="core_dj_pin">Καρφίτσωμα</string>
+    <string name="core_dj_unique">Χωρίς επανάληψη καλλιτεχνών</string>
+    <string name="core_dj_budget">Δεδομένα ΤΝ ανά συνεδρία</string>
+    <string name="core_dj_memory">Αποθήκευση καμπύλης, διάρκειας και κανόνα καλλιτεχνών</string>
+    <string name="core_dj_privacy">Μόνο το κείμενο στέλνεται στην επιλεγμένη ΤΝ. Αιτήματα και δοκιμές ίσως χρεώνονται.</string>
+    <string name="core_dj_unavailable">Μη διαθέσιμο. Ελέγξτε την επιλογή.</string>
+    <string name="core_dj_fallback">Η ΤΝ δεν είναι διαθέσιμη. Λειτουργία εκτός σύνδεσης.</string>
+    <string name="core_dj_choose_local">Παίξτε πρώτα ένα κομμάτι από τη συσκευή.</string>
+    <string name="core_dj_switch">Ενεργοποίηση ή απενεργοποίηση</string>
+    <string name="core_dj_switch_help">Οι διακόπτες ελέγχουν τα εφέ. Αποθηκεύστε για εφαρμογή. Η μουσική δεν διαγράφεται.</string>
 </resources>

@@ -3334,6 +3334,7 @@ fun LevyraApp(
                 LaunchedEffect(Unit) { viewModel.loadVaultSyncFile() }
                 SettingsOverlay(
                     guideOwner = viewModel,
+                    guideLibrary = libraryViewModel,
                     onExitApplication = onExitApplication,
                     backEnabled = !playerVisible && !(state.showJam || state.showThemeStudio || state.showLyricsStudio ||
                         state.showHomeStudio || miniPlayerStudio.visible || navigationStudio.visible),
@@ -17340,6 +17341,7 @@ private fun trimSpeed(speed: Float): String {
 @Composable
 private fun SettingsOverlay(
     guideOwner: LevyraViewModel,
+    guideLibrary: LibraryViewModel,
     onExitApplication: () -> Unit,
     backEnabled: Boolean,
     miniPlayerVisible: Boolean,
@@ -17619,11 +17621,7 @@ private fun SettingsOverlay(
                     }
                     if (guideMatches.isNotEmpty()) {
                         item(key = "settings_features") {
-                            com.luc4n3x.levyra.ui.settings.FeatureGuideEntry(guideOwner, guide, guideMatches, settingsQuery) { title ->
-                                settingsQuery = ""
-                                settingsSearchFocusTitle = title
-                                activeCategory = "design"
-                            }
+                            com.luc4n3x.levyra.ui.settings.FeatureGuideEntry(guideOwner, guideLibrary, guide, guideMatches, settingsQuery)
                         }
                     }
                     if (localMode) {

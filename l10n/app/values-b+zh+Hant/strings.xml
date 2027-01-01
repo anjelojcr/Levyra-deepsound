@@ -1522,4 +1522,17 @@
     <string name="core_feature_guide">新功能</string>
     <string name="core_feature_views">清單與格狀檢視</string>
     <string name="core_feature_profiles">耳機設定檔</string>
+    <string name="core_dj_curve">能量曲線</string>
+    <string name="core_dj_live">只更改接下來的歌曲</string>
+    <string name="core_dj_preview">試聽轉場</string>
+    <string name="core_dj_pin">固定</string>
+    <string name="core_dj_unique">不重複藝人</string>
+    <string name="core_dj_budget">每次工作階段的 AI 流量</string>
+    <string name="core_dj_memory">記住曲線、時長及藝人規則</string>
+    <string name="core_dj_privacy">只會將輸入的文字傳送給選定的 AI。要求及測試可能收費。</string>
+    <string name="core_dj_unavailable">無法使用，請檢查選擇。</string>
+    <string name="core_dj_fallback">AI 無法使用，已切換為離線模式。</string>
+    <string name="core_dj_choose_local">請先播放裝置上的歌曲。</string>
+    <string name="core_dj_switch">開啟或關閉</string>
+    <string name="core_dj_switch_help">開關控制對應效果。按儲存後生效，不會刪除音樂。</string>
 </resources>

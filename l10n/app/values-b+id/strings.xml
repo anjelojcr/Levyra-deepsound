@@ -1522,4 +1522,17 @@
     <string name="core_feature_guide">Fitur baru</string>
     <string name="core_feature_views">Tampilan daftar dan kisi</string>
     <string name="core_feature_profiles">Profil headphone</string>
+    <string name="core_dj_curve">Kurva energi</string>
+    <string name="core_dj_live">Ubah hanya lagu berikutnya</string>
+    <string name="core_dj_preview">Dengarkan transisi</string>
+    <string name="core_dj_pin">Sematkan</string>
+    <string name="core_dj_unique">Jangan ulangi artis</string>
+    <string name="core_dj_budget">Data AI per sesi</string>
+    <string name="core_dj_memory">Ingat kurva, durasi, dan aturan artis</string>
+    <string name="core_dj_privacy">Hanya teks yang dikirim ke AI pilihan. Permintaan dan tes mungkin berbayar.</string>
+    <string name="core_dj_unavailable">Tidak tersedia. Periksa pilihan.</string>
+    <string name="core_dj_fallback">AI tidak tersedia. Mode offline aktif.</string>
+    <string name="core_dj_choose_local">Putar lagu dari perangkat dahulu.</string>
+    <string name="core_dj_switch">Aktif atau nonaktif</string>
+    <string name="core_dj_switch_help">Sakelar mengaktifkan atau menonaktifkan efek. Simpan untuk menerapkan. Musik tidak dihapus.</string>
 </resources>

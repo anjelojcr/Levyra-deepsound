@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">قابلیت‌های جدید</string>
     <string name="core_feature_views">نمای فهرست و شبکه</string>
     <string name="core_feature_profiles">نمایه‌های هدفون</string>
+    <string name="core_dj_curve">منحنی انرژی</string>
+    <string name="core_dj_live">فقط آهنگ‌های بعدی را تغییر بده</string>
+    <string name="core_dj_preview">شنیدن گذار</string>
+    <string name="core_dj_pin">سنجاق</string>
+    <string name="core_dj_unique">بدون تکرار هنرمند</string>
+    <string name="core_dj_budget">داده هوش مصنوعی هر نشست</string>
+    <string name="core_dj_memory">منحنی، مدت و قانون هنرمند را به خاطر بسپار</string>
+    <string name="core_dj_privacy">فقط متن به هوش مصنوعی انتخابی ارسال می‌شود. درخواست و آزمایش ممکن است هزینه داشته باشد.</string>
+    <string name="core_dj_unavailable">در دسترس نیست. انتخاب را بررسی کنید.</string>
+    <string name="core_dj_fallback">هوش مصنوعی در دسترس نیست. حالت آفلاین فعال است.</string>
+    <string name="core_dj_choose_local">ابتدا آهنگی از دستگاه پخش کنید.</string>
+    <string name="core_dj_switch">روشن یا خاموش</string>
+    <string name="core_dj_switch_help">کلیدها جلوه‌ها را کنترل می‌کنند. برای اعمال ذخیره کنید. موسیقی حذف نمی‌شود.</string>
 </resources>

@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Új funkciók</string>
     <string name="core_feature_views">Lista és rács</string>
     <string name="core_feature_profiles">Fejhallgatóprofilok</string>
+    <string name="core_dj_curve">Energiagörbe</string>
+    <string name="core_dj_live">Csak a következő számok cseréje</string>
+    <string name="core_dj_preview">Átmenet meghallgatása</string>
+    <string name="core_dj_pin">Rögzítés</string>
+    <string name="core_dj_unique">Ne ismételje az előadókat</string>
+    <string name="core_dj_budget">MI-adatforgalom munkamenetenként</string>
+    <string name="core_dj_memory">Görbe, időtartam és előadószabály megjegyzése</string>
+    <string name="core_dj_privacy">Csak a szöveget kapja meg a választott MI. A kérések és tesztek díjkötelesek lehetnek.</string>
+    <string name="core_dj_unavailable">Nem érhető el. Ellenőrizd a választást.</string>
+    <string name="core_dj_fallback">Az MI nem érhető el. Offline mód aktív.</string>
+    <string name="core_dj_choose_local">Előbb játssz le egy számot az eszközről.</string>
+    <string name="core_dj_switch">Be vagy ki</string>
+    <string name="core_dj_switch_help">A kapcsolók az effekteket vezérlik. Mentsd a módosításokat. A zene megmarad.</string>
 </resources>

@@ -1534,4 +1534,17 @@
     <string name="core_feature_guide">Нові функції</string>
     <string name="core_feature_views">Список і сітка</string>
     <string name="core_feature_profiles">Профілі навушників</string>
+    <string name="core_dj_curve">Крива енергії</string>
+    <string name="core_dj_live">Змінити лише наступні треки</string>
+    <string name="core_dj_preview">Прослухати перехід</string>
+    <string name="core_dj_pin">Закріпити</string>
+    <string name="core_dj_unique">Не повторювати виконавців</string>
+    <string name="core_dj_budget">Трафік ШІ за сеанс</string>
+    <string name="core_dj_memory">Запам’ятати криву, тривалість і правило виконавців</string>
+    <string name="core_dj_privacy">Вибраний ШІ отримує лише текст. Запити й перевірки можуть бути платними.</string>
+    <string name="core_dj_unavailable">Недоступно. Перевірте вибір.</string>
+    <string name="core_dj_fallback">ШІ недоступний. Автономний режим.</string>
+    <string name="core_dj_choose_local">Спочатку увімкніть трек із пристрою.</string>
+    <string name="core_dj_switch">Увімкнути або вимкнути</string>
+    <string name="core_dj_switch_help">Перемикачі керують ефектами. Збережіть зміни для застосування. Музика не видаляється.</string>
 </resources>

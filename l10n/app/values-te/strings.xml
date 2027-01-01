@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">కొత్త ఫీచర్లు</string>
     <string name="core_feature_views">జాబితా మరియు గ్రిడ్</string>
     <string name="core_feature_profiles">హెడ్‌ఫోన్ ప్రొఫైల్‌లు</string>
+    <string name="core_dj_curve">శక్తి వక్రరేఖ</string>
+    <string name="core_dj_live">తదుపరి పాటలను మాత్రమే మార్చు</string>
+    <string name="core_dj_preview">మార్పు వినండి</string>
+    <string name="core_dj_pin">పిన్ చేయి</string>
+    <string name="core_dj_unique">కళాకారులను పునరావృతం చేయవద్దు</string>
+    <string name="core_dj_budget">సెషన్‌కు AI డేటా</string>
+    <string name="core_dj_memory">వక్రరేఖ, వ్యవధి మరియు కళాకారుడి నియమాన్ని గుర్తుంచుకో</string>
+    <string name="core_dj_privacy">ఎంచుకున్న AIకి వచనం మాత్రమే పంపబడుతుంది. అభ్యర్థనలు, పరీక్షలకు ఖర్చు కావచ్చు.</string>
+    <string name="core_dj_unavailable">అందుబాటులో లేదు. ఎంపిక తనిఖీ చేయండి.</string>
+    <string name="core_dj_fallback">AI అందుబాటులో లేదు. ఆఫ్‌లైన్ మోడ్‌లో ఉంది.</string>
+    <string name="core_dj_choose_local">ముందు పరికరంలో పాట వినండి.</string>
+    <string name="core_dj_switch">ఆన్ లేదా ఆఫ్</string>
+    <string name="core_dj_switch_help">స్విచ్‌లు ప్రభావాలను నియంత్రిస్తాయి. అమలు చేయడానికి సేవ్ చేయండి. సంగీతం తొలగించబడదు.</string>
 </resources>

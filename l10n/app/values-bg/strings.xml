@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Нови функции</string>
     <string name="core_feature_views">Списък и решетка</string>
     <string name="core_feature_profiles">Профили за слушалки</string>
+    <string name="core_dj_curve">Крива на енергията</string>
+    <string name="core_dj_live">Смени само следващите песни</string>
+    <string name="core_dj_preview">Чуй прехода</string>
+    <string name="core_dj_pin">Закачи</string>
+    <string name="core_dj_unique">Без повторение на изпълнители</string>
+    <string name="core_dj_budget">Данни за ИИ на сесия</string>
+    <string name="core_dj_memory">Запомни кривата, времето и правилото за изпълнители</string>
+    <string name="core_dj_privacy">Само текстът се изпраща на избрания ИИ. Заявките и тестовете може да се таксуват.</string>
+    <string name="core_dj_unavailable">Недостъпно. Провери избора.</string>
+    <string name="core_dj_fallback">ИИ е недостъпен. Офлайн режим.</string>
+    <string name="core_dj_choose_local">Първо пусни песен от устройството.</string>
+    <string name="core_dj_switch">Включване или изключване</string>
+    <string name="core_dj_switch_help">Ключовете управляват ефектите. Запази промените, за да се приложат. Музиката остава.</string>
 </resources>

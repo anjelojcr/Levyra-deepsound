@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">নতুন ফিচার</string>
     <string name="core_feature_views">তালিকা ও গ্রিড ভিউ</string>
     <string name="core_feature_profiles">হেডফোন প্রোফাইল</string>
+    <string name="core_dj_curve">শক্তির রেখা</string>
+    <string name="core_dj_live">শুধু পরের গানগুলি বদলান</string>
+    <string name="core_dj_preview">পরিবর্তন শুনুন</string>
+    <string name="core_dj_pin">পিন করুন</string>
+    <string name="core_dj_unique">শিল্পী পুনরাবৃত্তি নয়</string>
+    <string name="core_dj_budget">প্রতি সেশনে এআই ডেটা</string>
+    <string name="core_dj_memory">রেখা, সময় ও শিল্পীর নিয়ম মনে রাখুন</string>
+    <string name="core_dj_privacy">নির্বাচিত এআইতে শুধু লেখা পাঠানো হয়। অনুরোধ ও পরীক্ষায় খরচ হতে পারে।</string>
+    <string name="core_dj_unavailable">উপলব্ধ নয়। নির্বাচন দেখুন।</string>
+    <string name="core_dj_fallback">এআই উপলব্ধ নয়। অফলাইন মোড চালু।</string>
+    <string name="core_dj_choose_local">আগে ডিভাইস থেকে গান চালান।</string>
+    <string name="core_dj_switch">চালু বা বন্ধ</string>
+    <string name="core_dj_switch_help">সুইচ দিয়ে প্রভাব চালু বা বন্ধ হয়। প্রয়োগ করতে সংরক্ষণ করুন। গান মুছবে না।</string>
 </resources>

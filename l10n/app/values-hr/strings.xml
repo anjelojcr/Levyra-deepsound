@@ -1530,4 +1530,17 @@
     <string name="core_feature_guide">Nove značajke</string>
     <string name="core_feature_views">Popis i mreža</string>
     <string name="core_feature_profiles">Profili slušalica</string>
+    <string name="core_dj_curve">Krivulja energije</string>
+    <string name="core_dj_live">Promijeni samo sljedeće pjesme</string>
+    <string name="core_dj_preview">Poslušaj prijelaz</string>
+    <string name="core_dj_pin">Prikvači</string>
+    <string name="core_dj_unique">Bez ponavljanja izvođača</string>
+    <string name="core_dj_budget">Podaci za UI po sesiji</string>
+    <string name="core_dj_memory">Zapamti krivulju, trajanje i pravilo izvođača</string>
+    <string name="core_dj_privacy">Odabrani UI prima samo tekst. Upiti i testovi mogu se naplaćivati.</string>
+    <string name="core_dj_unavailable">Nedostupno. Provjeri odabir.</string>
+    <string name="core_dj_fallback">UI je nedostupan. Rad izvan mreže.</string>
+    <string name="core_dj_choose_local">Prvo pusti pjesmu s uređaja.</string>
+    <string name="core_dj_switch">Uključi ili isključi</string>
+    <string name="core_dj_switch_help">Prekidači upravljaju efektima. Spremi za primjenu. Glazba se ne briše.</string>
 </resources>

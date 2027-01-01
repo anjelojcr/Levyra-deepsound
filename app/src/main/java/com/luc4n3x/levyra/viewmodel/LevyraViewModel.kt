@@ -151,6 +151,10 @@ import com.luc4n3x.levyra.domain.ExcludedArtist
 import com.luc4n3x.levyra.domain.FlowLibrary
 import com.luc4n3x.levyra.domain.FlowRequest
 import com.luc4n3x.levyra.domain.ListenIdentity
+import com.luc4n3x.levyra.domain.reasonFor
+import com.luc4n3x.levyra.feature.assistant.DjCandidate
+import com.luc4n3x.levyra.feature.assistant.mixKey
+import com.luc4n3x.levyra.feature.assistant.AssistantAction
 import com.luc4n3x.levyra.domain.ListeningDnaEngine
 import com.luc4n3x.levyra.domain.buildListeningFlow
 import com.luc4n3x.levyra.domain.RecommendationFeedback
@@ -4726,7 +4730,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { momentsAndNotesStore.saveNote(key, track.title, note) }
     }
 
-    fun buildAssistantLibraryContext(): com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext {
+    internal fun buildAssistantLibraryContext(): com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext {
         val snap = _state.value
         return com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext(
             currentTrack = snap.currentTrack,
@@ -4736,15 +4740,68 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             localFolders = snap.localLibrary.catalog.folders,
             favorites = snap.favorites,
             recentListens = snap.recentListens,
-            languageCode = snap.languageCode
+            languageCode = snap.languageCode,
+            queue = { queueEngine.upcoming(100) },
+            snapshot = queueEngine.state.value,
+            playing = snap.isPlaying,
+            canUpdate = !snap.isVideoMode && !snap.jam.isActive && snap.currentTrack?.isLiveRadio() == false,
+            catalog = ::djCandidates
         )
     }
 
-    fun executeAssistantAction(action: com.luc4n3x.levyra.feature.assistant.AssistantAction): String {
+    private suspend fun djCandidates(downloadsOnly: Boolean, forgotten: Boolean): List<DjCandidate> =
+        withContext(Dispatchers.Default) {
+            val snapshot = _state.value
+            val catalog = snapshot.localLibrary.catalog
+            val exclusions = ArtistExclusions.from(snapshot.excludedArtists)
+            val rules = contentFilterState.value.rules
+            val favorites = snapshot.favorites.mapTo(hashSetOf(), ::mixKey)
+            val revisions = snapshot.downloads.associateBy { it.uri }
+            val candidates = buildList {
+                snapshot.downloads.forEach { add(offlineDownloads.offlinePlaybackTrack(it)) }
+                if (!downloadsOnly) addAll(catalog.songs)
+            }.filter { track ->
+                track.streamUrl !in snapshot.queueUnavailableUris && !exclusions.excludesTrack(track) &&
+                    !snapshot.recommendationFeedback.isExplicitlyAvoided(track) && rules.reasonFor(track) == null
+            }
+            ensureActive()
+            val lastPlayed = if (forgotten) listeningPulseStore.lastPlayedByKey(
+                candidates.map { ListenIdentity.trackKey(it.id, it.title, it.artist) }
+            ) else emptyMap()
+            val now = System.currentTimeMillis()
+            candidates.map { track ->
+                val sound = com.luc4n3x.levyra.player.LocalSound.cached(track)
+                val last = if (forgotten) lastPlayed[ListenIdentity.trackKey(track.id, track.title, track.artist)] else null
+                DjCandidate(track, sound?.energy ?: track.energy.takeIf { it > 0 } ?: 50,
+                    sound?.bpm, mixKey(track) in favorites, com.luc4n3x.levyra.domain.isForgotten(last, now),
+                    revisions[track.streamUrl]?.savedAt ?: 0, revisions[track.streamUrl]?.sizeBytes ?: 0)
+            }
+        }
+
+    fun executeAssistantAction(action: AssistantAction): String {
         val spanish = _state.value.languageCode.startsWith("es", ignoreCase = true)
         return when (action) {
-            com.luc4n3x.levyra.feature.assistant.AssistantAction.None -> ""
-            is com.luc4n3x.levyra.feature.assistant.AssistantAction.PlayTracks -> {
+            AssistantAction.None -> ""
+            AssistantAction.Pause -> {
+                if (!_state.value.jam.isActive) pause()
+                ""
+            }
+            is AssistantAction.ApplyMix -> {
+                val snapshot = _state.value
+                val strings = LevyraStrings.forCode(snapshot.languageCode)
+                val anchor = action.after
+                if (snapshot.jam.isActive || action.tracks.isEmpty()) return strings.value("djUnavailable")
+                if (anchor == null) {
+                    playListeningFlow(action.tracks, adaptive = false)
+                } else {
+                    if (snapshot.isVideoMode || anchor.currentTrack?.isLiveRadio() != false ||
+                        !queueEngine.applyDjTail(anchor, action.tracks)
+                    ) return strings.value("djUnavailable")
+                    refreshQueuePrefetch()
+                }
+                strings.value("queue") + " · " + strings.formatTrackCount(action.tracks.size)
+            }
+            is AssistantAction.PlayTracks -> {
                 val list = if (action.shuffle) action.tracks.shuffled() else action.tracks
                 val first = list.firstOrNull() ?: return ""
                 if (com.luc4n3x.levyra.data.locallibrary.isLocalPlaybackUri(first.streamUrl)) {
@@ -4754,19 +4811,19 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 if (spanish) "▶ Reproduciendo ${list.size} canciones" else "▶ Playing ${list.size} tracks"
             }
-            is com.luc4n3x.levyra.feature.assistant.AssistantAction.QueueTracks -> {
+            is AssistantAction.QueueTracks -> {
                 addTracksToQueue(action.tracks)
                 if (spanish) "＋ ${action.tracks.size} agregadas a la cola" else "＋ Queued ${action.tracks.size} tracks"
             }
-            is com.luc4n3x.levyra.feature.assistant.AssistantAction.CreatePlaylist -> {
+            is AssistantAction.CreatePlaylist -> {
                 createPlaylistWithTracks(action.name, action.tracks)
                 if (spanish) "✓ Playlist \"${action.name}\" creada (${action.tracks.size})" else "✓ Created \"${action.name}\" (${action.tracks.size})"
             }
-            is com.luc4n3x.levyra.feature.assistant.AssistantAction.SetSleepTimer -> {
+            is AssistantAction.SetSleepTimer -> {
                 setSleepTimerMinutes(action.minutes)
                 if (spanish) "⏱ Temporizador: ${action.minutes} min" else "⏱ Sleep timer: ${action.minutes} min"
             }
-            is com.luc4n3x.levyra.feature.assistant.AssistantAction.SetUltraLite -> {
+            is AssistantAction.SetUltraLite -> {
                 val cur = _state.value.interfaceSettings
                 setInterfaceSettings(cur.copy(ultraLiteMode = action.enabled))
                 if (spanish) {
@@ -4775,7 +4832,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                     if (action.enabled) "⚡ Ultra-Lite ON" else "⚡ Ultra-Lite OFF"
                 }
             }
-            is com.luc4n3x.levyra.feature.assistant.AssistantAction.SearchAndPlay -> {
+            is AssistantAction.SearchAndPlay -> {
                 viewModelScope.launch {
                     val found = runCatching { searchSongs(action.query, 15) }.getOrDefault(emptyList())
                     val first = found.firstOrNull()

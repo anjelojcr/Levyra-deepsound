@@ -1534,4 +1534,17 @@
     <string name="core_feature_guide">Новые функции</string>
     <string name="core_feature_views">Список и сетка</string>
     <string name="core_feature_profiles">Профили наушников</string>
+    <string name="core_dj_curve">Кривая энергии</string>
+    <string name="core_dj_live">Изменить только следующие треки</string>
+    <string name="core_dj_preview">Послушать переход</string>
+    <string name="core_dj_pin">Закрепить</string>
+    <string name="core_dj_unique">Не повторять исполнителей</string>
+    <string name="core_dj_budget">Трафик ИИ за сеанс</string>
+    <string name="core_dj_memory">Запомнить кривую, длительность и правило исполнителей</string>
+    <string name="core_dj_privacy">Выбранному ИИ передаётся только текст. Запросы и проверки могут быть платными.</string>
+    <string name="core_dj_unavailable">Недоступно. Проверьте выбор.</string>
+    <string name="core_dj_fallback">ИИ недоступен. Включён автономный режим.</string>
+    <string name="core_dj_choose_local">Сначала включите трек с устройства.</string>
+    <string name="core_dj_switch">Включить или выключить</string>
+    <string name="core_dj_switch_help">Переключатели управляют эффектами. Сохраните изменения для применения. Музыка не удаляется.</string>
 </resources>

@@ -1648,4 +1648,17 @@
     <string name="core_feature_guide">New features</string>
     <string name="core_feature_views">List and grid views</string>
     <string name="core_feature_profiles">Headphone profiles</string>
+    <string name="core_dj_curve">Energy curve</string>
+    <string name="core_dj_live">Change upcoming songs only</string>
+    <string name="core_dj_preview">Preview transition</string>
+    <string name="core_dj_pin">Pin</string>
+    <string name="core_dj_unique">No repeated artists</string>
+    <string name="core_dj_budget">AI traffic per session</string>
+    <string name="core_dj_memory">Remember my curve, duration and artist rule</string>
+    <string name="core_dj_privacy">Only your text goes to the selected AI. Requests and tests may cost money.</string>
+    <string name="core_dj_unavailable">Unavailable. Check your selection.</string>
+    <string name="core_dj_fallback">AI unavailable. Using offline mode.</string>
+    <string name="core_dj_choose_local">Play a song from Device first.</string>
+    <string name="core_dj_switch">On or off</string>
+    <string name="core_dj_switch_help">Switches turn effects on or off. Save to apply. No music is deleted.</string>
 </resources>

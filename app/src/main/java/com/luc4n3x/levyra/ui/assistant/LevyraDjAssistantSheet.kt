@@ -1,23 +1,18 @@
 package com.luc4n3x.levyra.ui.assistant
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -33,17 +28,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luc4n3x.levyra.feature.assistant.AssistantAction
@@ -60,249 +52,300 @@ import com.luc4n3x.levyra.ui.theme.LevyraPanel
 import com.luc4n3x.levyra.ui.theme.LevyraPanelSoft
 import com.luc4n3x.levyra.ui.theme.LevyraText
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material3.TextButton
+import com.luc4n3x.levyra.feature.assistant.DjPlan
+import com.luc4n3x.levyra.feature.assistant.DjSession
+import com.luc4n3x.levyra.feature.assistant.applyDjPlan
+import com.luc4n3x.levyra.feature.assistant.djInstruction
+import com.luc4n3x.levyra.feature.assistant.djJson
+import com.luc4n3x.levyra.feature.assistant.offlinePlan
+import com.luc4n3x.levyra.feature.assistant.parseOfflineAssistantCommand
+import com.luc4n3x.levyra.data.locallibrary.LocalModePolicy
+import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.ui.rememberSearchVoiceActions
+import timber.log.Timber
 
-private data class AssistantChatMessage(
-    val fromUser: Boolean,
-    val text: String,
-    val badge: String = ""
-)
+private data class AssistantChatMessage(val text: String, val reply: String)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LevyraDjAssistantSheet(
     libraryContext: AssistantLibraryContext,
     onExecuteAction: (AssistantAction) -> String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    startConfig: Boolean = false
 ) {
     val context = LocalContext.current
     val strings = LocalLevyraStrings.current
     val copy = strings.forkInnovationsCopy()
     val scope = rememberCoroutineScope()
     val credentials = remember(context) { AssistantCredentials(context) }
-    val client = remember(context) { LevyraDjAssistantClient(context) }
-
-    var provider by remember { mutableStateOf(credentials.provider()) }
-    var hasKey by remember { mutableStateOf(credentials.hasApiKey()) }
-    var showConfig by remember { mutableStateOf(false) }
-    var keyDraft by remember { mutableStateOf("") }
+    val client = remember { LevyraDjAssistantClient() }
+    val session = remember(context) { DjSession(context) }
+    var provider by remember { mutableStateOf(AssistantAiProvider.Offline) }
+    var hasKey by remember { mutableStateOf(false) }
+    var showConfig by remember { mutableStateOf(startConfig) }
     var promptDraft by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    val messages = remember { mutableStateListOf<AssistantChatMessage>() }
+    var busy by remember { mutableStateOf(true) }
+    var memory by remember { mutableStateOf(false) }
+    var budget by remember { mutableStateOf(1) }
+    var usage by remember { mutableStateOf("0 KB") }
+    var status by remember { mutableStateOf("") }
+    var plan by remember { mutableStateOf(DjPlan()) }
+    var draft by remember { mutableStateOf(emptyList<Track>()) }
+    var locked by remember { mutableStateOf(emptySet<String>()) }
+    var dirty by remember { mutableStateOf(false) }
+    var anchor by remember { mutableStateOf<com.luc4n3x.levyra.player.queue.PlaybackQueueSnapshot?>(null) }
+    var working by remember { mutableStateOf<Job?>(null) }
+    var message by remember { mutableStateOf<AssistantChatMessage?>(null) }
+    val voice = rememberSearchVoiceActions(false, {}, {}, { promptDraft = it.take(MAX_ASSISTANT_PROMPT_CHARS) }, {})
+    val offline = strings.value("offline")
+    val unavailable = strings.value("djUnavailable")
+    val enabled = provider != AssistantAiProvider.Offline && hasKey && budget > 0 && !LocalModePolicy.isEnabled()
 
-    fun sendPrompt(text: String) {
-        val clean = text.trim().take(MAX_ASSISTANT_PROMPT_CHARS)
-        if (clean.isEmpty() || busy) return
-        messages += AssistantChatMessage(fromUser = true, text = clean)
-        promptDraft = ""
+    LaunchedEffect(credentials) {
+        val saved = withContext(Dispatchers.IO) {
+            val previous = credentials.provider()
+            val ready = credentials.select(previous)
+            Triple(previous, ready && credentials.apiKey(previous).isNotEmpty(), session.recall())
+        }
+        provider = saved.first
+        hasKey = saved.second
+        plan = saved.third
+        memory = session.memory
+        budget = session.budget
+        busy = false
+    }
+
+    fun launchWork(block: suspend () -> Unit) {
+        if (busy) return
         busy = true
-        scope.launch {
-            val outcome = client.ask(
-                prompt = clean,
-                provider = provider,
-                apiKey = credentials.apiKey(),
-                ctx = libraryContext
-            )
-            val actionBadge = if (outcome.action !is AssistantAction.None) {
-                onExecuteAction(outcome.action)
-            } else {
-                ""
+        status = ""
+        working = scope.launch {
+            try {
+                block()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Timber.w("DJ operation unavailable (%s)", failure.javaClass.simpleName)
+                status = unavailable
+            } finally {
+                usage = "${client.bytes / 1000} KB · ${client.calls} API"
+                busy = false
             }
-            messages += AssistantChatMessage(
-                fromUser = false,
-                text = outcome.reply,
-                badge = actionBadge
-            )
-            busy = false
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = LevyraPanel
-    ) {
+    fun select(option: AssistantAiProvider, key: String = "") = launchWork {
+        val present = withContext(Dispatchers.IO) {
+            if (!credentials.select(option, key)) null else credentials.apiKey(option).isNotEmpty()
+        }
+        if (present == null) status = unavailable else {
+            if (key.isNotBlank() || provider != option) client.resetHistory()
+            provider = option
+            hasKey = present
+            if (key.isNotBlank()) status = option.name + " · " + strings.value("assistantApiKeyLabel") + " ✓"
+        }
+    }
+
+    fun record(prompt: String, reply: String) {
+        message = AssistantChatMessage(prompt, reply)
+    }
+
+    fun sendPrompt(text: String, manual: Boolean = false, measure: Boolean = false) {
+        val clean = text.trim().take(MAX_ASSISTANT_PROMPT_CHARS)
+        if (clean.isEmpty() && !manual) return
+        val base = plan.copy(replaceLast = 0)
+        val ctx = libraryContext
+        launchWork {
+            promptDraft = ""
+            val wantsMix = manual || djInstruction(clean)
+            if (!wantsMix) {
+                val local = withContext(Dispatchers.Default) { parseOfflineAssistantCommand(clean, ctx) }
+                if (local != null) {
+                    record(clean, local.reply + " " + onExecuteAction(local.action))
+                    return@launchWork
+                }
+            }
+            val json = if (enabled && !manual) {
+                val key = withContext(Dispatchers.IO) { credentials.apiKey(provider) }
+                client.interpret(provider, key, clean, budget)?.let(::djJson)
+            } else null
+            val answer = json?.optString("reply").orEmpty().take(800)
+            if (!wantsMix && json?.optBoolean("mix") != true && answer.isNotBlank()) {
+                record(clean, answer)
+                return@launchWork
+            }
+            val localPlan = if (manual) base else offlinePlan(clean, base)
+            val next = if (json != null) applyDjPlan(localPlan, json) else localPlan
+            val source = if (json != null) provider.name else offline
+            if (enabled && json == null && !manual) status = strings.value("djFallback")
+            val previous = if (draft.isEmpty() && next.replaceLast > 0) withContext(Dispatchers.Default) {
+                ctx.queue()
+            } else draft
+            val mix = session.prepare(ctx, next, previous, locked, measure)
+            if (mix.isEmpty() || next.replaceLast > 0 && mix.size != previous.size) {
+                status = if (ctx.localSongs.isEmpty() && !next.downloads && mix.isEmpty()) strings.value("djChooseLocal")
+                    else strings.value("relayLibraryEmpty") + " · " + source
+                return@launchWork
+            }
+            locked = locked.intersect(mix.mapTo(hashSetOf()) { it.streamUrl })
+            anchor = ctx.snapshot
+            draft = mix
+            dirty = false
+            plan = next.copy(replaceLast = 0)
+            record(clean.ifBlank { "Mix Studio" }, source + " · " + strings.formatTrackCount(mix.size))
+        }
+    }
+
+    fun applyMix(live: Boolean) {
+        if (live && (anchor == null || !libraryContext.canUpdate)) {
+            status = unavailable
+            return
+        }
+        val response = onExecuteAction(AssistantAction.ApplyMix(draft, if (live) anchor else null))
+        if (response == unavailable) {
+            status = response
+            return
+        }
+        session.remember(plan)
+        onDismiss()
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LevyraPanel) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
+            Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = LevyraCyan)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(copy.assistantTitle, color = LevyraText, fontSize = 19.sp, fontWeight = FontWeight.Black)
-                    Text(
-                        text = if (provider != AssistantAiProvider.Offline && hasKey) {
-                            "${provider.displayName} · ${copy.assistantReady}"
-                        } else {
-                            copy.assistantOfflineReady
-                        },
-                        color = LevyraMuted,
-                        fontSize = 12.sp
-                    )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("AI DJ · " + copy.assistantTitle, color = LevyraText, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(if (enabled) provider.displayName else offline, color = LevyraMuted)
                 }
-                IconButton(onClick = { showConfig = !showConfig }) {
-                    Icon(
-                        Icons.Rounded.Key,
-                        contentDescription = copy.assistantConfigTitle,
-                        tint = if (showConfig || hasKey) LevyraCyan else LevyraMuted
-                    )
+                TextButton({ showConfig = !showConfig }, enabled = !busy) {
+                    Icon(Icons.Rounded.Key, null)
+                    Text(if (showConfig) strings.close else strings.value("settings"))
                 }
             }
-
             if (showConfig) {
-                Surface(
-                    color = LevyraPanelSoft,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(copy.assistantConfigTitle, color = LevyraText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(copy.assistantConfigHint, color = LevyraMuted, fontSize = 12.sp)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            AssistantAiProvider.entries.forEach { option ->
-                                FilterChip(
-                                    selected = provider == option,
-                                    onClick = {
-                                        provider = option
-                                        if (option == AssistantAiProvider.Offline) {
-                                            credentials.clearApiKey()
-                                            hasKey = false
-                                        }
-                                    },
-                                    label = { Text(option.displayName, fontSize = 12.sp) }
-                                )
-                            }
+                DjControls(provider, hasKey, budget, memory, usage, busy,
+                    choose = { select(it) },
+                    configure = { mb, remember ->
+                        session.configure(remember, mb)
+                        memory = remember
+                        budget = mb
+                    },
+                    save = { select(provider, it) },
+                    test = {
+                        launchWork {
+                            val key = withContext(Dispatchers.IO) { credentials.apiKey(provider) }
+                            val response = client.interpret(provider, key, "JSON", budget, test = true)
+                            status = if (response?.let(::djJson)?.optBoolean("ok") == true)
+                                strings.value("networkTestSuccess") else strings.value("djFallback")
                         }
-                        if (provider != AssistantAiProvider.Offline) {
-                            OutlinedTextField(
-                                value = keyDraft,
-                                onValueChange = { keyDraft = it.take(200) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
-                                label = { Text(copy.assistantApiKeyLabel) },
-                                placeholder = { Text(if (hasKey) "••••••••" else "AIza... / gsk_...") }
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = {
-                                        val clean = keyDraft.trim()
-                                        if (clean.isNotEmpty()) {
-                                            credentials.save(provider, clean)
-                                            hasKey = true
-                                            keyDraft = ""
-                                            showConfig = false
-                                        }
-                                    },
-                                    enabled = keyDraft.isNotBlank()
-                                ) {
-                                    Text(strings.save)
-                                }
-                                if (hasKey) {
-                                    OutlinedButton(onClick = {
-                                        credentials.clearApiKey()
-                                        hasKey = false
-                                        provider = AssistantAiProvider.Offline
-                                    }) {
-                                        Text(strings.delete)
-                                    }
-                                }
-                            }
+                    },
+                    delete = {
+                        launchWork {
+                            withContext(Dispatchers.IO) { credentials.clearApiKey(provider) }
+                            client.resetHistory()
+                            hasKey = false
                         }
                     }
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                copy.assistantQuickPrompts.forEach { suggestion ->
-                    AssistChip(
-                        onClick = { sendPrompt(suggestion) },
-                        label = { Text(suggestion, fontSize = 12.sp) }
-                    )
-                }
-            }
-
-            if (messages.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    messages.takeLast(8).forEach { msg ->
-                        Surface(
-                            color = if (msg.fromUser) LevyraCyan.copy(alpha = 0.14f) else LevyraPanelSoft,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = msg.text,
-                                    color = LevyraText,
-                                    fontSize = 13.sp
-                                )
-                                if (msg.badge.isNotBlank()) {
-                                    Text(
-                                        text = msg.badge,
-                                        color = LevyraCyan,
-                                        fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedTextField(
-                    value = promptDraft,
-                    onValueChange = { promptDraft = it.take(MAX_ASSISTANT_PROMPT_CHARS) },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    placeholder = { Text(copy.assistantInputHint) }
                 )
-                if (busy) {
-                    CircularProgressIndicator(color = LevyraCyan, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
-                } else {
-                    IconButton(
-                        onClick = { sendPrompt(promptDraft) },
-                        enabled = promptDraft.isNotBlank(),
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.Send,
-                            contentDescription = copy.assistantSend,
-                            tint = if (promptDraft.isNotBlank()) LevyraCyan else LevyraMuted
-                        )
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(promptDraft, { promptDraft = it.take(MAX_ASSISTANT_PROMPT_CHARS) },
+                        modifier = Modifier.weight(1f), enabled = !busy, maxLines = 3,
+                        label = { Text("Mix Studio") }, placeholder = { Text(copy.assistantInputHint) })
+                    IconButton(voice.voice, enabled = !busy) {
+                        Icon(Icons.Rounded.Mic, strings.value("voice"), tint = LevyraCyan)
+                    }
+                    IconButton({ sendPrompt(promptDraft) }, enabled = !busy && promptDraft.isNotBlank()) {
+                        Icon(Icons.AutoMirrored.Rounded.Send, copy.assistantSend, tint = LevyraCyan)
                     }
                 }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    copy.assistantQuickPrompts.forEach { suggestion ->
+                        AssistChip({ sendPrompt(suggestion) }, { Text(suggestion) }, enabled = !busy)
+                    }
+                }
+                message?.let { exchange ->
+                    Text(exchange.text + " · " + exchange.reply, color = LevyraCyan)
+                }
             }
-            Spacer(Modifier.heightIn(min = 12.dp))
+            if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(26.dp), color = LevyraCyan)
+                if (working?.isActive == true) TextButton({ working?.cancel() }) { Text(strings.cancel) }
+            }
+            if (status.isNotEmpty()) Text(status, color = LevyraText)
+            if (!showConfig && !busy) {
+                Surface(shape = RoundedCornerShape(20.dp), color = LevyraPanelSoft) {
+                    Column(Modifier.padding(14.dp)) {
+                        DjCurve(plan) { plan = it; dirty = true }
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(15, 30, 45, 60, 90, 120).forEach { minutes ->
+                                FilterChip(minutes == plan.minutes, {
+                                    plan = plan.copy(minutes = minutes)
+                                    dirty = true
+                                }, { Text("$minutes min") })
+                            }
+                        }
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(plan.downloads, { plan = plan.copy(downloads = !plan.downloads); dirty = true },
+                                { Text(strings.value("downloads")) })
+                            FilterChip(plan.favorites, { plan = plan.copy(favorites = !plan.favorites); dirty = true },
+                                { Text(strings.value("favorites")) })
+                            FilterChip(plan.forgotten, { plan = plan.copy(forgotten = !plan.forgotten); dirty = true },
+                                { Text(strings.value("flowForgotten")) })
+                            FilterChip(plan.unique, { plan = plan.copy(unique = !plan.unique); dirty = true },
+                                { Text(strings.value("djUnique")) })
+                            FilterChip(plan.similar, { plan = plan.copy(similar = !plan.similar); dirty = true },
+                                { Text(strings.value("moreLikeThis")) }, enabled = libraryContext.currentTrack != null)
+                            if (plan.genre.isNotBlank()) FilterChip(true, { plan = plan.copy(genre = ""); dirty = true },
+                                { Text(plan.genre) })
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Button({ sendPrompt("", manual = true) }, Modifier.weight(1f)) { Text(strings.value("mixForYou")) }
+                            TextButton({
+                                plan = DjPlan()
+                                locked = emptySet()
+                                draft = emptyList()
+                                message = null
+                                status = ""
+                                dirty = false
+                            }) { Text(strings.clear) }
+                        }
+                        TextButton({ sendPrompt("", manual = true, measure = true) }) {
+                            Text(strings.value("localScanQuick") + " · BPM")
+                        }
+                    }
+                }
+                if (draft.isNotEmpty() && !dirty) {
+                    if (libraryContext.canUpdate) Button({ applyMix(true) }, Modifier.fillMaxWidth()) {
+                        Text(strings.value("djLive"))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton({ applyMix(false) }) { Text(strings.value("play")) }
+                        TextButton({ status = onExecuteAction(AssistantAction.QueueTracks(draft)) }) { Text(strings.value("addToQueue")) }
+                    }
+                    TextButton({ status = onExecuteAction(AssistantAction.CreatePlaylist("AI DJ · ${plan.minutes} min", draft)) }) {
+                        Text(strings.value("mixLabSaveAsPlaylist"))
+                    }
+                    if (libraryContext.playing && libraryContext.canUpdate) TextButton({
+                        onExecuteAction(AssistantAction.Pause)
+                    }) { Text(strings.value("pause") + " · " + strings.value("djPreview")) }
+                    DjTrackList(draft, locked, { uri ->
+                        locked = if (uri in locked) locked - uri else locked + uri
+                    }, libraryContext.playing) { status = unavailable }
+                }
+            }
         }
     }
 }

@@ -50,13 +50,20 @@ internal fun BoomEntry() {
         if (current.active != null) TextButton({ Boom.stop() }) { Text(strings.value("audioEfficiencyOff")) }
     }
     if (!open) return
+    BoomDialog { open = false }
+}
+
+@Composable
+internal fun BoomDialog(close: () -> Unit) {
+    val current by Boom.session.collectAsStateWithLifecycle()
+    val strings = LocalLevyraStrings.current
     val output = current.output
     if (output == null) {
         AlertDialog(
-            onDismissRequest = { open = false },
+            onDismissRequest = { close() },
             title = { Text("BOOM") },
             text = { Text(strings.value("ambientNothingPlaying")) },
-            confirmButton = { TextButton({ open = false }) { Text(strings.value("close")) } }
+            confirmButton = { TextButton({ close() }) { Text(strings.value("close")) } }
         )
         return
     }
@@ -103,7 +110,7 @@ internal fun BoomEntry() {
         return
     }
     AlertDialog(
-        onDismissRequest = { if (!busy) open = false },
+        onDismissRequest = { if (!busy) close() },
         title = { Text("BOOM · " + route.active?.displayName.orEmpty()) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -113,7 +120,7 @@ internal fun BoomEntry() {
                     Button(onClick = {
                         committed = true
                         Boom.stop()
-                        open = false
+                        close()
                     }) { Text("BOOM · " + strings.value("audioEfficiencyOff")) }
                 }
                 if (!accepted) {
@@ -172,7 +179,7 @@ internal fun BoomEntry() {
                             if (Boom.save(context, output, saved)) {
                                 committed = true
                                 Boom.activate(output, saved)
-                                open = false
+                                close()
                             } else failed = true
                             busy = false
                         }
@@ -181,7 +188,7 @@ internal fun BoomEntry() {
                 enabled = loaded && !busy
             ) { Text(strings.value(if (accepted) "save" else "autoEqApply")) }
         },
-        dismissButton = { TextButton({ open = false }, enabled = !busy) { Text(strings.value("cancel")) } }
+        dismissButton = { TextButton({ close() }, enabled = !busy) { Text(strings.value("cancel")) } }
     )
 }
 

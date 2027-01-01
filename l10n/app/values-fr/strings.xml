@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Nouvelles fonctionnalités</string>
     <string name="core_feature_views">Liste et grille</string>
     <string name="core_feature_profiles">Profils de casque</string>
+    <string name="core_dj_curve">Courbe d’énergie</string>
+    <string name="core_dj_live">Changer uniquement les titres suivants</string>
+    <string name="core_dj_preview">Écouter la transition</string>
+    <string name="core_dj_pin">Épingler</string>
+    <string name="core_dj_unique">Sans répéter les artistes</string>
+    <string name="core_dj_budget">Données IA par session</string>
+    <string name="core_dj_memory">Retenir ma courbe, la durée et la règle des artistes</string>
+    <string name="core_dj_privacy">Seul le texte est envoyé à l’IA choisie. Les requêtes et tests peuvent être payants.</string>
+    <string name="core_dj_unavailable">Indisponible. Vérifiez la sélection.</string>
+    <string name="core_dj_fallback">IA indisponible. Mode hors connexion.</string>
+    <string name="core_dj_choose_local">Lancez d’abord un titre de l’appareil.</string>
+    <string name="core_dj_switch">Activer ou désactiver</string>
+    <string name="core_dj_switch_help">Les interrupteurs activent ou coupent les effets. Enregistrez pour appliquer. Aucun morceau ne sera effacé.</string>
 </resources>

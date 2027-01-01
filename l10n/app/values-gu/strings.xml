@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">નવી સુવિધાઓ</string>
     <string name="core_feature_views">સૂચિ અને ગ્રિડ</string>
     <string name="core_feature_profiles">હેડફોન પ્રોફાઇલ</string>
+    <string name="core_dj_curve">ઊર્જા વક્ર</string>
+    <string name="core_dj_live">માત્ર આગળનાં ગીતો બદલો</string>
+    <string name="core_dj_preview">પરિવર્તન સાંભળો</string>
+    <string name="core_dj_pin">પિન કરો</string>
+    <string name="core_dj_unique">કલાકારનું પુનરાવર્તન નહીં</string>
+    <string name="core_dj_budget">સત્ર દીઠ AI ડેટા</string>
+    <string name="core_dj_memory">વક્ર, સમય અને કલાકારનો નિયમ યાદ રાખો</string>
+    <string name="core_dj_privacy">પસંદ કરેલા AI ને માત્ર લખાણ મોકલાય છે. વિનંતી અને પરીક્ષણ માટે ખર્ચ થઈ શકે છે.</string>
+    <string name="core_dj_unavailable">ઉપલબ્ધ નથી. પસંદગી ચકાસો.</string>
+    <string name="core_dj_fallback">AI ઉપલબ્ધ નથી. ઑફલાઇન મોડ ચાલુ છે.</string>
+    <string name="core_dj_choose_local">પહેલા ઉપકરણ પરથી ગીત વગાડો.</string>
+    <string name="core_dj_switch">ચાલુ કે બંધ</string>
+    <string name="core_dj_switch_help">સ્વિચ અસર ચાલુ અથવા બંધ કરે છે. લાગુ કરવા સાચવો. સંગીત કાઢી નાખવામાં આવશે નહીં.</string>
 </resources>

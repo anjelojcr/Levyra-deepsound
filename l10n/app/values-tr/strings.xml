@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Yeni özellikler</string>
     <string name="core_feature_views">Liste ve ızgara</string>
     <string name="core_feature_profiles">Kulaklık profilleri</string>
+    <string name="core_dj_curve">Enerji eğrisi</string>
+    <string name="core_dj_live">Yalnızca sıradaki şarkıları değiştir</string>
+    <string name="core_dj_preview">Geçişi dinle</string>
+    <string name="core_dj_pin">Sabitle</string>
+    <string name="core_dj_unique">Sanatçıları tekrarlama</string>
+    <string name="core_dj_budget">Oturum başına yapay zekâ verisi</string>
+    <string name="core_dj_memory">Eğriyi, süreyi ve sanatçı kuralını hatırla</string>
+    <string name="core_dj_privacy">Seçilen yapay zekâya yalnızca metin gider. İstekler ve testler ücretli olabilir.</string>
+    <string name="core_dj_unavailable">Kullanılamıyor. Seçimi kontrol et.</string>
+    <string name="core_dj_fallback">Yapay zekâ kullanılamıyor. Çevrimdışı mod açık.</string>
+    <string name="core_dj_choose_local">Önce cihazdan bir şarkı çal.</string>
+    <string name="core_dj_switch">Aç veya kapat</string>
+    <string name="core_dj_switch_help">Anahtarlar efektleri açıp kapatır. Uygulamak için kaydet. Müzik silinmez.</string>
 </resources>

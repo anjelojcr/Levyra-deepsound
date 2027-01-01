@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Neue Funktionen</string>
     <string name="core_feature_views">Liste und Raster</string>
     <string name="core_feature_profiles">Kopfhörerprofile</string>
+    <string name="core_dj_curve">Energiekurve</string>
+    <string name="core_dj_live">Nur die nächsten Titel ändern</string>
+    <string name="core_dj_preview">Übergang anhören</string>
+    <string name="core_dj_pin">Anheften</string>
+    <string name="core_dj_unique">Keine Interpreten wiederholen</string>
+    <string name="core_dj_budget">KI-Daten pro Sitzung</string>
+    <string name="core_dj_memory">Kurve, Dauer und Interpretenregel merken</string>
+    <string name="core_dj_privacy">Nur dein Text geht an die gewählte KI. Anfragen und Tests können kostenpflichtig sein.</string>
+    <string name="core_dj_unavailable">Nicht verfügbar. Auswahl prüfen.</string>
+    <string name="core_dj_fallback">KI nicht verfügbar. Offline-Modus aktiv.</string>
+    <string name="core_dj_choose_local">Spiele zuerst einen Titel vom Gerät ab.</string>
+    <string name="core_dj_switch">Ein oder aus</string>
+    <string name="core_dj_switch_help">Die Schalter steuern die Effekte. Zum Übernehmen speichern. Deine Musik bleibt erhalten.</string>
 </resources>

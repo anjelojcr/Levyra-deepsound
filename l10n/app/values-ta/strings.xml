@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">புதிய அம்சங்கள்</string>
     <string name="core_feature_views">பட்டியல் மற்றும் கட்டம்</string>
     <string name="core_feature_profiles">ஹெட்ஃபோன் சுயவிவரங்கள்</string>
+    <string name="core_dj_curve">ஆற்றல் வளைவு</string>
+    <string name="core_dj_live">அடுத்த பாடல்களை மட்டும் மாற்று</string>
+    <string name="core_dj_preview">மாற்றத்தைக் கேள்</string>
+    <string name="core_dj_pin">பின் செய்</string>
+    <string name="core_dj_unique">கலைஞரை மீண்டும் சேர்க்காதே</string>
+    <string name="core_dj_budget">அமர்வுக்கான AI தரவு</string>
+    <string name="core_dj_memory">வளைவு, நேரம், கலைஞர் விதியை நினைவில் கொள்</string>
+    <string name="core_dj_privacy">தேர்ந்தெடுத்த AI க்கு உரை மட்டுமே அனுப்பப்படும். கோரிக்கைகளுக்கும் சோதனைகளுக்கும் கட்டணம் இருக்கலாம்.</string>
+    <string name="core_dj_unavailable">கிடைக்கவில்லை. தேர்வைச் சரிபார்க்கவும்.</string>
+    <string name="core_dj_fallback">AI கிடைக்கவில்லை. ஆஃப்லைன் பயன்முறை செயலில் உள்ளது.</string>
+    <string name="core_dj_choose_local">முதலில் சாதனத்தில் ஒரு பாடலை இயக்கு.</string>
+    <string name="core_dj_switch">இயக்கு அல்லது நிறுத்து</string>
+    <string name="core_dj_switch_help">சுவிட்சுகள் விளைவுகளைக் கட்டுப்படுத்தும். பயன்படுத்தச் சேமிக்கவும். இசை நீக்கப்படாது.</string>
 </resources>

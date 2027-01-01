@@ -1522,4 +1522,17 @@
     <string name="core_feature_guide">新機能</string>
     <string name="core_feature_views">リストとグリッド</string>
     <string name="core_feature_profiles">ヘッドホンプロファイル</string>
+    <string name="core_dj_curve">エネルギー曲線</string>
+    <string name="core_dj_live">次の曲だけを変更</string>
+    <string name="core_dj_preview">曲のつなぎを試聴</string>
+    <string name="core_dj_pin">固定</string>
+    <string name="core_dj_unique">同じアーティストを繰り返さない</string>
+    <string name="core_dj_budget">セッションごとのAI通信量</string>
+    <string name="core_dj_memory">曲線、長さ、アーティスト条件を記憶</string>
+    <string name="core_dj_privacy">選択したAIに送るのは入力した文だけです。リクエストやテストには料金がかかる場合があります。</string>
+    <string name="core_dj_unavailable">利用できません。選択を確認してください。</string>
+    <string name="core_dj_fallback">AIが使えないためオフラインで動作します。</string>
+    <string name="core_dj_choose_local">まず端末内の曲を再生してください。</string>
+    <string name="core_dj_switch">オンとオフ</string>
+    <string name="core_dj_switch_help">スイッチで効果を切り替えます。保存すると反映されます。音楽は削除されません。</string>
 </resources>

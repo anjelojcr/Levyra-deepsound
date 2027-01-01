@@ -1530,4 +1530,17 @@
     <string name="core_feature_guide">תכונות חדשות</string>
     <string name="core_feature_views">תצוגת רשימה ורשת</string>
     <string name="core_feature_profiles">פרופילים לאוזניות</string>
+    <string name="core_dj_curve">עקומת אנרגיה</string>
+    <string name="core_dj_live">שינוי השירים הבאים בלבד</string>
+    <string name="core_dj_preview">האזנה למעבר</string>
+    <string name="core_dj_pin">הצמדה</string>
+    <string name="core_dj_unique">בלי חזרה על אמנים</string>
+    <string name="core_dj_budget">נתוני בינה מלאכותית להפעלה</string>
+    <string name="core_dj_memory">זכירת העקומה, משך הזמן וכלל האמנים</string>
+    <string name="core_dj_privacy">רק הטקסט נשלח לשירות שנבחר. בקשות ובדיקות עשויות לעלות כסף.</string>
+    <string name="core_dj_unavailable">לא זמין. יש לבדוק את הבחירה.</string>
+    <string name="core_dj_fallback">השירות אינו זמין. מצב לא מקוון פעיל.</string>
+    <string name="core_dj_choose_local">תחילה יש לנגן שיר מהמכשיר.</string>
+    <string name="core_dj_switch">הפעלה או כיבוי</string>
+    <string name="core_dj_switch_help">המתגים שולטים באפקטים. יש לשמור כדי להחיל. מוזיקה לא תימחק.</string>
 </resources>

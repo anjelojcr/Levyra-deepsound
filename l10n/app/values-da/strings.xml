@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Nye funktioner</string>
     <string name="core_feature_views">Liste og gitter</string>
     <string name="core_feature_profiles">Hovedtelefonprofiler</string>
+    <string name="core_dj_curve">Energikurve</string>
+    <string name="core_dj_live">Skift kun de næste numre</string>
+    <string name="core_dj_preview">Hør overgang</string>
+    <string name="core_dj_pin">Fastgør</string>
+    <string name="core_dj_unique">Gentag ikke kunstnere</string>
+    <string name="core_dj_budget">AI-data pr. session</string>
+    <string name="core_dj_memory">Husk kurve, varighed og kunstnerregel</string>
+    <string name="core_dj_privacy">Kun din tekst sendes til den valgte AI. Forespørgsler og test kan koste penge.</string>
+    <string name="core_dj_unavailable">Ikke tilgængelig. Tjek dit valg.</string>
+    <string name="core_dj_fallback">AI ikke tilgængelig. Offlinetilstand aktiv.</string>
+    <string name="core_dj_choose_local">Afspil først en sang fra enheden.</string>
+    <string name="core_dj_switch">Til eller fra</string>
+    <string name="core_dj_switch_help">Kontakterne slår effekter til eller fra. Gem for at anvende. Ingen musik slettes.</string>
 </resources>

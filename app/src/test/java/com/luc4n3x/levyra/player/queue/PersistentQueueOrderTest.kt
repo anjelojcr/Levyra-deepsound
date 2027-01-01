@@ -9,6 +9,28 @@ import org.junit.Test
 
 class PersistentQueueOrderTest {
     @Test
+    fun djOnlyReplacesUpcomingAndRejectsStaleEdits() {
+        val snapshot = PlaybackQueueSnapshot(
+            tracks = (0..4).map(::track), currentIndex = 2, positionMs = 41500,
+            history = listOf(0, 1), radioEnabled = true
+        )
+        val changed = snapshot.withDjTail(snapshot, listOf(track(2), track(8), track(9)))
+        assertEquals(listOf(0, 1, 2, 8, 9).map(::track).map { it.id }, changed.tracks.map { it.id })
+        assertEquals(snapshot.currentTrack, changed.currentTrack)
+        assertEquals(snapshot.history, changed.history)
+        assertEquals(41500L, changed.positionMs)
+        assertFalse(changed.radioEnabled)
+        assertEquals(changed, changed.withDjTail(snapshot, listOf(track(10))))
+        assertEquals(snapshot, snapshot.withDjTail(snapshot.copy(spaceId = "other"), listOf(track(8))))
+        val shuffled = snapshot.copy(shuffleEnabled = true, shuffleOrder = listOf(4, 2, 3, 0, 1), shuffleCursor = 1, history = listOf(4))
+        val live = shuffled.withDjTail(shuffled, listOf(track(9)))
+        assertEquals(shuffled.currentTrack, live.currentTrack)
+        assertEquals(listOf(4, 2, 9).map(::track).map { it.id }, live.tracks.map { it.id })
+        assertEquals(listOf(0), live.history)
+        assertEquals(listOf(0, 1, 2), live.shuffleOrder)
+    }
+
+    @Test
     fun stableShuffleIsDeterministicAndKeepsCurrentFirst() {
         val tracks = (0 until 12).map(::track)
         val first = stableShuffleOrder(tracks, currentIndex = 5, generation = 17L)

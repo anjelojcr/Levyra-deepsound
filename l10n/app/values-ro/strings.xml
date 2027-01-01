@@ -1530,4 +1530,17 @@
     <string name="core_feature_guide">Funcții noi</string>
     <string name="core_feature_views">Listă și grilă</string>
     <string name="core_feature_profiles">Profiluri pentru căști</string>
+    <string name="core_dj_curve">Curba energiei</string>
+    <string name="core_dj_live">Schimbă doar piesele următoare</string>
+    <string name="core_dj_preview">Ascultă tranziția</string>
+    <string name="core_dj_pin">Fixează</string>
+    <string name="core_dj_unique">Fără artiști repetați</string>
+    <string name="core_dj_budget">Date IA pe sesiune</string>
+    <string name="core_dj_memory">Reține curba, durata și regula artiștilor</string>
+    <string name="core_dj_privacy">Doar textul este trimis către IA aleasă. Solicitările și testele pot costa.</string>
+    <string name="core_dj_unavailable">Indisponibil. Verifică selecția.</string>
+    <string name="core_dj_fallback">IA indisponibilă. Mod offline activ.</string>
+    <string name="core_dj_choose_local">Redă întâi o piesă de pe dispozitiv.</string>
+    <string name="core_dj_switch">Activare sau dezactivare</string>
+    <string name="core_dj_switch_help">Comutatoarele activează sau dezactivează efectele. Salvează pentru aplicare. Muzica rămâne intactă.</string>
 </resources>

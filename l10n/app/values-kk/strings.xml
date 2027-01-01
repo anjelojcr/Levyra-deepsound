@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Жаңа мүмкіндіктер</string>
     <string name="core_feature_views">Тізім және тор</string>
     <string name="core_feature_profiles">Құлаққап профильдері</string>
+    <string name="core_dj_curve">Қуат қисығы</string>
+    <string name="core_dj_live">Тек келесі әндерді өзгерту</string>
+    <string name="core_dj_preview">Ауысуды тыңдау</string>
+    <string name="core_dj_pin">Бекіту</string>
+    <string name="core_dj_unique">Орындаушыларды қайталамау</string>
+    <string name="core_dj_budget">Сеанстағы ЖИ трафигі</string>
+    <string name="core_dj_memory">Қисықты, ұзақтықты және орындаушы ережесін сақтау</string>
+    <string name="core_dj_privacy">Таңдалған ЖИ тек мәтінді алады. Сұраулар мен сынақтар ақылы болуы мүмкін.</string>
+    <string name="core_dj_unavailable">Қолжетімсіз. Таңдауды тексеріңіз.</string>
+    <string name="core_dj_fallback">ЖИ қолжетімсіз. Офлайн режим.</string>
+    <string name="core_dj_choose_local">Алдымен құрылғыдан ән қосыңыз.</string>
+    <string name="core_dj_switch">Қосу немесе өшіру</string>
+    <string name="core_dj_switch_help">Ауыстырғыштар әсерлерді басқарады. Қолдану үшін сақтаңыз. Музыка жойылмайды.</string>
 </resources>

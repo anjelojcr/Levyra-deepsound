@@ -1522,4 +1522,17 @@
     <string name="core_feature_guide">ฟีเจอร์ใหม่</string>
     <string name="core_feature_views">รายการและตาราง</string>
     <string name="core_feature_profiles">โปรไฟล์หูฟัง</string>
+    <string name="core_dj_curve">เส้นโค้งพลังงาน</string>
+    <string name="core_dj_live">เปลี่ยนเฉพาะเพลงถัดไป</string>
+    <string name="core_dj_preview">ฟังช่วงเปลี่ยนเพลง</string>
+    <string name="core_dj_pin">ปักหมุด</string>
+    <string name="core_dj_unique">ไม่ซ้ำศิลปิน</string>
+    <string name="core_dj_budget">ข้อมูล AI ต่อเซสชัน</string>
+    <string name="core_dj_memory">จำเส้นโค้ง ระยะเวลา และกฎศิลปิน</string>
+    <string name="core_dj_privacy">ส่งเฉพาะข้อความไปยัง AI ที่เลือก คำขอและการทดสอบอาจมีค่าใช้จ่าย</string>
+    <string name="core_dj_unavailable">ไม่พร้อมใช้งาน โปรดตรวจสอบตัวเลือก</string>
+    <string name="core_dj_fallback">AI ไม่พร้อมใช้งาน ใช้โหมดออฟไลน์</string>
+    <string name="core_dj_choose_local">เล่นเพลงจากอุปกรณ์ก่อน</string>
+    <string name="core_dj_switch">เปิดหรือปิด</string>
+    <string name="core_dj_switch_help">สวิตช์ใช้เปิดหรือปิดเอฟเฟกต์ บันทึกเพื่อใช้การเปลี่ยนแปลง เพลงจะไม่ถูกลบ</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.luc4n3x.levyra.ui.player
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -79,7 +81,7 @@ internal fun studioFeatureLabel(
 }
 
 @Composable
-internal fun StudioDialog(onClose: () -> Unit) {
+internal fun StudioDialog(focus: StudioFeature? = null, title: String = "Studio 4.0", onClose: () -> Unit) {
     val strings = LocalLevyraStrings.current
     val saved by ListeningStudio.options.collectAsStateWithLifecycle()
     var draft by remember(saved) { mutableStateOf(saved) }
@@ -87,17 +89,20 @@ internal fun StudioDialog(onClose: () -> Unit) {
     DisposableEffect(Unit) { onDispose { ListeningStudio.original.value = false } }
     AlertDialog(
         onDismissRequest = { onClose() },
-        title = { Text("Studio 4.0") },
+        title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                BoomEntry()
-                DownloadScheduleEntry()
-                if (saved.enabled.any { it == StudioFeature.SmartEq || it == StudioFeature.Normalize || it == StudioFeature.PeakGuard }) {
+                Text(strings.value("djSwitchHelp"), style = MaterialTheme.typography.bodyMedium)
+                if (focus == null) {
+                    BoomEntry()
+                    DownloadScheduleEntry()
+                }
+                if (focus == null && saved.enabled.any { it == StudioFeature.SmartEq || it == StudioFeature.Normalize || it == StudioFeature.PeakGuard }) {
                     TextButton(onClick = { ListeningStudio.original.value = !original }) {
                         Text(if (original) "A ● / B ○ Studio" else "A ○ / B ● Studio")
                     }
                 }
-                StudioFeature.entries.forEach { feature ->
+                (focus?.let { listOf(it) } ?: StudioFeature.entries).forEach { feature ->
                     val label = studioFeatureLabel(feature, strings)
                     val active = feature in draft
                     Row(
@@ -106,7 +111,12 @@ internal fun StudioDialog(onClose: () -> Unit) {
                         },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(label, Modifier.weight(1f))
+                        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                            Text(label, style = MaterialTheme.typography.titleSmall)
+                            Text(strings.value(if (active) "lyricsProviderEnabled" else "lyricsProviderDisabled"),
+                                color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                            Text(studioExplanation(feature, strings), style = MaterialTheme.typography.bodySmall)
+                        }
                         Switch(active, onCheckedChange = null)
                     }
                     if (feature == StudioFeature.Clock && active) {
@@ -120,6 +130,7 @@ internal fun StudioDialog(onClose: () -> Unit) {
                         }
                     }
                 }
+                if (focus != null) return@Column
                 Text(strings.value("playerDeck"), style = MaterialTheme.typography.titleMedium)
                 draft.controls.forEachIndexed { index, key ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,4 +158,28 @@ internal fun StudioDialog(onClose: () -> Unit) {
         },
         dismissButton = { TextButton({ onClose() }) { Text(strings.value("cancel")) } }
     )
+}
+
+private fun studioExplanation(
+    feature: StudioFeature,
+    strings: com.luc4n3x.levyra.ui.i18n.LevyraStrings
+): String = with(strings) {
+    when (feature) {
+        StudioFeature.Analysis -> value("navDevice") + " · " + value("waveform") + " · " + value("djCurve")
+        StudioFeature.AutoDj -> value("crossfade") + " · BPM"
+        StudioFeature.SmartEq -> value("equalizerSubtitle")
+        StudioFeature.Normalize -> value("replayGain")
+        StudioFeature.PeakGuard -> value("truePeakLimiterSubtitle")
+        StudioFeature.Reactive -> value("playerBackground") + " · " + value("reactiveAuraIntensity")
+        StudioFeature.Cinema -> value("lyricsStyleCinematicDesc")
+        StudioFeature.Black -> value("pureBlackSubtitle")
+        StudioFeature.Clock -> value("daypartMorning") + " / " + value("daypartNight")
+        StudioFeature.Travel -> value("smartPowerSaving") + " · RAM"
+        StudioFeature.Predict -> value("next") + " · " + value("preloadWifiOnlyTitle")
+        StudioFeature.Stage -> value("player") + " · Live 3D"
+        StudioFeature.Floating -> value("player") + " · " + value("floatingPlayer")
+        StudioFeature.InvertSwipe -> value("playerGestureHorizontalSwipeSubtitle") + " ⇆"
+        StudioFeature.Stability -> value("adaptiveLocalPlaybackSummary")
+        StudioFeature.MatchLocal -> value("adaptiveLocalPlaybackSummary")
+    }
 }

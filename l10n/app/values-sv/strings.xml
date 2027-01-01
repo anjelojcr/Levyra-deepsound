@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Nya funktioner</string>
     <string name="core_feature_views">Lista och rutnät</string>
     <string name="core_feature_profiles">Hörlursprofiler</string>
+    <string name="core_dj_curve">Energikurva</string>
+    <string name="core_dj_live">Ändra bara kommande låtar</string>
+    <string name="core_dj_preview">Lyssna på övergång</string>
+    <string name="core_dj_pin">Fäst</string>
+    <string name="core_dj_unique">Upprepa inte artister</string>
+    <string name="core_dj_budget">AI-data per session</string>
+    <string name="core_dj_memory">Kom ihåg kurva, längd och artistregel</string>
+    <string name="core_dj_privacy">Bara texten skickas till vald AI. Frågor och tester kan kosta pengar.</string>
+    <string name="core_dj_unavailable">Otillgänglig. Kontrollera valet.</string>
+    <string name="core_dj_fallback">AI är inte tillgänglig. Offlineläge används.</string>
+    <string name="core_dj_choose_local">Spela först en låt från enheten.</string>
+    <string name="core_dj_switch">På eller av</string>
+    <string name="core_dj_switch_help">Reglagen slår på eller av effekterna. Spara för att tillämpa. Ingen musik raderas.</string>
 </resources>

@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Uudet ominaisuudet</string>
     <string name="core_feature_views">Luettelo ja ruudukko</string>
     <string name="core_feature_profiles">Kuulokeprofiilit</string>
+    <string name="core_dj_curve">Energiakäyrä</string>
+    <string name="core_dj_live">Vaihda vain seuraavat kappaleet</string>
+    <string name="core_dj_preview">Kuuntele siirtymä</string>
+    <string name="core_dj_pin">Kiinnitä</string>
+    <string name="core_dj_unique">Älä toista artisteja</string>
+    <string name="core_dj_budget">Tekoälyn data istunnossa</string>
+    <string name="core_dj_memory">Muista käyrä, kesto ja artistisääntö</string>
+    <string name="core_dj_privacy">Vain teksti lähetetään valitulle tekoälylle. Pyynnöt ja testit voivat maksaa.</string>
+    <string name="core_dj_unavailable">Ei käytettävissä. Tarkista valinta.</string>
+    <string name="core_dj_fallback">Tekoäly ei ole käytettävissä. Offline-tila käytössä.</string>
+    <string name="core_dj_choose_local">Toista ensin kappale laitteelta.</string>
+    <string name="core_dj_switch">Päällä tai pois</string>
+    <string name="core_dj_switch_help">Kytkimet ohjaavat tehosteita. Ota käyttöön tallentamalla. Musiikkia ei poisteta.</string>
 </resources>

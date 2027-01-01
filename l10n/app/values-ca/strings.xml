@@ -1526,4 +1526,17 @@
     <string name="core_feature_guide">Funcions noves</string>
     <string name="core_feature_views">Llista i quadrícula</string>
     <string name="core_feature_profiles">Perfils dels auriculars</string>
+    <string name="core_dj_curve">Corba d’energia</string>
+    <string name="core_dj_live">Canvia només les cançons següents</string>
+    <string name="core_dj_preview">Escolta la transició</string>
+    <string name="core_dj_pin">Fixa</string>
+    <string name="core_dj_unique">Sense repetir artistes</string>
+    <string name="core_dj_budget">Dades d’IA per sessió</string>
+    <string name="core_dj_memory">Recorda la corba, la durada i la regla d’artistes</string>
+    <string name="core_dj_privacy">Només s’envia el text a la IA triada. Les consultes i proves poden tenir cost.</string>
+    <string name="core_dj_unavailable">No disponible. Revisa la selecció.</string>
+    <string name="core_dj_fallback">IA no disponible. Mode fora de línia.</string>
+    <string name="core_dj_choose_local">Reprodueix primer una cançó del dispositiu.</string>
+    <string name="core_dj_switch">Activa o desactiva</string>
+    <string name="core_dj_switch_help">Els interruptors activen o desactiven els efectes. Desa per aplicar. La música es conserva.</string>
 </resources>

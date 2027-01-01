@@ -1522,4 +1522,17 @@
     <string name="core_feature_guide">새 기능</string>
     <string name="core_feature_views">목록 및 격자 보기</string>
     <string name="core_feature_profiles">헤드폰 프로필</string>
+    <string name="core_dj_curve">에너지 곡선</string>
+    <string name="core_dj_live">다음 곡만 변경</string>
+    <string name="core_dj_preview">전환 미리 듣기</string>
+    <string name="core_dj_pin">고정</string>
+    <string name="core_dj_unique">아티스트 반복 안 함</string>
+    <string name="core_dj_budget">세션당 AI 데이터</string>
+    <string name="core_dj_memory">곡선, 길이 및 아티스트 규칙 기억</string>
+    <string name="core_dj_privacy">선택한 AI에는 입력한 텍스트만 전송됩니다. 요청 및 테스트에 요금이 부과될 수 있습니다.</string>
+    <string name="core_dj_unavailable">사용할 수 없습니다. 선택을 확인하세요.</string>
+    <string name="core_dj_fallback">AI를 사용할 수 없어 오프라인 모드로 전환했습니다.</string>
+    <string name="core_dj_choose_local">먼저 기기의 노래를 재생하세요.</string>
+    <string name="core_dj_switch">켜기 또는 끄기</string>
+    <string name="core_dj_switch_help">스위치로 효과를 켜거나 끕니다. 저장하면 적용되며 음악은 삭제되지 않습니다.</string>
 </resources>

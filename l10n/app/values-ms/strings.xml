@@ -1522,4 +1522,17 @@
     <string name="core_feature_guide">Ciri baharu</string>
     <string name="core_feature_views">Senarai dan grid</string>
     <string name="core_feature_profiles">Profil fon kepala</string>
+    <string name="core_dj_curve">Lengkung tenaga</string>
+    <string name="core_dj_live">Ubah lagu seterusnya sahaja</string>
+    <string name="core_dj_preview">Dengar peralihan</string>
+    <string name="core_dj_pin">Semat</string>
+    <string name="core_dj_unique">Jangan ulang artis</string>
+    <string name="core_dj_budget">Data AI setiap sesi</string>
+    <string name="core_dj_memory">Ingat lengkung, tempoh dan peraturan artis</string>
+    <string name="core_dj_privacy">Hanya teks dihantar kepada AI pilihan. Permintaan dan ujian mungkin dikenakan caj.</string>
+    <string name="core_dj_unavailable">Tidak tersedia. Semak pilihan.</string>
+    <string name="core_dj_fallback">AI tidak tersedia. Mod luar talian aktif.</string>
+    <string name="core_dj_choose_local">Mainkan lagu daripada peranti dahulu.</string>
+    <string name="core_dj_switch">Hidup atau mati</string>
+    <string name="core_dj_switch_help">Suis mengawal kesan. Simpan untuk guna. Muzik tidak dipadam.</string>
 </resources>
