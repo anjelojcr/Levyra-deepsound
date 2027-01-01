@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Gendan numre fra lokale kopier</string>
     <string name="core_audio_fingerprint">Find dubletter via lyd</string>
     <string name="core_schedule_hint">Nye downloads starter fra dette tidspunkt via ubegrænset wi-fi.</string>
+    <string name="core_repair_title">Ret metadata</string>
+    <string name="core_repair_app">Gem i appen</string>
+    <string name="core_repair_saved">Gemt i appen</string>
+    <string name="core_repair_fingerprint">Kun et lydfingeraftryk sendes til onlinegenkendelse.</string>
+    <string name="core_repair_sample">Send op til 12 sekunders lyd til AudD</string>
+    <string name="core_repair_missing">Find ufuldstændige tags</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Coverversion</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nye funktioner</string>
+    <string name="core_feature_views">Liste og gitter</string>
+    <string name="core_feature_profiles">Hovedtelefonprofiler</string>
 </resources>

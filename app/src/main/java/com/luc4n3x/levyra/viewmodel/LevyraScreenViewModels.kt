@@ -497,6 +497,7 @@ class ExploreViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::ex
 }
 
 class LibraryViewModel(root: LevyraViewModel) : LevyraScreenViewModel(root, ::libraryProjection) {
+    internal val localRepairs get() = root.localRepairs
     internal val browse: StateFlow<LibraryBrowseSnapshot?> = root.state
         .map(::libraryBrowseInput)
         .distinctUntilChanged()

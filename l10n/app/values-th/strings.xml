@@ -1509,4 +1509,17 @@
     <string name="core_local_match">กู้เพลงจากสำเนาในเครื่อง</string>
     <string name="core_audio_fingerprint">ค้นหาเพลงซ้ำด้วยเสียง</string>
     <string name="core_schedule_hint">เริ่มดาวน์โหลดใหม่ตั้งแต่เวลานี้ผ่าน Wi-Fi แบบไม่จำกัด</string>
+    <string name="core_repair_title">แก้ไขข้อมูลเมตา</string>
+    <string name="core_repair_app">บันทึกในแอป</string>
+    <string name="core_repair_saved">บันทึกในแอปแล้ว</string>
+    <string name="core_repair_fingerprint">ส่งเฉพาะลายนิ้วมือเสียงเพื่อระบุเพลงออนไลน์</string>
+    <string name="core_repair_sample">ส่งเสียงยาวไม่เกิน 12 วินาทีไปยัง AudD</string>
+    <string name="core_repair_missing">ค้นหาแท็กที่ไม่สมบูรณ์</string>
+    <string name="core_repair_live">แสดงสด</string>
+    <string name="core_repair_remix">รีมิกซ์</string>
+    <string name="core_repair_cover">คัฟเวอร์</string>
+    <string name="core_repair_karaoke">คาราโอเกะ</string>
+    <string name="core_feature_guide">ฟีเจอร์ใหม่</string>
+    <string name="core_feature_views">รายการและตาราง</string>
+    <string name="core_feature_profiles">โปรไฟล์หูฟัง</string>
 </resources>

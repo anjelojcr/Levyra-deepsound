@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Възстановяване от местни копия</string>
     <string name="core_audio_fingerprint">Търсене на дубликати по звук</string>
     <string name="core_schedule_hint">Новите изтегляния започват от този час през неограничен Wi-Fi.</string>
+    <string name="core_repair_title">Поправка на метаданни</string>
+    <string name="core_repair_app">Запазване в приложението</string>
+    <string name="core_repair_saved">Запазено в приложението</string>
+    <string name="core_repair_fingerprint">За онлайн разпознаване се изпраща само звуков отпечатък.</string>
+    <string name="core_repair_sample">Изпращане на до 12 секунди звук до AudD</string>
+    <string name="core_repair_missing">Сканиране за непълни тагове</string>
+    <string name="core_repair_live">На живо</string>
+    <string name="core_repair_remix">Ремикс</string>
+    <string name="core_repair_cover">Кавър</string>
+    <string name="core_repair_karaoke">Караоке</string>
+    <string name="core_feature_guide">Нови функции</string>
+    <string name="core_feature_views">Списък и решетка</string>
+    <string name="core_feature_profiles">Профили за слушалки</string>
 </resources>

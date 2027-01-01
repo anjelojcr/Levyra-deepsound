@@ -1513,4 +1513,17 @@
     <string name="core_local_match">स्थानीय प्रतियों से गाने वापस पाएँ</string>
     <string name="core_audio_fingerprint">आवाज़ से डुप्लिकेट खोजें</string>
     <string name="core_schedule_hint">इस समय से असीमित वाई-फ़ाई पर नए डाउनलोड शुरू होंगे।</string>
+    <string name="core_repair_title">मेटाडेटा सुधारें</string>
+    <string name="core_repair_app">ऐप में सहेजें</string>
+    <string name="core_repair_saved">ऐप में सहेजा गया</string>
+    <string name="core_repair_fingerprint">ऑनलाइन पहचान के लिए सिर्फ़ ऑडियो फ़िंगरप्रिंट भेजा जाता है।</string>
+    <string name="core_repair_sample">AudD को अधिकतम 12 सेकंड का ऑडियो भेजें</string>
+    <string name="core_repair_missing">अधूरे टैग खोजें</string>
+    <string name="core_repair_live">लाइव</string>
+    <string name="core_repair_remix">रीमिक्स</string>
+    <string name="core_repair_cover">कवर</string>
+    <string name="core_repair_karaoke">कराओके</string>
+    <string name="core_feature_guide">नई सुविधाएँ</string>
+    <string name="core_feature_views">सूची और ग्रिड</string>
+    <string name="core_feature_profiles">हेडफ़ोन प्रोफ़ाइल</string>
 </resources>

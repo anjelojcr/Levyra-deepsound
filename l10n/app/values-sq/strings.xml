@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Rikthe këngët nga kopjet lokale</string>
     <string name="core_audio_fingerprint">Gjej dublikatat sipas tingullit</string>
     <string name="core_schedule_hint">Shkarkime të reja nga kjo orë me Wi-Fi pa kufi.</string>
+    <string name="core_repair_title">Korrigjo të dhënat</string>
+    <string name="core_repair_app">Ruaj në aplikacion</string>
+    <string name="core_repair_saved">U ruajt në aplikacion</string>
+    <string name="core_repair_fingerprint">Për njohjen në internet dërgohet vetëm gjurma akustike.</string>
+    <string name="core_repair_sample">Dërgo deri në 12 sekonda audio te AudD</string>
+    <string name="core_repair_missing">Kërko etiketa të paplota</string>
+    <string name="core_repair_live">Drejtpërdrejt</string>
+    <string name="core_repair_remix">Remiks</string>
+    <string name="core_repair_cover">Ripërpunim</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Funksione të reja</string>
+    <string name="core_feature_views">Listë dhe rrjetë</string>
+    <string name="core_feature_profiles">Profilet e kufjeve</string>
 </resources>

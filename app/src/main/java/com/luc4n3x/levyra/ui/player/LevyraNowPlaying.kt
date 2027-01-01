@@ -129,7 +129,9 @@ import com.luc4n3x.levyra.domain.ArtistHit
 import com.luc4n3x.levyra.domain.PlayerBackgroundMode
 import com.luc4n3x.levyra.domain.PlayerVisualMode
 import com.luc4n3x.levyra.domain.RecommendationFeedbackKind
+import com.luc4n3x.levyra.data.local.LocalMediaEntity
 import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.ui.library.LocalRepairDialog
 import com.luc4n3x.levyra.feature.jam.JamRole
 import com.luc4n3x.levyra.ui.i18n.trackDislikeCopy
 import com.luc4n3x.levyra.feature.radio.isLiveRadio
@@ -376,6 +378,7 @@ private fun LevyraNowPlayingContent(
     }
     var showActions by remember { mutableStateOf(false) }
     val localMode by com.luc4n3x.levyra.data.locallibrary.LocalModePolicy.enabled.collectAsStateWithLifecycle()
+    var repairSource by remember(track?.streamUrl) { mutableStateOf<LocalMediaEntity?>(null) }
     var devicePage by remember(track?.id, track?.streamUrl, localMode) { mutableStateOf<DevicePlayerPage?>(null) }
     var showRelay by remember { mutableStateOf(false) }
     var showMomentsSheet by remember { mutableStateOf(false) }
@@ -1927,7 +1930,7 @@ private fun LevyraNowPlayingContent(
             }
         }
 
-        val sheetOpen = showActions || devicePage != null || artistPicker.visible || storySharePositionMs != null || showTechnicalAudioInfo ||
+        val sheetOpen = showActions || repairSource != null || devicePage != null || artistPicker.visible || storySharePositionMs != null || showTechnicalAudioInfo ||
             showTrackCredits || showAudioRouteCenter || showDeck || showArtworkPreview || downloadRemovalTrackId != null ||
             showMomentsSheet || showDjAssistant
         val currentSheetOpenChange by rememberUpdatedState(onSheetOpenChange)
@@ -1944,7 +1947,28 @@ private fun LevyraNowPlayingContent(
                 )
             }
         }
+        if (track != null) {
+            repairSource?.let { source ->
+                LocalRepairDialog(
+                    coordinator = viewModel.relayViewModel.localRepairs,
+                    rows = listOf(source),
+                    single = true,
+                    onDismiss = { repairSource = null },
+                    onNavigate = { tags, album ->
+                        repairSource = null
+                        val corrected = track.copy(
+                            title = tags.title, artist = tags.artist, album = tags.album, albumArtist = tags.albumArtist,
+                            albumBrowseId = "", artistBrowseIds = emptyList(), canonicalAlbumUrl = "", upc = "",
+                            year = tags.year.takeIf { it > 0 }?.toString().orEmpty(),
+                            thumbnailUrl = tags.cover, largeThumbnailUrl = tags.cover
+                        )
+                        if (album) viewModel.openAlbum(trackAlbumHit(corrected)) else viewModel.openArtist(corrected)
+                    }
+                )
+            }
+        }
         if (showActions && track != null) {
+            val indexed = viewModel.relayViewModel.state.value.localLibrary.catalog.mediaByUri[track.streamUrl]
             WithPlaybackTick(viewModel.playbackTick) { sheetTick ->
                 val sectionLoop by viewModel.sectionLoop.collectAsStateWithLifecycle()
                 val sheetActions = playerSheetActions(
@@ -2009,11 +2033,20 @@ private fun LevyraNowPlayingContent(
                         hapticFeedback.perform(LevyraHapticAction.Confirm)
                     },
                     onAmbient = viewModel::openAmbient,
+                    onRecognize = indexed?.let { row -> { repairSource = row } },
                     onOpenAlbum = {
-                        if (localMode) devicePage = DevicePlayerPage.Album else viewModel.openAlbum(trackAlbumHit(track))
+                        when {
+                            !track.hasOpenableAlbum() -> repairSource = indexed
+                            localMode -> devicePage = DevicePlayerPage.Album
+                            else -> viewModel.openAlbum(trackAlbumHit(track))
+                        }
                     },
                     onOpenArtist = {
-                        if (localMode) devicePage = DevicePlayerPage.Artist else artistPicker.openAfterActions = true
+                        when {
+                            !isPlayerArtistNavigable(track) -> repairSource = indexed
+                            localMode -> devicePage = DevicePlayerPage.Artist
+                            else -> artistPicker.openAfterActions = true
+                        }
                     }
                 )
                 PlayerActionsSheet(
@@ -2474,6 +2507,7 @@ private fun playerSheetActions(
     onRepeat: () -> Unit,
     onRefreshMotionArtwork: () -> Unit,
     onAmbient: () -> Unit,
+    onRecognize: (() -> Unit)?,
     onOpenAlbum: () -> Unit,
     onOpenArtist: () -> Unit,
     hasMixChapters: Boolean,
@@ -2655,7 +2689,15 @@ private fun playerSheetActions(
         technicalAudioAction,
         refreshMotionArtworkAction,
         ambientAction,
-        if (track.hasOpenableAlbum()) {
+        onRecognize?.let {
+            PlayerSheetAction(
+                key = "recognize_file",
+                icon = icons.credits,
+                label = strings.value("recognizeMusic"),
+                onClick = it
+            )
+        },
+        if (track.hasOpenableAlbum() || onRecognize != null) {
             PlayerSheetAction(
                 key = "album",
                 icon = icons.album,
@@ -2665,7 +2707,7 @@ private fun playerSheetActions(
         } else {
             null
         },
-        if (isPlayerArtistNavigable(track)) {
+        if (isPlayerArtistNavigable(track) || onRecognize != null) {
             PlayerSheetAction(
                 key = "artist",
                 icon = icons.artist,

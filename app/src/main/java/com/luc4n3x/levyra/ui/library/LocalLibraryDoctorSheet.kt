@@ -69,6 +69,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LocalLibraryDoctorSheet(
+    repairs: com.luc4n3x.levyra.viewmodel.LocalRepairCoordinator,
     idle: Boolean,
     mediaByUri: Map<String, LocalMediaEntity>,
     songs: List<Track>,
@@ -94,6 +95,10 @@ internal fun LocalLibraryDoctorSheet(
             }
             analyzeLocalLibraryDoctor(rows)
         }
+    }
+    var repairOpen by remember { mutableStateOf(false) }
+    if (repairOpen) {
+        LocalRepairDialog(repairs, mediaByUri.values, single = false, onDismiss = { repairOpen = false })
     }
     var reportLimit by remember { mutableStateOf(15) }
     var editFailed by remember { mutableStateOf(false) }
@@ -131,6 +136,12 @@ internal fun LocalLibraryDoctorSheet(
                     )
                 }
             }
+
+            FilledTonalButton(
+                onClick = { repairOpen = true },
+                enabled = mediaByUri.isNotEmpty() && batchJob?.isActive != true,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(strings.value("repairTitle")) }
 
             Surface(
                 color = LevyraPanelSoft,

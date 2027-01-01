@@ -1509,4 +1509,17 @@
     <string name="core_local_match">기기 복사본에서 곡 복구</string>
     <string name="core_audio_fingerprint">소리로 중복 찾기</string>
     <string name="core_schedule_hint">지정 시각부터 무제한 Wi-Fi에서 새 다운로드를 시작합니다.</string>
+    <string name="core_repair_title">메타데이터 수정</string>
+    <string name="core_repair_app">앱에 저장</string>
+    <string name="core_repair_saved">앱에 저장됨</string>
+    <string name="core_repair_fingerprint">온라인 인식에는 오디오 지문만 전송됩니다.</string>
+    <string name="core_repair_sample">AudD에 최대 12초의 오디오 전송</string>
+    <string name="core_repair_missing">태그가 불완전한 곡 찾기</string>
+    <string name="core_repair_live">라이브</string>
+    <string name="core_repair_remix">리믹스</string>
+    <string name="core_repair_cover">커버</string>
+    <string name="core_repair_karaoke">노래방</string>
+    <string name="core_feature_guide">새 기능</string>
+    <string name="core_feature_views">목록 및 격자 보기</string>
+    <string name="core_feature_profiles">헤드폰 프로필</string>
 </resources>

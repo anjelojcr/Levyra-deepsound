@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Recuperar faixas de cópias locais</string>
     <string name="core_audio_fingerprint">Encontrar duplicados pelo som</string>
     <string name="core_schedule_hint">As novas transferências começam a partir desta hora com Wi-Fi ilimitado.</string>
+    <string name="core_repair_title">Corrigir metadados</string>
+    <string name="core_repair_app">Guardar na aplicação</string>
+    <string name="core_repair_saved">Guardado na aplicação</string>
+    <string name="core_repair_fingerprint">Para o reconhecimento online, apenas é enviada uma impressão digital do áudio.</string>
+    <string name="core_repair_sample">Enviar até 12 segundos de áudio para o AudD</string>
+    <string name="core_repair_missing">Procurar etiquetas incompletas</string>
+    <string name="core_repair_live">Ao vivo</string>
+    <string name="core_repair_remix">Remistura</string>
+    <string name="core_repair_cover">Versão de outro intérprete</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Novas funcionalidades</string>
+    <string name="core_feature_views">Lista e grelha</string>
+    <string name="core_feature_profiles">Perfis dos auscultadores</string>
 </resources>

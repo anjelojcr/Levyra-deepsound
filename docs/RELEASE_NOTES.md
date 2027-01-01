@@ -1,325 +1,368 @@
-# Levyra 4.0.0
+# Levyra 4.1.0
 
 ## Highlights
 
-Open Studio 4.0 from Flow or Player Deck to try BOOM and Sound DNA. Lower the device volume first. High volume can damage your hearing even with the peak limiter on.
+Open New features under Settings to search tools by name, location or version. Tap a result to open the tool or its parent screen.
 
-## Playback
+Play an indexed device track and select Recognize music in the player menu. Check the title, artist, album, year, genre and artwork before saving a match.
 
-BOOM offers manual or automatic gain from 100 to 200 percent. Changing audio outputs switches it off. Compare bass, vocals, treble and stereo width with Sound DNA, adjust 20 bands and save a profile for the current output.
+## Device library
 
-Live 3D includes a full-screen analyzer and driving controls. The floating player can be moved within the app.
+Library Doctor can scan tracks with incomplete tags or the whole device library. Review each suggestion separately. The app remembers recent matches and checks the file version before applying a repair. Version labels use the title and artist to help distinguish remixes, covers, live recordings and karaoke.
 
-## Device and Wi-Fi
+## Privacy and tag editing
 
-Open Album and Open Artist in the player menu show matching device tracks while the online catalog loads. Local mode opens a playable list without a network request. Artist lookup falls back to a name search once and can show songs before the biography arrives.
+The app reads up to 12 seconds of local audio without the microphone. The standard lookup sends an acoustic fingerprint. Sending a clip to an optional provider requires a separate action for a single song. Local-only mode disables online lookups.
 
-Adaptive playback can preload more of the next song on validated, unmetered Wi-Fi while the screen is on and power and memory allow.
-
-## Flow and downloads
-
-Choose an activity and a time budget. Flow keeps songs whole. Scan local audio for possible duplicates, compare estimated bitrates and look for local replacements for missing tracks. Set an hour for new downloads on unmetered Wi-Fi.
+Save in app keeps the original file intact. For supported formats, embedding the text tags requires separate confirmation. Undo can restore the previous tags while the file still matches the saved entry. Cover art uses the app cache.
 
 ## Validation
 
-Android tests cover gain, limiting, output changes, acoustic matching, timed mixes, device groups, search cancellation and Wi-Fi preloading.
+Android tests cover clip length, metadata previews, file changes, version conflicts and restoration of the original fields.
 
 ## Versioning
 
-- Version name: `4.0.0`
-- Version code: `4000000`
+- Version name: `4.1.0`
+- Version code: `4010000`
 
 ## Upgrade notes
 
-Install the Android ARM64 APK over 3.9.0 from the same fork. New sound controls start off.
+Install the Android ARM64 APK over 4.0.0 from this fork without uninstalling or clearing data.
 
 ## Final note
 
-A saved BOOM profile needs confirmation before reactivation.
+Identification and artwork availability depend on the online catalog.
 
 <!-- levyra-highlights
 {
   "en": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Equalizer · Compression",
-    "Live 3D · Driving mode · Floating player",
-    "Flow · Find duplicates by sound · Recover tracks from local matches"
+    "Settings › New features",
+    "Recognize music · Repair metadata",
+    "Scan incomplete tags",
+    "Save in app · Undo",
+    "Live · Remix · Cover · Karaoke"
   ],
   "es": [
-    "BOOM · 100–200% · Limitador true-peak",
-    "Sound DNA · Ecualizador · Compresión",
-    "Live 3D · Modo conducción · Reproductor flotante",
-    "Flow · Buscar duplicados por sonido · Recuperar canciones con copias locales"
+    "Ajustes › Nuevas funciones",
+    "Reconocer música · Reparar metadatos",
+    "Buscar canciones con etiquetas incompletas",
+    "Guardar en la app · Deshacer",
+    "En vivo · Remix · Versión de otro intérprete · Karaoke"
   ],
   "it": [
-    "BOOM · 100–200% · Limiter true-peak",
-    "Sound DNA · Equalizer · Compressione",
-    "Live 3D · Modalità guida · Lettore mobile",
-    "Flow · Trova duplicati tramite audio · Recupera brani dalle copie locali"
+    "Impostazioni › Nuove funzioni",
+    "Riconosci musica · Correggi metadati",
+    "Cerca tag incompleti",
+    "Salva nell’app · Annulla",
+    "Dal vivo · Remix · Cover · Karaoke"
   ],
   "fr": [
-    "BOOM · 100–200% · Limiteur true-peak",
-    "Sound DNA · Égaliseur · Compression",
-    "Live 3D · Mode conduite · Lecteur flottant",
-    "Flow · Détecter les doublons par le son · Récupérer les titres à partir des copies locales"
+    "Paramètres › Nouvelles fonctionnalités",
+    "Reconnaître la musique · Corriger les métadonnées",
+    "Rechercher les balises incomplètes",
+    "Enregistrer dans l’application · Annuler",
+    "En concert · Remix · Reprise · Karaoké"
   ],
   "de": [
-    "BOOM · 100–200% · True-Peak-Limiter",
-    "Sound DNA · Equalizer · Kompression",
-    "Live 3D · Fahrmodus · Schwebender Player",
-    "Flow · Duplikate am Klang erkennen · Titel aus lokalen Kopien wiedergeben"
+    "Einstellungen › Neue Funktionen",
+    "Musik erkennen · Metadaten korrigieren",
+    "Unvollständige Tags suchen",
+    "In der App speichern · Rückgängig",
+    "Live · Remix · Coverversion · Karaoke"
   ],
   "pt": [
-    "BOOM · 100–200% · Limitador true-peak",
-    "Sound DNA · Equalizador · Compressão",
-    "Live 3D · Modo de condução · Leitor flutuante",
-    "Flow · Encontrar duplicados pelo som · Recuperar faixas de cópias locais"
+    "Definições › Novas funcionalidades",
+    "Reconhecer música · Corrigir metadados",
+    "Procurar etiquetas incompletas",
+    "Guardar na aplicação · Anular",
+    "Ao vivo · Remistura · Versão de outro intérprete · Karaoke"
   ],
   "pt-BR": [
-    "BOOM · 100–200% · Limitador de pico verdadeiro",
-    "Sound DNA · Equalizador · Compressão",
-    "Live 3D · Modo direção · Player flutuante",
-    "Flow · Buscar duplicatas pelo som · Recuperar músicas de cópias locais"
+    "Configurações › Novas funções",
+    "Reconhecer música · Corrigir metadados",
+    "Buscar tags incompletas",
+    "Salvar no app · Desfazer",
+    "Ao vivo · Remix · Cover · Karaokê"
   ],
   "nl": [
-    "BOOM · 100–200% · True-peaklimiter",
-    "Sound DNA · Equalizer · Compressie",
-    "Live 3D · Rijmodus · Zwevende speler",
-    "Flow · Dubbele nummers op geluid zoeken · Nummers via lokale kopieën herstellen"
+    "Instellingen › Nieuwe functies",
+    "Muziek herkennen · Metadata herstellen",
+    "Zoek onvolledige tags",
+    "Opslaan in de app · Ongedaan maken",
+    "Live · Remix · Cover · Karaoke"
   ],
   "pl": [
-    "BOOM · 100–200% · Limiter true peak",
-    "Sound DNA · Korektor · Kompresja",
-    "Live 3D · Tryb jazdy · Pływający odtwarzacz",
-    "Flow · Szukaj duplikatów po dźwięku · Odzyskaj utwory z lokalnych kopii"
+    "Ustawienia › Nowe funkcje",
+    "Rozpoznaj muzykę · Popraw metadane",
+    "Znajdź niepełne tagi",
+    "Zapisz w aplikacji · Cofnij",
+    "Na żywo · Remiks · Cover · Karaoke"
   ],
   "ro": [
-    "BOOM · 100–200% · Limitator true-peak",
-    "Sound DNA · Egalizator · Compresie",
-    "Live 3D · Mod auto · Player flotant",
-    "Flow · Caută duplicate după sunet · Recuperează piesele din copii locale"
+    "Setări › Funcții noi",
+    "Recunoaște muzica · Corectează metadatele",
+    "Caută etichete incomplete",
+    "Salvează în aplicație · Anulează",
+    "Live · Remix · Cover · Karaoke"
   ],
   "el": [
-    "BOOM · 100–200% · Περιοριστής true-peak",
-    "Sound DNA · Ισοσταθμιστής · Συμπίεση",
-    "Live 3D · Λειτουργία οδήγησης · Πλωτό πρόγραμμα αναπαραγωγής",
-    "Flow · Εύρεση διπλοτύπων με βάση τον ήχο · Ανάκτηση από τοπικά αντίγραφα"
+    "Ρυθμίσεις › Νέες λειτουργίες",
+    "Αναγνώριση μουσικής · Διόρθωση μεταδεδομένων",
+    "Σάρωση για ελλιπείς ετικέτες",
+    "Αποθήκευση στην εφαρμογή · Αναίρεση",
+    "Ζωντανά · Remix · Διασκευή · Καραόκε"
   ],
   "sv": [
-    "BOOM · 100–200% · True-peak-begränsare",
-    "Sound DNA · Equalizer · Kompression",
-    "Live 3D · Körläge · Flytande spelare",
-    "Flow · Hitta dubbletter via ljudet · Återställ låtar från lokala kopior"
+    "Inställningar › Nya funktioner",
+    "Känn igen musik · Rätta metadata",
+    "Sök efter ofullständiga taggar",
+    "Spara i appen · Ångra",
+    "Live · Remix · Cover · Karaoke"
   ],
   "da": [
-    "BOOM · 100–200% · True-peak-begrænser",
-    "Sound DNA · Equalizer · Komprimering",
-    "Live 3D · Køretilstand · Flydende afspiller",
-    "Flow · Find dubletter via lyd · Gendan numre fra lokale kopier"
+    "Indstillinger › Nye funktioner",
+    "Genkend musik · Ret metadata",
+    "Find ufuldstændige tags",
+    "Gem i appen · Fortryd",
+    "Live · Remix · Coverversion · Karaoke"
   ],
   "cs": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Ekvalizér · Komprese",
-    "Live 3D · Režim řízení · Plovoucí přehrávač",
-    "Flow · Najít duplicity podle zvuku · Obnovit skladby z místních kopií"
+    "Nastavení › Nové funkce",
+    "Rozpoznat hudbu · Opravit metadata",
+    "Vyhledat neúplné značky",
+    "Uložit v aplikaci · Zpět",
+    "Živě · Remix · Coververze · Karaoke"
   ],
   "sk": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Ekvalizér · Kompresia",
-    "Live 3D · Režim jazdy · Plávajúci prehrávač",
-    "Flow · Nájsť duplicity podľa zvuku · Obnoviť skladby z lokálnych kópií"
+    "Nastavenia › Nové funkcie",
+    "Recognize music · Opraviť metadáta",
+    "Vyhľadať neúplné značky",
+    "Uložiť v aplikácii · Undo",
+    "Naživo · Remix · Coververzia · Karaoke"
   ],
   "hr": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Ekvilajzer · Kompresija",
-    "Live 3D · Način vožnje · Plutajući svirač",
-    "Flow · Pronađi duplikate po zvuku · Vrati pjesme iz lokalnih kopija"
+    "Postavke › Nove značajke",
+    "Recognize music · Ispravi metapodatke",
+    "Pronađi nepotpune oznake",
+    "Spremi u aplikaciji · Undo",
+    "Uživo · Remiks · Obrada · Karaoke"
   ],
   "sr": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Еквилајзер · Компресија",
-    "Live 3D · Режим вожње · Плутајући плејер",
-    "Flow · Пронађи дупликате по звуку · Врати песме из локалних копија"
+    "Подешавања › Нове функције",
+    "Recognize music · Исправи метаподатке",
+    "Пронађи непотпуне ознаке",
+    "Сачувај у апликацији · Undo",
+    "Уживо · Ремикс · Обрада · Караоке"
   ],
   "sq": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Barazuesi · Kompresimi",
-    "Live 3D · Modaliteti i drejtimit · Luajtës lundrues",
-    "Flow · Gjej dublikatat sipas tingullit · Rikthe këngët nga kopjet lokale"
+    "Cilësimet › Funksione të reja",
+    "Recognize music · Korrigjo të dhënat",
+    "Kërko etiketa të paplota",
+    "Ruaj në aplikacion · Undo",
+    "Drejtpërdrejt · Remiks · Ripërpunim · Karaoke"
   ],
   "bg": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Еквалайзер · Компресия",
-    "Live 3D · Режим на шофиране · Плаващ плейър",
-    "Flow · Търсене на дубликати по звук · Възстановяване от местни копия"
+    "Настройки › Нови функции",
+    "Recognize music · Поправка на метаданни",
+    "Сканиране за непълни тагове",
+    "Запазване в приложението · Undo",
+    "На живо · Ремикс · Кавър · Караоке"
   ],
   "hu": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Hangszínszabályzó · Kompresszió",
-    "Live 3D · Vezetési mód · Lebegő lejátszó",
-    "Flow · Ismétlődések keresése hang alapján · Dalok helyreállítása helyi másolatból"
+    "Beállítások › Új funkciók",
+    "Recognize music · Metaadatok javítása",
+    "Hiányos címkék keresése",
+    "Mentés az alkalmazásban · Undo",
+    "Élő · Remix · Feldolgozás · Karaoke"
   ],
   "fi": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Taajuuskorjain · Kompressio",
-    "Live 3D · Ajotila · Kelluva soitin",
-    "Flow · Etsi kaksoiskappaleita äänen perusteella · Palauta kappaleet paikallisista kopioista"
+    "Asetukset › Uudet ominaisuudet",
+    "Tunnista musiikki · Korjaa metatiedot",
+    "Etsi puutteelliset tunnisteet",
+    "Tallenna sovellukseen · Kumoa",
+    "Live · Remix · Cover · Karaoke"
   ],
   "et": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Ekvalaiser · Kompressioon",
-    "Live 3D · Sõidurežiim · Ujuv mängija",
-    "Flow · Otsi duplikaate heli järgi · Taasta lood kohalikest koopiatest"
+    "Seaded › Uued funktsioonid",
+    "Tuvasta muusika · Paranda metaandmed",
+    "Otsi puudulikke silte",
+    "Salvesta rakendusse · Võta tagasi",
+    "Kontsert · Remiks · Kaver · Karaoke"
   ],
   "nb": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Equalizer · Komprimering",
-    "Live 3D · Kjøremodus · Flytende spiller",
-    "Flow · Finn duplikater etter lyd · Gjenopprett sanger fra lokale kopier"
+    "Innstillinger › Nye funksjoner",
+    "Recognize music · Rett metadata",
+    "Finn ufullstendige tagger",
+    "Lagre i appen · Undo",
+    "Live · Remiks · Coverversjon · Karaoke"
   ],
   "ca": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Equalitzador · Compressió",
-    "Live 3D · Mode de conducció · Reproductor flotant",
-    "Flow · Cerca duplicats pel so · Recupera cançons de còpies locals"
+    "Configuració › Funcions noves",
+    "Recognize music · Repara les metadades",
+    "Cerca etiquetes incompletes",
+    "Desa a l’aplicació · Undo",
+    "En directe · Remescla · Versió · Karaoke"
   ],
   "uk": [
-    "BOOM · 100–200% · Лімітер true-peak",
-    "Sound DNA · Еквалайзер · Компресія",
-    "Live 3D · Режим водіння · Плаваючий програвач",
-    "Flow · Знайти дублікати за звуком · Відновити пісні з локальних копій"
+    "Налаштування › Нові функції",
+    "Розпізнати музику · Виправити метадані",
+    "Знайти неповні теги",
+    "Зберегти в застосунку · Скасувати",
+    "Наживо · Ремікс · Кавер · Караоке"
   ],
   "ru": [
-    "BOOM · 100–200% · Лимитер true-peak",
-    "Sound DNA · Эквалайзер · Компрессия",
-    "Live 3D · Режим вождения · Плавающий плеер",
-    "Flow · Найти дубликаты по звуку · Восстановить треки из локальных копий"
+    "Настройки › Новые функции",
+    "Распознать музыку · Исправить метаданные",
+    "Найти неполные теги",
+    "Сохранить в приложении · Отменить",
+    "Концертная запись · Ремикс · Кавер · Караоке"
   ],
   "kk": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Эквалайзер · Сығымдау",
-    "Live 3D · Көлік жүргізу режимі · Қалқымалы ойнатқыш",
-    "Flow · Қайталанатын әндерді дыбыстан табу · Әндерді жергілікті көшірмелерден қалпына келтіру"
+    "Баптаулар › Жаңа мүмкіндіктер",
+    "Recognize music · Метадеректерді түзету",
+    "Толық емес тегтерді іздеу",
+    "Қолданбада сақтау · Undo",
+    "Жанды орындау · Ремикс · Кавер · Караоке"
   ],
   "tr": [
-    "BOOM · 100–200% · True-peak sınırlayıcı",
-    "Sound DNA · Ekolayzır · Sıkıştırma",
-    "Live 3D · Sürüş modu · Yüzen oynatıcı",
-    "Flow · Sesle yinelenenleri bul · Yerel kopyalardan şarkıları kurtar"
+    "Ayarlar › Yeni özellikler",
+    "Müziği tanı · Üst verileri düzelt",
+    "Eksik etiketleri tara",
+    "Uygulamaya kaydet · Geri al",
+    "Canlı · Remiks · Yeniden yorum · Karaoke"
   ],
   "ar": [
-    "BOOM · 100–200% · محدد الذروة الحقيقية",
-    "Sound DNA · معادل الصوت · الضغط",
-    "Live 3D · وضع القيادة · مشغل عائم",
-    "Flow · البحث عن التكرارات بالصوت · استعادة الأغاني من النسخ المحلية"
+    "الإعدادات › الميزات الجديدة",
+    "التعرف على الموسيقى · إصلاح البيانات الوصفية",
+    "فحص الوسوم الناقصة",
+    "حفظ في التطبيق · تراجع",
+    "مباشر · ريمكس · إعادة أداء · كاريوكي"
   ],
   "fa": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · اکولایزر · فشرده‌سازی",
-    "Live 3D · حالت رانندگی · پخش‌کننده شناور",
-    "Flow · یافتن موارد تکراری از روی صدا · بازیابی آهنگ از نسخه‌های محلی"
+    "تنظیمات › قابلیت‌های جدید",
+    "Recognize music · اصلاح فراداده",
+    "جستجوی برچسب‌های ناقص",
+    "ذخیره در برنامه · Undo",
+    "اجرای زنده · ریمیکس · بازخوانی · کارائوکه"
   ],
   "zh": [
-    "BOOM · 100–200% · 真峰值限制器",
-    "Sound DNA · 均衡器 · 动态压缩",
-    "Live 3D · 驾驶模式 · 悬浮播放器",
-    "Flow · 按声音查找重复歌曲 · 使用本地副本恢复歌曲"
+    "设置 › 新功能",
+    "识别音乐 · 修复元数据",
+    "扫描标签不完整的歌曲",
+    "保存在应用内 · 撤销",
+    "现场版 · 混音版 · 翻唱版 · 卡拉 OK"
   ],
   "zh-Hant": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · 等化器 · 動態壓縮",
-    "Live 3D · 駕駛模式 · 浮動播放器",
-    "Flow · 依聲音尋找重複歌曲 · 從本機副本恢復歌曲"
+    "設定 › 新功能",
+    "Recognize music · 修復中繼資料",
+    "掃描標籤不完整的歌曲",
+    "儲存在應用程式內 · Undo",
+    "現場版 · 混音版 · 翻唱版 · 卡拉 OK"
   ],
   "ja": [
-    "BOOM · 100–200% · トゥルーピークリミッター",
-    "Sound DNA · イコライザー · コンプレッション",
-    "Live 3D · 運転モード · フローティングプレーヤー",
-    "Flow · 音で重複を検索 · 端末のコピーから曲を復元"
+    "設定 › 新機能",
+    "音楽を認識 · メタデータを修正",
+    "タグが不完全な曲を検索",
+    "アプリ内に保存 · 元に戻す",
+    "ライブ · リミックス · カバー · カラオケ"
   ],
   "ko": [
-    "BOOM · 100–200% · 트루 피크 리미터",
-    "Sound DNA · 이퀄라이저 · 압축",
-    "Live 3D · 운전 모드 · 플로팅 플레이어",
-    "Flow · 소리로 중복 찾기 · 기기 복사본에서 곡 복구"
+    "설정 › 새 기능",
+    "음악 인식 · 메타데이터 수정",
+    "태그가 불완전한 곡 찾기",
+    "앱에 저장 · 실행 취소",
+    "라이브 · 리믹스 · 커버 · 노래방"
   ],
   "hi": [
-    "BOOM · 100–200% · ट्रू-पीक लिमिटर",
-    "Sound DNA · इक्वलाइज़र · कंप्रेशन",
-    "Live 3D · ड्राइविंग मोड · फ़्लोटिंग प्लेयर",
-    "Flow · आवाज़ से डुप्लिकेट खोजें · स्थानीय प्रतियों से गाने वापस पाएँ"
+    "सेटिंग्स › नई सुविधाएँ",
+    "संगीत पहचानें · मेटाडेटा सुधारें",
+    "अधूरे टैग खोजें",
+    "ऐप में सहेजें · पूर्ववत करें",
+    "लाइव · रीमिक्स · कवर · कराओके"
   ],
   "bn": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · ইকুয়ালাইজার · কম্প্রেশন",
-    "Live 3D · ড্রাইভিং মোড · ভাসমান প্লেয়ার",
-    "Flow · শব্দ দিয়ে সদৃশ গান খুঁজুন · স্থানীয় কপি থেকে গান ফেরান"
+    "সেটিংস › নতুন ফিচার",
+    "Recognize music · মেটাডেটা ঠিক করুন",
+    "অসম্পূর্ণ ট্যাগ স্ক্যান করুন",
+    "অ্যাপে সংরক্ষণ করুন · Undo",
+    "লাইভ · রিমিক্স · কভার · কারাওকে"
   ],
   "ur": [
-    "BOOM · 100–200% · حقیقی چوٹی محدود کرنے والا",
-    "Sound DNA · برابر کرنے والا · کمپریشن",
-    "Live 3D · ڈرائیونگ موڈ · تیرتا پلیئر",
-    "Flow · آواز سے نقل تلاش کریں · مقامی نقول سے گانے بحال کریں"
+    "ترتیبات › نئی خصوصیات",
+    "موسیقی کو پہچانیں۔ · میٹا ڈیٹا درست کریں",
+    "نامکمل ٹیگ تلاش کریں",
+    "ایپ میں محفوظ کریں · کالعدم",
+    "لائیو · ریمکس · کور · کراوکے"
   ],
   "ta": [
-    "BOOM · 100–200% · உண்மை உச்ச வரம்பு",
-    "Sound DNA · சமநிலைப்படுத்தி · சுருக்கம்",
-    "Live 3D · ஓட்டுநர் பயன்முறை · மிதக்கும் இயக்கி",
-    "Flow · ஒலி மூலம் நகல்களைக் கண்டறியவும் · உள்ளூர் நகல்களிலிருந்து பாடல்களை மீட்கவும்"
+    "அமைப்புகள் › புதிய அம்சங்கள்",
+    "இசையை அங்கீகரிக்கவும் · மெட்டாடேட்டாவைத் திருத்து",
+    "முழுமையற்ற குறிச்சொற்களைத் தேடு",
+    "செயலியில் சேமி · செயல்தவிர்",
+    "நேரலை · ரீமிக்ஸ் · மறுபாடல் · கரோக்கி"
   ],
   "te": [
-    "BOOM · 100–200% · ట్రూ-పీక్ లిమిటర్",
-    "Sound DNA · ఈక్వలైజర్ · కంప్రెషన్",
-    "Live 3D · డ్రైవింగ్ మోడ్ · తేలియాడే ప్లేయర్",
-    "Flow · ధ్వనితో నకళ్లను కనుగొను · స్థానిక కాపీల నుంచి పాటలను పునరుద్ధరించు"
+    "సెట్టింగ్‌లు › కొత్త ఫీచర్లు",
+    "సంగీతాన్ని గుర్తించండి · మెటాడేటాను సరిచేయండి",
+    "అసంపూర్ణ ట్యాగ్‌లను వెతకండి",
+    "యాప్‌లో సేవ్ చేయండి · అన్డు",
+    "ప్రత్యక్షం · రీమిక్స్ · కవర్ · కరాఓకే"
   ],
   "mr": [
-    "BOOM · 100–200% · ट्रू-पीक लिमिटर",
-    "Sound DNA · तुल्यकारक · संपीडन",
-    "Live 3D · वाहन मोड · तरंगता प्लेअर",
-    "Flow · आवाजावरून सारखी गाणी शोधा · स्थानिक प्रतींमधून गाणी परत मिळवा"
+    "सेटिंग्ज › नवीन वैशिष्ट्ये",
+    "संगीत ओळखा · मेटाडेटा दुरुस्त करा",
+    "अपूर्ण टॅग शोधा",
+    "अ‍ॅपमध्ये सेव्ह करा · पूर्ववत करा",
+    "थेट सादरीकरण · रिमिक्स · कव्हर · कराओके"
   ],
   "gu": [
-    "BOOM · 100–200% · ટ્રુ-પીક લિમિટર",
-    "Sound DNA · બરાબરી · કમ્પ્રેશન",
-    "Live 3D · ડ્રાઇવિંગ મોડ · તરતું પ્લેયર",
-    "Flow · અવાજથી નકલો શોધો · સ્થાનિક નકલોમાંથી ગીતો પાછાં મેળવો"
+    "સેટિંગ્સ › નવી સુવિધાઓ",
+    "સંગીતને ઓળખો · મેટાડેટા સુધારો",
+    "અધૂરા ટૅગ શોધો",
+    "ઍપમાં સાચવો · પૂર્વવત્ કરો",
+    "લાઇવ · રીમિક્સ · કવર · કેરાઓકે"
   ],
   "id": [
-    "BOOM · 100–200% · Pembatas true-peak",
-    "Sound DNA · Equalizer · Kompresi",
-    "Live 3D · Mode berkendara · Pemutar mengambang",
-    "Flow · Cari duplikat melalui suara · Pulihkan lagu dari salinan lokal"
+    "Setelan › Fitur baru",
+    "Kenali musik · Perbaiki metadata",
+    "Pindai tag yang belum lengkap",
+    "Simpan di aplikasi · Urungkan",
+    "Langsung · Remiks · Kover · Karaoke"
   ],
   "ms": [
-    "BOOM · 100–200% · True-peak limiter",
-    "Sound DNA · Penyama · Pemampatan",
-    "Live 3D · Mod pemanduan · Pemain terapung",
-    "Flow · Cari pendua melalui bunyi · Pulihkan lagu daripada salinan tempatan"
+    "Tetapan › Ciri baharu",
+    "Recognize music · Baiki metadata",
+    "Imbas tag yang tidak lengkap",
+    "Simpan dalam aplikasi · Undo",
+    "Langsung · Adunan semula · Nyanyian semula · Karaoke"
   ],
   "vi": [
-    "BOOM · 100–200% · Bộ giới hạn true-peak",
-    "Sound DNA · Equalizer · Nén âm",
-    "Live 3D · Chế độ lái xe · Trình phát nổi",
-    "Flow · Tìm bản trùng theo âm thanh · Khôi phục bài hát từ bản sao cục bộ"
+    "Cài đặt › Tính năng mới",
+    "Nhận diện nhạc · Sửa siêu dữ liệu",
+    "Tìm thẻ chưa đầy đủ",
+    "Lưu trong ứng dụng · Hoàn tác",
+    "Trực tiếp · Bản phối lại · Hát lại · Karaoke"
   ],
   "th": [
-    "BOOM · 100–200% · ตัวจำกัดทรูพีก",
-    "Sound DNA · อีควอไลเซอร์ · การบีบอัด",
-    "Live 3D · โหมดขับรถ · เครื่องเล่นลอย",
-    "Flow · ค้นหาเพลงซ้ำด้วยเสียง · กู้เพลงจากสำเนาในเครื่อง"
+    "การตั้งค่า › ฟีเจอร์ใหม่",
+    "จดจำเพลง · แก้ไขข้อมูลเมตา",
+    "ค้นหาแท็กที่ไม่สมบูรณ์",
+    "บันทึกในแอป · เลิกทำ",
+    "แสดงสด · รีมิกซ์ · คัฟเวอร์ · คาราโอเกะ"
   ],
   "fil": [
-    "BOOM · 100–200% · Limiter ng true-peak",
-    "Sound DNA · Equalizer · Kompresyon",
-    "Live 3D · Mode sa pagmamaneho · Lumulutang na player",
-    "Flow · Hanapin ang mga duplicate gamit ang tunog · Ibalik ang mga kanta mula sa lokal na kopya"
+    "Mga Setting › Mga bagong feature",
+    "Kilalanin ang musika · Ayusin ang metadata",
+    "I-scan ang mga kulang na tag",
+    "I-save sa app · I-undo",
+    "Live · Remix · Cover · Karaoke"
   ],
   "he": [
-    "BOOM · 100–200% · מגביל שיא אמיתי",
-    "Sound DNA · אקולייזר · דחיסה",
-    "Live 3D · מצב נהיגה · נגן צף",
-    "Flow · איתור כפילויות לפי צליל · שחזור שירים מעותקים מקומיים"
+    "הגדרות › תכונות חדשות",
+    "זיהוי מוזיקה · תיקון מטא־נתונים",
+    "סריקת תגיות חסרות",
+    "שמירה באפליקציה · ביטול",
+    "הופעה חיה · רמיקס · גרסת כיסוי · קריוקי"
   ]
 }
 -->

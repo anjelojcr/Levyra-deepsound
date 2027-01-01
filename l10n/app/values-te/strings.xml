@@ -1513,4 +1513,17 @@
     <string name="core_local_match">స్థానిక కాపీల నుంచి పాటలను పునరుద్ధరించు</string>
     <string name="core_audio_fingerprint">ధ్వనితో నకళ్లను కనుగొను</string>
     <string name="core_schedule_hint">ఈ సమయం నుంచి అపరిమిత వైఫైలో కొత్త డౌన్‌లోడ్‌లు మొదలవుతాయి.</string>
+    <string name="core_repair_title">మెటాడేటాను సరిచేయండి</string>
+    <string name="core_repair_app">యాప్‌లో సేవ్ చేయండి</string>
+    <string name="core_repair_saved">యాప్‌లో సేవ్ అయింది</string>
+    <string name="core_repair_fingerprint">ఆన్‌లైన్‌లో గుర్తించడానికి ఆడియో వేలిముద్ర మాత్రమే పంపబడుతుంది.</string>
+    <string name="core_repair_sample">AudDకి 12 సెకన్ల వరకు ఆడియో పంపండి</string>
+    <string name="core_repair_missing">అసంపూర్ణ ట్యాగ్‌లను వెతకండి</string>
+    <string name="core_repair_live">ప్రత్యక్షం</string>
+    <string name="core_repair_remix">రీమిక్స్</string>
+    <string name="core_repair_cover">కవర్</string>
+    <string name="core_repair_karaoke">కరాఓకే</string>
+    <string name="core_feature_guide">కొత్త ఫీచర్లు</string>
+    <string name="core_feature_views">జాబితా మరియు గ్రిడ్</string>
+    <string name="core_feature_profiles">హెడ్‌ఫోన్ ప్రొఫైల్‌లు</string>
 </resources>

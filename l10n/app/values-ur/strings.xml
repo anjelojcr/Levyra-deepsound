@@ -1513,4 +1513,17 @@
     <string name="core_local_match">مقامی نقول سے گانے بحال کریں</string>
     <string name="core_audio_fingerprint">آواز سے نقل تلاش کریں</string>
     <string name="core_schedule_hint">اس وقت سے لامحدود وائی فائی پر نئے ڈاؤن لوڈ شروع ہوں گے۔</string>
+    <string name="core_repair_title">میٹا ڈیٹا درست کریں</string>
+    <string name="core_repair_app">ایپ میں محفوظ کریں</string>
+    <string name="core_repair_saved">ایپ میں محفوظ ہو گیا</string>
+    <string name="core_repair_fingerprint">آن لائن شناخت کے لیے صرف آڈیو فنگر پرنٹ بھیجا جاتا ہے۔</string>
+    <string name="core_repair_sample">AudD کو زیادہ سے زیادہ 12 سیکنڈ کی آڈیو بھیجیں</string>
+    <string name="core_repair_missing">نامکمل ٹیگ تلاش کریں</string>
+    <string name="core_repair_live">لائیو</string>
+    <string name="core_repair_remix">ریمکس</string>
+    <string name="core_repair_cover">کور</string>
+    <string name="core_repair_karaoke">کراوکے</string>
+    <string name="core_feature_guide">نئی خصوصیات</string>
+    <string name="core_feature_views">فہرست اور گرڈ</string>
+    <string name="core_feature_profiles">ہیڈفون پروفائلز</string>
 </resources>

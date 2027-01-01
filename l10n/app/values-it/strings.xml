@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Recupera brani dalle copie locali</string>
     <string name="core_audio_fingerprint">Trova duplicati tramite audio</string>
     <string name="core_schedule_hint">I nuovi download partono dall’ora scelta su Wi-Fi senza limiti.</string>
+    <string name="core_repair_title">Correggi metadati</string>
+    <string name="core_repair_app">Salva nell’app</string>
+    <string name="core_repair_saved">Salvato nell’app</string>
+    <string name="core_repair_fingerprint">Per il riconoscimento online viene inviata solo un’impronta acustica.</string>
+    <string name="core_repair_sample">Invia fino a 12 secondi di audio ad AudD</string>
+    <string name="core_repair_missing">Cerca tag incompleti</string>
+    <string name="core_repair_live">Dal vivo</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Cover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nuove funzioni</string>
+    <string name="core_feature_views">Elenco e griglia</string>
+    <string name="core_feature_profiles">Profili cuffie</string>
 </resources>

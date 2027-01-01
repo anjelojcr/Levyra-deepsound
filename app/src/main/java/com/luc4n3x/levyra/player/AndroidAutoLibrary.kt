@@ -763,7 +763,7 @@ class AndroidAutoLibrary(
         val settings = preferences.interfaceSettings()
         val sort = settings.librarySort to settings.librarySortDirection
         localCatalogCache?.takeIf { it.rows === rows && it.sort == sort }?.let { return it }
-        val catalog = withContext(Dispatchers.Default) { buildLocalLibraryCatalog(rows, sort.first, sort.second) }
+        val catalog = withContext(Dispatchers.Default) { buildLocalLibraryCatalog(rows, sort.first, sort.second, localLibrary.repairs.covers) }
         folders.clear()
         return AutoLocalCatalog(
             rows = rows,

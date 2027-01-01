@@ -1509,4 +1509,17 @@
     <string name="core_local_match">Khôi phục bài hát từ bản sao cục bộ</string>
     <string name="core_audio_fingerprint">Tìm bản trùng theo âm thanh</string>
     <string name="core_schedule_hint">Tải xuống mới bắt đầu từ giờ này qua Wi-Fi không giới hạn.</string>
+    <string name="core_repair_title">Sửa siêu dữ liệu</string>
+    <string name="core_repair_app">Lưu trong ứng dụng</string>
+    <string name="core_repair_saved">Đã lưu trong ứng dụng</string>
+    <string name="core_repair_fingerprint">Chỉ gửi dấu vân tay âm thanh để nhận dạng trực tuyến.</string>
+    <string name="core_repair_sample">Gửi tối đa 12 giây âm thanh tới AudD</string>
+    <string name="core_repair_missing">Tìm thẻ chưa đầy đủ</string>
+    <string name="core_repair_live">Trực tiếp</string>
+    <string name="core_repair_remix">Bản phối lại</string>
+    <string name="core_repair_cover">Hát lại</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Tính năng mới</string>
+    <string name="core_feature_views">Danh sách và lưới</string>
+    <string name="core_feature_profiles">Hồ sơ tai nghe</string>
 </resources>

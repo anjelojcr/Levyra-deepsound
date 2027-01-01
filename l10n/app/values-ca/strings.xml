@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Recupera cançons de còpies locals</string>
     <string name="core_audio_fingerprint">Cerca duplicats pel so</string>
     <string name="core_schedule_hint">Les baixades noves començaran a partir d’aquesta hora amb Wi-Fi il·limitat.</string>
+    <string name="core_repair_title">Repara les metadades</string>
+    <string name="core_repair_app">Desa a l’aplicació</string>
+    <string name="core_repair_saved">Desat a l’aplicació</string>
+    <string name="core_repair_fingerprint">Per al reconeixement en línia només s’envia una empremta acústica.</string>
+    <string name="core_repair_sample">Envia fins a 12 segons d’àudio a AudD</string>
+    <string name="core_repair_missing">Cerca etiquetes incompletes</string>
+    <string name="core_repair_live">En directe</string>
+    <string name="core_repair_remix">Remescla</string>
+    <string name="core_repair_cover">Versió</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Funcions noves</string>
+    <string name="core_feature_views">Llista i quadrícula</string>
+    <string name="core_feature_profiles">Perfils dels auriculars</string>
 </resources>

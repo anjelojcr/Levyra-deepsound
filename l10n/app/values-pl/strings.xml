@@ -1521,4 +1521,17 @@
     <string name="core_local_match">Odzyskaj utwory z lokalnych kopii</string>
     <string name="core_audio_fingerprint">Szukaj duplikatów po dźwięku</string>
     <string name="core_schedule_hint">Nowe pobrania od tej godziny przez Wi-Fi bez limitu.</string>
+    <string name="core_repair_title">Popraw metadane</string>
+    <string name="core_repair_app">Zapisz w aplikacji</string>
+    <string name="core_repair_saved">Zapisano w aplikacji</string>
+    <string name="core_repair_fingerprint">Do rozpoznawania online wysyłany jest tylko odcisk akustyczny.</string>
+    <string name="core_repair_sample">Wyślij do AudD do 12 sekund nagrania</string>
+    <string name="core_repair_missing">Znajdź niepełne tagi</string>
+    <string name="core_repair_live">Na żywo</string>
+    <string name="core_repair_remix">Remiks</string>
+    <string name="core_repair_cover">Cover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nowe funkcje</string>
+    <string name="core_feature_views">Lista i siatka</string>
+    <string name="core_feature_profiles">Profile słuchawek</string>
 </resources>

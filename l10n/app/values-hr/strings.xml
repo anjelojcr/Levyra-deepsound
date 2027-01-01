@@ -1517,4 +1517,17 @@
     <string name="core_local_match">Vrati pjesme iz lokalnih kopija</string>
     <string name="core_audio_fingerprint">Pronađi duplikate po zvuku</string>
     <string name="core_schedule_hint">Nova preuzimanja od ovog sata putem neograničenog Wi-Fi-ja.</string>
+    <string name="core_repair_title">Ispravi metapodatke</string>
+    <string name="core_repair_app">Spremi u aplikaciji</string>
+    <string name="core_repair_saved">Spremljeno u aplikaciji</string>
+    <string name="core_repair_fingerprint">Za mrežno prepoznavanje šalje se samo zvučni otisak.</string>
+    <string name="core_repair_sample">Pošalji do 12 sekundi zvuka servisu AudD</string>
+    <string name="core_repair_missing">Pronađi nepotpune oznake</string>
+    <string name="core_repair_live">Uživo</string>
+    <string name="core_repair_remix">Remiks</string>
+    <string name="core_repair_cover">Obrada</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nove značajke</string>
+    <string name="core_feature_views">Popis i mreža</string>
+    <string name="core_feature_profiles">Profili slušalica</string>
 </resources>

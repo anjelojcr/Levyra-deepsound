@@ -1517,4 +1517,17 @@
     <string name="core_local_match">Врати песме из локалних копија</string>
     <string name="core_audio_fingerprint">Пронађи дупликате по звуку</string>
     <string name="core_schedule_hint">Нова преузимања од овог сата преко неограниченог Wi-Fi-ја.</string>
+    <string name="core_repair_title">Исправи метаподатке</string>
+    <string name="core_repair_app">Сачувај у апликацији</string>
+    <string name="core_repair_saved">Сачувано у апликацији</string>
+    <string name="core_repair_fingerprint">За препознавање на мрежи шаље се само звучни отисак.</string>
+    <string name="core_repair_sample">Пошаљи до 12 секунди звука сервису AudD</string>
+    <string name="core_repair_missing">Пронађи непотпуне ознаке</string>
+    <string name="core_repair_live">Уживо</string>
+    <string name="core_repair_remix">Ремикс</string>
+    <string name="core_repair_cover">Обрада</string>
+    <string name="core_repair_karaoke">Караоке</string>
+    <string name="core_feature_guide">Нове функције</string>
+    <string name="core_feature_views">Листа и мрежа</string>
+    <string name="core_feature_profiles">Профили слушалица</string>
 </resources>

@@ -1521,4 +1521,17 @@
     <string name="core_local_match">Відновити пісні з локальних копій</string>
     <string name="core_audio_fingerprint">Знайти дублікати за звуком</string>
     <string name="core_schedule_hint">Нові завантаження з цієї години через безлімітний Wi-Fi.</string>
+    <string name="core_repair_title">Виправити метадані</string>
+    <string name="core_repair_app">Зберегти в застосунку</string>
+    <string name="core_repair_saved">Збережено в застосунку</string>
+    <string name="core_repair_fingerprint">Для розпізнавання онлайн надсилається лише акустичний відбиток.</string>
+    <string name="core_repair_sample">Надіслати до AudD до 12 секунд аудіо</string>
+    <string name="core_repair_missing">Знайти неповні теги</string>
+    <string name="core_repair_live">Наживо</string>
+    <string name="core_repair_remix">Ремікс</string>
+    <string name="core_repair_cover">Кавер</string>
+    <string name="core_repair_karaoke">Караоке</string>
+    <string name="core_feature_guide">Нові функції</string>
+    <string name="core_feature_views">Список і сітка</string>
+    <string name="core_feature_profiles">Профілі навушників</string>
 </resources>

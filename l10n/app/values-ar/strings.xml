@@ -1529,4 +1529,17 @@
     <string name="core_local_match">استعادة الأغاني من النسخ المحلية</string>
     <string name="core_audio_fingerprint">البحث عن التكرارات بالصوت</string>
     <string name="core_schedule_hint">تبدأ التنزيلات الجديدة من هذه الساعة عبر شبكة واي فاي غير محدودة.</string>
+    <string name="core_repair_title">إصلاح البيانات الوصفية</string>
+    <string name="core_repair_app">حفظ في التطبيق</string>
+    <string name="core_repair_saved">تم الحفظ في التطبيق</string>
+    <string name="core_repair_fingerprint">تُرسل بصمة صوتية فقط للتعرّف عبر الإنترنت.</string>
+    <string name="core_repair_sample">إرسال ما يصل إلى 12 ثانية من الصوت إلى AudD</string>
+    <string name="core_repair_missing">فحص الوسوم الناقصة</string>
+    <string name="core_repair_live">مباشر</string>
+    <string name="core_repair_remix">ريمكس</string>
+    <string name="core_repair_cover">إعادة أداء</string>
+    <string name="core_repair_karaoke">كاريوكي</string>
+    <string name="core_feature_guide">الميزات الجديدة</string>
+    <string name="core_feature_views">عرض القائمة والشبكة</string>
+    <string name="core_feature_profiles">ملفات سماعات الرأس</string>
 </resources>

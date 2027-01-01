@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Ibalik ang mga kanta mula sa lokal na kopya</string>
     <string name="core_audio_fingerprint">Hanapin ang mga duplicate gamit ang tunog</string>
     <string name="core_schedule_hint">Magsisimula ang mga bagong download mula sa oras na ito sa walang limitasyong Wi-Fi.</string>
+    <string name="core_repair_title">Ayusin ang metadata</string>
+    <string name="core_repair_app">I-save sa app</string>
+    <string name="core_repair_saved">Na-save sa app</string>
+    <string name="core_repair_fingerprint">Audio fingerprint lang ang ipinapadala para sa pagkilala online.</string>
+    <string name="core_repair_sample">Magpadala ng hanggang 12 segundo ng audio sa AudD</string>
+    <string name="core_repair_missing">I-scan ang mga kulang na tag</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Cover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Mga bagong feature</string>
+    <string name="core_feature_views">Listahan at grid</string>
+    <string name="core_feature_profiles">Mga profile ng headphone</string>
 </resources>

@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Ανάκτηση από τοπικά αντίγραφα</string>
     <string name="core_audio_fingerprint">Εύρεση διπλοτύπων με βάση τον ήχο</string>
     <string name="core_schedule_hint">Νέες λήψεις από αυτή την ώρα με απεριόριστο Wi-Fi.</string>
+    <string name="core_repair_title">Διόρθωση μεταδεδομένων</string>
+    <string name="core_repair_app">Αποθήκευση στην εφαρμογή</string>
+    <string name="core_repair_saved">Αποθηκεύτηκε στην εφαρμογή</string>
+    <string name="core_repair_fingerprint">Για τη διαδικτυακή αναγνώριση αποστέλλεται μόνο ένα ηχητικό αποτύπωμα.</string>
+    <string name="core_repair_sample">Αποστολή έως 12 δευτερολέπτων ήχου στο AudD</string>
+    <string name="core_repair_missing">Σάρωση για ελλιπείς ετικέτες</string>
+    <string name="core_repair_live">Ζωντανά</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Διασκευή</string>
+    <string name="core_repair_karaoke">Καραόκε</string>
+    <string name="core_feature_guide">Νέες λειτουργίες</string>
+    <string name="core_feature_views">Λίστα και πλέγμα</string>
+    <string name="core_feature_profiles">Προφίλ ακουστικών</string>
 </resources>

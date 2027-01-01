@@ -1635,4 +1635,17 @@
     <string name="core_local_match">Recover tracks from local matches</string>
     <string name="core_audio_fingerprint">Find duplicates by sound</string>
     <string name="core_schedule_hint">New downloads start from this hour on unmetered Wi-Fi.</string>
+    <string name="core_repair_title">Repair metadata</string>
+    <string name="core_repair_app">Save in app</string>
+    <string name="core_repair_saved">Saved in app</string>
+    <string name="core_repair_fingerprint">Only an audio fingerprint is sent for online recognition.</string>
+    <string name="core_repair_sample">Send up to 12 seconds of audio to AudD</string>
+    <string name="core_repair_missing">Scan incomplete tags</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Cover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">New features</string>
+    <string name="core_feature_views">List and grid views</string>
+    <string name="core_feature_profiles">Headphone profiles</string>
 </resources>

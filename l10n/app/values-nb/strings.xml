@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Gjenopprett sanger fra lokale kopier</string>
     <string name="core_audio_fingerprint">Finn duplikater etter lyd</string>
     <string name="core_schedule_hint">Nye nedlastinger fra denne tiden via ubegrenset wifi.</string>
+    <string name="core_repair_title">Rett metadata</string>
+    <string name="core_repair_app">Lagre i appen</string>
+    <string name="core_repair_saved">Lagret i appen</string>
+    <string name="core_repair_fingerprint">Bare et lydfingeravtrykk sendes for gjenkjenning på nett.</string>
+    <string name="core_repair_sample">Send opptil 12 sekunder med lyd til AudD</string>
+    <string name="core_repair_missing">Finn ufullstendige tagger</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remiks</string>
+    <string name="core_repair_cover">Coverversjon</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nye funksjoner</string>
+    <string name="core_feature_views">Liste og rutenett</string>
+    <string name="core_feature_profiles">Hodetelefonprofiler</string>
 </resources>

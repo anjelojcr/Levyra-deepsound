@@ -1509,4 +1509,17 @@
     <string name="core_local_match">端末のコピーから曲を復元</string>
     <string name="core_audio_fingerprint">音で重複を検索</string>
     <string name="core_schedule_hint">指定時刻以降に無制限の Wi-Fi で新規ダウンロードを開始します。</string>
+    <string name="core_repair_title">メタデータを修正</string>
+    <string name="core_repair_app">アプリ内に保存</string>
+    <string name="core_repair_saved">アプリ内に保存しました</string>
+    <string name="core_repair_fingerprint">オンライン認識には音声のフィンガープリントのみを送信します。</string>
+    <string name="core_repair_sample">最大12秒の音声をAudDに送信</string>
+    <string name="core_repair_missing">タグが不完全な曲を検索</string>
+    <string name="core_repair_live">ライブ</string>
+    <string name="core_repair_remix">リミックス</string>
+    <string name="core_repair_cover">カバー</string>
+    <string name="core_repair_karaoke">カラオケ</string>
+    <string name="core_feature_guide">新機能</string>
+    <string name="core_feature_views">リストとグリッド</string>
+    <string name="core_feature_profiles">ヘッドホンプロファイル</string>
 </resources>

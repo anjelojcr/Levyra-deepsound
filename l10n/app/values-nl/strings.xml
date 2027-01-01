@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Nummers via lokale kopieën herstellen</string>
     <string name="core_audio_fingerprint">Dubbele nummers op geluid zoeken</string>
     <string name="core_schedule_hint">Nieuwe downloads starten vanaf dit tijdstip via onbeperkte wifi.</string>
+    <string name="core_repair_title">Metadata herstellen</string>
+    <string name="core_repair_app">Opslaan in de app</string>
+    <string name="core_repair_saved">Opgeslagen in de app</string>
+    <string name="core_repair_fingerprint">Voor online herkenning wordt alleen een audiovingerafdruk verzonden.</string>
+    <string name="core_repair_sample">Stuur maximaal 12 seconden audio naar AudD</string>
+    <string name="core_repair_missing">Zoek onvolledige tags</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Cover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nieuwe functies</string>
+    <string name="core_feature_views">Lijst en raster</string>
+    <string name="core_feature_profiles">Hoofdtelefoonprofielen</string>
 </resources>

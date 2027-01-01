@@ -3333,6 +3333,7 @@ fun LevyraApp(
                 }
                 LaunchedEffect(Unit) { viewModel.loadVaultSyncFile() }
                 SettingsOverlay(
+                    guideOwner = viewModel,
                     onExitApplication = onExitApplication,
                     backEnabled = !playerVisible && !(state.showJam || state.showThemeStudio || state.showLyricsStudio ||
                         state.showHomeStudio || miniPlayerStudio.visible || navigationStudio.visible),
@@ -17338,6 +17339,7 @@ private fun trimSpeed(speed: Float): String {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SettingsOverlay(
+    guideOwner: LevyraViewModel,
     onExitApplication: () -> Unit,
     backEnabled: Boolean,
     miniPlayerVisible: Boolean,
@@ -17523,6 +17525,11 @@ private fun SettingsOverlay(
         val raw = settingsSearchIndex.search(settingsQuery)
         if (localMode) raw.filter { com.luc4n3x.levyra.data.locallibrary.isLocalModeSettingsCategoryAllowed(it.categoryId) } else raw
     }
+    val guide = remember(strings.code) { com.luc4n3x.levyra.ui.settings.featureGuide(strings) }
+    val guideMatches = remember(guide, settingsQuery) {
+        if (strings.value("featureGuide").contains(settingsQuery.trim(), ignoreCase = true)) guide
+        else com.luc4n3x.levyra.ui.settings.searchFeatures(guide, settingsQuery)
+    }
     val settingsFrost = LevyraIsDefaultSkin && !SkinChrome.active
     val settingsGlass = rememberGlassBackdropState(settingsFrost && rememberGlassBlurAllowed())
     val settingsSearchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -17610,13 +17617,22 @@ private fun SettingsOverlay(
                         )
                         if (!LevyraIsDefaultSkin) Spacer(modifier = Modifier.height(10.dp))
                     }
+                    if (guideMatches.isNotEmpty()) {
+                        item(key = "settings_features") {
+                            com.luc4n3x.levyra.ui.settings.FeatureGuideEntry(guideOwner, guide, guideMatches, settingsQuery) { title ->
+                                settingsQuery = ""
+                                settingsSearchFocusTitle = title
+                                activeCategory = "design"
+                            }
+                        }
+                    }
                     if (localMode) {
                         item(key = "local_mode_active_banner") {
                             com.luc4n3x.levyra.ui.settings.LocalModeActiveSettingsBanner()
                         }
                     }
                     if (settingsQuery.isNotBlank()) {
-                        if (settingsSearchResults.isEmpty()) {
+                        if (settingsSearchResults.isEmpty() && guideMatches.isEmpty()) {
                             item(key = "settings_search_empty") {
                                 Text(
                                     strings.settingsSearchEmpty,

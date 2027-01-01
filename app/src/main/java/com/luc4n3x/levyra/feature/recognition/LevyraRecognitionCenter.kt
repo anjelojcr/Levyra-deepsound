@@ -39,6 +39,9 @@ object LevyraRecognitionCenter {
     val isFallbackConfigured: Boolean
         get() = fallbackProvider != null
 
+    internal fun fileProvider(sendAudio: Boolean): RecognitionProvider? =
+        if (sendAudio) fallbackProvider else ShazamRecognitionProvider()
+
     fun get(context: Context): MusicRecognitionController = controller ?: synchronized(lock) {
         controller ?: createControllerLocked(context).also { controller = it }
     }

@@ -1,0 +1,88 @@
+package com.luc4n3x.levyra.ui.settings
+
+import com.luc4n3x.levyra.data.locallibrary.localGroupKey
+import com.luc4n3x.levyra.domain.StudioFeature
+import com.luc4n3x.levyra.ui.i18n.LevyraStrings
+import com.luc4n3x.levyra.ui.i18n.WidgetStudioText
+import com.luc4n3x.levyra.ui.i18n.widgetStudioCopy
+import com.luc4n3x.levyra.ui.player.studioFeatureLabel
+
+internal enum class GuideTarget {
+    Studio, Device, Player, Offline, Repair, Recognize, Theme, Widget, Mix, Sound, Ambient, Design, Lyrics, Audio
+}
+
+internal data class GuideLink(val title: String, val path: String, val target: GuideTarget, val version: String) {
+    val index = localGroupKey("$title $path $version").replace(" ", "")
+}
+
+internal fun searchFeatures(entries: List<GuideLink>, query: String): List<GuideLink> {
+    val trimmed = query.trim()
+    if (trimmed.isNotEmpty() && trimmed.all { it.isDigit() || it == '.' } && trimmed.contains('.')) {
+        return entries.filter { it.version.startsWith(trimmed) }
+    }
+    val words = localGroupKey(query).split(' ').filter(String::isNotEmpty)
+    return if (words.isEmpty()) entries else entries.filter { entry -> words.all { it in entry.index } }
+}
+
+internal fun featureGuide(strings: LevyraStrings): List<GuideLink> = buildList {
+    val device = strings.value("navDevice")
+    val doctor = "$device › " + strings.value("doctorTitle")
+    val player = strings.value("player")
+    val more = "$player › ⋮"
+    val flow = "$device › Flow"
+    val studio = "$flow › Studio 4.0"
+    val offline = strings.value("offline")
+    val settings = strings.value("settings")
+    val design = "$settings › " + strings.value("design")
+    val repair = strings.value("repairTitle")
+    fun entry(title: String, path: String, target: GuideTarget, version: String) {
+        add(GuideLink(title, path, target, version))
+    }
+    entry(strings.value("recognizeMusic"), "$device › $more", GuideTarget.Recognize, "4.1")
+    entry(repair, doctor, GuideTarget.Repair, "4.1")
+    entry(strings.value("repairMissing"), "$doctor › $repair", GuideTarget.Repair, "4.1")
+    entry(strings.value("localTagArtwork") + " · " + strings.value("playlistStudioUndo"), "$more › " + strings.value("recognizeMusic"), GuideTarget.Recognize, "4.1")
+    entry("BOOM · 200% · Sound DNA", studio, GuideTarget.Studio, "4.0")
+    entry(strings.value("equalizer") + " · 20 · " + strings.value("dynamics"), "$studio › BOOM", GuideTarget.Studio, "4.0")
+    entry(strings.value("audioFingerprint"), flow, GuideTarget.Device, "4.0")
+    entry(strings.openAlbum + " · " + strings.openArtist, more, GuideTarget.Player, "4.0")
+    entry(strings.value("downloads") + " · Wi-Fi", "$studio › " + strings.value("scheduleHint"), GuideTarget.Studio, "4.0")
+    for (feature in StudioFeature.entries) {
+        val version = when (feature) {
+            StudioFeature.Stage, StudioFeature.Floating, StudioFeature.InvertSwipe, StudioFeature.Stability,
+            StudioFeature.MatchLocal -> "4.0"
+            else -> "3.9"
+        }
+        entry(studioFeatureLabel(feature, strings), studio, GuideTarget.Studio, version)
+    }
+    entry("Flow · 15–120 min · " + strings.value("collectionDiscovery"), device, GuideTarget.Device, "4.0")
+    entry(strings.value("whyThisTrack") + " · " + strings.value("timeCapsule"), flow, GuideTarget.Device, "3.9")
+    entry("A/B · " + strings.value("playerDeck"), studio, GuideTarget.Studio, "3.9")
+    entry(strings.value("downloadSkipDuplicates"), strings.value("saveOffline"), GuideTarget.Offline, "3.9")
+    entry(strings.value("flowDescription") + " · " + strings.value("flowForgotten"), flow, GuideTarget.Device, "3.5")
+    entry(strings.value("flowInfinite") + " · " + strings.value("pulseWeek"), flow, GuideTarget.Device, "3.5")
+    entry(strings.value("playerDeck") + " · " + strings.value("playerBackground"), player, GuideTarget.Player, "3.5")
+    entry(strings.value("themeStudio") + " · JSON", design, GuideTarget.Theme, "3.5")
+    entry(strings.widgetStudioCopy[WidgetStudioText.Title], design, GuideTarget.Widget, "3.5")
+    entry(strings.value("shareLyrics") + " · AMOLED", "$player › " + strings.value("lyrics"), GuideTarget.Lyrics, "3.5")
+    entry(strings.value("featureProfiles") + " · " + strings.value("equalizer"), "$settings › " + strings.value("audioEngine"), GuideTarget.Audio, "3.5")
+    entry(strings.value("saveToDevice") + " · " + strings.value("selectAll"), offline, GuideTarget.Offline, "3.3.2")
+    entry(strings.value("doctorDuplicatesTitle") + " · " + strings.value("doctorCleanTagsTitle"), doctor, GuideTarget.Device, "3.3.2")
+    entry(strings.value("doctorBatchLrcTitle"), doctor, GuideTarget.Device, "3.3.2")
+    entry(strings.value("genres") + " · " + strings.value("unreadableAudio"), device, GuideTarget.Device, "3.3.2")
+    entry(strings.value("audioTrash"), device, GuideTarget.Device, "3.3.2")
+    entry(strings.value("expiredParts"), offline, GuideTarget.Offline, "3.3.2")
+    entry(strings.value("ambientSettingsTitle"), more, GuideTarget.Ambient, "3.3")
+    entry("AutoMix · " + strings.value("genres"), more, GuideTarget.Mix, "3.3")
+    entry(strings.value("yourSound") + " · " + strings.value("insightsTopGenres"), flow, GuideTarget.Sound, "3.3")
+    entry("Flow · " + strings.value("mixForYou"), "$device / $offline", GuideTarget.Device, "3.2.15")
+    entry(strings.value("smartPowerSaving"), design, GuideTarget.Design, "3.2.14")
+    entry(strings.value("adaptiveLocalPlayback"), design, GuideTarget.Design, "3.2.14")
+    entry(strings.value("storagePanel") + " · " + strings.value("storageCache") + " · Wi-Fi", offline, GuideTarget.Offline, "3.2.14")
+    entry(strings.value("featureViews"), "$device › " + strings.value("songs"), GuideTarget.Device, "3.2.13")
+    entry(strings.value("songs") + " · " + strings.value("selectAll") + " · " + strings.value("audioQuality"), device, GuideTarget.Device, "3.2.13")
+    entry(strings.value("localPinFolder"), "$device › " + strings.value("localFolders"), GuideTarget.Device, "3.2.13")
+    entry(strings.value("momentsAction") + " · A–B", more, GuideTarget.Player, "3.2.13")
+    entry(strings.value("localDeleteFile") + " · " + strings.localTagEditorTitle, "$device › ⋮", GuideTarget.Device, "3.2.13")
+    entry(strings.value("saveToDevice"), "$offline › ⋮", GuideTarget.Offline, "3.2.13")
+}

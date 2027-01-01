@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
@@ -93,11 +94,54 @@ class LocalLibraryRepository internal constructor(
 
     val status: StateFlow<LocalLibraryStatus> = _status.asStateFlow()
 
-    val availableMedia: Flow<List<LocalMediaEntity>> = dao.observeAvailable()
-        .conflate()
+    internal val repairs = LocalRepairStore(appContext)
+
+    val availableMedia: Flow<List<LocalMediaEntity>> = combine(dao.observeAvailable(), repairs.revision) { rows, _ ->
+        repairs.project(rows)
+    }.conflate()
         .shareIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
 
-    suspend fun readAvailableMedia(): List<LocalMediaEntity> = dao.observeAvailable().first()
+    suspend fun readAvailableMedia(): List<LocalMediaEntity> = availableMedia.first()
+
+    internal suspend fun repairSource(identity: String): LocalMediaEntity? =
+        dao.byIdentityKey(identity)?.takeIf { it.available }
+
+    internal suspend fun changeRepair(repair: LocalRepair, action: RepairAction): LocalTagWriteResult =
+        withContext(Dispatchers.IO) {
+            scanMutex.withLock {
+                val row = repairSource(repair.identity)
+                if (row == null || !repair.matches(row) || !localFileStillMatches(row, fileWasReadable = false)) {
+                    requestScan(LocalScanMode.Quick, force = true)
+                    return@withLock LocalTagWriteResult.FileUnavailable
+                }
+                val active = repairs.applied(row)
+                when (action) {
+                    RepairAction.Apply -> {
+                        if (active != null || repair.written) return@withLock LocalTagWriteResult.Failed
+                        if (!repairs.save(row.identityKey, repair)) return@withLock LocalTagWriteResult.Failed
+                        LocalTagWriteResult.Success(repair.proposed.project(row))
+                    }
+                    RepairAction.Write, RepairAction.Undo -> {
+                        if (active != repair) return@withLock LocalTagWriteResult.Failed
+                        val undo = action == RepairAction.Undo
+                        if (undo && !repair.written) {
+                            if (!repairs.save(row.identityKey, null)) return@withLock LocalTagWriteResult.Failed
+                            return@withLock LocalTagWriteResult.Success(row)
+                        }
+                        if (!undo && repair.written) return@withLock LocalTagWriteResult.Failed
+                        val tags = if (undo) repair.original else repair.proposed
+                        withContext(NonCancellable) writeRepair@{
+                            val write = writeTags(row, tags.edits(row))
+                            if (write is LocalTagWriteResult.Success) {
+                                val next = if (undo) null else repair.writtenTo(write.media)
+                                if (!repairs.save(row.identityKey, next)) return@writeRepair LocalTagWriteResult.Failed
+                            }
+                            write
+                        }
+                    }
+                }
+            }
+        }
 
     suspend fun readAvailableTrackIds(): Set<String> = dao.availableTrackIds(LOCAL_MEDIA_TRACK_ID_PREFIX).toHashSet()
 
@@ -206,12 +250,24 @@ class LocalLibraryRepository internal constructor(
 
     suspend fun saveTags(identityKey: String, edits: LocalTagEdits): LocalTagWriteResult = scanMutex.withLock {
         val row = dao.byIdentityKey(identityKey) ?: return@withLock LocalTagWriteResult.FileUnavailable
+        val result = writeTags(row, edits)
+        if (result is LocalTagWriteResult.Success) {
+            withContext(Dispatchers.IO) {
+                if (repairs.applied(row) != null && !repairs.save(identityKey, null)) {
+                    Timber.w("Could not clear local tag overrides")
+                }
+            }
+        }
+        result
+    }
+
+    private suspend fun writeTags(row: LocalMediaEntity, edits: LocalTagEdits): LocalTagWriteResult {
         val result = tagEditor.write(row, edits)
         if (result is LocalTagWriteResult.Success) {
             dao.updateAll(listOf(result.media))
             preferences.edit().remove(KEY_CHANGE_TOKEN).apply()
         }
-        result
+        return result
     }
 
     suspend fun embeddedLyrics(identityKey: String): String {

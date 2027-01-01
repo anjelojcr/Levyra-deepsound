@@ -1513,4 +1513,17 @@
     <string name="core_local_match">સ્થાનિક નકલોમાંથી ગીતો પાછાં મેળવો</string>
     <string name="core_audio_fingerprint">અવાજથી નકલો શોધો</string>
     <string name="core_schedule_hint">આ સમયથી અમર્યાદિત વાઇ-ફાઇ પર નવા ડાઉનલોડ શરૂ થશે.</string>
+    <string name="core_repair_title">મેટાડેટા સુધારો</string>
+    <string name="core_repair_app">ઍપમાં સાચવો</string>
+    <string name="core_repair_saved">ઍપમાં સાચવ્યું</string>
+    <string name="core_repair_fingerprint">ઑનલાઇન ઓળખ માટે માત્ર ઑડિયો ફિંગરપ્રિન્ટ મોકલાય છે.</string>
+    <string name="core_repair_sample">AudD ને વધુમાં વધુ 12 સેકન્ડનો ઑડિયો મોકલો</string>
+    <string name="core_repair_missing">અધૂરા ટૅગ શોધો</string>
+    <string name="core_repair_live">લાઇવ</string>
+    <string name="core_repair_remix">રીમિક્સ</string>
+    <string name="core_repair_cover">કવર</string>
+    <string name="core_repair_karaoke">કેરાઓકે</string>
+    <string name="core_feature_guide">નવી સુવિધાઓ</string>
+    <string name="core_feature_views">સૂચિ અને ગ્રિડ</string>
+    <string name="core_feature_profiles">હેડફોન પ્રોફાઇલ</string>
 </resources>

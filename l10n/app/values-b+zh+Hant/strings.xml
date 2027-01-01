@@ -1509,4 +1509,17 @@
     <string name="core_local_match">從本機副本恢復歌曲</string>
     <string name="core_audio_fingerprint">依聲音尋找重複歌曲</string>
     <string name="core_schedule_hint">從選定時間起透過不限流量的 Wi-Fi 開始新下載。</string>
+    <string name="core_repair_title">修復中繼資料</string>
+    <string name="core_repair_app">儲存在應用程式內</string>
+    <string name="core_repair_saved">已儲存在應用程式內</string>
+    <string name="core_repair_fingerprint">線上辨識只會傳送音訊指紋。</string>
+    <string name="core_repair_sample">傳送最長 12 秒的音訊至 AudD</string>
+    <string name="core_repair_missing">掃描標籤不完整的歌曲</string>
+    <string name="core_repair_live">現場版</string>
+    <string name="core_repair_remix">混音版</string>
+    <string name="core_repair_cover">翻唱版</string>
+    <string name="core_repair_karaoke">卡拉 OK</string>
+    <string name="core_feature_guide">新功能</string>
+    <string name="core_feature_views">清單與格狀檢視</string>
+    <string name="core_feature_profiles">耳機設定檔</string>
 </resources>

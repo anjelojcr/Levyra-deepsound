@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Återställ låtar från lokala kopior</string>
     <string name="core_audio_fingerprint">Hitta dubbletter via ljudet</string>
     <string name="core_schedule_hint">Nya hämtningar startar från denna tid via obegränsat wifi.</string>
+    <string name="core_repair_title">Rätta metadata</string>
+    <string name="core_repair_app">Spara i appen</string>
+    <string name="core_repair_saved">Sparat i appen</string>
+    <string name="core_repair_fingerprint">Endast ett ljudfingeravtryck skickas för igenkänning online.</string>
+    <string name="core_repair_sample">Skicka upp till 12 sekunder ljud till AudD</string>
+    <string name="core_repair_missing">Sök efter ofullständiga taggar</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Cover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nya funktioner</string>
+    <string name="core_feature_views">Lista och rutnät</string>
+    <string name="core_feature_profiles">Hörlursprofiler</string>
 </resources>

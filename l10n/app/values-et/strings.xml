@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Taasta lood kohalikest koopiatest</string>
     <string name="core_audio_fingerprint">Otsi duplikaate heli järgi</string>
     <string name="core_schedule_hint">Uued allalaadimised sellest kellaajast piiramatu Wi-Fi kaudu.</string>
+    <string name="core_repair_title">Paranda metaandmed</string>
+    <string name="core_repair_app">Salvesta rakendusse</string>
+    <string name="core_repair_saved">Rakendusse salvestatud</string>
+    <string name="core_repair_fingerprint">Veebis tuvastamiseks saadetakse ainult heli sõrmejälg.</string>
+    <string name="core_repair_sample">Saada AudD-le kuni 12 sekundit heli</string>
+    <string name="core_repair_missing">Otsi puudulikke silte</string>
+    <string name="core_repair_live">Kontsert</string>
+    <string name="core_repair_remix">Remiks</string>
+    <string name="core_repair_cover">Kaver</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Uued funktsioonid</string>
+    <string name="core_feature_views">Loend ja ruudustik</string>
+    <string name="core_feature_profiles">Kõrvaklapiprofiilid</string>
 </resources>

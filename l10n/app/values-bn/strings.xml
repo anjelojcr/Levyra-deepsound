@@ -1513,4 +1513,17 @@
     <string name="core_local_match">স্থানীয় কপি থেকে গান ফেরান</string>
     <string name="core_audio_fingerprint">শব্দ দিয়ে সদৃশ গান খুঁজুন</string>
     <string name="core_schedule_hint">এই সময় থেকে সীমাহীন ওয়াই-ফাইয়ে নতুন ডাউনলোড শুরু হবে।</string>
+    <string name="core_repair_title">মেটাডেটা ঠিক করুন</string>
+    <string name="core_repair_app">অ্যাপে সংরক্ষণ করুন</string>
+    <string name="core_repair_saved">অ্যাপে সংরক্ষিত</string>
+    <string name="core_repair_fingerprint">অনলাইনে শনাক্ত করতে শুধু অডিও ফিঙ্গারপ্রিন্ট পাঠানো হয়।</string>
+    <string name="core_repair_sample">AudD-তে সর্বোচ্চ ১২ সেকেন্ডের অডিও পাঠান</string>
+    <string name="core_repair_missing">অসম্পূর্ণ ট্যাগ স্ক্যান করুন</string>
+    <string name="core_repair_live">লাইভ</string>
+    <string name="core_repair_remix">রিমিক্স</string>
+    <string name="core_repair_cover">কভার</string>
+    <string name="core_repair_karaoke">কারাওকে</string>
+    <string name="core_feature_guide">নতুন ফিচার</string>
+    <string name="core_feature_views">তালিকা ও গ্রিড ভিউ</string>
+    <string name="core_feature_profiles">হেডফোন প্রোফাইল</string>
 </resources>

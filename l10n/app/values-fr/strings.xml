@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Récupérer les titres à partir des copies locales</string>
     <string name="core_audio_fingerprint">Détecter les doublons par le son</string>
     <string name="core_schedule_hint">Les nouveaux téléchargements démarrent dès cette heure sur un Wi-Fi illimité.</string>
+    <string name="core_repair_title">Corriger les métadonnées</string>
+    <string name="core_repair_app">Enregistrer dans l’application</string>
+    <string name="core_repair_saved">Enregistré dans l’application</string>
+    <string name="core_repair_fingerprint">Seule une empreinte sonore est envoyée pour la reconnaissance en ligne.</string>
+    <string name="core_repair_sample">Envoyer jusqu’à 12 secondes d’audio à AudD</string>
+    <string name="core_repair_missing">Rechercher les balises incomplètes</string>
+    <string name="core_repair_live">En concert</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Reprise</string>
+    <string name="core_repair_karaoke">Karaoké</string>
+    <string name="core_feature_guide">Nouvelles fonctionnalités</string>
+    <string name="core_feature_views">Liste et grille</string>
+    <string name="core_feature_profiles">Profils de casque</string>
 </resources>

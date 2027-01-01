@@ -1521,4 +1521,17 @@
     <string name="core_local_match">Obnovit skladby z místních kopií</string>
     <string name="core_audio_fingerprint">Najít duplicity podle zvuku</string>
     <string name="core_schedule_hint">Nová stahování od této hodiny přes neomezenou Wi-Fi.</string>
+    <string name="core_repair_title">Opravit metadata</string>
+    <string name="core_repair_app">Uložit v aplikaci</string>
+    <string name="core_repair_saved">Uloženo v aplikaci</string>
+    <string name="core_repair_fingerprint">K online rozpoznání se odešle jen zvukový otisk.</string>
+    <string name="core_repair_sample">Odeslat až 12 sekund zvuku do AudD</string>
+    <string name="core_repair_missing">Vyhledat neúplné značky</string>
+    <string name="core_repair_live">Živě</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Coververze</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nové funkce</string>
+    <string name="core_feature_views">Seznam a mřížka</string>
+    <string name="core_feature_profiles">Profily sluchátek</string>
 </resources>

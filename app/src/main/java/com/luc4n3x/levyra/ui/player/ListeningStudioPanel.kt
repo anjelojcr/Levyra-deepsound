@@ -53,14 +53,40 @@ internal fun rememberStudioNight(options: StudioOptions): Boolean {
 internal fun StudioEntry() {
     var open by remember { mutableStateOf(false) }
     TextButton(onClick = { open = true }) { Text("Studio 4.0") }
-    if (!open) return
+    if (open) StudioDialog { open = false }
+}
+
+internal fun studioFeatureLabel(
+    feature: StudioFeature,
+    strings: com.luc4n3x.levyra.ui.i18n.LevyraStrings
+): String = when (feature) {
+    StudioFeature.Analysis -> strings.value("waveform") + " · BPM"
+    StudioFeature.AutoDj -> "AutoMix · DJ"
+    StudioFeature.SmartEq -> strings.value("equalizer") + " · Auto"
+    StudioFeature.Normalize -> strings.value("normalizationShort")
+    StudioFeature.PeakGuard -> strings.value("truePeakLimiter")
+    StudioFeature.Reactive -> strings.value("playerBackgroundReactiveAura")
+    StudioFeature.Cinema -> strings.value("lyricsStyleCinematic")
+    StudioFeature.Black -> "AMOLED · " + strings.value("pureBlack")
+    StudioFeature.Clock -> strings.value("theme") + " · " + strings.value("daypartNight")
+    StudioFeature.Travel -> strings.value("travelMode")
+    StudioFeature.Predict -> strings.value("predictivePreload")
+    StudioFeature.Stage -> "Live 3D · " + strings.value("driveMode")
+    StudioFeature.Floating -> strings.value("floatingPlayer")
+    StudioFeature.InvertSwipe -> "Live · ⇆ " + strings.value("advancedGestures")
+    StudioFeature.Stability -> strings.value("adaptiveLocalPlayback") + " · Wi-Fi"
+    StudioFeature.MatchLocal -> strings.value("localMatch")
+}
+
+@Composable
+internal fun StudioDialog(onClose: () -> Unit) {
     val strings = LocalLevyraStrings.current
     val saved by ListeningStudio.options.collectAsStateWithLifecycle()
     var draft by remember(saved) { mutableStateOf(saved) }
     val original by ListeningStudio.original.collectAsStateWithLifecycle()
     DisposableEffect(Unit) { onDispose { ListeningStudio.original.value = false } }
     AlertDialog(
-        onDismissRequest = { open = false },
+        onDismissRequest = { onClose() },
         title = { Text("Studio 4.0") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -72,24 +98,7 @@ internal fun StudioEntry() {
                     }
                 }
                 StudioFeature.entries.forEach { feature ->
-                    val label = when (feature) {
-                        StudioFeature.Analysis -> strings.value("waveform") + " · BPM"
-                        StudioFeature.AutoDj -> "AutoMix · DJ"
-                        StudioFeature.SmartEq -> strings.value("equalizer") + " · Auto"
-                        StudioFeature.Normalize -> strings.value("normalizationShort")
-                        StudioFeature.PeakGuard -> strings.value("truePeakLimiter")
-                        StudioFeature.Reactive -> strings.value("playerBackgroundReactiveAura")
-                        StudioFeature.Cinema -> strings.value("lyricsStyleCinematic")
-                        StudioFeature.Black -> "AMOLED · " + strings.value("pureBlack")
-                        StudioFeature.Clock -> strings.value("theme") + " · " + strings.value("daypartNight")
-                        StudioFeature.Travel -> strings.value("travelMode")
-                        StudioFeature.Predict -> strings.value("predictivePreload")
-                        StudioFeature.Stage -> "Live 3D · " + strings.value("driveMode")
-                        StudioFeature.Floating -> strings.value("floatingPlayer")
-                        StudioFeature.InvertSwipe -> "Live · ⇆ " + strings.value("advancedGestures")
-                        StudioFeature.Stability -> strings.value("adaptiveLocalPlayback") + " · Wi-Fi"
-                        StudioFeature.MatchLocal -> strings.value("localMatch")
-                    }
+                    val label = studioFeatureLabel(feature, strings)
                     val active = feature in draft
                     Row(
                         Modifier.fillMaxWidth().toggleable(active, role = Role.Switch) {
@@ -132,10 +141,10 @@ internal fun StudioEntry() {
         },
         confirmButton = {
             TextButton(
-                onClick = { ListeningStudio.save(draft); open = false },
+                onClick = { ListeningStudio.save(draft); onClose() },
                 enabled = StudioFeature.Clock !in draft || draft.dayHour != draft.nightHour
             ) { Text(strings.value("save")) }
         },
-        dismissButton = { TextButton({ open = false }) { Text(strings.value("cancel")) } }
+        dismissButton = { TextButton({ onClose() }) { Text(strings.value("cancel")) } }
     )
 }

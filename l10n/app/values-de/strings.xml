@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Titel aus lokalen Kopien wiedergeben</string>
     <string name="core_audio_fingerprint">Duplikate am Klang erkennen</string>
     <string name="core_schedule_hint">Neue Downloads starten ab dieser Uhrzeit im unbegrenzten WLAN.</string>
+    <string name="core_repair_title">Metadaten korrigieren</string>
+    <string name="core_repair_app">In der App speichern</string>
+    <string name="core_repair_saved">In der App gespeichert</string>
+    <string name="core_repair_fingerprint">Zur Online-Erkennung wird nur ein akustischer Fingerabdruck gesendet.</string>
+    <string name="core_repair_sample">Bis zu 12 Sekunden Audio an AudD senden</string>
+    <string name="core_repair_missing">Unvollständige Tags suchen</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Coverversion</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Neue Funktionen</string>
+    <string name="core_feature_views">Liste und Raster</string>
+    <string name="core_feature_profiles">Kopfhörerprofile</string>
 </resources>

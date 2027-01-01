@@ -1,13 +1,99 @@
 package com.luc4n3x.levyra.data.locallibrary
 
 import com.luc4n3x.levyra.data.local.LocalMediaEntity
+import com.luc4n3x.levyra.domain.LyricsPhraseMatcher
+import com.luc4n3x.levyra.domain.LyricsPhraseVersionKind
+import com.luc4n3x.levyra.feature.recognition.RecognitionResult
+import com.luc4n3x.levyra.player.LocalRecognitionClip
 import java.util.Locale
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocalLibraryReconcilerTest {
+    @Test
+    fun recognitionLimitsTheSampleAndConvertsStereoWithoutChangingTheSource() {
+        val clip = LocalRecognitionClip()
+        val pcm = FloatArray(48_000 * 2) { if (it % 2 == 0) 0.8f else -0.4f }
+        clip.accept(pcm, 48_000, 48_000)
+        assertEquals(null, clip.finish())
+        repeat(15) { clip.accept(pcm, 48_000, 48_000) }
+        val sample = requireNotNull(clip.finish())
+        assertEquals(12_000L, sample.durationMs)
+        assertEquals(12 * sample.sampleRateHz, sample.samples.size)
+        assertTrue(sample.samples[sample.samples.size / 2] in 6540..6560)
+        assertEquals(0.8f, pcm[0], 0.001f)
+    }
+
+    @Test
+    fun audioRepairIsAnOverlayWithStableKeysAndPreservesUnrelatedTags() {
+        val source = row(mediaId = 8, title = "Audio_001").copy(
+            album = "", artist = "", composer = "Composer", comment = "Note",
+            customTags = "REPLAYGAIN_TRACK_GAIN=-3 dB", discNumber = 3, trackNumber = 5
+        )
+        val suggestion = requireNotNull(source.suggestion(
+            RecognitionResult("Sunset", "River", "Night", year = "2025", genre = "Jazz"), null
+        ))
+        val fixed = suggestion.project(source)
+        assertTrue(source.needsRecognition())
+        assertFalse(fixed.needsRecognition())
+        assertEquals("Audio_001", source.title)
+        assertEquals(source.identityKey, fixed.identityKey)
+        assertEquals(source.contentUri, fixed.contentUri)
+        assertEquals(source.contentFingerprint, fixed.contentFingerprint)
+        assertEquals(source.toLocalTrack().id, fixed.toLocalTrack().id)
+        assertEquals(source.customTags, fixed.customTags)
+        assertEquals(2025, fixed.year)
+        assertEquals("Jazz", fixed.genre)
+        assertEquals(source.loadedTagEdits(), source.originalTags().edits(fixed))
+        val catalog = buildLocalLibraryCatalog(listOf(fixed))
+        assertEquals("Night", catalog.albums.single().title)
+        assertEquals("River", catalog.artists.single().name)
+        assertEquals("Sunset", catalog.playerArtistTracks(fixed.toLocalTrack(), "River").single().title)
+    }
+
+    @Test
+    fun repairSnapshotSurvivesRestartAndRejectsChangedAndReplacedFiles() {
+        val source = row(mediaId = 2)
+        val proposed = source.originalTags().copy(title = "New title")
+        val repair = Json.decodeFromString<LocalRepair>(Json.encodeToString(source.propose(proposed)))
+        assertTrue(repair.matches(source))
+        assertFalse(repair.matches(source.copy(available = false)))
+        assertFalse(repair.matches(source.copy(contentUri = "content://different")))
+        assertFalse(repair.matches(source.copy(sizeBytes = source.sizeBytes + 1)))
+        assertFalse(repair.matches(source.copy(dateModifiedMs = source.dateModifiedMs + 1)))
+        assertFalse(repair.matches(source.copy(artist = "Replacement")))
+        val written = proposed.project(source).copy(sizeBytes = 500L)
+        val saved = repair.writtenTo(written)
+        assertTrue(saved.matches(written))
+        assertFalse(saved.matches(written.copy(title = "Another edit")))
+        assertFalse(saved.matches(written.copy(genre = "Another genre")))
+        assertEquals(source.loadedTagEdits(), saved.original.edits(written))
+    }
+
+    @Test
+    fun metadataFromAnotherEditionIsNeverUsedForAnExactTitleLookup() {
+        val source = row(mediaId = 22).copy(album = "", year = 1998, genre = "Folk")
+        val recognized = RecognitionResult("Sunset", "River", artworkUrl = "file:///not-an-image")
+        val different = source.toLocalTrack().copy(title = "Sunset (Remix)", artist = "River", album = "Remixes")
+        val tags = requireNotNull(source.suggestion(recognized, different))
+        assertEquals("", tags.album)
+        val conflict = different.copy(title = "Sunset", isrc = "B")
+        assertEquals("", source.suggestion(recognized.copy(isrc = "A"), conflict)?.album)
+        assertEquals("", source.suggestion(recognized.copy(isrc = "A"), different.copy(isrc = "A"))?.album)
+        assertEquals("", tags.cover)
+        assertEquals(1998, tags.year)
+        assertEquals("Folk", tags.genre)
+        assertEquals(null, source.suggestion(recognized.copy(artist = ""), null))
+        assertEquals("Evening", source.suggestion(recognized, different.copy(title = "Sunset", album = "Evening"))?.album)
+        assertEquals(LyricsPhraseVersionKind.REMIX, LyricsPhraseMatcher.versionKind(different.title))
+        assertEquals(LyricsPhraseVersionKind.LIVE, LyricsPhraseMatcher.versionKind("Sunset (Live)"))
+    }
+
+
     @Test
     fun playerDetailsUseTheExactDeviceGroupAndNeverGuessFromAnAlbumTitle() {
         val first = row(mediaId = 1)

@@ -1513,4 +1513,17 @@
     <string name="core_local_match">بازیابی آهنگ از نسخه‌های محلی</string>
     <string name="core_audio_fingerprint">یافتن موارد تکراری از روی صدا</string>
     <string name="core_schedule_hint">دانلودهای جدید از این ساعت با وای‌فای نامحدود آغاز می‌شوند.</string>
+    <string name="core_repair_title">اصلاح فراداده</string>
+    <string name="core_repair_app">ذخیره در برنامه</string>
+    <string name="core_repair_saved">در برنامه ذخیره شد</string>
+    <string name="core_repair_fingerprint">برای شناسایی آنلاین فقط اثر انگشت صوتی ارسال می‌شود.</string>
+    <string name="core_repair_sample">ارسال حداکثر ۱۲ ثانیه صدا به AudD</string>
+    <string name="core_repair_missing">جستجوی برچسب‌های ناقص</string>
+    <string name="core_repair_live">اجرای زنده</string>
+    <string name="core_repair_remix">ریمیکس</string>
+    <string name="core_repair_cover">بازخوانی</string>
+    <string name="core_repair_karaoke">کارائوکه</string>
+    <string name="core_feature_guide">قابلیت‌های جدید</string>
+    <string name="core_feature_views">نمای فهرست و شبکه</string>
+    <string name="core_feature_profiles">نمایه‌های هدفون</string>
 </resources>

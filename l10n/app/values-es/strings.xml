@@ -1630,4 +1630,17 @@
     <string name="core_local_match">Recuperar canciones con copias locales</string>
     <string name="core_audio_fingerprint">Buscar duplicados por sonido</string>
     <string name="core_schedule_hint">Las nuevas descargas comenzarán a partir de la hora elegida con Wi-Fi sin límite de datos.</string>
+    <string name="core_repair_title">Reparar metadatos</string>
+    <string name="core_repair_app">Guardar en la app</string>
+    <string name="core_repair_saved">Guardado en la app</string>
+    <string name="core_repair_fingerprint">Para reconocer la canción en línea solo se envía una huella acústica.</string>
+    <string name="core_repair_sample">Enviar hasta 12 segundos de audio a AudD</string>
+    <string name="core_repair_missing">Buscar canciones con etiquetas incompletas</string>
+    <string name="core_repair_live">En vivo</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Versión de otro intérprete</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Nuevas funciones</string>
+    <string name="core_feature_views">Vista de lista y miniaturas</string>
+    <string name="core_feature_profiles">Perfiles de auriculares</string>
 </resources>

@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Әндерді жергілікті көшірмелерден қалпына келтіру</string>
     <string name="core_audio_fingerprint">Қайталанатын әндерді дыбыстан табу</string>
     <string name="core_schedule_hint">Жаңа жүктеулер осы сағаттан бастап шексіз Wi-Fi арқылы.</string>
+    <string name="core_repair_title">Метадеректерді түзету</string>
+    <string name="core_repair_app">Қолданбада сақтау</string>
+    <string name="core_repair_saved">Қолданбада сақталды</string>
+    <string name="core_repair_fingerprint">Онлайн анықтау үшін тек дыбыс ізі жіберіледі.</string>
+    <string name="core_repair_sample">AudD қызметіне 12 секундқа дейінгі дыбысты жіберу</string>
+    <string name="core_repair_missing">Толық емес тегтерді іздеу</string>
+    <string name="core_repair_live">Жанды орындау</string>
+    <string name="core_repair_remix">Ремикс</string>
+    <string name="core_repair_cover">Кавер</string>
+    <string name="core_repair_karaoke">Караоке</string>
+    <string name="core_feature_guide">Жаңа мүмкіндіктер</string>
+    <string name="core_feature_views">Тізім және тор</string>
+    <string name="core_feature_profiles">Құлаққап профильдері</string>
 </resources>

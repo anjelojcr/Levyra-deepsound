@@ -1517,4 +1517,17 @@
     <string name="core_local_match">שחזור שירים מעותקים מקומיים</string>
     <string name="core_audio_fingerprint">איתור כפילויות לפי צליל</string>
     <string name="core_schedule_hint">הורדות חדשות יתחילו משעה זו בחיבור Wi-Fi ללא הגבלה.</string>
+    <string name="core_repair_title">תיקון מטא־נתונים</string>
+    <string name="core_repair_app">שמירה באפליקציה</string>
+    <string name="core_repair_saved">נשמר באפליקציה</string>
+    <string name="core_repair_fingerprint">לזיהוי מקוון נשלחת רק טביעת אצבע קולית.</string>
+    <string name="core_repair_sample">שליחת עד 12 שניות שמע אל AudD</string>
+    <string name="core_repair_missing">סריקת תגיות חסרות</string>
+    <string name="core_repair_live">הופעה חיה</string>
+    <string name="core_repair_remix">רמיקס</string>
+    <string name="core_repair_cover">גרסת כיסוי</string>
+    <string name="core_repair_karaoke">קריוקי</string>
+    <string name="core_feature_guide">תכונות חדשות</string>
+    <string name="core_feature_views">תצוגת רשימה ורשת</string>
+    <string name="core_feature_profiles">פרופילים לאוזניות</string>
 </resources>

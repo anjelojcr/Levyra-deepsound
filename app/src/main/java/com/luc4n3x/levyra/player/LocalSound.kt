@@ -15,6 +15,7 @@ import com.luc4n3x.levyra.domain.ReplayGainMode
 import com.luc4n3x.levyra.domain.StudioFeature
 import com.luc4n3x.levyra.domain.StudioOptions
 import com.luc4n3x.levyra.domain.Track
+import com.luc4n3x.levyra.feature.recognition.AudioFingerprint
 import com.luc4n3x.levyra.player.automix.AutoMixPcmDecoder
 import java.io.IOException
 import kotlin.math.abs
@@ -85,6 +86,22 @@ internal object LocalSound {
 
     fun cached(track: Track) = synchronized(entries) { entries[track.streamUrl to track.durationMs] }
     fun trim() = synchronized(entries) { entries.clear() }
+
+    suspend fun recognitionClip(context: Context, track: Track): AudioFingerprint? = withContext(Dispatchers.Default) {
+        if (!isLocalPlaybackUri(track.streamUrl)) return@withContext null
+        val length = LocalRecognitionClip.SECONDS * 1000L
+        val start = minOf(20_000L, track.durationMs / 4, (track.durationMs - length).coerceAtLeast(0L)).coerceAtLeast(0L)
+        decoderLock.withLock {
+            withTimeoutOrNull(20_000L) {
+                val clip = LocalRecognitionClip()
+                AutoMixPcmDecoder(context, DefaultMediaSourceFactory(context))
+                    .decode(MediaItem.fromUri(track.streamUrl), start, start + length) { pcm, frames, rate, _ ->
+                        clip.accept(pcm, frames, rate)
+                    }
+                clip.finish()
+            }
+        }
+    }
 
     suspend fun fingerprint(context: Context, track: Track): AudioSignature? = withContext(Dispatchers.Default) {
         if (!isLocalPlaybackUri(track.streamUrl) || track.durationMs < 12000L) return@withContext null

@@ -1509,4 +1509,17 @@
     <string name="core_local_match">Pulihkan lagu dari salinan lokal</string>
     <string name="core_audio_fingerprint">Cari duplikat melalui suara</string>
     <string name="core_schedule_hint">Unduhan baru dimulai dari jam ini melalui Wi-Fi tanpa batas.</string>
+    <string name="core_repair_title">Perbaiki metadata</string>
+    <string name="core_repair_app">Simpan di aplikasi</string>
+    <string name="core_repair_saved">Tersimpan di aplikasi</string>
+    <string name="core_repair_fingerprint">Hanya sidik jari audio yang dikirim untuk pengenalan daring.</string>
+    <string name="core_repair_sample">Kirim audio hingga 12 detik ke AudD</string>
+    <string name="core_repair_missing">Pindai tag yang belum lengkap</string>
+    <string name="core_repair_live">Langsung</string>
+    <string name="core_repair_remix">Remiks</string>
+    <string name="core_repair_cover">Kover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Fitur baru</string>
+    <string name="core_feature_views">Tampilan daftar dan kisi</string>
+    <string name="core_feature_profiles">Profil headphone</string>
 </resources>

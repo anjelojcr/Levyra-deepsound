@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Dalok helyreállítása helyi másolatból</string>
     <string name="core_audio_fingerprint">Ismétlődések keresése hang alapján</string>
     <string name="core_schedule_hint">Új letöltések ettől az órától korlátlan wifin.</string>
+    <string name="core_repair_title">Metaadatok javítása</string>
+    <string name="core_repair_app">Mentés az alkalmazásban</string>
+    <string name="core_repair_saved">Mentve az alkalmazásban</string>
+    <string name="core_repair_fingerprint">Az online felismeréshez csak hanglenyomatot küldünk.</string>
+    <string name="core_repair_sample">Legfeljebb 12 másodpercnyi hang küldése az AudD részére</string>
+    <string name="core_repair_missing">Hiányos címkék keresése</string>
+    <string name="core_repair_live">Élő</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Feldolgozás</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Új funkciók</string>
+    <string name="core_feature_views">Lista és rács</string>
+    <string name="core_feature_profiles">Fejhallgatóprofilok</string>
 </resources>

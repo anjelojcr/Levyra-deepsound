@@ -1509,4 +1509,17 @@
     <string name="core_local_match">Pulihkan lagu daripada salinan tempatan</string>
     <string name="core_audio_fingerprint">Cari pendua melalui bunyi</string>
     <string name="core_schedule_hint">Muat turun baharu bermula dari jam ini melalui Wi-Fi tanpa had.</string>
+    <string name="core_repair_title">Baiki metadata</string>
+    <string name="core_repair_app">Simpan dalam aplikasi</string>
+    <string name="core_repair_saved">Disimpan dalam aplikasi</string>
+    <string name="core_repair_fingerprint">Hanya cap jari audio dihantar untuk pengecaman dalam talian.</string>
+    <string name="core_repair_sample">Hantar audio sehingga 12 saat kepada AudD</string>
+    <string name="core_repair_missing">Imbas tag yang tidak lengkap</string>
+    <string name="core_repair_live">Langsung</string>
+    <string name="core_repair_remix">Adunan semula</string>
+    <string name="core_repair_cover">Nyanyian semula</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Ciri baharu</string>
+    <string name="core_feature_views">Senarai dan grid</string>
+    <string name="core_feature_profiles">Profil fon kepala</string>
 </resources>

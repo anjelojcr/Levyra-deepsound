@@ -794,6 +794,18 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
     )
     private val automationMutationMutex = kotlinx.coroutines.sync.Mutex()
     private var sharedMediaJob: Job? = null
+    internal val localRepairs by lazy {
+        LocalRepairCoordinator(
+            levyraContext,
+            localLibrary,
+            com.luc4n3x.levyra.feature.recognition.RecognitionCatalogMatcher(repository)
+        ) { edited, cacheCover ->
+            applyEditedLocalMedia(edited)
+            if (cacheCover && !localModeEnabled.value) {
+                viewModelScope.launch { LevyraArtworkCache.cachePersistent(levyraContext, listOf(edited)) }
+            }
+        }
+    }
     private val musicRecognition = MusicRecognitionUiController(
         viewModelScope,
         _state,
@@ -4627,7 +4639,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             combine(localLibrary.availableMedia, localLibrarySortFlow) { rows, sort -> rows to sort }
                 .collectLatest { (rows, sort) ->
                     val catalog = withContext(Dispatchers.Default) {
-                        buildLocalLibraryCatalog(rows, sort.first, sort.second)
+                        buildLocalLibraryCatalog(rows, sort.first, sort.second, localLibrary.repairs.covers)
                     }
                     _state.update { it.copy(localLibrary = it.localLibrary.copy(catalog = catalog)) }
                 }
@@ -4870,6 +4882,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
                 largeThumbnailUrl = edited.largeThumbnailUrl,
                 year = edited.year,
                 albumArtist = edited.albumArtist,
+                genre = edited.genre,
                 trackNumber = edited.trackNumber,
                 discNumber = edited.discNumber
             )

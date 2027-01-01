@@ -201,6 +201,9 @@ internal fun Track.withLocalMediaStream(media: LocalMediaEntity?): Track {
     return copy(streamUrl = media.contentUri, videoStreamUrl = "")
 }
 
+internal fun Track.withRepairCover(cover: String?): Track =
+    if (cover.isNullOrBlank()) this else copy(thumbnailUrl = cover, largeThumbnailUrl = cover)
+
 fun LocalMediaEntity.toLocalTrack(): Track {
     val artwork = localArtworkModel(contentUri, albumId, dateModifiedMs)
     val replayGain = parseLocalReplayGainTags(customTags)
@@ -238,13 +241,20 @@ fun buildLocalLibraryCatalog(
     rows: List<LocalMediaEntity>,
     sort: LibrarySort = LibrarySort.Title,
     direction: LibrarySortDirection = LibrarySortDirection.Ascending
+): LocalLibraryCatalog = buildLocalLibraryCatalog(rows, sort, direction, emptyMap())
+
+internal fun buildLocalLibraryCatalog(
+    rows: List<LocalMediaEntity>,
+    sort: LibrarySort,
+    direction: LibrarySortDirection,
+    covers: Map<String, String>
 ): LocalLibraryCatalog {
     if (rows.isEmpty()) return LocalLibraryCatalog()
     val names = LocalNameOrder()
     val visible = preferredLocalCopies(rows)
     val entries = visible.map { row ->
         LocalLibraryEntry(
-            track = row.toLocalTrack(),
+            track = row.toLocalTrack().withRepairCover(covers[row.contentUri]),
             albumKey = row.albumKey,
             artistKey = row.artistKey,
             folderKey = row.folderKey,

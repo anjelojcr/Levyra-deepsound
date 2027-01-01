@@ -1513,4 +1513,17 @@
     <string name="core_local_match">Palauta kappaleet paikallisista kopioista</string>
     <string name="core_audio_fingerprint">Etsi kaksoiskappaleita äänen perusteella</string>
     <string name="core_schedule_hint">Uudet lataukset tästä ajasta alkaen rajattomassa wifissä.</string>
+    <string name="core_repair_title">Korjaa metatiedot</string>
+    <string name="core_repair_app">Tallenna sovellukseen</string>
+    <string name="core_repair_saved">Tallennettu sovellukseen</string>
+    <string name="core_repair_fingerprint">Verkkotunnistukseen lähetetään vain äänisormenjälki.</string>
+    <string name="core_repair_sample">Lähetä enintään 12 sekuntia ääntä AudD-palveluun</string>
+    <string name="core_repair_missing">Etsi puutteelliset tunnisteet</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Cover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Uudet ominaisuudet</string>
+    <string name="core_feature_views">Luettelo ja ruudukko</string>
+    <string name="core_feature_profiles">Kuulokeprofiilit</string>
 </resources>

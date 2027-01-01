@@ -1517,4 +1517,17 @@
     <string name="core_local_match">Recuperează piesele din copii locale</string>
     <string name="core_audio_fingerprint">Caută duplicate după sunet</string>
     <string name="core_schedule_hint">Descărcările noi încep de la ora aleasă prin Wi-Fi nelimitat.</string>
+    <string name="core_repair_title">Corectează metadatele</string>
+    <string name="core_repair_app">Salvează în aplicație</string>
+    <string name="core_repair_saved">Salvat în aplicație</string>
+    <string name="core_repair_fingerprint">Pentru recunoașterea online se trimite doar o amprentă audio.</string>
+    <string name="core_repair_sample">Trimite până la 12 secunde de sunet către AudD</string>
+    <string name="core_repair_missing">Caută etichete incomplete</string>
+    <string name="core_repair_live">Live</string>
+    <string name="core_repair_remix">Remix</string>
+    <string name="core_repair_cover">Cover</string>
+    <string name="core_repair_karaoke">Karaoke</string>
+    <string name="core_feature_guide">Funcții noi</string>
+    <string name="core_feature_views">Listă și grilă</string>
+    <string name="core_feature_profiles">Profiluri pentru căști</string>
 </resources>

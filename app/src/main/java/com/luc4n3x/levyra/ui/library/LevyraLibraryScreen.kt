@@ -2000,6 +2000,7 @@ private fun LevyraLibraryBrowseScreen(
 
     if (showLocalDoctor) {
         LocalLibraryDoctorSheet(
+            repairs = viewModel.localRepairs,
             idle = state.downloadQueue.isEmpty() && state.downloadingTrackIds.isEmpty() && !state.isOfflineExporting,
             mediaByUri = state.localLibrary.catalog.mediaByUri,
             songs = state.localLibrary.catalog.songs,
