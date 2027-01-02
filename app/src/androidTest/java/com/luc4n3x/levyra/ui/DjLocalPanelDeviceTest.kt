@@ -92,7 +92,7 @@ class DjLocalPanelDeviceTest {
                                     refresh = { error("Unexpected refresh") },
                                     download = { error("Unexpected download") },
                                     cancel = { error("Unexpected cancellation") },
-                                    change = { settings = it },
+                                    change = { edit -> settings = edit(settings) },
                                     save = { error("Unexpected diary change") },
                                     remove = { error("Unexpected removal") }
                                 )

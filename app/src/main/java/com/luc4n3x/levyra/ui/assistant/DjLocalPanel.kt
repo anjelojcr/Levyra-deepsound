@@ -43,7 +43,7 @@ internal fun DjLocalPanel(
     refresh: () -> Unit,
     download: (DjSize) -> Unit,
     cancel: () -> Unit,
-    change: (DjLocalOptions) -> Unit,
+    change: ((DjLocalOptions) -> DjLocalOptions) -> Unit,
     save: (DjDiary) -> Unit,
     remove: (DjSize) -> Unit
 ) {
@@ -95,8 +95,8 @@ internal fun DjLocalPanel(
         when {
             progress != null -> TextButton(cancel) { Text(strings.value("cancelDownload") + " · $progress%") }
             installed -> {
-                DjToggle(title + " · " + preview.label, active, busy || !active && !ready) {
-                    change(settings.copy(selected = preview, active = it))
+                DjToggle(title + " · " + preview.label, active, busy || !active && !ready) { enabled ->
+                    change { it.copy(selected = preview, active = enabled) }
                 }
                 TextButton({ confirm = "remove" }, enabled = !busy) {
                     Text(strings.value("remove") + " · " + preview.label + " · " + size)
@@ -111,16 +111,18 @@ internal fun DjLocalPanel(
             }
         }
         if (preview == DjSize.Medium) {
-            DjToggle(strings.value("djThinking"), settings.think, busy) { change(settings.copy(think = it)) }
+            DjToggle(strings.value("djThinking"), settings.think, busy) { enabled ->
+                change { it.copy(think = enabled) }
+            }
         } else if (preview.thinking(false)) Text(strings.value("djThinking") + " ✓", color = LevyraMuted)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (length in DjLength.entries) {
-                FilterChip(settings.length == length, { change(settings.copy(length = length)) },
+                FilterChip(settings.length == length, { change { it.copy(length = length) } },
                     label = { Text(strings.value(length.key)) }, enabled = !busy)
             }
         }
-        DjToggle(strings.value("djRememberChat"), settings.remember, busy) {
-            if (it || diary == DjDiary()) change(settings.copy(remember = it)) else confirm = "disable"
+        DjToggle(strings.value("djRememberChat"), settings.remember, busy) { enabled ->
+            if (enabled || diary == DjDiary()) change { it.copy(remember = enabled) } else confirm = "disable"
         }
         if (settings.remember) {
             OutlinedTextField(taste, { taste = it.take(DJ_TASTE_LIMIT) }, Modifier.fillMaxWidth(),
@@ -147,7 +149,7 @@ internal fun DjLocalPanel(
                     confirm = null
                     when (action) {
                         "remove" -> remove(preview)
-                        "disable" -> change(settings.copy(remember = false))
+                        "disable" -> change { it.copy(remember = false) }
                         else -> save(DjDiary(taste = diary.taste))
                     }
                 }, enabled = !busy) { Text(strings.value(if (action == "remove") "remove" else "clear")) }

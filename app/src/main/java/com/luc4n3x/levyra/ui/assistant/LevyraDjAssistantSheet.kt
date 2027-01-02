@@ -376,8 +376,9 @@ internal fun LevyraDjAssistantSheet(
                             }
                         }
                     },
-                    change = { next ->
+                    change = { edit ->
                         launchWork {
+                            val next = edit(localSettings)
                             if (localSettings.remember && !next.remember) {
                                 saveDiary(DjDiary())
                                 message = null
