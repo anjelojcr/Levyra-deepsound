@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Galeriden seç</string>
     <string name="core_app_wallpaper_preview_label">Canlı önizleme</string>
     <string name="core_app_wallpaper_failed">Seçilen arka plan yüklenemedi</string>
+    <string name="core_dj_suggested">Bu telefon için önerilen</string>
+    <string name="core_dj_first_reply">İlk kelimelere kadar geçen süre</string>
+    <string name="core_dj_thinking">Derin akıl yürütme · daha yavaş</string>
+    <string name="core_dj_remember_chat">Son 12 soru ve yanıtı bu telefonda hatırla</string>
+    <string name="core_dj_taste">Müzik zevki</string>
+    <string name="core_dj_conversation">Sohbet</string>
+    <string name="core_dj_short">Kısa yanıt</string>
+    <string name="core_dj_normal">Normal yanıt</string>
+    <string name="core_dj_detailed">Ayrıntılı yanıt</string>
 </resources>

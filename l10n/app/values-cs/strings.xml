@@ -1569,4 +1569,13 @@
     <string name="core_app_wallpaper_pick_gallery">Vybrat z galerie</string>
     <string name="core_app_wallpaper_preview_label">Živý náhled</string>
     <string name="core_app_wallpaper_failed">Vybrané pozadí se nepodařilo načíst</string>
+    <string name="core_dj_suggested">Doporučeno pro tento telefon</string>
+    <string name="core_dj_first_reply">Čas do prvních slov</string>
+    <string name="core_dj_thinking">Hlubší uvažování · pomalejší</string>
+    <string name="core_dj_remember_chat">Pamatovat si posledních 12 výměn v tomto telefonu</string>
+    <string name="core_dj_taste">Hudební vkus</string>
+    <string name="core_dj_conversation">Konverzace</string>
+    <string name="core_dj_short">Krátká odpověď</string>
+    <string name="core_dj_normal">Běžná odpověď</string>
+    <string name="core_dj_detailed">Podrobná odpověď</string>
 </resources>

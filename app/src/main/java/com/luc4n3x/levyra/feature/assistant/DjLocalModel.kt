@@ -1,6 +1,9 @@
 package com.luc4n3x.levyra.feature.assistant
 
-import android.app.ActivityManager
+import android.os.SystemClock
+import com.google.ai.edge.litertlm.Channel
+import com.google.ai.edge.litertlm.Content
+import com.google.ai.edge.litertlm.ThinkingConfig
 import android.content.Context
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
@@ -21,7 +24,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -29,73 +31,127 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Request
 
-internal const val DJ_MODEL_NAME = "Qwen3 0.6B"
-internal const val DJ_MODEL_BYTES = 347251840L
-private const val MODEL_SHA = "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
-private const val MODEL_URL = "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/677c3daa175e7950962460ef052355a7f92e3049/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
 private val modelLock = Mutex()
+private const val SMALL_THINK_TEMPLATE = """
+{%- for message in messages -%}
+{{- '<|im_start|>' + message.role + '\n' -}}
+{%- if message.content is string -%}
+{{- message.content -}}
+{%- else -%}
+{%- for part in message.content -%}
+{{- part.text -}}
+{%- endfor -%}
+{%- endif -%}
+{{- '<|im_end|>\n' -}}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+{{- '<|im_start|>assistant\n' -}}
+{%- endif -%}
+"""
 
-internal fun enoughDjMemory(total: Long, available: Long, low: Boolean) =
-    !low && total >= 3500L * 1048576 && available >= 1536L * 1048576
+internal fun localChatPrompt(text: String, limit: Int = 320): String =
+    text.trim().replace("<|", "‹|").replace("|>", "|›")
+        .replace("<think>", "‹think›").replace("</think>", "‹/think›").take(limit)
 
-internal fun localChatPrompt(text: String): String =
-    text.trim().replace("<|", "‹|").replace("|>", "|›").take(320)
+internal fun djExcerpt(text: String, bytes: Int): String {
+    val safe = localChatPrompt(text, MAX_ASSISTANT_PROMPT_CHARS)
+    val encoded = safe.toByteArray()
+    if (encoded.size <= bytes) return safe
+    var end = bytes.coerceAtLeast(0)
+    while (end > 0 && encoded[end].toInt() and 0xc0 == 0x80) end--
+    return String(encoded, 0, end, Charsets.UTF_8)
+}
 
 internal class DjLocalModel(context: Context) {
     private val app = context.applicationContext
-    private val weights get() = File(app.noBackupFilesDir, "dj-qwen3-06b-q4.litertlm")
+    private fun weights(size: DjSize) = File(app.noBackupFilesDir, size.fileName)
     private val preferences by lazy { app.getSharedPreferences("dj_studio_v1", Context.MODE_PRIVATE) }
+    private val selected: DjSize
+        get() {
+            val key = preferences.getString("localSize", null)
+            return DjSize.entries.find { it.name == key } ?: DjSize.Light
+        }
 
     enum class State { Missing, Ready, Active }
 
-    private fun cacheFiles() = app.cacheDir.listFiles().orEmpty().filter {
-        it.name.startsWith(weights.name + "_") && it.extension == "xnnpack_cache"
+    private fun installed(size: DjSize) = weights(size).length() == size.bytes
+
+    suspend fun options(): DjLocalOptions = withContext(Dispatchers.IO) {
+        val size = selected
+        val length = preferences.getString("localLength", null)
+        DjLocalOptions(
+            size, state(size) == State.Active,
+            preferences.getBoolean("localThink", false),
+            DjLength.entries.find { it.name == length } ?: DjLength.Short,
+            preferences.getBoolean("localDiary", false)
+        )
     }
 
-    fun cacheBytes() = cacheFiles().sumOf(File::length)
+    suspend fun report() = withContext(Dispatchers.IO) {
+        DjReport(app.djHardware(), DjSize.entries.filterTo(mutableSetOf(), ::installed),
+            DjSize.entries.associateWith { preferences.getLong("localFirst_" + it.name, 0L) })
+    }
 
-    private fun deleteCache() {
-        for (cached in cacheFiles()) {
+    suspend fun configure(next: DjLocalOptions) = withContext(Dispatchers.IO) {
+        modelLock.withLock {
+            check(!next.active || installed(next.selected))
+            check(preferences.edit().putBoolean("localChat", next.active).putString("localSize", next.selected.name)
+                .putBoolean("localThink", next.think).putString("localLength", next.length.name)
+                .putBoolean("localDiary", next.remember).commit())
+        }
+    }
+
+    private fun partial(size: DjSize) = File(app.noBackupFilesDir, size.fileName + ".part")
+
+    private fun cacheFiles(size: DjSize?) = buildList {
+        val models = if (size == null) DjSize.entries else listOf(size)
+        for (file in app.cacheDir.listFiles().orEmpty()) {
+            if (file.extension == "xnnpack_cache" && models.any { file.name.startsWith(it.fileName + "_") }) add(file)
+        }
+        for (entry in models) {
+            val unfinished = partial(entry)
+            if (unfinished.isFile) add(unfinished)
+        }
+    }
+
+    fun cacheBytes(size: DjSize? = null) = cacheFiles(size).sumOf(File::length)
+
+    private fun deleteCache(size: DjSize?) {
+        for (cached in cacheFiles(size)) {
             if (!cached.delete() && cached.exists()) throw IOException("DJ model cache removal failed")
         }
     }
 
-    suspend fun clearCache() = modelLock.withLock { deleteCache() }
+    suspend fun clearCache() = withContext(Dispatchers.IO) { modelLock.withLock { deleteCache(null) } }
 
-    suspend fun state(): State = withContext(Dispatchers.IO) {
+    suspend fun state(size: DjSize = DjSize.Light): State = withContext(Dispatchers.IO) {
         when {
-            weights.length() != DJ_MODEL_BYTES -> State.Missing
-            preferences.getBoolean("localChat", false) -> State.Active
+            !installed(size) -> State.Missing
+            selected == size && preferences.getBoolean("localChat", false) -> State.Active
             else -> State.Ready
         }
     }
 
-    suspend fun enable(active: Boolean) = withContext(Dispatchers.IO) {
+    suspend fun remove(size: DjSize = DjSize.Light) = withContext(Dispatchers.IO) {
         modelLock.withLock {
-            check(!active || weights.length() == DJ_MODEL_BYTES)
-            check(preferences.edit().putBoolean("localChat", active).commit())
-        }
-    }
-
-    suspend fun remove() = withContext(Dispatchers.IO) {
-        modelLock.withLock {
-            val file = weights
-            deleteCache()
+            val file = weights(size)
+            deleteCache(size)
             if (file.exists() && !file.delete()) throw IOException("DJ model removal failed")
-            check(preferences.edit().remove("localChat").commit())
+            if (size == selected) check(preferences.edit().remove("localChat").commit())
         }
     }
 
-    suspend fun install(progress: (Int) -> Unit) = withContext(Dispatchers.IO) {
+    suspend fun install(size: DjSize = DjSize.Light, progress: (Int) -> Unit) = withContext(Dispatchers.IO) {
         modelLock.withLock {
-            val file = weights
-            if (file.length() == DJ_MODEL_BYTES) return@withLock
+            val file = weights(size)
+            if (installed(size)) return@withLock
             check(!LocalModePolicy.isEnabled())
-            check(app.noBackupFilesDir.usableSpace > DJ_MODEL_BYTES * 2 + 128L * 1048576)
+            val device = app.djHardware()
+            check(device.ready && device.fits(size) && device.storage >= size.downloadReserve)
             val client = LevyraHttpClientFactory.externalIntegrations().newBuilder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(25, TimeUnit.SECONDS)
-                .callTimeout(20, TimeUnit.MINUTES)
+                .callTimeout(45, TimeUnit.MINUTES)
                 .followRedirects(true)
                 .followSslRedirects(false)
                 .addNetworkInterceptor { chain ->
@@ -106,8 +162,8 @@ internal class DjLocalModel(context: Context) {
                     }
                     chain.proceed(chain.request())
                 }.build()
-            val temporary = File(app.noBackupFilesDir, file.name + ".part")
-            val call = client.newCall(Request.Builder().url(MODEL_URL).build())
+            val temporary = partial(size)
+            val call = client.newCall(Request.Builder().url(size.url).build())
             val cancelCall = launch(start = CoroutineStart.UNDISPATCHED) {
                 try {
                     awaitCancellation()
@@ -118,7 +174,7 @@ internal class DjLocalModel(context: Context) {
             try {
                 val hash = MessageDigest.getInstance("SHA-256")
                 call.execute().use { response ->
-                    if (!response.isSuccessful || response.body.contentLength() !in listOf(-1L, DJ_MODEL_BYTES)) {
+                    if (!response.isSuccessful || response.body.contentLength() !in listOf(-1L, size.bytes)) {
                         throw IOException("Unexpected DJ model response")
                     }
                     val input = response.body.byteStream()
@@ -131,16 +187,17 @@ internal class DjLocalModel(context: Context) {
                             val count = input.read(buffer)
                             if (count < 0) break
                             bytes += count
-                            if (bytes > DJ_MODEL_BYTES || LocalModePolicy.isEnabled()) throw IOException("Model download stopped")
+                            if (bytes > size.bytes || LocalModePolicy.isEnabled()) throw IOException("Model download stopped")
                             hash.update(buffer, 0, count)
                             sink.write(buffer, 0, count)
-                            val next = (bytes * 100 / DJ_MODEL_BYTES).toInt()
+                            val next = (bytes * 100 / size.bytes).toInt()
                             if (next != percent) {
+                                if (!app.canAnalyzeMusic()) throw IOException("DJ resource limit")
                                 percent = next
                                 progress(next)
                             }
                         }
-                        if (bytes != DJ_MODEL_BYTES || hash.digest().toHexString() != MODEL_SHA) {
+                        if (bytes != size.bytes || hash.digest().toHexString() != size.sha256) {
                             throw IOException("Invalid DJ model")
                         }
                     }
@@ -157,48 +214,79 @@ internal class DjLocalModel(context: Context) {
     suspend fun answer(
         prompt: String,
         language: String,
-        previous: Pair<String, String>?,
+        diary: DjDiary,
         update: suspend (String) -> Unit
     ): String? = withContext(Dispatchers.IO) {
         modelLock.withLock {
-            val memory = ActivityManager.MemoryInfo()
-            app.getSystemService(ActivityManager::class.java)?.getMemoryInfo(memory)
-            if (!enoughDjMemory(memory.totalMem, memory.availMem, memory.lowMemory) || !app.canAnalyzeMusic() ||
-                app.cacheDir.usableSpace + cacheBytes() < 480L * 1048576) {
+            val settings = options()
+            val size = settings.selected
+            val device = app.djHardware()
+            if (!settings.active || !device.fits(size) || !device.ready ||
+                app.cacheDir.usableSpace + cacheBytes(size) < size.cacheReserve) {
                 return@withLock null
             }
-            check(state() == State.Active)
-            val history = previous?.let { (question, reply) ->
-                listOf(Message.user(localChatPrompt(question).take(120)), Message.model(localChatPrompt(reply).take(160)))
-            }.orEmpty()
-            withTimeoutOrNull(90_000) {
+            val thinking = size.thinking(settings.think)
+            val thoughtBudget = if (thinking) 160 else 0
+            val maxTokens = settings.length.tokens + thoughtBudget
+            val taste = djExcerpt(diary.taste, 120)
+            val instruction = "You are a music DJ. Reply in $language in " + settings.length.sentences +
+                ". Give practical musical advice. Never claim to control playback." +
+                if (taste.isEmpty()) "" else " Musical preferences: " + taste
+            val remaining = size.contextTokens - maxTokens - instruction.toByteArray().size - 100
+            val question = djExcerpt(prompt, minOf(remaining, 640))
+            val history = diary.context(remaining - question.toByteArray().size).flatMap { (query, reply) ->
+                listOf(Message.user(query), Message.model(reply))
+            }
+            withTimeoutOrNull(if (size == DjSize.Light && settings.length == DjLength.Short) 90_000L else 240_000L) {
+                val started = SystemClock.elapsedRealtime()
                 Engine.setNativeMinLogSeverity(LogSeverity.ERROR)
                 val engine = EngineConfig(
-                    modelPath = weights.absolutePath,
+                    modelPath = weights(size).absolutePath,
                     backend = Backend.CPU(threadCount = 3),
-                    maxNumTokens = 1024,
+                    maxNumTokens = size.contextTokens,
                     cacheDir = app.cacheDir.absolutePath
                 )
                 Engine(engine).use { runtime ->
                     runtime.initialize()
                     ensureActive()
                     val config = ConversationConfig(
-                        systemInstruction = Contents.of("You are a music DJ. Reply in $language in 1 or 2 short sentences. Give practical musical advice. Never claim to control playback."),
+                        systemInstruction = Contents.of(instruction),
                         initialMessages = history,
                         samplerConfig = SamplerConfig(topK = 24, topP = 0.85, temperature = 0.55),
-                        maxOutputToken = 96,
-                        automaticToolCalling = false
+                        maxOutputToken = maxTokens,
+                        automaticToolCalling = false,
+                        channels = listOf(Channel("thought", "<think>", "</think>")),
+                        extraContext = mapOf("enable_thinking" to thinking),
+                        thinkingConfig = if (thinking) ThinkingConfig(true, thoughtBudget) else ThinkingConfig(false),
+                        chatTemplate = if (size == DjSize.Think) SMALL_THINK_TEMPLATE else null
                     )
                     runtime.createConversation(config).use { chat ->
                         val reply = StringBuilder()
+                        var lastCheck = started
+                        var complete = false
                         try {
-                            chat.sendMessageStream(localChatPrompt(prompt)).collect { token ->
+                            chat.sendMessageStream(question).collect { token ->
                                 ensureActive()
-                                reply.append(token.toString())
-                                withContext(Dispatchers.Main.immediate) { update(reply.toString().trim()) }
+                                val now = SystemClock.elapsedRealtime()
+                                if (now - lastCheck >= 3000) {
+                                    lastCheck = now
+                                    if (!app.canAnalyzeMusic()) throw IOException("DJ resource limit")
+                                }
+                                for (part in token.contents.contents) {
+                                    if (part !is Content.Text || part.text.isEmpty()) continue
+                                    if (reply.isEmpty() && part.text.isBlank()) continue
+                                    if (reply.isEmpty()) {
+                                        preferences.edit().putLong("localFirst_" + size.name, now - started).apply()
+                                    }
+                                    reply.append(part.text)
+                                }
+                                if (reply.isNotBlank()) withContext(Dispatchers.Main.immediate) {
+                                    update(reply.toString().trim())
+                                }
                             }
+                            complete = true
                         } finally {
-                            if (!currentCoroutineContext().isActive) chat.cancelProcess()
+                            if (!complete) chat.cancelProcess()
                         }
                         reply.toString().trim().ifBlank { throw IOException("Empty local DJ reply") }
                     }

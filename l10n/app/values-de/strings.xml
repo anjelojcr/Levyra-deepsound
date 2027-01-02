@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Aus Galerie wählen</string>
     <string name="core_app_wallpaper_preview_label">Live-Vorschau</string>
     <string name="core_app_wallpaper_failed">Der gewählte Hintergrund konnte nicht geladen werden</string>
+    <string name="core_dj_suggested">Für dieses Telefon empfohlen</string>
+    <string name="core_dj_first_reply">Zeit bis zu den ersten Worten</string>
+    <string name="core_dj_thinking">Tiefer nachdenken · langsamer</string>
+    <string name="core_dj_remember_chat">Letzte 12 Fragen und Antworten auf diesem Telefon behalten</string>
+    <string name="core_dj_taste">Musikgeschmack</string>
+    <string name="core_dj_conversation">Unterhaltung</string>
+    <string name="core_dj_short">Kurze Antwort</string>
+    <string name="core_dj_normal">Normale Antwort</string>
+    <string name="core_dj_detailed">Ausführliche Antwort</string>
 </resources>

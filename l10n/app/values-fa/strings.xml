@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">انتخاب از گالری</string>
     <string name="core_app_wallpaper_preview_label">پیش‌نمایش زنده</string>
     <string name="core_app_wallpaper_failed">پس‌زمینه انتخاب‌شده بارگیری نشد</string>
+    <string name="core_dj_suggested">پیشنهاد برای این گوشی</string>
+    <string name="core_dj_first_reply">زمان تا اولین کلمات</string>
+    <string name="core_dj_thinking">استدلال عمیق · کندتر</string>
+    <string name="core_dj_remember_chat">۱۲ پرسش و پاسخ اخیر را در این گوشی به خاطر بسپار</string>
+    <string name="core_dj_taste">سلیقهٔ موسیقی</string>
+    <string name="core_dj_conversation">گفتگو</string>
+    <string name="core_dj_short">پاسخ کوتاه</string>
+    <string name="core_dj_normal">پاسخ معمولی</string>
+    <string name="core_dj_detailed">پاسخ مفصل</string>
 </resources>

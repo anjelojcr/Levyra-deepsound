@@ -1557,4 +1557,13 @@
     <string name="core_app_wallpaper_pick_gallery">Chọn từ thư viện ảnh</string>
     <string name="core_app_wallpaper_preview_label">Xem trước</string>
     <string name="core_app_wallpaper_failed">Không thể tải nền đã chọn</string>
+    <string name="core_dj_suggested">Đề xuất cho điện thoại này</string>
+    <string name="core_dj_first_reply">Thời gian đến những từ đầu tiên</string>
+    <string name="core_dj_thinking">Suy luận sâu · chậm hơn</string>
+    <string name="core_dj_remember_chat">Ghi nhớ 12 lượt hỏi đáp gần nhất trên điện thoại này</string>
+    <string name="core_dj_taste">Gu âm nhạc</string>
+    <string name="core_dj_conversation">Cuộc trò chuyện</string>
+    <string name="core_dj_short">Trả lời ngắn</string>
+    <string name="core_dj_normal">Trả lời thông thường</string>
+    <string name="core_dj_detailed">Trả lời chi tiết</string>
 </resources>

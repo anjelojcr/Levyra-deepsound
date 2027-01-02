@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Избор от галерията</string>
     <string name="core_app_wallpaper_preview_label">Преглед на живо</string>
     <string name="core_app_wallpaper_failed">Избраният фон не може да се зареди</string>
+    <string name="core_dj_suggested">Препоръка за този телефон</string>
+    <string name="core_dj_first_reply">Време до първите думи</string>
+    <string name="core_dj_thinking">Задълбочено мислене · по-бавно</string>
+    <string name="core_dj_remember_chat">Запомни последните 12 обмена на този телефон</string>
+    <string name="core_dj_taste">Музикални предпочитания</string>
+    <string name="core_dj_conversation">Разговор</string>
+    <string name="core_dj_short">Кратък отговор</string>
+    <string name="core_dj_normal">Нормален отговор</string>
+    <string name="core_dj_detailed">Подробен отговор</string>
 </resources>

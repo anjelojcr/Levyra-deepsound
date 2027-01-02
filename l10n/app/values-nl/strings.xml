@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Kies uit galerij</string>
     <string name="core_app_wallpaper_preview_label">Livevoorbeeld</string>
     <string name="core_app_wallpaper_failed">De gekozen achtergrond kon niet worden geladen</string>
+    <string name="core_dj_suggested">Aanbevolen voor deze telefoon</string>
+    <string name="core_dj_first_reply">Tijd tot de eerste woorden</string>
+    <string name="core_dj_thinking">Diep nadenken · trager</string>
+    <string name="core_dj_remember_chat">Onthoud de laatste 12 vragen en antwoorden op deze telefoon</string>
+    <string name="core_dj_taste">Muzieksmaak</string>
+    <string name="core_dj_conversation">Gesprek</string>
+    <string name="core_dj_short">Kort antwoord</string>
+    <string name="core_dj_normal">Normaal antwoord</string>
+    <string name="core_dj_detailed">Uitgebreid antwoord</string>
 </resources>

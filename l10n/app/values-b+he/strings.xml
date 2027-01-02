@@ -1565,4 +1565,13 @@
     <string name="core_app_wallpaper_pick_gallery">בחירה מהגלריה</string>
     <string name="core_app_wallpaper_preview_label">תצוגה מקדימה</string>
     <string name="core_app_wallpaper_failed">טעינת הרקע שנבחר נכשלה</string>
+    <string name="core_dj_suggested">מומלץ לטלפון הזה</string>
+    <string name="core_dj_first_reply">זמן עד המילים הראשונות</string>
+    <string name="core_dj_thinking">חשיבה מעמיקה · איטית יותר</string>
+    <string name="core_dj_remember_chat">לזכור את 12 חילופי ההודעות האחרונים בטלפון הזה</string>
+    <string name="core_dj_taste">טעם מוזיקלי</string>
+    <string name="core_dj_conversation">שיחה</string>
+    <string name="core_dj_short">תשובה קצרה</string>
+    <string name="core_dj_normal">תשובה רגילה</string>
+    <string name="core_dj_detailed">תשובה מפורטת</string>
 </resources>

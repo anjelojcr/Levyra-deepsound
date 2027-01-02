@@ -1557,4 +1557,13 @@
     <string name="core_app_wallpaper_pick_gallery">从相册选择</string>
     <string name="core_app_wallpaper_preview_label">实时预览</string>
     <string name="core_app_wallpaper_failed">无法加载所选背景</string>
+    <string name="core_dj_suggested">此手机推荐</string>
+    <string name="core_dj_first_reply">首字等待时间</string>
+    <string name="core_dj_thinking">深度思考 · 较慢</string>
+    <string name="core_dj_remember_chat">在此手机上记住最近 12 轮对话</string>
+    <string name="core_dj_taste">音乐偏好</string>
+    <string name="core_dj_conversation">对话</string>
+    <string name="core_dj_short">简短回答</string>
+    <string name="core_dj_normal">常规回答</string>
+    <string name="core_dj_detailed">详细回答</string>
 </resources>

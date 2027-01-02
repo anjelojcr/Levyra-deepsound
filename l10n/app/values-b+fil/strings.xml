@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Pumili sa galerya</string>
     <string name="core_app_wallpaper_preview_label">Preview</string>
     <string name="core_app_wallpaper_failed">Hindi ma-load ang napiling background</string>
+    <string name="core_dj_suggested">Inirerekomenda para sa teleponong ito</string>
+    <string name="core_dj_first_reply">Oras bago ang unang salita</string>
+    <string name="core_dj_thinking">Malalim na pag-iisip · mas mabagal</string>
+    <string name="core_dj_remember_chat">Tandaan ang huling 12 palitan sa teleponong ito</string>
+    <string name="core_dj_taste">Hilig sa musika</string>
+    <string name="core_dj_conversation">Pag-uusap</string>
+    <string name="core_dj_short">Maikling sagot</string>
+    <string name="core_dj_normal">Karaniwang sagot</string>
+    <string name="core_dj_detailed">Detalyadong sagot</string>
 </resources>

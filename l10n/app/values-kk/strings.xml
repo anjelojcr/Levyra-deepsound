@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Галереядан таңдау</string>
     <string name="core_app_wallpaper_preview_label">Алдын ала көру</string>
     <string name="core_app_wallpaper_failed">Таңдалған фон жүктелмеді</string>
+    <string name="core_dj_suggested">Осы телефонға ұсынылады</string>
+    <string name="core_dj_first_reply">Алғашқы сөздерге дейінгі уақыт</string>
+    <string name="core_dj_thinking">Терең ойлау · баяуырақ</string>
+    <string name="core_dj_remember_chat">Осы телефонда соңғы 12 сұрақ пен жауапты есте сақтау</string>
+    <string name="core_dj_taste">Музыкалық талғам</string>
+    <string name="core_dj_conversation">Әңгіме</string>
+    <string name="core_dj_short">Қысқа жауап</string>
+    <string name="core_dj_normal">Қалыпты жауап</string>
+    <string name="core_dj_detailed">Толық жауап</string>
 </resources>

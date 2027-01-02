@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Zgjidh nga galeria</string>
     <string name="core_app_wallpaper_preview_label">Pamje paraprake</string>
     <string name="core_app_wallpaper_failed">Sfondi i zgjedhur nuk u ngarkua</string>
+    <string name="core_dj_suggested">Rekomanduar për këtë telefon</string>
+    <string name="core_dj_first_reply">Koha deri te fjalët e para</string>
+    <string name="core_dj_thinking">Arsyetim i thellë · më i ngadaltë</string>
+    <string name="core_dj_remember_chat">Mbaj mend 12 pyetjet dhe përgjigjet e fundit në këtë telefon</string>
+    <string name="core_dj_taste">Shijet muzikore</string>
+    <string name="core_dj_conversation">Biseda</string>
+    <string name="core_dj_short">Përgjigje e shkurtër</string>
+    <string name="core_dj_normal">Përgjigje normale</string>
+    <string name="core_dj_detailed">Përgjigje e hollësishme</string>
 </resources>

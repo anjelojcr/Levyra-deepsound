@@ -1557,4 +1557,13 @@
     <string name="core_app_wallpaper_pick_gallery">Pilih daripada galeri</string>
     <string name="core_app_wallpaper_preview_label">Pratonton langsung</string>
     <string name="core_app_wallpaper_failed">Latar yang dipilih tidak dapat dimuatkan</string>
+    <string name="core_dj_suggested">Disyorkan untuk telefon ini</string>
+    <string name="core_dj_first_reply">Masa sehingga perkataan pertama</string>
+    <string name="core_dj_thinking">Penaakulan mendalam · lebih perlahan</string>
+    <string name="core_dj_remember_chat">Ingat 12 soal jawab terakhir pada telefon ini</string>
+    <string name="core_dj_taste">Cita rasa muzik</string>
+    <string name="core_dj_conversation">Perbualan</string>
+    <string name="core_dj_short">Jawapan ringkas</string>
+    <string name="core_dj_normal">Jawapan biasa</string>
+    <string name="core_dj_detailed">Jawapan terperinci</string>
 </resources>

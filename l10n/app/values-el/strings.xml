@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Επιλογή από τη συλλογή</string>
     <string name="core_app_wallpaper_preview_label">Ζωντανή προεπισκόπηση</string>
     <string name="core_app_wallpaper_failed">Αδυναμία φόρτωσης του επιλεγμένου φόντου</string>
+    <string name="core_dj_suggested">Πρόταση για αυτό το τηλέφωνο</string>
+    <string name="core_dj_first_reply">Χρόνος μέχρι τις πρώτες λέξεις</string>
+    <string name="core_dj_thinking">Βαθιά σκέψη · πιο αργή</string>
+    <string name="core_dj_remember_chat">Αποθήκευση των τελευταίων 12 ερωταπαντήσεων στο τηλέφωνο</string>
+    <string name="core_dj_taste">Μουσικές προτιμήσεις</string>
+    <string name="core_dj_conversation">Συνομιλία</string>
+    <string name="core_dj_short">Σύντομη απάντηση</string>
+    <string name="core_dj_normal">Κανονική απάντηση</string>
+    <string name="core_dj_detailed">Λεπτομερής απάντηση</string>
 </resources>

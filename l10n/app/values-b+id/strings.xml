@@ -1557,4 +1557,13 @@
     <string name="core_app_wallpaper_pick_gallery">Pilih dari galeri</string>
     <string name="core_app_wallpaper_preview_label">Pratinjau langsung</string>
     <string name="core_app_wallpaper_failed">Latar yang dipilih tidak dapat dimuat</string>
+    <string name="core_dj_suggested">Disarankan untuk ponsel ini</string>
+    <string name="core_dj_first_reply">Waktu hingga kata pertama</string>
+    <string name="core_dj_thinking">Penalaran mendalam · lebih lambat</string>
+    <string name="core_dj_remember_chat">Ingat 12 tanya jawab terakhir di ponsel ini</string>
+    <string name="core_dj_taste">Selera musik</string>
+    <string name="core_dj_conversation">Percakapan</string>
+    <string name="core_dj_short">Jawaban singkat</string>
+    <string name="core_dj_normal">Jawaban biasa</string>
+    <string name="core_dj_detailed">Jawaban terperinci</string>
 </resources>

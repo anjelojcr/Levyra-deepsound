@@ -1565,4 +1565,13 @@
     <string name="core_app_wallpaper_pick_gallery">Alege din galerie</string>
     <string name="core_app_wallpaper_preview_label">Previzualizare</string>
     <string name="core_app_wallpaper_failed">Nu s-a putut încărca fundalul ales</string>
+    <string name="core_dj_suggested">Recomandat pentru acest telefon</string>
+    <string name="core_dj_first_reply">Timp până la primele cuvinte</string>
+    <string name="core_dj_thinking">Raționament profund · mai lent</string>
+    <string name="core_dj_remember_chat">Reține ultimele 12 întrebări și răspunsuri pe acest telefon</string>
+    <string name="core_dj_taste">Gusturi muzicale</string>
+    <string name="core_dj_conversation">Conversație</string>
+    <string name="core_dj_short">Răspuns scurt</string>
+    <string name="core_dj_normal">Răspuns normal</string>
+    <string name="core_dj_detailed">Răspuns detaliat</string>
 </resources>

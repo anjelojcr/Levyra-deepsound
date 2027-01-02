@@ -1679,4 +1679,13 @@
     <string name="core_dj_local_help">Download over Wi-Fi and enable the model to chat offline without a key.</string>
     <string name="core_dj_local_network">Leave local-only mode to download the model.</string>
     <string name="core_dj_local_limit">Check available memory, battery and temperature.</string>
+    <string name="core_dj_suggested">Recommended for this phone</string>
+    <string name="core_dj_first_reply">Time to first words</string>
+    <string name="core_dj_thinking">Deep reasoning · slower</string>
+    <string name="core_dj_remember_chat">Remember the last 12 exchanges on this phone</string>
+    <string name="core_dj_taste">Musical tastes</string>
+    <string name="core_dj_conversation">Conversation</string>
+    <string name="core_dj_short">Short reply</string>
+    <string name="core_dj_normal">Normal reply</string>
+    <string name="core_dj_detailed">Detailed reply</string>
 </resources>

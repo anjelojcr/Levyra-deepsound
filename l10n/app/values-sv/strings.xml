@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Välj från galleriet</string>
     <string name="core_app_wallpaper_preview_label">Förhandsvisning</string>
     <string name="core_app_wallpaper_failed">Kunde inte läsa in den valda bakgrunden</string>
+    <string name="core_dj_suggested">Rekommenderas för den här telefonen</string>
+    <string name="core_dj_first_reply">Tid till de första orden</string>
+    <string name="core_dj_thinking">Djupare resonemang · långsammare</string>
+    <string name="core_dj_remember_chat">Kom ihåg de senaste 12 frågorna och svaren på den här telefonen</string>
+    <string name="core_dj_taste">Musiksmak</string>
+    <string name="core_dj_conversation">Konversation</string>
+    <string name="core_dj_short">Kort svar</string>
+    <string name="core_dj_normal">Normalt svar</string>
+    <string name="core_dj_detailed">Detaljerat svar</string>
 </resources>

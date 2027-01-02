@@ -1674,4 +1674,13 @@
     <string name="core_dj_local_help">Descarga el modelo por Wi-Fi y actívalo para conversar sin conexión ni clave.</string>
     <string name="core_dj_local_network">Sal del modo solo local para descargar el modelo.</string>
     <string name="core_dj_local_limit">Revisa la memoria disponible, la batería y la temperatura.</string>
+    <string name="core_dj_suggested">Recomendado para este móvil</string>
+    <string name="core_dj_first_reply">Tiempo hasta las primeras palabras</string>
+    <string name="core_dj_thinking">Razonamiento profundo · más lento</string>
+    <string name="core_dj_remember_chat">Recordar las últimas 12 preguntas y respuestas en este móvil</string>
+    <string name="core_dj_taste">Gustos musicales</string>
+    <string name="core_dj_conversation">Conversación</string>
+    <string name="core_dj_short">Respuesta corta</string>
+    <string name="core_dj_normal">Respuesta normal</string>
+    <string name="core_dj_detailed">Respuesta detallada</string>
 </resources>

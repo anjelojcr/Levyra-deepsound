@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">கேலரியிலிருந்து தேர்ந்தெடு</string>
     <string name="core_app_wallpaper_preview_label">நேரடி முன்னோட்டம்</string>
     <string name="core_app_wallpaper_failed">தேர்ந்தெடுத்த பின்னணியை ஏற்ற முடியவில்லை</string>
+    <string name="core_dj_suggested">இந்த மொபைலுக்கான பரிந்துரை</string>
+    <string name="core_dj_first_reply">முதல் சொற்கள் வரையிலான நேரம்</string>
+    <string name="core_dj_thinking">ஆழ்ந்த சிந்தனை · மெதுவாக</string>
+    <string name="core_dj_remember_chat">இந்த மொபைலில் கடைசி 12 கேள்விகளையும் பதில்களையும் நினைவில் வை</string>
+    <string name="core_dj_taste">இசை விருப்பங்கள்</string>
+    <string name="core_dj_conversation">உரையாடல்</string>
+    <string name="core_dj_short">குறுகிய பதில்</string>
+    <string name="core_dj_normal">வழக்கமான பதில்</string>
+    <string name="core_dj_detailed">விரிவான பதில்</string>
 </resources>

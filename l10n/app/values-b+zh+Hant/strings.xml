@@ -1557,4 +1557,13 @@
     <string name="core_app_wallpaper_pick_gallery">從相簿選取</string>
     <string name="core_app_wallpaper_preview_label">即時預覽</string>
     <string name="core_app_wallpaper_failed">無法載入所選背景</string>
+    <string name="core_dj_suggested">此手機的建議選項</string>
+    <string name="core_dj_first_reply">首字等待時間</string>
+    <string name="core_dj_thinking">深度思考 · 較慢</string>
+    <string name="core_dj_remember_chat">在此手機上記住最近 12 輪對話</string>
+    <string name="core_dj_taste">音樂偏好</string>
+    <string name="core_dj_conversation">對話</string>
+    <string name="core_dj_short">簡短回答</string>
+    <string name="core_dj_normal">一般回答</string>
+    <string name="core_dj_detailed">詳細回答</string>
 </resources>

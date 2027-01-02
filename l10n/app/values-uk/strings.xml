@@ -1569,4 +1569,13 @@
     <string name="core_app_wallpaper_pick_gallery">Вибрати з галереї</string>
     <string name="core_app_wallpaper_preview_label">Попередній перегляд</string>
     <string name="core_app_wallpaper_failed">Не вдалося завантажити вибране тло</string>
+    <string name="core_dj_suggested">Рекомендовано для цього телефона</string>
+    <string name="core_dj_first_reply">Час до перших слів</string>
+    <string name="core_dj_thinking">Глибоке міркування · повільніше</string>
+    <string name="core_dj_remember_chat">Запам’ятати останні 12 запитань і відповідей на цьому телефоні</string>
+    <string name="core_dj_taste">Музичні вподобання</string>
+    <string name="core_dj_conversation">Розмова</string>
+    <string name="core_dj_short">Коротка відповідь</string>
+    <string name="core_dj_normal">Звичайна відповідь</string>
+    <string name="core_dj_detailed">Докладна відповідь</string>
 </resources>

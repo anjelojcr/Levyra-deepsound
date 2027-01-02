@@ -8,10 +8,6 @@ import androidx.compose.ui.semantics.Role
 import com.luc4n3x.levyra.feature.assistant.DjOptions
 import com.luc4n3x.levyra.feature.assistant.DjCloudOptions
 import com.luc4n3x.levyra.feature.assistant.DjModel
-import com.luc4n3x.levyra.feature.assistant.DjLocalModel
-import com.luc4n3x.levyra.feature.assistant.DJ_MODEL_NAME
-import com.luc4n3x.levyra.feature.assistant.DJ_MODEL_BYTES
-import com.luc4n3x.levyra.data.locallibrary.LocalModePolicy
 import com.luc4n3x.levyra.feature.assistant.acceptsModel
 import com.luc4n3x.levyra.feature.assistant.defaultModel
 import androidx.compose.foundation.layout.Arrangement
@@ -37,40 +33,6 @@ import com.luc4n3x.levyra.ui.i18n.LocalLevyraStrings
 import com.luc4n3x.levyra.ui.i18n.forkInnovationsCopy
 import com.luc4n3x.levyra.ui.theme.LevyraMuted
 import com.luc4n3x.levyra.ui.theme.LevyraText
-
-@Composable
-internal fun DjLocalPanel(
-    state: DjLocalModel.State,
-    offline: Boolean,
-    busy: Boolean,
-    progress: Int?,
-    selectOffline: () -> Unit,
-    download: () -> Unit,
-    toggle: (Boolean) -> Unit,
-    remove: () -> Unit
-) {
-    val strings = LocalLevyraStrings.current
-    val title = strings.value("djLocalChat")
-    val size = "${DJ_MODEL_BYTES / 1_000_000} MB"
-    val installed = state != DjLocalModel.State.Missing
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (installed && offline) {
-            DjToggle(title, state == DjLocalModel.State.Active, busy, toggle)
-        } else Text(title, color = LevyraText)
-        Text("$DJ_MODEL_NAME · $size + " + strings.value("storageCache") + " ≈ 340 MB", color = LevyraMuted)
-        Text(strings.value("djLocalHelp"), color = LevyraMuted)
-        when {
-            !offline -> TextButton(selectOffline, enabled = !busy) { Text(strings.value("offline")) }
-            !installed && LocalModePolicy.isEnabled() -> Text(strings.value("djLocalNetwork"), color = LevyraMuted)
-            !installed -> Button(download, enabled = !busy) {
-                Text(strings.value("download") + " · " + (progress?.let { "$it%" } ?: size))
-            }
-        }
-        if (installed) TextButton(remove, enabled = !busy) {
-            Text(strings.value("remove") + " · " + DJ_MODEL_NAME + " · " + size)
-        }
-    }
-}
 
 @Composable
 internal fun DjControls(

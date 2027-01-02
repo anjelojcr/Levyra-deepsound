@@ -1565,4 +1565,13 @@
     <string name="core_app_wallpaper_pick_gallery">Odaberi iz galerije</string>
     <string name="core_app_wallpaper_preview_label">Pregled uživo</string>
     <string name="core_app_wallpaper_failed">Odabrana pozadina ne može se učitati</string>
+    <string name="core_dj_suggested">Preporuka za ovaj telefon</string>
+    <string name="core_dj_first_reply">Vrijeme do prvih riječi</string>
+    <string name="core_dj_thinking">Duboko razmišljanje · sporije</string>
+    <string name="core_dj_remember_chat">Zapamti zadnjih 12 pitanja i odgovora na ovom telefonu</string>
+    <string name="core_dj_taste">Glazbeni ukus</string>
+    <string name="core_dj_conversation">Razgovor</string>
+    <string name="core_dj_short">Kratak odgovor</string>
+    <string name="core_dj_normal">Uobičajen odgovor</string>
+    <string name="core_dj_detailed">Detaljan odgovor</string>
 </resources>

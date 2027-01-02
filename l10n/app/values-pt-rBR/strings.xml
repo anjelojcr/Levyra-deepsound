@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Escolher da galeria</string>
     <string name="core_app_wallpaper_preview_label">Prévia ao vivo</string>
     <string name="core_app_wallpaper_failed">Não foi possível carregar o fundo escolhido</string>
+    <string name="core_dj_suggested">Recomendado para este celular</string>
+    <string name="core_dj_first_reply">Tempo até as primeiras palavras</string>
+    <string name="core_dj_thinking">Raciocínio aprofundado · mais lento</string>
+    <string name="core_dj_remember_chat">Lembrar das últimas 12 interações neste celular</string>
+    <string name="core_dj_taste">Gostos musicais</string>
+    <string name="core_dj_conversation">Conversa</string>
+    <string name="core_dj_short">Resposta curta</string>
+    <string name="core_dj_normal">Resposta normal</string>
+    <string name="core_dj_detailed">Resposta detalhada</string>
 </resources>

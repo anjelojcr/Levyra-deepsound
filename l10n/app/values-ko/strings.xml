@@ -1557,4 +1557,13 @@
     <string name="core_app_wallpaper_pick_gallery">갤러리에서 선택</string>
     <string name="core_app_wallpaper_preview_label">실시간 미리 보기</string>
     <string name="core_app_wallpaper_failed">선택한 배경을 불러올 수 없습니다</string>
+    <string name="core_dj_suggested">이 휴대전화에 추천</string>
+    <string name="core_dj_first_reply">첫 단어까지 걸린 시간</string>
+    <string name="core_dj_thinking">깊은 추론 · 더 느림</string>
+    <string name="core_dj_remember_chat">이 휴대전화에 최근 질문과 답변 12쌍 기억하기</string>
+    <string name="core_dj_taste">음악 취향</string>
+    <string name="core_dj_conversation">대화</string>
+    <string name="core_dj_short">짧은 답변</string>
+    <string name="core_dj_normal">보통 답변</string>
+    <string name="core_dj_detailed">자세한 답변</string>
 </resources>

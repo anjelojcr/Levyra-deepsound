@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Választás a galériából</string>
     <string name="core_app_wallpaper_preview_label">Élő előnézet</string>
     <string name="core_app_wallpaper_failed">A kiválasztott háttér nem tölthető be</string>
+    <string name="core_dj_suggested">Ehhez a telefonhoz ajánlott</string>
+    <string name="core_dj_first_reply">Az első szavakig eltelt idő</string>
+    <string name="core_dj_thinking">Alapos gondolkodás · lassabb</string>
+    <string name="core_dj_remember_chat">Az utolsó 12 kérdés és válasz megjegyzése ezen a telefonon</string>
+    <string name="core_dj_taste">Zenei ízlés</string>
+    <string name="core_dj_conversation">Beszélgetés</string>
+    <string name="core_dj_short">Rövid válasz</string>
+    <string name="core_dj_normal">Normál válasz</string>
+    <string name="core_dj_detailed">Részletes válasz</string>
 </resources>

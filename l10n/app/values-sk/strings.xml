@@ -1569,4 +1569,13 @@
     <string name="core_app_wallpaper_pick_gallery">Vybrať z galérie</string>
     <string name="core_app_wallpaper_preview_label">Živá ukážka</string>
     <string name="core_app_wallpaper_failed">Vybrané pozadie sa nepodarilo načítať</string>
+    <string name="core_dj_suggested">Odporúčané pre tento telefón</string>
+    <string name="core_dj_first_reply">Čas do prvých slov</string>
+    <string name="core_dj_thinking">Hlbšie uvažovanie · pomalšie</string>
+    <string name="core_dj_remember_chat">Zapamätať si posledných 12 otázok a odpovedí v tomto telefóne</string>
+    <string name="core_dj_taste">Hudobný vkus</string>
+    <string name="core_dj_conversation">Konverzácia</string>
+    <string name="core_dj_short">Krátka odpoveď</string>
+    <string name="core_dj_normal">Bežná odpoveď</string>
+    <string name="core_dj_detailed">Podrobná odpoveď</string>
 </resources>

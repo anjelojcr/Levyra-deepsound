@@ -121,7 +121,9 @@ Because remote Home shelves do not always carry a unique shelf ID, section keys 
 
 `PlayerPhotoStore` keeps a private copy of the gallery selection outside backups. The existing preferences DataStore holds the photo ID, blur, brightness and transparency. The player reads these keys independently of the app wallpaper. Each deck draws its own background before the photo and keeps its controls above both layers.
 
-The DJ sheet sends offline chat requests to `DjLocalModel` only when the user selects Offline and enables the downloaded model. The installer checks the pinned model size and SHA-256 before moving the file into private storage. The runtime closes after each answer. `DjTools` counts and clears the model cache separately from the weights. Local chat keeps one previous exchange in the open sheet.
+The DJ sheet sends offline chat requests to `DjLocalModel` only when the user selects Offline and enables the downloaded model. The installer checks the pinned model size and SHA-256 before moving the file into private storage. The runtime closes after each answer. `DjTools` counts and clears the model cache separately from the weights. `DjSize` keeps the original 0.6B file and pins each optional variant separately. `DjLocalOptions` uses the existing DJ preferences for selection, reasoning, reply length and the memory switch. The phone estimates suitability from its resources and the measured time to first text. Inference runs on CPU.
+
+The open sheet keeps a bounded conversation. With memory enabled, `DjDiaryStore` saves the last 12 completed turns, musical preferences and the last mix plan in a dedicated encrypted entry. `DjDiary` selects recent complete exchanges within a per-model byte budget. Switching providers clears the in-memory chat. Cloud requests never receive the local diary.
 
 ## 4. Home startup and editorial feeds
 

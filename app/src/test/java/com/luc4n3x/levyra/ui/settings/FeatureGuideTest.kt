@@ -32,13 +32,15 @@ class FeatureGuideTest {
             assertEquals(strings.code, 6, searchFeatures(links, "4.2").size)
             assertEquals(strings.code, listOf(GuideTarget.PlayerPhoto, GuideTarget.DjSettings),
                 searchFeatures(links, "4.5").map { it.target })
+            assertEquals(strings.code, GuideTarget.DjSettings, searchFeatures(links, "4.6").single().target)
             assertEquals(strings.code, GuideTarget.Dj, searchFeatures(links, "AI DJ").first().target)
             for (name in listOf("Gemini", "Groq", "ChatGPT", "OpenAI", "DeepSeek", "OpenRouter")) {
                 assertEquals(strings.code, GuideTarget.DjSettings, searchFeatures(links, name).single().target)
             }
             assertEquals(strings.code, GuideTarget.Boom, searchFeatures(links, "Sound DNA").single().target)
             for (key in listOf("djSwitchHelp", "djPrivacy", "djCurve", "djMemory", "djChooseLocal",
-                "djLocalChat", "djLocalNetwork", "djLocalHelp", "djLocalLimit", "playerPhotoHelp",
+                "djSuggested", "djFirstReply", "djThinking", "djRememberChat", "djTaste", "djConversation",
+                "djShort", "djNormal", "djDetailed", "djLocalChat", "djLocalNetwork", "djLocalHelp", "djLocalLimit", "playerPhotoHelp",
                 "playerPhotoPaused", "playerPhotoTransparency")) {
                 assertTrue(strings.code, strings.value(key).isNotBlank() && strings.value(key) != key)
             }

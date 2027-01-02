@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Tria de la galeria</string>
     <string name="core_app_wallpaper_preview_label">Vista prèvia</string>
     <string name="core_app_wallpaper_failed">No s’ha pogut carregar el fons triat</string>
+    <string name="core_dj_suggested">Recomanat per a aquest telèfon</string>
+    <string name="core_dj_first_reply">Temps fins a les primeres paraules</string>
+    <string name="core_dj_thinking">Raonament profund · més lent</string>
+    <string name="core_dj_remember_chat">Recorda els últims 12 intercanvis en aquest telèfon</string>
+    <string name="core_dj_taste">Gustos musicals</string>
+    <string name="core_dj_conversation">Conversa</string>
+    <string name="core_dj_short">Resposta breu</string>
+    <string name="core_dj_normal">Resposta normal</string>
+    <string name="core_dj_detailed">Resposta detallada</string>
 </resources>

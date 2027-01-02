@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Vali galeriist</string>
     <string name="core_app_wallpaper_preview_label">Eelvaade</string>
     <string name="core_app_wallpaper_failed">Valitud tausta ei saanud laadida</string>
+    <string name="core_dj_suggested">Soovitus sellele telefonile</string>
+    <string name="core_dj_first_reply">Aeg esimeste sõnadeni</string>
+    <string name="core_dj_thinking">Põhjalik arutlus · aeglasem</string>
+    <string name="core_dj_remember_chat">Jäta viimased 12 küsimust ja vastust sellesse telefoni meelde</string>
+    <string name="core_dj_taste">Muusikamaitse</string>
+    <string name="core_dj_conversation">Vestlus</string>
+    <string name="core_dj_short">Lühike vastus</string>
+    <string name="core_dj_normal">Tavaline vastus</string>
+    <string name="core_dj_detailed">Üksikasjalik vastus</string>
 </resources>

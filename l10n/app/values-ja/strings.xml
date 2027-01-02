@@ -1557,4 +1557,13 @@
     <string name="core_app_wallpaper_pick_gallery">ギャラリーから選択</string>
     <string name="core_app_wallpaper_preview_label">プレビュー</string>
     <string name="core_app_wallpaper_failed">選択した背景を読み込めませんでした</string>
+    <string name="core_dj_suggested">この端末におすすめ</string>
+    <string name="core_dj_first_reply">最初の文字が出るまで</string>
+    <string name="core_dj_thinking">深い推論 · 低速</string>
+    <string name="core_dj_remember_chat">この端末に直近12回のやり取りを保存</string>
+    <string name="core_dj_taste">音楽の好み</string>
+    <string name="core_dj_conversation">会話</string>
+    <string name="core_dj_short">短い回答</string>
+    <string name="core_dj_normal">標準の回答</string>
+    <string name="core_dj_detailed">詳しい回答</string>
 </resources>

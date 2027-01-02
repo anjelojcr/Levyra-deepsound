@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">Velg fra galleriet</string>
     <string name="core_app_wallpaper_preview_label">Forhåndsvisning</string>
     <string name="core_app_wallpaper_failed">Kunne ikke laste inn valgt bakgrunn</string>
+    <string name="core_dj_suggested">Anbefalt for denne telefonen</string>
+    <string name="core_dj_first_reply">Tid til de første ordene</string>
+    <string name="core_dj_thinking">Dyp resonnering · tregere</string>
+    <string name="core_dj_remember_chat">Husk de siste 12 spørsmålene og svarene på denne telefonen</string>
+    <string name="core_dj_taste">Musikksmak</string>
+    <string name="core_dj_conversation">Samtale</string>
+    <string name="core_dj_short">Kort svar</string>
+    <string name="core_dj_normal">Vanlig svar</string>
+    <string name="core_dj_detailed">Detaljert svar</string>
 </resources>

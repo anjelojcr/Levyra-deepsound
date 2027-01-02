@@ -1561,4 +1561,13 @@
     <string name="core_app_wallpaper_pick_gallery">गॅलरीमधून निवडा</string>
     <string name="core_app_wallpaper_preview_label">थेट पूर्वावलोकन</string>
     <string name="core_app_wallpaper_failed">निवडलेली पार्श्वभूमी लोड झाली नाही</string>
+    <string name="core_dj_suggested">या फोनसाठी शिफारस</string>
+    <string name="core_dj_first_reply">पहिल्या शब्दांपर्यंतचा वेळ</string>
+    <string name="core_dj_thinking">सखोल विचार · अधिक हळू</string>
+    <string name="core_dj_remember_chat">या फोनवर शेवटचे १२ प्रश्न आणि उत्तरे लक्षात ठेवा</string>
+    <string name="core_dj_taste">संगीताची आवड</string>
+    <string name="core_dj_conversation">संभाषण</string>
+    <string name="core_dj_short">छोटे उत्तर</string>
+    <string name="core_dj_normal">सामान्य उत्तर</string>
+    <string name="core_dj_detailed">सविस्तर उत्तर</string>
 </resources>
