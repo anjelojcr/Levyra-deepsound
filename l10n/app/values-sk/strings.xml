@@ -1578,4 +1578,12 @@
     <string name="core_dj_short">Krátka odpoveď</string>
     <string name="core_dj_normal">Bežná odpoveď</string>
     <string name="core_dj_detailed">Podrobná odpoveď</string>
+    <string name="core_dj_floating">Plávajúci asistent</string>
+    <string name="core_dj_new_chat">Nový čet</string>
+    <string name="core_dj_temporary">Dočasný čet</string>
+    <string name="core_dj_temporary_hint">Po zatvorení čet zmizne. Vykonané akcie zostanú v platnosti.</string>
+    <string name="core_dj_expiry">Vymazať neaktívne čety po</string>
+    <string name="core_dj_space_hint">Čety po uplynutí lehoty sa vymažú. Pri nedostatku miesta sa najprv odstránia najstaršie nepripnuté čety.</string>
+    <string name="core_dj_unpin">Odopnúť</string>
+    <string name="core_dj_search_hint">Zadajte názov alebo interpreta a ťuknite na Hľadať.</string>
 </resources>

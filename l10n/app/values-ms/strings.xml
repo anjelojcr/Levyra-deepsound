@@ -1566,4 +1566,12 @@
     <string name="core_dj_short">Jawapan ringkas</string>
     <string name="core_dj_normal">Jawapan biasa</string>
     <string name="core_dj_detailed">Jawapan terperinci</string>
+    <string name="core_dj_floating">Pembantu terapung</string>
+    <string name="core_dj_new_chat">Sembang baharu</string>
+    <string name="core_dj_temporary">Sembang sementara</string>
+    <string name="core_dj_temporary_hint">Sembang dipadam apabila ditutup. Tindakan yang dibuat kekal.</string>
+    <string name="core_dj_expiry">Padam sembang tidak aktif selepas</string>
+    <string name="core_dj_space_hint">Sembang tamat tempoh dipadam. Jika ruang penuh, sembang lama yang tidak disemat dipadam dahulu.</string>
+    <string name="core_dj_unpin">Nyahsemat</string>
+    <string name="core_dj_search_hint">Masukkan tajuk atau artis dan ketik Cari.</string>
 </resources>

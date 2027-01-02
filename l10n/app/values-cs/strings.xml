@@ -1578,4 +1578,12 @@
     <string name="core_dj_short">Krátká odpověď</string>
     <string name="core_dj_normal">Běžná odpověď</string>
     <string name="core_dj_detailed">Podrobná odpověď</string>
+    <string name="core_dj_floating">Plovoucí asistent</string>
+    <string name="core_dj_new_chat">Nový chat</string>
+    <string name="core_dj_temporary">Dočasný chat</string>
+    <string name="core_dj_temporary_hint">Po zavření chat zmizí. Provedené akce zůstanou v platnosti.</string>
+    <string name="core_dj_expiry">Smazat neaktivní chaty po</string>
+    <string name="core_dj_space_hint">Prošlé chaty se smažou. Když dojde místo, smažou se nejdřív nejstarší nepřipnuté chaty.</string>
+    <string name="core_dj_unpin">Odepnout</string>
+    <string name="core_dj_search_hint">Zadejte název nebo interpreta a klepněte na Hledat.</string>
 </resources>

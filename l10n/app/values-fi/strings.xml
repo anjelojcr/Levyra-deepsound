@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Lyhyt vastaus</string>
     <string name="core_dj_normal">Tavallinen vastaus</string>
     <string name="core_dj_detailed">Yksityiskohtainen vastaus</string>
+    <string name="core_dj_floating">Kelluva avustaja</string>
+    <string name="core_dj_new_chat">Uusi keskustelu</string>
+    <string name="core_dj_temporary">Tilapäinen keskustelu</string>
+    <string name="core_dj_temporary_hint">Keskustelu katoaa suljettaessa. Tehdyt toimet jäävät voimaan.</string>
+    <string name="core_dj_expiry">Poista käyttämättömät keskustelut ajan kuluttua</string>
+    <string name="core_dj_space_hint">Vanhentuneet keskustelut poistetaan. Tilan loppuessa poistetaan ensin vanhimmat kiinnittämättömät keskustelut.</string>
+    <string name="core_dj_unpin">Irrota</string>
+    <string name="core_dj_search_hint">Kirjoita nimi tai esittäjä ja valitse Hae.</string>
 </resources>

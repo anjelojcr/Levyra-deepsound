@@ -1566,4 +1566,12 @@
     <string name="core_dj_short">คำตอบสั้น</string>
     <string name="core_dj_normal">คำตอบปกติ</string>
     <string name="core_dj_detailed">คำตอบละเอียด</string>
+    <string name="core_dj_floating">ผู้ช่วยแบบลอย</string>
+    <string name="core_dj_new_chat">แชตใหม่</string>
+    <string name="core_dj_temporary">แชตชั่วคราว</string>
+    <string name="core_dj_temporary_hint">แชตจะหายไปเมื่อปิด สิ่งที่ทำไปแล้วยังคงอยู่</string>
+    <string name="core_dj_expiry">ลบแชตที่ไม่ได้ใช้งานหลังจาก</string>
+    <string name="core_dj_space_hint">แชตที่หมดอายุจะถูกลบ หากพื้นที่เต็ม จะลบแชตเก่าที่ไม่ได้ปักหมุดก่อน</string>
+    <string name="core_dj_unpin">เลิกปักหมุด</string>
+    <string name="core_dj_search_hint">ป้อนชื่อเพลงหรือศิลปินแล้วแตะค้นหา</string>
 </resources>

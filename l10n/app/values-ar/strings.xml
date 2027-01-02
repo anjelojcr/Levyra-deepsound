@@ -1586,4 +1586,12 @@
     <string name="core_dj_short">رد قصير</string>
     <string name="core_dj_normal">رد عادي</string>
     <string name="core_dj_detailed">رد مفصّل</string>
+    <string name="core_dj_floating">المساعد العائم</string>
+    <string name="core_dj_new_chat">محادثة جديدة</string>
+    <string name="core_dj_temporary">محادثة مؤقتة</string>
+    <string name="core_dj_temporary_hint">تختفي المحادثة عند إغلاقها وتبقى الإجراءات سارية.</string>
+    <string name="core_dj_expiry">حذف المحادثات غير النشطة بعد</string>
+    <string name="core_dj_space_hint">تُحذف المحادثات المنتهية. عند امتلاء المساحة تُحذف أقدم المحادثات غير المثبتة أولًا.</string>
+    <string name="core_dj_unpin">إلغاء التثبيت</string>
+    <string name="core_dj_search_hint">أدخل العنوان أو اسم الفنان واضغط على بحث.</string>
 </resources>

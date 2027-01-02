@@ -1574,4 +1574,12 @@
     <string name="core_dj_short">Kratak odgovor</string>
     <string name="core_dj_normal">Uobičajen odgovor</string>
     <string name="core_dj_detailed">Detaljan odgovor</string>
+    <string name="core_dj_floating">Plutajući pomoćnik</string>
+    <string name="core_dj_new_chat">Novi razgovor</string>
+    <string name="core_dj_temporary">Privremeni razgovor</string>
+    <string name="core_dj_temporary_hint">Razgovor se briše pri zatvaranju. Izvršene radnje ostaju na snazi.</string>
+    <string name="core_dj_expiry">Izbriši neaktivne razgovore nakon</string>
+    <string name="core_dj_space_hint">Razgovori kojima je istekao rok brišu se. Ako ponestane mjesta, prvo se uklanjaju najstariji neprikvačeni razgovori.</string>
+    <string name="core_dj_unpin">Otkvači</string>
+    <string name="core_dj_search_hint">Upišite naslov ili izvođača i dodirnite Pretraži.</string>
 </resources>

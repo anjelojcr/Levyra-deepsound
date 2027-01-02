@@ -1566,4 +1566,12 @@
     <string name="core_dj_short">Trả lời ngắn</string>
     <string name="core_dj_normal">Trả lời thông thường</string>
     <string name="core_dj_detailed">Trả lời chi tiết</string>
+    <string name="core_dj_floating">Trợ lý nổi</string>
+    <string name="core_dj_new_chat">Trò chuyện mới</string>
+    <string name="core_dj_temporary">Trò chuyện tạm thời</string>
+    <string name="core_dj_temporary_hint">Cuộc trò chuyện biến mất khi đóng. Các thao tác đã thực hiện vẫn có hiệu lực.</string>
+    <string name="core_dj_expiry">Xóa cuộc trò chuyện không hoạt động sau</string>
+    <string name="core_dj_space_hint">Cuộc trò chuyện hết hạn sẽ bị xóa. Khi hết chỗ, cuộc trò chuyện cũ nhất chưa ghim sẽ bị xóa trước.</string>
+    <string name="core_dj_unpin">Bỏ ghim</string>
+    <string name="core_dj_search_hint">Nhập tên bài hoặc nghệ sĩ rồi nhấn Tìm kiếm.</string>
 </resources>

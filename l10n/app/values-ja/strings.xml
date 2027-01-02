@@ -1566,4 +1566,12 @@
     <string name="core_dj_short">短い回答</string>
     <string name="core_dj_normal">標準の回答</string>
     <string name="core_dj_detailed">詳しい回答</string>
+    <string name="core_dj_floating">フローティングアシスタント</string>
+    <string name="core_dj_new_chat">新しいチャット</string>
+    <string name="core_dj_temporary">一時チャット</string>
+    <string name="core_dj_temporary_hint">閉じると会話は消えます。実行済みの操作は取り消されません。</string>
+    <string name="core_dj_expiry">使っていないチャットの削除時期</string>
+    <string name="core_dj_space_hint">期限切れのチャットは削除されます。容量不足時は固定していない古いものから削除されます。</string>
+    <string name="core_dj_unpin">固定を解除</string>
+    <string name="core_dj_search_hint">曲名またはアーティストを入力して検索をタップします。</string>
 </resources>

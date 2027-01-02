@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Risposta breve</string>
     <string name="core_dj_normal">Risposta normale</string>
     <string name="core_dj_detailed">Risposta dettagliata</string>
+    <string name="core_dj_floating">Assistente mobile</string>
+    <string name="core_dj_new_chat">Nuova chat</string>
+    <string name="core_dj_temporary">Chat temporanea</string>
+    <string name="core_dj_temporary_hint">La chat scompare alla chiusura. Le azioni eseguite restano valide.</string>
+    <string name="core_dj_expiry">Elimina le chat inattive dopo</string>
+    <string name="core_dj_space_hint">Le chat scadute vengono eliminate. Se manca spazio vengono rimosse prima le più vecchie non fissate.</string>
+    <string name="core_dj_unpin">Rimuovi fissaggio</string>
+    <string name="core_dj_search_hint">Scrivi un titolo o un artista e tocca Cerca.</string>
 </resources>

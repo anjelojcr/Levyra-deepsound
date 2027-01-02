@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Rövid válasz</string>
     <string name="core_dj_normal">Normál válasz</string>
     <string name="core_dj_detailed">Részletes válasz</string>
+    <string name="core_dj_floating">Lebegő asszisztens</string>
+    <string name="core_dj_new_chat">Új beszélgetés</string>
+    <string name="core_dj_temporary">Ideiglenes beszélgetés</string>
+    <string name="core_dj_temporary_hint">Bezáráskor a beszélgetés eltűnik. A végrehajtott műveletek megmaradnak.</string>
+    <string name="core_dj_expiry">Inaktív beszélgetések törlése ennyi idő után</string>
+    <string name="core_dj_space_hint">A lejárt beszélgetések törlődnek. Ha elfogy a hely, a legrégebbi nem rögzített beszélgetések törlődnek először.</string>
+    <string name="core_dj_unpin">Rögzítés feloldása</string>
+    <string name="core_dj_search_hint">Írj be címet vagy előadót, majd koppints a Keresés gombra.</string>
 </resources>

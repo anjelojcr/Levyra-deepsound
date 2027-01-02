@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Kort svar</string>
     <string name="core_dj_normal">Vanlig svar</string>
     <string name="core_dj_detailed">Detaljert svar</string>
+    <string name="core_dj_floating">Flytende assistent</string>
+    <string name="core_dj_new_chat">Ny samtale</string>
+    <string name="core_dj_temporary">Midlertidig samtale</string>
+    <string name="core_dj_temporary_hint">Samtalen forsvinner når du lukker den. Utførte handlinger beholdes.</string>
+    <string name="core_dj_expiry">Slett inaktive samtaler etter</string>
+    <string name="core_dj_space_hint">Utløpte samtaler slettes. Når plassen blir knapp, fjernes de eldste samtalene som ikke er festet først.</string>
+    <string name="core_dj_unpin">Løsne</string>
+    <string name="core_dj_search_hint">Skriv inn tittel eller artist og trykk på Søk.</string>
 </resources>

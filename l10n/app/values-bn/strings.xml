@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">সংক্ষিপ্ত উত্তর</string>
     <string name="core_dj_normal">সাধারণ উত্তর</string>
     <string name="core_dj_detailed">বিস্তারিত উত্তর</string>
+    <string name="core_dj_floating">ভাসমান সহকারী</string>
+    <string name="core_dj_new_chat">নতুন চ্যাট</string>
+    <string name="core_dj_temporary">অস্থায়ী চ্যাট</string>
+    <string name="core_dj_temporary_hint">বন্ধ করলে চ্যাট মুছে যাবে। সম্পন্ন কাজ বহাল থাকবে।</string>
+    <string name="core_dj_expiry">নিষ্ক্রিয় চ্যাট মুছুন এই সময়ের পরে</string>
+    <string name="core_dj_space_hint">মেয়াদ শেষ হলে চ্যাট মুছে যায়। জায়গা ফুরালে পিন না করা পুরোনো চ্যাট আগে মোছা হয়।</string>
+    <string name="core_dj_unpin">পিন সরান</string>
+    <string name="core_dj_search_hint">শিরোনাম বা শিল্পীর নাম লিখে খুঁজুন চাপুন।</string>
 </resources>

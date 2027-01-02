@@ -1683,4 +1683,12 @@
     <string name="core_dj_short">Respuesta corta</string>
     <string name="core_dj_normal">Respuesta normal</string>
     <string name="core_dj_detailed">Respuesta detallada</string>
+    <string name="core_dj_floating">Asistente flotante</string>
+    <string name="core_dj_new_chat">Nuevo chat</string>
+    <string name="core_dj_temporary">Chat temporal</string>
+    <string name="core_dj_temporary_hint">Al cerrar se borra el chat. Las acciones realizadas se mantienen.</string>
+    <string name="core_dj_expiry">Borrar chats inactivos después de</string>
+    <string name="core_dj_space_hint">Se eliminan los chats vencidos. Si falta espacio, se borran primero los más antiguos sin fijar.</string>
+    <string name="core_dj_unpin">Desfijar</string>
+    <string name="core_dj_search_hint">Escribe un título o artista y toca Buscar.</string>
 </resources>

@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">پاسخ کوتاه</string>
     <string name="core_dj_normal">پاسخ معمولی</string>
     <string name="core_dj_detailed">پاسخ مفصل</string>
+    <string name="core_dj_floating">دستیار شناور</string>
+    <string name="core_dj_new_chat">گفتگوی جدید</string>
+    <string name="core_dj_temporary">گفتگوی موقت</string>
+    <string name="core_dj_temporary_hint">با بستن، گفتگو حذف می‌شود. کارهای انجام‌شده باقی می‌مانند.</string>
+    <string name="core_dj_expiry">حذف گفتگوهای غیرفعال پس از</string>
+    <string name="core_dj_space_hint">گفتگوهای منقضی حذف می‌شوند. اگر فضا کم باشد ابتدا قدیمی‌ترین گفتگوهای سنجاق‌نشده حذف می‌شوند.</string>
+    <string name="core_dj_unpin">برداشتن سنجاق</string>
+    <string name="core_dj_search_hint">عنوان یا هنرمند را بنویس و جستجو را بزن.</string>
 </resources>

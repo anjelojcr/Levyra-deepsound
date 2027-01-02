@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Kısa yanıt</string>
     <string name="core_dj_normal">Normal yanıt</string>
     <string name="core_dj_detailed">Ayrıntılı yanıt</string>
+    <string name="core_dj_floating">Yüzen asistan</string>
+    <string name="core_dj_new_chat">Yeni sohbet</string>
+    <string name="core_dj_temporary">Geçici sohbet</string>
+    <string name="core_dj_temporary_hint">Kapatınca sohbet silinir. Yapılan işlemler geçerli kalır.</string>
+    <string name="core_dj_expiry">Etkin olmayan sohbetleri silme süresi</string>
+    <string name="core_dj_space_hint">Süresi dolan sohbetler silinir. Yer kalmazsa önce sabitlenmemiş en eski sohbetler kaldırılır.</string>
+    <string name="core_dj_unpin">Sabitlemeyi kaldır</string>
+    <string name="core_dj_search_hint">Başlık veya sanatçı yazıp Ara düğmesine dokun.</string>
 </resources>

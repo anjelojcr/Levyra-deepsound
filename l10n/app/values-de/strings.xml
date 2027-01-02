@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Kurze Antwort</string>
     <string name="core_dj_normal">Normale Antwort</string>
     <string name="core_dj_detailed">Ausführliche Antwort</string>
+    <string name="core_dj_floating">Schwebender Assistent</string>
+    <string name="core_dj_new_chat">Neuer Chat</string>
+    <string name="core_dj_temporary">Temporärer Chat</string>
+    <string name="core_dj_temporary_hint">Beim Schließen verschwindet der Chat. Ausgeführte Aktionen bleiben bestehen.</string>
+    <string name="core_dj_expiry">Inaktive Chats löschen nach</string>
+    <string name="core_dj_space_hint">Abgelaufene Chats werden gelöscht. Bei Platzmangel werden die ältesten nicht angehefteten Chats zuerst entfernt.</string>
+    <string name="core_dj_unpin">Lösen</string>
+    <string name="core_dj_search_hint">Titel oder Interpret eingeben und auf Suchen tippen.</string>
 </resources>

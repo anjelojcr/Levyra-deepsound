@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Қысқа жауап</string>
     <string name="core_dj_normal">Қалыпты жауап</string>
     <string name="core_dj_detailed">Толық жауап</string>
+    <string name="core_dj_floating">Қалқымалы көмекші</string>
+    <string name="core_dj_new_chat">Жаңа чат</string>
+    <string name="core_dj_temporary">Уақытша чат</string>
+    <string name="core_dj_temporary_hint">Жапқанда чат өшеді. Орындалған әрекеттер күшінде қалады.</string>
+    <string name="core_dj_expiry">Белсенді емес чаттарды жою мерзімі</string>
+    <string name="core_dj_space_hint">Мерзімі өткен чаттар өшіріледі. Орын жетпесе, алдымен ең ескі бекітілмеген чаттар жойылады.</string>
+    <string name="core_dj_unpin">Бекітуді алу</string>
+    <string name="core_dj_search_hint">Атауды не орындаушыны енгізіп, Іздеу түймесін басыңыз.</string>
 </resources>

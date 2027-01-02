@@ -62,6 +62,12 @@ import androidx.compose.material3.TextButton
 import com.luc4n3x.levyra.feature.assistant.DjPlan
 import com.luc4n3x.levyra.feature.assistant.DjSession
 import com.luc4n3x.levyra.feature.assistant.DjDiary
+import com.luc4n3x.levyra.feature.assistant.DjShelf
+import com.luc4n3x.levyra.feature.assistant.DjRequest
+import com.luc4n3x.levyra.feature.assistant.DjVerb
+import com.luc4n3x.levyra.feature.assistant.djRequest
+import com.luc4n3x.levyra.viewmodel.downloadKeyFor
+import com.luc4n3x.levyra.feature.assistant.djResults
 import com.luc4n3x.levyra.feature.assistant.DjDiaryStore
 import com.luc4n3x.levyra.feature.assistant.DjReport
 import com.luc4n3x.levyra.feature.assistant.DjLocalOptions
@@ -107,6 +113,11 @@ internal fun LevyraDjAssistantSheet(
     var localSettings by remember { mutableStateOf(DjLocalOptions()) }
     var report by remember { mutableStateOf<DjReport?>(null) }
     var downloading by remember { mutableStateOf<Int?>(null) }
+    var shelf by remember { mutableStateOf(DjShelf()) }
+    var temporary by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf(emptyList<Track>()) }
+    var pendingDownload by remember { mutableStateOf(emptyList<Track>()) }
     var diary by remember { mutableStateOf(DjDiary()) }
     var provider by remember { mutableStateOf(AssistantAiProvider.Offline) }
     var hasKey by remember { mutableStateOf(false) }
@@ -141,6 +152,28 @@ internal fun LevyraDjAssistantSheet(
     val enabled = provider != AssistantAiProvider.Offline && hasKey && budget > 0 && !LocalModePolicy.isEnabled()
     val localChat = provider == AssistantAiProvider.Offline && localSettings.active
 
+    fun saving() = if (provider == AssistantAiProvider.Offline) localSettings.remember else shelf.enabled
+
+    suspend fun switchChat(next: DjDiary, ephemeral: Boolean) {
+        client.resetHistory()
+        session.cloud.reset()
+        temporary = ephemeral
+        diary = next
+        message = next.turns.lastOrNull()?.let { AssistantChatMessage(it.first, it.second) }
+        promptDraft = ""
+        status = ""
+        draft = emptyList()
+        locked = emptySet()
+        anchor = null
+        dirty = false
+        customCurve = false
+        results = emptyList()
+        pendingDownload = emptyList()
+        plan = if (ephemeral) DjPlan() else next.mix ?: session.recall()
+        showHistory = false
+        tool = null
+    }
+
     LaunchedEffect(credentials) {
         val saved = withContext(Dispatchers.IO) {
             val previous = credentials.provider()
@@ -149,15 +182,15 @@ internal fun LevyraDjAssistantSheet(
         }
         provider = saved.first
         localSettings = localModel.options()
-        if (localSettings.remember && provider == AssistantAiProvider.Offline) {
-            try {
-                diary = diaryStore.read()
-            } catch (_: org.json.JSONException) {
-                status = strings.value("djConversation") + " · " + unavailable
-            }
+        try {
+            shelf = diaryStore.load(saved.first)
+            if (saving()) diary = shelf.diary()
+            message = diary.turns.lastOrNull()?.let { AssistantChatMessage(it.first, it.second) }
+        } catch (_: org.json.JSONException) {
+            status = strings.value("djConversation") + " · " + unavailable
         }
         hasKey = saved.second
-        plan = diary.mix?.takeIf { localSettings.active } ?: saved.third
+        plan = diary.mix ?: saved.third
         memory = session.memory
         options = session.options()
         model = session.model(provider)
@@ -207,12 +240,9 @@ internal fun LevyraDjAssistantSheet(
         }
         if (present == null) status = unavailable else {
             if (key.isNotBlank() || provider != option) {
-                diary = if (option == AssistantAiProvider.Offline && localSettings.remember) diaryStore.read() else DjDiary()
-                message = null
-                if (provider != option) promptDraft = ""
-                if (draft.isEmpty()) plan = diary.mix?.takeIf { localSettings.active } ?: session.recall()
-                client.resetHistory()
-                session.cloud.reset()
+                shelf = diaryStore.load(option)
+                val keep = if (option == AssistantAiProvider.Offline) localSettings.remember else shelf.enabled
+                switchChat(if (keep) shelf.diary() else DjDiary(), false)
             }
             if (key.isNotBlank()) session.cloud.forgetKey(option)
             if (present) providersWithKeys = providersWithKeys + option
@@ -236,11 +266,48 @@ internal fun LevyraDjAssistantSheet(
     }
 
     suspend fun saveDiary(next: DjDiary) {
-        if (localSettings.remember) diaryStore.save(next)
+        if (saving()) diaryStore.save(next, provider, temporary)?.let { shelf = it }
         diary = next
     }
 
-    fun sendPrompt(text: String, manual: Boolean = false, measure: Boolean = false, recall: DjRecall? = null) {
+    suspend fun finishTurn(question: String, answer: String, mix: DjPlan? = diary.mix) {
+        record(question, answer)
+        saveDiary(diary.append(question, answer, mix))
+    }
+
+    fun previewDownload(tracks: List<Track>) {
+        val access = libraryContext.music ?: return
+        when {
+            LocalModePolicy.isEnabled() -> status = strings.value("djLocalNetwork")
+            tracks.none(access::eligible) -> status = if (tracks.any { downloadKeyFor(it) in access.running })
+                strings.value("downloadInProgress") else strings.value("alreadyOffline")
+            else -> pendingDownload = tracks
+        }
+    }
+
+    suspend fun findMusic(question: String, request: DjRequest, ctx: AssistantLibraryContext) {
+        val found = ctx.djResults(request, results)
+        if (request.query.isNotBlank() || request.verb == DjVerb.Find) results = found
+        val reply = when {
+            found.isEmpty() -> strings.value("relayLibraryEmpty")
+            request.verb == DjVerb.Play -> {
+                val track = found.first()
+                val queue = if (request.query.isBlank() || request.artist) found else listOf(track)
+                onExecuteAction(AssistantAction.PlayTracks(queue)) + " · " + track.title
+            }
+            else -> strings.formatTrackCount(found.size) + " · " + found.first().title
+        }
+        finishTurn(question, reply)
+        if (request.verb == DjVerb.Download && found.isNotEmpty()) previewDownload(found)
+    }
+
+    fun sendPrompt(
+        text: String,
+        manual: Boolean = false,
+        measure: Boolean = false,
+        recall: DjRecall? = null,
+        search: Boolean = false
+    ) {
         val clean = text.trim().take(MAX_ASSISTANT_PROMPT_CHARS)
         if (clean.isEmpty() && !manual) return
         val base = plan.copy(replaceLast = 0)
@@ -248,21 +315,32 @@ internal fun LevyraDjAssistantSheet(
         launchWork {
             promptDraft = ""
             tool = null
-            val range = recall ?: if (manual) null else djRecall(clean, System.currentTimeMillis())
+            val range = recall ?: if (manual || search) null else djRecall(clean, System.currentTimeMillis())
+            if (!manual && range == null && ctx.music != null) {
+                val request = if (search) DjRequest(DjVerb.Find, clean)
+                    else djRequest(clean, ctx.currentTrack?.artist, results.isNotEmpty())
+                if (request != null) {
+                    findMusic(clean, request, ctx)
+                    return@launchWork
+                }
+            }
             if (range != null) {
                 val recalled = session.tools.history(range, ctx)
                 draft = recalled.songs
                 locked = emptySet()
                 dirty = false
                 anchor = ctx.snapshot
-                record(clean, recalled.summary.ifBlank { strings.value("recognitionNoMatch") })
+                finishTurn(clean, recalled.summary.ifBlank { strings.value("recognitionNoMatch") })
                 return@launchWork
             }
             val wantsMix = manual || djInstruction(clean) || ((draft.isNotEmpty() || localChat && diary.mix != null) && djFollowUp(clean))
             if (!wantsMix) {
                 val local = withContext(Dispatchers.Default) { parseOfflineAssistantCommand(clean, ctx) }
                 if (local != null) {
-                    record(clean, local.reply + " " + onExecuteAction(local.action))
+                    val action = local.action
+                    if (action is AssistantAction.SearchAndPlay && ctx.music != null) {
+                        findMusic(clean, DjRequest(DjVerb.Play, action.query), ctx)
+                    } else finishTurn(clean, local.reply + " " + onExecuteAction(action))
                     return@launchWork
                 }
                 if (localChat) {
@@ -282,7 +360,7 @@ internal fun LevyraDjAssistantSheet(
             val json = response?.json
             val answer = json?.optString("reply").orEmpty().take(800)
             if (!wantsMix && json?.optBoolean("mix") != true && answer.isNotBlank()) {
-                record(clean, answer)
+                finishTurn(clean, answer)
                 return@launchWork
             }
             val localPlan = if (manual) base else offlinePlan(clean, base)
@@ -315,8 +393,7 @@ internal fun LevyraDjAssistantSheet(
             }
             val title = clean.ifBlank { "Mix Studio" }
             val details = summary.joinToString(" · ")
-            record(title, details)
-            if (localChat && localSettings.remember) saveDiary(diary.append(title, details, plan))
+            finishTurn(title, details, plan)
         }
     }
 
@@ -330,8 +407,41 @@ internal fun LevyraDjAssistantSheet(
             status = response
             return
         }
-        session.remember(plan)
+        if (!temporary) session.remember(plan)
         onDismiss()
+    }
+
+    if (showHistory) DjHistoryDialog(
+        shelf, busy, saving(),
+        edit = { operation ->
+            launchWork {
+                val old = shelf.active
+                shelf = diaryStore.load(provider, operation)
+                if (!temporary && old.isNotEmpty() && old != shelf.active) {
+                    switchChat(shelf.diary(), false)
+                    showHistory = true
+                }
+            }
+        },
+        resume = { id ->
+            launchWork {
+                shelf = diaryStore.load(provider) { book ->
+                    if (book.chats.any { it.id == id }) book.copy(active = id) else book
+                }
+                if (shelf.active == id) switchChat(shelf.diary(), false)
+            }
+        },
+        settings = { showHistory = false; showConfig = true },
+        close = { showHistory = false }
+    )
+    if (pendingDownload.isNotEmpty()) libraryContext.music?.let { music ->
+        DjDownloadDialog(pendingDownload, music, dismiss = { pendingDownload = emptyList() }) { selected ->
+            if (!LocalModePolicy.isEnabled() && selected.isNotEmpty()) {
+                pendingDownload = emptyList()
+                music.download(selected)
+                onDismiss()
+            }
+        }
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LevyraPanel) {
@@ -355,10 +465,22 @@ internal fun LevyraDjAssistantSheet(
                 }
             }
             if (showConfig) {
+                DjToggle(strings.value("djFloating"), DjBubble.enabled, busy) { enabled ->
+                    launchWork { DjBubble.sync(context, enabled) }
+                }
+                if (provider != AssistantAiProvider.Offline) {
+                    DjToggle(strings.value("djRememberChat"), shelf.enabled, busy) { enabled ->
+                        launchWork {
+                            shelf = diaryStore.load(provider) { it.copy(enabled = enabled) }
+                            switchChat(if (enabled) shelf.diary() else DjDiary(), false)
+                        }
+                    }
+                }
                 DjLocalPanel(
                     settings = localSettings,
                     report = report,
                     diary = diary,
+                    hasHistory = shelf.chats.isNotEmpty() || shelf.taste.isNotEmpty(),
                     offline = provider == AssistantAiProvider.Offline,
                     busy = busy,
                     progress = downloading,
@@ -380,9 +502,8 @@ internal fun LevyraDjAssistantSheet(
                         launchWork {
                             val next = edit(localSettings)
                             if (localSettings.remember && !next.remember) {
-                                saveDiary(DjDiary())
-                                message = null
-                                if (draft.isEmpty()) plan = session.recall()
+                                shelf = diaryStore.load(provider) { DjShelf() }
+                                switchChat(DjDiary(), false)
                             }
                             localModel.configure(next)
                             if (localSettings.active != next.active) {
@@ -425,7 +546,7 @@ internal fun LevyraDjAssistantSheet(
                 TextButton({
                     launchWork {
                         session.tools.clearCache()
-                        if (!localSettings.remember) diary = DjDiary()
+                        if (!saving()) diary = DjDiary()
                         client.resetHistory()
                         models = emptyList()
                         cacheBytes = 0L
@@ -491,10 +612,21 @@ internal fun LevyraDjAssistantSheet(
                     }
                 )
             } else {
+                DjChatBar(temporary, busy, start = { ephemeral ->
+                    launchWork {
+                        if (!ephemeral && saving()) shelf = diaryStore.load(provider) { it.copy(active = "") }
+                        switchChat(if (ephemeral || !saving()) DjDiary() else DjDiary(taste = shelf.taste), ephemeral)
+                    }
+                }, history = {
+                    launchWork {
+                        shelf = diaryStore.load(provider)
+                        showHistory = true
+                    }
+                })
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(promptDraft, { promptDraft = it.take(MAX_ASSISTANT_PROMPT_CHARS) },
                         modifier = Modifier.weight(1f), enabled = !busy, maxLines = 3,
-                        label = { Text("Mix Studio") }, placeholder = { Text(copy.assistantInputHint) })
+                        label = { Text("Mix Studio") }, placeholder = { Text(strings.value("djSearchHint")) })
                     IconButton(voice.voice, enabled = !busy) {
                         Icon(Icons.Rounded.Mic, strings.value("voice"), tint = LevyraCyan)
                     }
@@ -503,13 +635,19 @@ internal fun LevyraDjAssistantSheet(
                     }
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AssistChip({ sendPrompt(promptDraft, search = true) }, { Text(strings.value("search")) },
+                        enabled = !busy && promptDraft.isNotBlank())
                     copy.assistantQuickPrompts.forEach { suggestion ->
                         AssistChip({ sendPrompt(suggestion) }, { Text(suggestion) }, enabled = !busy)
                     }
                 }
-                if (localChat) DjRecentTurns(diary, message?.let { it.text to it.reply })
+                DjRecentTurns(diary, message?.let { it.text to it.reply })
                 message?.let { exchange ->
-                    Text(exchange.text + " · " + exchange.reply, color = LevyraCyan)
+                    Text(exchange.text, color = LevyraText)
+                    Text(exchange.reply, color = LevyraCyan)
+                }
+                if (results.isNotEmpty()) libraryContext.music?.let { music ->
+                    DjMusicCards(results, music, busy, act = { status = onExecuteAction(it) }, preview = ::previewDownload)
                 }
             }
             if (busy) Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1566,4 +1566,12 @@
     <string name="core_dj_short">簡短回答</string>
     <string name="core_dj_normal">一般回答</string>
     <string name="core_dj_detailed">詳細回答</string>
+    <string name="core_dj_floating">懸浮助理</string>
+    <string name="core_dj_new_chat">新對話</string>
+    <string name="core_dj_temporary">暫時對話</string>
+    <string name="core_dj_temporary_hint">關閉後對話會消失，已執行的操作仍然有效。</string>
+    <string name="core_dj_expiry">刪除超過以下時間未使用的對話</string>
+    <string name="core_dj_space_hint">到期的對話會被刪除。空間不足時優先刪除最舊的未置頂對話。</string>
+    <string name="core_dj_unpin">取消置頂</string>
+    <string name="core_dj_search_hint">輸入歌名或歌手，然後輕觸搜尋。</string>
 </resources>

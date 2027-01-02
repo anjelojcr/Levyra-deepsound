@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">ટૂંકો જવાબ</string>
     <string name="core_dj_normal">સામાન્ય જવાબ</string>
     <string name="core_dj_detailed">વિગતવાર જવાબ</string>
+    <string name="core_dj_floating">તરતો સહાયક</string>
+    <string name="core_dj_new_chat">નવી ચેટ</string>
+    <string name="core_dj_temporary">કામચલાઉ ચેટ</string>
+    <string name="core_dj_temporary_hint">બંધ કરતાં ચેટ ભૂંસાઈ જશે. કરેલી ક્રિયાઓ યથાવત્ રહેશે.</string>
+    <string name="core_dj_expiry">નિષ્ક્રિય ચેટ આટલા સમય પછી કાઢો</string>
+    <string name="core_dj_space_hint">મુદત પૂરી થયેલી ચેટ દૂર થશે. જગ્યા ખૂટે ત્યારે પિન વગરની સૌથી જૂની ચેટ પહેલાં દૂર થશે.</string>
+    <string name="core_dj_unpin">પિન કાઢો</string>
+    <string name="core_dj_search_hint">શીર્ષક અથવા કલાકાર લખીને શોધો પર ટૅપ કરો.</string>
 </resources>

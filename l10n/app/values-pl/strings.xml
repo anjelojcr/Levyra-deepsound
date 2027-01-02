@@ -1578,4 +1578,12 @@
     <string name="core_dj_short">Krótka odpowiedź</string>
     <string name="core_dj_normal">Zwykła odpowiedź</string>
     <string name="core_dj_detailed">Szczegółowa odpowiedź</string>
+    <string name="core_dj_floating">Pływający asystent</string>
+    <string name="core_dj_new_chat">Nowy czat</string>
+    <string name="core_dj_temporary">Czat tymczasowy</string>
+    <string name="core_dj_temporary_hint">Czat znika po zamknięciu. Wykonane czynności pozostają w mocy.</string>
+    <string name="core_dj_expiry">Usuwaj nieaktywne czaty po</string>
+    <string name="core_dj_space_hint">Wygasłe czaty są usuwane. Gdy brakuje miejsca, najpierw znikają najstarsze nieprzypięte czaty.</string>
+    <string name="core_dj_unpin">Odepnij</string>
+    <string name="core_dj_search_hint">Wpisz tytuł lub wykonawcę i naciśnij Szukaj.</string>
 </resources>

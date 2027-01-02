@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">छोटा जवाब</string>
     <string name="core_dj_normal">सामान्य जवाब</string>
     <string name="core_dj_detailed">विस्तृत जवाब</string>
+    <string name="core_dj_floating">फ़्लोटिंग सहायक</string>
+    <string name="core_dj_new_chat">नई चैट</string>
+    <string name="core_dj_temporary">अस्थायी चैट</string>
+    <string name="core_dj_temporary_hint">बंद करने पर चैट मिट जाएगी। किए गए काम बने रहेंगे।</string>
+    <string name="core_dj_expiry">निष्क्रिय चैट इसके बाद मिटाएँ</string>
+    <string name="core_dj_space_hint">समय पूरा होने पर चैट मिट जाती हैं। जगह भरने पर सबसे पुरानी बिना पिन वाली चैट पहले हटती हैं।</string>
+    <string name="core_dj_unpin">पिन हटाएँ</string>
+    <string name="core_dj_search_hint">शीर्षक या कलाकार लिखें और खोजें दबाएँ।</string>
 </resources>

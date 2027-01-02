@@ -1,13 +1,8 @@
 package com.luc4n3x.levyra.feature.assistant
 
-import android.content.Context
-import com.luc4n3x.levyra.data.security.AndroidKeystoreCredentialStore
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val LOCAL_DIARY = "djLocalDiaryV1"
 private const val TURN_LIMIT = 12
 internal const val DJ_TASTE_LIMIT = 120
 
@@ -53,23 +48,4 @@ internal fun decodeDjDiary(text: String): DjDiary {
     }
     return DjDiary(turns, json.optString("taste").take(DJ_TASTE_LIMIT),
         json.optJSONObject("mix")?.let { applyDjPlan(DjPlan(), it) })
-}
-
-internal class DjDiaryStore(context: Context) {
-    private val app = context.applicationContext
-    private val store by lazy { AndroidKeystoreCredentialStore(app) }
-
-    suspend fun read(): DjDiary = withContext(Dispatchers.IO) {
-        store.read(LOCAL_DIARY)?.let(::decodeDjDiary) ?: DjDiary()
-    }
-
-    suspend fun save(diary: DjDiary) = withContext(Dispatchers.IO) {
-        if (diary == DjDiary()) {
-            store.clear(LOCAL_DIARY)
-        } else {
-            val encoded = diary.encode()
-            store.write(LOCAL_DIARY, encoded)
-            check(store.read(LOCAL_DIARY) == encoded)
-        }
-    }
 }

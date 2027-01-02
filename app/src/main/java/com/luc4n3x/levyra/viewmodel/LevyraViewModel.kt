@@ -158,6 +158,7 @@ import com.luc4n3x.levyra.feature.assistant.warmDjTrack
 import com.luc4n3x.levyra.feature.assistant.announceDjMix
 import com.luc4n3x.levyra.feature.assistant.mixKey
 import com.luc4n3x.levyra.feature.assistant.AssistantAction
+import com.luc4n3x.levyra.feature.assistant.DjMusicAccess
 import com.luc4n3x.levyra.domain.ListeningDnaEngine
 import com.luc4n3x.levyra.domain.buildListeningFlow
 import com.luc4n3x.levyra.domain.RecommendationFeedback
@@ -4736,8 +4737,7 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { momentsAndNotesStore.saveNote(key, track.title, note) }
     }
 
-    internal fun buildAssistantLibraryContext(): com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext {
-        val snap = _state.value
+    internal fun buildAssistantLibraryContext(snap: LevyraUiState = _state.value): com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext {
         return com.luc4n3x.levyra.feature.assistant.AssistantLibraryContext(
             currentTrack = snap.currentTrack,
             currentLyrics = snap.lyrics,
@@ -4751,6 +4751,21 @@ class LevyraViewModel(application: Application) : AndroidViewModel(application) 
             snapshot = queueEngine.state.value,
             playing = snap.isPlaying,
             canUpdate = !snap.isVideoMode && !snap.jam.isActive && snap.currentTrack?.isLiveRadio() == false,
+            music = DjMusicAccess(
+                search = { query, limit ->
+                    val exclusions = ArtistExclusions.from(snap.excludedArtists)
+                    val rules = contentFilterState.value.rules
+                    repository.search(query, limit, snap.languageCode).filter { track ->
+                        !exclusions.excludesTrack(track) && rules.reasonFor(track) == null
+                    }
+                },
+                download = { tracks ->
+                    if (tracks.size == 1) exportTrack(tracks.single()) else exportTracks(tracks, "AI DJ")
+                },
+                saved = snap.downloadedTrackIds,
+                running = snap.downloadingTrackIds,
+                progress = snap.downloadProgressByTrackId
+            ),
             catalog = ::djCandidates
         )
     }

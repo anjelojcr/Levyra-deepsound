@@ -1,321 +1,319 @@
-# Levyra 4.6.0
+# Levyra 4.7.0
 
 ## Highlights
 
-On Android, the offline DJ lets you choose a model, set the length of replies and pick up a conversation after closing the app.
+On Android, turn on the floating assistant in DJ settings. Drag the bubble anywhere inside the app and tap it to open the chat.
 
-## Choose a model for this phone
+## Find a song
 
-Open DJ Assistant › Settings › Offline. The DJ estimates what fits in memory, shows the space each download needs and recommends a model. Tap a model to see its requirements. Once downloaded, turn on local chat for that model.
+Enter a title or artist and tap Search. Play a track, add it to the queue or select songs to download. Review your selection before confirming. The assistant skips tracks already saved or downloading. Local mode keeps searches on the device.
 
-Qwen3 0.6B and 0.6B Thinking each take a separate 347 MB download. Qwen3 1.7B needs 977 MB and lets you switch reasoning on or off. Qwen3 4B Thinking needs 2.27 GB and more free RAM. Allow extra space for the cache. You can remove one model and keep the others.
+## Pick up a conversation
 
-## Continue a conversation
+With conversation memory on, History keeps up to 12 exchanges per chat on this phone. Open a conversation by date, rename it, pin it or delete it. Choose a storage limit for each provider and decide whether inactive chats expire after 24 hours, 7 days or 30 days. Pinned chats still expire.
 
-Choose short, normal or detailed replies. Turn on conversation memory to keep the last 12 exchanges on this phone and save your musical tastes. The DJ uses recent messages that fit the model’s context. Ask for a mix, then adjust its length or energy in a follow-up.
-
-Clearing the conversation keeps your musical tastes. Turning memory off also clears those tastes after confirmation.
+Temporary chat leaves no conversation in local history. Closing the chat keeps any changes you made to playback and downloads. Online requests still go to the selected service.
 
 ## Validation
 
-Android tests covered the model recommendation, encrypted conversation storage and resuming a mix.
+Android unit tests cover command selection, download exclusions, the previous chat format and storage limits.
 
 ## Versioning
 
-- Version name: `4.6.0`
-- Version code: `4060000`
+- Version name: `4.7.0`
+- Version code: `4070000`
 
 ## Upgrade notes
 
-Install the ARM64 APK over 4.5.0 from this repository. Keep the app and its data to retain downloads, settings and the original 0.6B model.
+Install the ARM64 APK over 4.6.0 from this repository. Keep the app and its data to retain downloads, models and settings. The bubble starts off. This release covers Android only.
 
 ## Final note
 
-Search for 4.6 in Settings › New features to open the DJ settings.
+Search for 4.7 in Settings › New features to open DJ settings.
 
 <!-- levyra-highlights
 {
   "en": [
-    "AI model · Qwen3 0.6B / 1.7B / 4B",
-    "Deep reasoning · slower",
-    "Short reply · Normal reply · Detailed reply",
-    "Remember the last 12 exchanges on this phone"
+    "Floating assistant",
+    "Search · Play · Download",
+    "History · New chat",
+    "Temporary chat · This chat disappears when you close it. Actions still take effect."
   ],
   "ar": [
-    "نموذج الذكاء الاصطناعي · Qwen3 0.6B / 1.7B / 4B",
-    "تفكير معمّق · أبطأ",
-    "رد قصير · رد عادي · رد مفصّل",
-    "تذكّر آخر 12 تبادلًا على هذا الهاتف"
+    "المساعد العائم",
+    "البحث · تشغيل · تنزيل",
+    "السجل · محادثة جديدة",
+    "محادثة مؤقتة · تختفي المحادثة عند إغلاقها وتبقى الإجراءات سارية."
   ],
   "fil": [
-    "Modelo ng AI · Qwen3 0.6B / 1.7B / 4B",
-    "Malalim na pag-iisip · mas mabagal",
-    "Maikling sagot · Karaniwang sagot · Detalyadong sagot",
-    "Tandaan ang huling 12 palitan sa teleponong ito"
+    "Lumulutang na katulong",
+    "Maghanap · I-play · I-download",
+    "Kasaysayan · Bagong chat",
+    "Pansamantalang chat · Mawawala ang chat kapag isinara. Mananatili ang mga ginawa mo."
   ],
   "he": [
-    "מודל בינה מלאכותית · Qwen3 0.6B / 1.7B / 4B",
-    "חשיבה מעמיקה · איטית יותר",
-    "תשובה קצרה · תשובה רגילה · תשובה מפורטת",
-    "לזכור את 12 חילופי ההודעות האחרונים בטלפון הזה"
+    "עוזר צף",
+    "חיפוש · הפעלה · הורדה",
+    "היסטוריה · שיחה חדשה",
+    "שיחה זמנית · השיחה נעלמת בסגירה. הפעולות שבוצעו נשמרות."
   ],
   "id": [
-    "Model AI · Qwen3 0.6B / 1.7B / 4B",
-    "Penalaran mendalam · lebih lambat",
-    "Jawaban singkat · Jawaban biasa · Jawaban terperinci",
-    "Ingat 12 tanya jawab terakhir di ponsel ini"
+    "Asisten mengambang",
+    "Cari · Putar · Unduh",
+    "Riwayat · Obrolan baru",
+    "Obrolan sementara · Obrolan hilang saat ditutup. Tindakan tetap berlaku."
   ],
   "zh": [
-    "AI 模型 · Qwen3 0.6B / 1.7B / 4B",
-    "深度思考 · 较慢",
-    "简短回答 · 常规回答 · 详细回答",
-    "在此手机上记住最近 12 轮对话"
+    "悬浮助手",
+    "搜索 · 播放 · 下载",
+    "历史记录 · 新对话",
+    "临时对话 · 关闭后对话会消失，已执行的操作仍然有效。"
   ],
   "zh-Hant": [
-    "AI 模型 · Qwen3 0.6B / 1.7B / 4B",
-    "深度思考 · 較慢",
-    "簡短回答 · 一般回答 · 詳細回答",
-    "在此手機上記住最近 12 輪對話"
+    "懸浮助理",
+    "搜尋 · 播放 · 下載",
+    "History · 新對話",
+    "暫時對話 · 關閉後對話會消失，已執行的操作仍然有效。"
   ],
   "bg": [
-    "Модел с ИИ · Qwen3 0.6B / 1.7B / 4B",
-    "Задълбочено мислене · по-бавно",
-    "Кратък отговор · Нормален отговор · Подробен отговор",
-    "Запомни последните 12 обмена на този телефон"
+    "Плаващ асистент",
+    "Търсене · Пусни · Изтегли",
+    "History · Нов чат",
+    "Временен чат · Чатът изчезва при затваряне. Действията остават в сила."
   ],
   "bn": [
-    "এআই মডেল · Qwen3 0.6B / 1.7B / 4B",
-    "গভীর চিন্তা · ধীরগতির",
-    "সংক্ষিপ্ত উত্তর · সাধারণ উত্তর · বিস্তারিত উত্তর",
-    "এই ফোনে শেষ ১২টি প্রশ্নোত্তর মনে রাখুন"
+    "ভাসমান সহকারী",
+    "খুঁজুন · চালান · ডাউনলোড",
+    "History · নতুন চ্যাট",
+    "অস্থায়ী চ্যাট · বন্ধ করলে চ্যাট মুছে যাবে। সম্পন্ন কাজ বহাল থাকবে।"
   ],
   "ca": [
-    "Model d’IA · Qwen3 0.6B / 1.7B / 4B",
-    "Raonament profund · més lent",
-    "Resposta breu · Resposta normal · Resposta detallada",
-    "Recorda els últims 12 intercanvis en aquest telèfon"
+    "Assistent flotant",
+    "Cerca · Reprodueix · Baixa",
+    "History · Xat nou",
+    "Xat temporal · El xat desapareix quan el tanques. Les accions es mantenen."
   ],
   "cs": [
-    "Model AI · Qwen3 0.6B / 1.7B / 4B",
-    "Hlubší uvažování · pomalejší",
-    "Krátká odpověď · Běžná odpověď · Podrobná odpověď",
-    "Pamatovat si posledních 12 výměn v tomto telefonu"
+    "Plovoucí asistent",
+    "Hledat · Přehrát · Stáhnout",
+    "Historie · Nový chat",
+    "Dočasný chat · Po zavření chat zmizí. Provedené akce zůstanou v platnosti."
   ],
   "da": [
-    "AI-model · Qwen3 0.6B / 1.7B / 4B",
-    "Dyb refleksion · langsommere",
-    "Kort svar · Normalt svar · Detaljeret svar",
-    "Husk de seneste 12 spørgsmål og svar på denne telefon"
+    "Flydende assistent",
+    "Søg · Afspil · Download",
+    "Historik · Ny chat",
+    "Midlertidig chat · Chatten forsvinder, når du lukker den. Handlingerne bevares."
   ],
   "de": [
-    "KI-Modell · Qwen3 0.6B / 1.7B / 4B",
-    "Tiefer nachdenken · langsamer",
-    "Kurze Antwort · Normale Antwort · Ausführliche Antwort",
-    "Letzte 12 Fragen und Antworten auf diesem Telefon behalten"
+    "Schwebender Assistent",
+    "Suche · Abspielen · Herunterladen",
+    "Verlauf · Neuer Chat",
+    "Temporärer Chat · Beim Schließen verschwindet der Chat. Ausgeführte Aktionen bleiben bestehen."
   ],
   "el": [
-    "Μοντέλο ΤΝ · Qwen3 0.6B / 1.7B / 4B",
-    "Βαθιά σκέψη · πιο αργή",
-    "Σύντομη απάντηση · Κανονική απάντηση · Λεπτομερής απάντηση",
-    "Αποθήκευση των τελευταίων 12 ερωταπαντήσεων στο τηλέφωνο"
+    "Αιωρούμενος βοηθός",
+    "Αναζήτηση · Αναπαραγωγή · Λήψη",
+    "Ιστορικό · Νέα συνομιλία",
+    "Προσωρινή συνομιλία · Η συνομιλία διαγράφεται όταν κλείσει. Οι ενέργειες παραμένουν σε ισχύ."
   ],
   "es": [
-    "Modelo de IA · Qwen3 0.6B / 1.7B / 4B",
-    "Razonamiento profundo · más lento",
-    "Respuesta corta · Respuesta normal · Respuesta detallada",
-    "Recordar las últimas 12 preguntas y respuestas en este móvil"
+    "Asistente flotante",
+    "Buscar · Reproducir · Descargar",
+    "Historial · Nuevo chat",
+    "Chat temporal · Al cerrar se borra el chat. Las acciones realizadas se mantienen."
   ],
   "et": [
-    "Tehisaru mudel · Qwen3 0.6B / 1.7B / 4B",
-    "Põhjalik arutlus · aeglasem",
-    "Lühike vastus · Tavaline vastus · Üksikasjalik vastus",
-    "Jäta viimased 12 küsimust ja vastust sellesse telefoni meelde"
+    "Ujuv abiline",
+    "Otsing · Esita · Laadi alla",
+    "Ajalugu · Uus vestlus",
+    "Ajutine vestlus · Sulgemisel vestlus kaob. Tehtud toimingud jäävad kehtima."
   ],
   "fa": [
-    "مدل هوش مصنوعی · Qwen3 0.6B / 1.7B / 4B",
-    "استدلال عمیق · کندتر",
-    "پاسخ کوتاه · پاسخ معمولی · پاسخ مفصل",
-    "۱۲ پرسش و پاسخ اخیر را در این گوشی به خاطر بسپار"
+    "دستیار شناور",
+    "جستجو · پخش · دانلود",
+    "History · گفتگوی جدید",
+    "گفتگوی موقت · با بستن، گفتگو حذف می‌شود. کارهای انجام‌شده باقی می‌مانند."
   ],
   "fi": [
-    "Tekoälymalli · Qwen3 0.6B / 1.7B / 4B",
-    "Syvä päättely · hitaampi",
-    "Lyhyt vastaus · Tavallinen vastaus · Yksityiskohtainen vastaus",
-    "Muista viimeiset 12 kysymystä ja vastausta tällä puhelimella"
+    "Kelluva avustaja",
+    "Haku · Toista · Lataa",
+    "Historia · Uusi keskustelu",
+    "Tilapäinen keskustelu · Keskustelu katoaa suljettaessa. Tehdyt toimet jäävät voimaan."
   ],
   "fr": [
-    "Modèle d’IA · Qwen3 0.6B / 1.7B / 4B",
-    "Raisonnement approfondi · plus lent",
-    "Réponse courte · Réponse normale · Réponse détaillée",
-    "Mémoriser les 12 derniers échanges sur ce téléphone"
+    "Assistant flottant",
+    "Recherche · Lecture · Télécharger",
+    "Historique · Nouvelle discussion",
+    "Discussion temporaire · La discussion disparaît à la fermeture. Les actions effectuées restent en vigueur."
   ],
   "gu": [
-    "AI મૉડલ · Qwen3 0.6B / 1.7B / 4B",
-    "ઊંડો વિચાર · વધુ ધીમો",
-    "ટૂંકો જવાબ · સામાન્ય જવાબ · વિગતવાર જવાબ",
-    "આ ફોનમાં છેલ્લા 12 પ્રશ્નો અને જવાબો યાદ રાખો"
+    "તરતો સહાયક",
+    "શોધો · વગાડો · ડાઉનલોડ કરો",
+    "ઈતિહાસ · નવી ચેટ",
+    "કામચલાઉ ચેટ · બંધ કરતાં ચેટ ભૂંસાઈ જશે. કરેલી ક્રિયાઓ યથાવત્ રહેશે."
   ],
   "hi": [
-    "एआई मॉडल · Qwen3 0.6B / 1.7B / 4B",
-    "गहन तर्क · ज़्यादा धीमा",
-    "छोटा जवाब · सामान्य जवाब · विस्तृत जवाब",
-    "इस फ़ोन पर पिछले 12 सवाल और जवाब याद रखें"
+    "फ़्लोटिंग सहायक",
+    "खोजें · चलाएँ · डाउनलोड",
+    "इतिहास · नई चैट",
+    "अस्थायी चैट · बंद करने पर चैट मिट जाएगी। किए गए काम बने रहेंगे।"
   ],
   "hr": [
-    "Model umjetne inteligencije · Qwen3 0.6B / 1.7B / 4B",
-    "Duboko razmišljanje · sporije",
-    "Kratak odgovor · Uobičajen odgovor · Detaljan odgovor",
-    "Zapamti zadnjih 12 pitanja i odgovora na ovom telefonu"
+    "Plutajući pomoćnik",
+    "Pretraga · Reproduciraj · Preuzmi",
+    "History · Novi razgovor",
+    "Privremeni razgovor · Razgovor se briše pri zatvaranju. Izvršene radnje ostaju na snazi."
   ],
   "hu": [
-    "MI-modell · Qwen3 0.6B / 1.7B / 4B",
-    "Alapos gondolkodás · lassabb",
-    "Rövid válasz · Normál válasz · Részletes válasz",
-    "Az utolsó 12 kérdés és válasz megjegyzése ezen a telefonon"
+    "Lebegő asszisztens",
+    "Keresés · Lejátszás · Letöltés",
+    "History · Új beszélgetés",
+    "Ideiglenes beszélgetés · Bezáráskor a beszélgetés eltűnik. A végrehajtott műveletek megmaradnak."
   ],
   "it": [
-    "Modello IA · Qwen3 0.6B / 1.7B / 4B",
-    "Ragionamento profondo · più lento",
-    "Risposta breve · Risposta normale · Risposta dettagliata",
-    "Ricorda gli ultimi 12 scambi su questo telefono"
+    "Assistente mobile",
+    "Cerca · Riproduci · Scarica",
+    "Cronologia · Nuova chat",
+    "Chat temporanea · La chat scompare alla chiusura. Le azioni eseguite restano valide."
   ],
   "ja": [
-    "AI モデル · Qwen3 0.6B / 1.7B / 4B",
-    "深い推論 · 低速",
-    "短い回答 · 標準の回答 · 詳しい回答",
-    "この端末に直近12回のやり取りを保存"
+    "フローティングアシスタント",
+    "検索 · 再生 · ダウンロード",
+    "履歴 · 新しいチャット",
+    "一時チャット · 閉じると会話は消えます。実行済みの操作は取り消されません。"
   ],
   "kk": [
-    "ЖИ моделі · Qwen3 0.6B / 1.7B / 4B",
-    "Терең ойлау · баяуырақ",
-    "Қысқа жауап · Қалыпты жауап · Толық жауап",
-    "Осы телефонда соңғы 12 сұрақ пен жауапты есте сақтау"
+    "Қалқымалы көмекші",
+    "Іздеу · Ойнату · Жүктеп алу",
+    "History · Жаңа чат",
+    "Уақытша чат · Жапқанда чат өшеді. Орындалған әрекеттер күшінде қалады."
   ],
   "ko": [
-    "AI 모델 · Qwen3 0.6B / 1.7B / 4B",
-    "깊은 추론 · 더 느림",
-    "짧은 답변 · 보통 답변 · 자세한 답변",
-    "이 휴대전화에 최근 질문과 답변 12쌍 기억하기"
+    "플로팅 어시스턴트",
+    "검색 · 재생 · 다운로드",
+    "기록 · 새 채팅",
+    "임시 채팅 · 닫으면 채팅이 삭제됩니다. 실행한 작업은 유지됩니다."
   ],
   "mr": [
-    "एआय मॉडेल · Qwen3 0.6B / 1.7B / 4B",
-    "सखोल विचार · अधिक हळू",
-    "छोटे उत्तर · सामान्य उत्तर · सविस्तर उत्तर",
-    "या फोनवर शेवटचे १२ प्रश्न आणि उत्तरे लक्षात ठेवा"
+    "तरंगणारा सहाय्यक",
+    "शोधा · वाजवा · डाउनलोड करा",
+    "इतिहास · नवीन चॅट",
+    "तात्पुरते चॅट · बंद केल्यावर चॅट हटवले जाईल. केलेली कामे कायम राहतील."
   ],
   "ms": [
-    "Model AI · Qwen3 0.6B / 1.7B / 4B",
-    "Penaakulan mendalam · lebih perlahan",
-    "Jawapan ringkas · Jawapan biasa · Jawapan terperinci",
-    "Ingat 12 soal jawab terakhir pada telefon ini"
+    "Pembantu terapung",
+    "Cari · Main · Muat turun",
+    "History · Sembang baharu",
+    "Sembang sementara · Sembang dipadam apabila ditutup. Tindakan yang dibuat kekal."
   ],
   "nb": [
-    "KI-modell · Qwen3 0.6B / 1.7B / 4B",
-    "Dyp resonnering · tregere",
-    "Kort svar · Vanlig svar · Detaljert svar",
-    "Husk de siste 12 spørsmålene og svarene på denne telefonen"
+    "Flytende assistent",
+    "Søk · Spill av · Last ned",
+    "History · Ny samtale",
+    "Midlertidig samtale · Samtalen forsvinner når du lukker den. Utførte handlinger beholdes."
   ],
   "nl": [
-    "AI-model · Qwen3 0.6B / 1.7B / 4B",
-    "Diep nadenken · trager",
-    "Kort antwoord · Normaal antwoord · Uitgebreid antwoord",
-    "Onthoud de laatste 12 vragen en antwoorden op deze telefoon"
+    "Zwevende assistent",
+    "Zoeken · Afspelen · Downloaden",
+    "Geschiedenis · Nieuwe chat",
+    "Tijdelijke chat · De chat verdwijnt bij sluiten. Uitgevoerde acties blijven van kracht."
   ],
   "pl": [
-    "Model AI · Qwen3 0.6B / 1.7B / 4B",
-    "Głębokie rozumowanie · wolniej",
-    "Krótka odpowiedź · Zwykła odpowiedź · Szczegółowa odpowiedź",
-    "Zapamiętaj na tym telefonie 12 ostatnich pytań i odpowiedzi"
+    "Pływający asystent",
+    "Szukaj · Odtwórz · Pobierz",
+    "Historia · Nowy czat",
+    "Czat tymczasowy · Czat znika po zamknięciu. Wykonane czynności pozostają w mocy."
   ],
   "pt": [
-    "Modelo de IA · Qwen3 0.6B / 1.7B / 4B",
-    "Raciocínio aprofundado · mais lento",
-    "Resposta curta · Resposta normal · Resposta detalhada",
-    "Memorizar as últimas 12 trocas neste telemóvel"
+    "Assistente flutuante",
+    "Pesquisar · Tocar · Transferir",
+    "Histórico · Nova conversa",
+    "Conversa temporária · A conversa desaparece ao fechar. As ações executadas mantêm-se."
   ],
   "pt-BR": [
-    "Modelo de IA · Qwen3 0.6B / 1.7B / 4B",
-    "Raciocínio aprofundado · mais lento",
-    "Resposta curta · Resposta normal · Resposta detalhada",
-    "Lembrar das últimas 12 interações neste celular"
+    "Assistente flutuante",
+    "Pesquisar · Tocar · Baixar",
+    "História · Nova conversa",
+    "Conversa temporária · A conversa é apagada ao fechar. As ações realizadas são mantidas."
   ],
   "ro": [
-    "Model IA · Qwen3 0.6B / 1.7B / 4B",
-    "Raționament profund · mai lent",
-    "Răspuns scurt · Răspuns normal · Răspuns detaliat",
-    "Reține ultimele 12 întrebări și răspunsuri pe acest telefon"
+    "Asistent flotant",
+    "Caută · Redă · Descarcă",
+    "Istoric · Conversație nouă",
+    "Conversație temporară · Conversația dispare la închidere. Acțiunile efectuate rămân valabile."
   ],
   "ru": [
-    "Модель ИИ · Qwen3 0.6B / 1.7B / 4B",
-    "Глубокое рассуждение · медленнее",
-    "Краткий ответ · Обычный ответ · Подробный ответ",
-    "Запоминать последние 12 вопросов и ответов на этом телефоне"
+    "Плавающий помощник",
+    "Поиск · Воспроизвести · Скачать",
+    "История · Новый чат",
+    "Временный чат · Чат удалится при закрытии. Выполненные действия сохранятся."
   ],
   "sk": [
-    "Model AI · Qwen3 0.6B / 1.7B / 4B",
-    "Hlbšie uvažovanie · pomalšie",
-    "Krátka odpoveď · Bežná odpoveď · Podrobná odpoveď",
-    "Zapamätať si posledných 12 otázok a odpovedí v tomto telefóne"
+    "Plávajúci asistent",
+    "Hľadať · Prehrať · Stiahnuť",
+    "History · Nový čet",
+    "Dočasný čet · Po zatvorení čet zmizne. Vykonané akcie zostanú v platnosti."
   ],
   "sq": [
-    "Modeli i IA-së · Qwen3 0.6B / 1.7B / 4B",
-    "Arsyetim i thellë · më i ngadaltë",
-    "Përgjigje e shkurtër · Përgjigje normale · Përgjigje e hollësishme",
-    "Mbaj mend 12 pyetjet dhe përgjigjet e fundit në këtë telefon"
+    "Asistent lundrues",
+    "Kërko · Luaj · Shkarko",
+    "History · Bisedë e re",
+    "Bisedë e përkohshme · Biseda fshihet kur e mbyll. Veprimet e kryera mbeten në fuqi."
   ],
   "sr": [
-    "Модел ВИ · Qwen3 0.6B / 1.7B / 4B",
-    "Дубоко расуђивање · спорије",
-    "Кратак одговор · Обичан одговор · Детаљан одговор",
-    "Запамти последњих 12 питања и одговора на овом телефону"
+    "Плутајући помоћник",
+    "Претрага · Пусти · Преузми",
+    "History · Ново ћаскање",
+    "Привремено ћаскање · Ћаскање се брише при затварању. Обављене радње остају на снази."
   ],
   "sv": [
-    "AI-modell · Qwen3 0.6B / 1.7B / 4B",
-    "Djupare resonemang · långsammare",
-    "Kort svar · Normalt svar · Detaljerat svar",
-    "Kom ihåg de senaste 12 frågorna och svaren på den här telefonen"
+    "Flytande assistent",
+    "Sök · Spela · Ladda ned",
+    "Historik · Ny chatt",
+    "Tillfällig chatt · Chatten försvinner när du stänger den. Utförda åtgärder kvarstår."
   ],
   "ta": [
-    "AI மாதிரி · Qwen3 0.6B / 1.7B / 4B",
-    "ஆழ்ந்த சிந்தனை · மெதுவாக",
-    "குறுகிய பதில் · வழக்கமான பதில் · விரிவான பதில்",
-    "இந்த மொபைலில் கடைசி 12 கேள்விகளையும் பதில்களையும் நினைவில் வை"
+    "மிதக்கும் உதவியாளர்",
+    "தேடுங்கள் · இயக்கவும் · பதிவிறக்கவும்",
+    "வரலாறு · புதிய அரட்டை",
+    "தற்காலிக அரட்டை · மூடும்போது அரட்டை நீங்கும். செய்த செயல்கள் மாறாது."
   ],
   "te": [
-    "AI మోడల్ · Qwen3 0.6B / 1.7B / 4B",
-    "లోతైన ఆలోచన · నెమ్మదిగా",
-    "చిన్న సమాధానం · సాధారణ సమాధానం · వివరణాత్మక సమాధానం",
-    "ఈ ఫోన్‌లో చివరి 12 ప్రశ్నలు, సమాధానాలు గుర్తుంచుకోండి"
+    "తేలియాడే సహాయకం",
+    "వెతకండి · ప్లే చేయండి · డౌన్‌లోడ్ చేయండి",
+    "చరిత్ర · కొత్త చాట్",
+    "తాత్కాలిక చాట్ · మూసివేస్తే చాట్ పోతుంది. చేసిన పనులు అలాగే ఉంటాయి."
   ],
   "th": [
-    "โมเดล AI · Qwen3 0.6B / 1.7B / 4B",
-    "คิดเชิงลึก · ช้าลง",
-    "คำตอบสั้น · คำตอบปกติ · คำตอบละเอียด",
-    "จำคำถามและคำตอบ 12 คู่ล่าสุดในเครื่องนี้"
+    "ผู้ช่วยแบบลอย",
+    "ค้นหา · เล่น · ดาวน์โหลด",
+    "ประวัติ · แชตใหม่",
+    "แชตชั่วคราว · แชตจะหายไปเมื่อปิด สิ่งที่ทำไปแล้วยังคงอยู่"
   ],
   "tr": [
-    "Yapay zekâ modeli · Qwen3 0.6B / 1.7B / 4B",
-    "Derin akıl yürütme · daha yavaş",
-    "Kısa yanıt · Normal yanıt · Ayrıntılı yanıt",
-    "Son 12 soru ve yanıtı bu telefonda hatırla"
+    "Yüzen asistan",
+    "Ara · Oynat · İndir",
+    "Geçmiş · Yeni sohbet",
+    "Geçici sohbet · Kapatınca sohbet silinir. Yapılan işlemler geçerli kalır."
   ],
   "uk": [
-    "Модель ШІ · Qwen3 0.6B / 1.7B / 4B",
-    "Глибоке міркування · повільніше",
-    "Коротка відповідь · Звичайна відповідь · Докладна відповідь",
-    "Запам’ятати останні 12 запитань і відповідей на цьому телефоні"
+    "Плавучий помічник",
+    "Пошук · Відтворити · Завантажити",
+    "Історія · Новий чат",
+    "Тимчасовий чат · Після закриття чат зникне. Виконані дії збережуться."
   ],
   "ur": [
-    "اے آئی ماڈل · Qwen3 0.6B / 1.7B / 4B",
-    "گہری سوچ · زیادہ سست",
-    "مختصر جواب · عام جواب · تفصیلی جواب",
-    "اس فون پر آخری 12 سوال اور جواب یاد رکھیں"
+    "تیرتا معاون",
+    "تلاش کریں · چلائیں · ڈاؤن لوڈ کریں۔",
+    "تاریخ · نئی چیٹ",
+    "عارضی چیٹ · بند کرنے پر چیٹ مٹ جائے گی۔ کیے گئے کام برقرار رہیں گے۔"
   ],
   "vi": [
-    "Mô hình AI · Qwen3 0.6B / 1.7B / 4B",
-    "Suy luận sâu · chậm hơn",
-    "Trả lời ngắn · Trả lời thông thường · Trả lời chi tiết",
-    "Ghi nhớ 12 lượt hỏi đáp gần nhất trên điện thoại này"
+    "Trợ lý nổi",
+    "Tìm kiếm · Phát · Tải xuống",
+    "Lịch sử · Trò chuyện mới",
+    "Trò chuyện tạm thời · Cuộc trò chuyện biến mất khi đóng. Các thao tác đã thực hiện vẫn có hiệu lực."
   ]
 }
 -->

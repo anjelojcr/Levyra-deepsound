@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Kort antwoord</string>
     <string name="core_dj_normal">Normaal antwoord</string>
     <string name="core_dj_detailed">Uitgebreid antwoord</string>
+    <string name="core_dj_floating">Zwevende assistent</string>
+    <string name="core_dj_new_chat">Nieuwe chat</string>
+    <string name="core_dj_temporary">Tijdelijke chat</string>
+    <string name="core_dj_temporary_hint">De chat verdwijnt bij sluiten. Uitgevoerde acties blijven van kracht.</string>
+    <string name="core_dj_expiry">Inactieve chats verwijderen na</string>
+    <string name="core_dj_space_hint">Verlopen chats worden verwijderd. Bij ruimtegebrek verdwijnen eerst de oudste niet-vastgezette chats.</string>
+    <string name="core_dj_unpin">Losmaken</string>
+    <string name="core_dj_search_hint">Typ een titel of artiest en tik op Zoeken.</string>
 </resources>

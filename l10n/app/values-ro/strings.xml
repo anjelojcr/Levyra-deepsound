@@ -1574,4 +1574,12 @@
     <string name="core_dj_short">Răspuns scurt</string>
     <string name="core_dj_normal">Răspuns normal</string>
     <string name="core_dj_detailed">Răspuns detaliat</string>
+    <string name="core_dj_floating">Asistent flotant</string>
+    <string name="core_dj_new_chat">Conversație nouă</string>
+    <string name="core_dj_temporary">Conversație temporară</string>
+    <string name="core_dj_temporary_hint">Conversația dispare la închidere. Acțiunile efectuate rămân valabile.</string>
+    <string name="core_dj_expiry">Șterge conversațiile inactive după</string>
+    <string name="core_dj_space_hint">Conversațiile expirate se șterg. Dacă nu mai e spațiu, se șterg întâi cele mai vechi conversații nefixate.</string>
+    <string name="core_dj_unpin">Anulează fixarea</string>
+    <string name="core_dj_search_hint">Introdu un titlu sau un artist și apasă Caută.</string>
 </resources>

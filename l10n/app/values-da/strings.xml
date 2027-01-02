@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Kort svar</string>
     <string name="core_dj_normal">Normalt svar</string>
     <string name="core_dj_detailed">Detaljeret svar</string>
+    <string name="core_dj_floating">Flydende assistent</string>
+    <string name="core_dj_new_chat">Ny chat</string>
+    <string name="core_dj_temporary">Midlertidig chat</string>
+    <string name="core_dj_temporary_hint">Chatten forsvinder, når du lukker den. Handlingerne bevares.</string>
+    <string name="core_dj_expiry">Slet inaktive chats efter</string>
+    <string name="core_dj_space_hint">Udløbne chats slettes. Når pladsen slipper op, fjernes de ældste ikke-fastgjorte chats først.</string>
+    <string name="core_dj_unpin">Frigør</string>
+    <string name="core_dj_search_hint">Skriv en titel eller kunstner, og tryk på Søg.</string>
 </resources>

@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Кратък отговор</string>
     <string name="core_dj_normal">Нормален отговор</string>
     <string name="core_dj_detailed">Подробен отговор</string>
+    <string name="core_dj_floating">Плаващ асистент</string>
+    <string name="core_dj_new_chat">Нов чат</string>
+    <string name="core_dj_temporary">Временен чат</string>
+    <string name="core_dj_temporary_hint">Чатът изчезва при затваряне. Действията остават в сила.</string>
+    <string name="core_dj_expiry">Изтриване на неактивните чатове след</string>
+    <string name="core_dj_space_hint">Чатовете с изтекъл срок се изтриват. При липса на място първо се махат най-старите незакачени чатове.</string>
+    <string name="core_dj_unpin">Откачане</string>
+    <string name="core_dj_search_hint">Въведете заглавие или изпълнител и натиснете Търсене.</string>
 </resources>

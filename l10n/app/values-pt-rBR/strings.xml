@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Resposta curta</string>
     <string name="core_dj_normal">Resposta normal</string>
     <string name="core_dj_detailed">Resposta detalhada</string>
+    <string name="core_dj_floating">Assistente flutuante</string>
+    <string name="core_dj_new_chat">Nova conversa</string>
+    <string name="core_dj_temporary">Conversa temporária</string>
+    <string name="core_dj_temporary_hint">A conversa é apagada ao fechar. As ações realizadas são mantidas.</string>
+    <string name="core_dj_expiry">Excluir conversas inativas após</string>
+    <string name="core_dj_space_hint">As conversas vencidas são apagadas. Se faltar espaço, as mais antigas não fixadas são apagadas primeiro.</string>
+    <string name="core_dj_unpin">Desafixar</string>
+    <string name="core_dj_search_hint">Digite um título ou artista e toque em Pesquisar.</string>
 </resources>

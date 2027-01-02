@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Kort svar</string>
     <string name="core_dj_normal">Normalt svar</string>
     <string name="core_dj_detailed">Detaljerat svar</string>
+    <string name="core_dj_floating">Flytande assistent</string>
+    <string name="core_dj_new_chat">Ny chatt</string>
+    <string name="core_dj_temporary">Tillfällig chatt</string>
+    <string name="core_dj_temporary_hint">Chatten försvinner när du stänger den. Utförda åtgärder kvarstår.</string>
+    <string name="core_dj_expiry">Ta bort inaktiva chattar efter</string>
+    <string name="core_dj_space_hint">Utgångna chattar tas bort. Om utrymmet tar slut tas de äldsta ej fästa chattarna bort först.</string>
+    <string name="core_dj_unpin">Lossa</string>
+    <string name="core_dj_search_hint">Ange titel eller artist och tryck på Sök.</string>
 </resources>

@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Maikling sagot</string>
     <string name="core_dj_normal">Karaniwang sagot</string>
     <string name="core_dj_detailed">Detalyadong sagot</string>
+    <string name="core_dj_floating">Lumulutang na katulong</string>
+    <string name="core_dj_new_chat">Bagong chat</string>
+    <string name="core_dj_temporary">Pansamantalang chat</string>
+    <string name="core_dj_temporary_hint">Mawawala ang chat kapag isinara. Mananatili ang mga ginawa mo.</string>
+    <string name="core_dj_expiry">Burahin ang mga di-aktibong chat pagkalipas ng</string>
+    <string name="core_dj_space_hint">Buburahin ang mga lumang chat paglipas ng takdang oras. Kapag puno na, unang aalisin ang pinakamatagal na hindi naka-pin.</string>
+    <string name="core_dj_unpin">Alisin ang pin</string>
+    <string name="core_dj_search_hint">Maglagay ng pamagat o artist at pindutin ang Hanapin.</string>
 </resources>

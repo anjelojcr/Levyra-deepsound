@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Përgjigje e shkurtër</string>
     <string name="core_dj_normal">Përgjigje normale</string>
     <string name="core_dj_detailed">Përgjigje e hollësishme</string>
+    <string name="core_dj_floating">Asistent lundrues</string>
+    <string name="core_dj_new_chat">Bisedë e re</string>
+    <string name="core_dj_temporary">Bisedë e përkohshme</string>
+    <string name="core_dj_temporary_hint">Biseda fshihet kur e mbyll. Veprimet e kryera mbeten në fuqi.</string>
+    <string name="core_dj_expiry">Fshi bisedat joaktive pas</string>
+    <string name="core_dj_space_hint">Bisedat e skaduara fshihen. Nëse mbaron hapësira, hiqen së pari bisedat më të vjetra të pafiksuara.</string>
+    <string name="core_dj_unpin">Hiq fiksimin</string>
+    <string name="core_dj_search_hint">Shkruaj titullin ose artistin dhe prek Kërko.</string>
 </resources>

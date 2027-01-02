@@ -68,6 +68,7 @@ internal data class AssistantLibraryContext(
     val snapshot: PlaybackQueueSnapshot? = null,
     val playing: Boolean = false,
     val canUpdate: Boolean = false,
+    val music: DjMusicAccess? = null,
     val catalog: suspend (Boolean, Boolean) -> List<DjCandidate> = { _, _ -> emptyList() }
 )
 

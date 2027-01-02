@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">చిన్న సమాధానం</string>
     <string name="core_dj_normal">సాధారణ సమాధానం</string>
     <string name="core_dj_detailed">వివరణాత్మక సమాధానం</string>
+    <string name="core_dj_floating">తేలియాడే సహాయకం</string>
+    <string name="core_dj_new_chat">కొత్త చాట్</string>
+    <string name="core_dj_temporary">తాత్కాలిక చాట్</string>
+    <string name="core_dj_temporary_hint">మూసివేస్తే చాట్ పోతుంది. చేసిన పనులు అలాగే ఉంటాయి.</string>
+    <string name="core_dj_expiry">నిష్క్రియ చాట్‌లను తొలగించే వ్యవధి</string>
+    <string name="core_dj_space_hint">గడువు ముగిసిన చాట్‌లు తొలగుతాయి. స్థలం లేకపోతే పిన్ చేయని పాత చాట్‌లు ముందుగా తొలగుతాయి.</string>
+    <string name="core_dj_unpin">పిన్ తీసివేయి</string>
+    <string name="core_dj_search_hint">శీర్షిక లేదా కళాకారుడిని నమోదు చేసి శోధించు నొక్కండి.</string>
 </resources>

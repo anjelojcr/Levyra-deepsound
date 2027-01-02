@@ -131,7 +131,7 @@ class DjLocalDeviceTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         assumeTrue(context.packageName.endsWith(".debug"))
         val store = DjDiaryStore(context)
-        val original = store.read()
+        val original = store.load()
         val model = DjLocalModel(context)
         val settings = model.options()
         var diary = DjDiary(taste = "jazz", mix = DjPlan(minutes = 60, genre = "jazz"))
@@ -147,11 +147,14 @@ class DjLocalDeviceTest {
             val preferences = context.getSharedPreferences("levyra_external_credentials", Context.MODE_PRIVATE)
             val encrypted = checkNotNull(preferences.getString("djLocalDiaryV1", null))
             assertTrue(!encrypted.contains("jazz"))
+            store.save(diary.append("Privado", "Temporal"), temporary = true)
+            assertEquals(encrypted, preferences.getString("djLocalDiaryV1", null))
+            assertEquals(diary, store.read())
             println("DJ diaryTurns=${diary.turns.size} storedBytes=${encrypted.toByteArray().size}")
             store.save(DjDiary())
             assertEquals(DjDiary(), DjDiaryStore(context).read())
         } finally {
-            store.save(original)
+            store.load { original }
             model.configure(settings)
         }
     }

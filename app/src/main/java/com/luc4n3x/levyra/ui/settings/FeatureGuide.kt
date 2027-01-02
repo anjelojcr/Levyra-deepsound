@@ -59,6 +59,8 @@ internal fun featureGuide(strings: LevyraStrings): List<GuideLink> = buildList {
     entry("AI DJ · Mix Studio", "$more › $dj", GuideTarget.Dj, "4.2")
     entry(strings.playerBackground + " · " + strings.value("appWallpaperCustom"),
         "$settings › $player", GuideTarget.PlayerPhoto, "4.5", strings.value("playerPhotoHelp"))
+    entry(strings.value("djFloating") + " · " + strings.value("djTemporary"), "$dj › $settings",
+        GuideTarget.DjSettings, "4.7", strings.value("insightsHistory") + " · " + strings.value("download"))
     entry(strings.value("djModel") + " · " + strings.value("djConversation"), "$dj › $settings › $offline",
         GuideTarget.DjSettings, "4.6", strings.value("djThinking") + " · " + strings.value("djRememberChat") + " · Qwen3")
     entry(strings.value("djLocalChat"), "$dj › $settings › $offline", GuideTarget.DjSettings, "4.5",

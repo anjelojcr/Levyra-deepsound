@@ -123,7 +123,11 @@ Because remote Home shelves do not always carry a unique shelf ID, section keys 
 
 The DJ sheet sends offline chat requests to `DjLocalModel` only when the user selects Offline and enables the downloaded model. The installer checks the pinned model size and SHA-256 before moving the file into private storage. The runtime closes after each answer. `DjTools` counts and clears the model cache separately from the weights. `DjSize` keeps the original 0.6B file and pins each optional variant separately. `DjLocalOptions` uses the existing DJ preferences for selection, reasoning, reply length and the memory switch. The phone estimates suitability from its resources and the measured time to first text. Inference runs on CPU.
 
-The open sheet keeps a bounded conversation. With memory enabled, `DjDiaryStore` saves the last 12 completed turns, musical preferences and the last mix plan in a dedicated encrypted entry. `DjDiary` selects recent complete exchanges within a per-model byte budget. Switching providers clears the in-memory chat. Cloud requests never receive the local diary.
+On Android, `FloatingDj` opens the same assistant sheet as the library, player and feature guide. The opt-in bubble stays inside the app. `DjMusic` resolves search commands and numbered follow-ups against the current results. The view model supplies catalog search and delegates confirmed downloads to the existing download review and quality controls. Local mode skips catalog requests.
+
+`DjDiaryStore` reads the previous single diary as one conversation. Each provider has a separate encrypted `DjShelf` with up to 12 completed exchanges per chat. The offline shelf retains the existing key and keeps musical preferences separate from individual conversations. History is optional. Temporary chats stay in memory and skip diary writes. `DjDiary` selects recent complete exchanges within the local model's byte budget. Switching chats resets the live provider context. Cloud requests never receive the offline diary.
+
+Each shelf has a size limit. The active chat and pinned chats take priority when saving. If expiry is enabled, the store drops inactive chats on access and schedules periodic cleanup with WorkManager. Expiry applies to pinned chats too.
 
 ## 4. Home startup and editorial feeds
 

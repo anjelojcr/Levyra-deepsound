@@ -1574,4 +1574,12 @@
     <string name="core_dj_short">Кратак одговор</string>
     <string name="core_dj_normal">Обичан одговор</string>
     <string name="core_dj_detailed">Детаљан одговор</string>
+    <string name="core_dj_floating">Плутајући помоћник</string>
+    <string name="core_dj_new_chat">Ново ћаскање</string>
+    <string name="core_dj_temporary">Привремено ћаскање</string>
+    <string name="core_dj_temporary_hint">Ћаскање се брише при затварању. Обављене радње остају на снази.</string>
+    <string name="core_dj_expiry">Избриши неактивна ћаскања после</string>
+    <string name="core_dj_space_hint">Истекла ћаскања се бришу. Када понестане простора, прво се уклањају најстарија незакачена ћаскања.</string>
+    <string name="core_dj_unpin">Откачи</string>
+    <string name="core_dj_search_hint">Унесите назив или извођача и додирните Претражи.</string>
 </resources>

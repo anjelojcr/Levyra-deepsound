@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">مختصر جواب</string>
     <string name="core_dj_normal">عام جواب</string>
     <string name="core_dj_detailed">تفصیلی جواب</string>
+    <string name="core_dj_floating">تیرتا معاون</string>
+    <string name="core_dj_new_chat">نئی چیٹ</string>
+    <string name="core_dj_temporary">عارضی چیٹ</string>
+    <string name="core_dj_temporary_hint">بند کرنے پر چیٹ مٹ جائے گی۔ کیے گئے کام برقرار رہیں گے۔</string>
+    <string name="core_dj_expiry">غیر فعال چیٹس اتنے وقت بعد مٹائیں</string>
+    <string name="core_dj_space_hint">مدت ختم ہونے پر چیٹس مٹ جاتی ہیں۔ جگہ کم ہو تو سب سے پرانی بغیر پن والی چیٹس پہلے ہٹتی ہیں۔</string>
+    <string name="core_dj_unpin">پن ہٹائیں</string>
+    <string name="core_dj_search_hint">عنوان یا فنکار لکھیں اور تلاش پر ٹیپ کریں۔</string>
 </resources>

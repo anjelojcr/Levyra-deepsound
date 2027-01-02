@@ -1574,4 +1574,12 @@
     <string name="core_dj_short">תשובה קצרה</string>
     <string name="core_dj_normal">תשובה רגילה</string>
     <string name="core_dj_detailed">תשובה מפורטת</string>
+    <string name="core_dj_floating">עוזר צף</string>
+    <string name="core_dj_new_chat">שיחה חדשה</string>
+    <string name="core_dj_temporary">שיחה זמנית</string>
+    <string name="core_dj_temporary_hint">השיחה נעלמת בסגירה. הפעולות שבוצעו נשמרות.</string>
+    <string name="core_dj_expiry">מחיקת שיחות לא פעילות לאחר</string>
+    <string name="core_dj_space_hint">שיחות שפג תוקפן נמחקות. כשהמקום נגמר נמחקות תחילה השיחות הישנות שלא הוצמדו.</string>
+    <string name="core_dj_unpin">ביטול הצמדה</string>
+    <string name="core_dj_search_hint">הקלידו שם שיר או אמן ולחצו על חיפוש.</string>
 </resources>

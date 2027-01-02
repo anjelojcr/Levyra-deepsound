@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Σύντομη απάντηση</string>
     <string name="core_dj_normal">Κανονική απάντηση</string>
     <string name="core_dj_detailed">Λεπτομερής απάντηση</string>
+    <string name="core_dj_floating">Αιωρούμενος βοηθός</string>
+    <string name="core_dj_new_chat">Νέα συνομιλία</string>
+    <string name="core_dj_temporary">Προσωρινή συνομιλία</string>
+    <string name="core_dj_temporary_hint">Η συνομιλία διαγράφεται όταν κλείσει. Οι ενέργειες παραμένουν σε ισχύ.</string>
+    <string name="core_dj_expiry">Διαγραφή ανενεργών συνομιλιών μετά από</string>
+    <string name="core_dj_space_hint">Οι ληγμένες συνομιλίες διαγράφονται. Όταν γεμίσει ο χώρος, αφαιρούνται πρώτα οι παλαιότερες μη καρφιτσωμένες.</string>
+    <string name="core_dj_unpin">Ξεκαρφίτσωμα</string>
+    <string name="core_dj_search_hint">Γράψε τίτλο ή καλλιτέχνη και πάτησε Αναζήτηση.</string>
 </resources>

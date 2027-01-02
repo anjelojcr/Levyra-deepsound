@@ -3274,6 +3274,11 @@ fun LevyraApp(
                 modifier = Modifier.zIndex(18f)
             )
 
+            com.luc4n3x.levyra.ui.assistant.FloatingDj(
+                viewModel, !state.showOnboarding && !isInPictureInPicture && !state.showSettings &&
+                    !state.showAmbient && !state.showRecognition && !state.showThemeStudio
+            )
+
             LegalTermsOverlay(viewModel, state.languageCode, onExitApplication)
 
             LevyraOverlayVisibility(visible = state.showOnboarding, enter = overlayEnter, exit = overlayExit) {

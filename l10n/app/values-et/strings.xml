@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Lühike vastus</string>
     <string name="core_dj_normal">Tavaline vastus</string>
     <string name="core_dj_detailed">Üksikasjalik vastus</string>
+    <string name="core_dj_floating">Ujuv abiline</string>
+    <string name="core_dj_new_chat">Uus vestlus</string>
+    <string name="core_dj_temporary">Ajutine vestlus</string>
+    <string name="core_dj_temporary_hint">Sulgemisel vestlus kaob. Tehtud toimingud jäävad kehtima.</string>
+    <string name="core_dj_expiry">Kustuta passiivsed vestlused pärast</string>
+    <string name="core_dj_space_hint">Aegunud vestlused kustutatakse. Ruumipuudusel eemaldatakse esimesena vanimad kinnitamata vestlused.</string>
+    <string name="core_dj_unpin">Võta kinnitus ära</string>
+    <string name="core_dj_search_hint">Sisesta pealkiri või esitaja ja puuduta valikut Otsi.</string>
 </resources>

@@ -36,6 +36,7 @@ internal fun DjLocalPanel(
     settings: DjLocalOptions,
     report: DjReport?,
     diary: DjDiary,
+    hasHistory: Boolean,
     offline: Boolean,
     busy: Boolean,
     progress: Int?,
@@ -122,7 +123,7 @@ internal fun DjLocalPanel(
             }
         }
         DjToggle(strings.value("djRememberChat"), settings.remember, busy) { enabled ->
-            if (enabled || diary == DjDiary()) change { it.copy(remember = enabled) } else confirm = "disable"
+            if (enabled || !hasHistory && diary == DjDiary()) change { it.copy(remember = enabled) } else confirm = "disable"
         }
         if (settings.remember) {
             OutlinedTextField(taste, { taste = it.take(DJ_TASTE_LIMIT) }, Modifier.fillMaxWidth(),
@@ -141,7 +142,7 @@ internal fun DjLocalPanel(
             title = { Text(strings.value(if (action == "remove") "remove" else "clear")) },
             text = { Text(when (action) {
                 "remove" -> preview.label
-                "disable" -> strings.value("djConversation") + " · " + strings.value("djTaste")
+                "disable" -> strings.value("insightsHistory") + " · " + strings.value("djTaste")
                 else -> strings.value("djConversation")
             }) },
             confirmButton = {

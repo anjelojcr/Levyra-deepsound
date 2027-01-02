@@ -1578,4 +1578,12 @@
     <string name="core_dj_short">Краткий ответ</string>
     <string name="core_dj_normal">Обычный ответ</string>
     <string name="core_dj_detailed">Подробный ответ</string>
+    <string name="core_dj_floating">Плавающий помощник</string>
+    <string name="core_dj_new_chat">Новый чат</string>
+    <string name="core_dj_temporary">Временный чат</string>
+    <string name="core_dj_temporary_hint">Чат удалится при закрытии. Выполненные действия сохранятся.</string>
+    <string name="core_dj_expiry">Удалять неактивные чаты через</string>
+    <string name="core_dj_space_hint">Чаты с истёкшим сроком удаляются. При нехватке места первыми удаляются старые незакреплённые чаты.</string>
+    <string name="core_dj_unpin">Открепить</string>
+    <string name="core_dj_search_hint">Введите название или исполнителя и нажмите «Поиск».</string>
 </resources>

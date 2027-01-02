@@ -1578,4 +1578,12 @@
     <string name="core_dj_short">Коротка відповідь</string>
     <string name="core_dj_normal">Звичайна відповідь</string>
     <string name="core_dj_detailed">Докладна відповідь</string>
+    <string name="core_dj_floating">Плавучий помічник</string>
+    <string name="core_dj_new_chat">Новий чат</string>
+    <string name="core_dj_temporary">Тимчасовий чат</string>
+    <string name="core_dj_temporary_hint">Після закриття чат зникне. Виконані дії збережуться.</string>
+    <string name="core_dj_expiry">Видаляти неактивні чати через</string>
+    <string name="core_dj_space_hint">Чати з простроченим терміном видаляються. Якщо бракує місця, першими видаляються найстаріші незакріплені чати.</string>
+    <string name="core_dj_unpin">Відкріпити</string>
+    <string name="core_dj_search_hint">Введіть назву або виконавця й натисніть «Пошук».</string>
 </resources>

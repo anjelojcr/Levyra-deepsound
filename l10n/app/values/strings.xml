@@ -1688,4 +1688,12 @@
     <string name="core_dj_short">Short reply</string>
     <string name="core_dj_normal">Normal reply</string>
     <string name="core_dj_detailed">Detailed reply</string>
+    <string name="core_dj_floating">Floating assistant</string>
+    <string name="core_dj_new_chat">New chat</string>
+    <string name="core_dj_temporary">Temporary chat</string>
+    <string name="core_dj_temporary_hint">This chat disappears when you close it. Actions still take effect.</string>
+    <string name="core_dj_expiry">Delete inactive chats after</string>
+    <string name="core_dj_space_hint">Expired chats are deleted. If space runs out, the oldest unpinned chats go first.</string>
+    <string name="core_dj_unpin">Unpin</string>
+    <string name="core_dj_search_hint">Enter a title or artist and tap Search.</string>
 </resources>

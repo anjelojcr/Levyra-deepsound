@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">Réponse courte</string>
     <string name="core_dj_normal">Réponse normale</string>
     <string name="core_dj_detailed">Réponse détaillée</string>
+    <string name="core_dj_floating">Assistant flottant</string>
+    <string name="core_dj_new_chat">Nouvelle discussion</string>
+    <string name="core_dj_temporary">Discussion temporaire</string>
+    <string name="core_dj_temporary_hint">La discussion disparaît à la fermeture. Les actions effectuées restent en vigueur.</string>
+    <string name="core_dj_expiry">Supprimer les discussions inactives après</string>
+    <string name="core_dj_space_hint">Les discussions expirées sont supprimées. Si la place manque, les plus anciennes non épinglées partent en premier.</string>
+    <string name="core_dj_unpin">Désépingler</string>
+    <string name="core_dj_search_hint">Saisissez un titre ou un artiste et touchez Rechercher.</string>
 </resources>

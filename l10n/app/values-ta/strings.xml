@@ -1570,4 +1570,12 @@
     <string name="core_dj_short">குறுகிய பதில்</string>
     <string name="core_dj_normal">வழக்கமான பதில்</string>
     <string name="core_dj_detailed">விரிவான பதில்</string>
+    <string name="core_dj_floating">மிதக்கும் உதவியாளர்</string>
+    <string name="core_dj_new_chat">புதிய அரட்டை</string>
+    <string name="core_dj_temporary">தற்காலிக அரட்டை</string>
+    <string name="core_dj_temporary_hint">மூடும்போது அரட்டை நீங்கும். செய்த செயல்கள் மாறாது.</string>
+    <string name="core_dj_expiry">செயலற்ற அரட்டைகளை நீக்கும் காலம்</string>
+    <string name="core_dj_space_hint">காலாவதியான அரட்டைகள் நீங்கும். இடம் குறைந்தால் பொருத்தப்படாத பழைய அரட்டைகள் முதலில் நீங்கும்.</string>
+    <string name="core_dj_unpin">பொருத்தத்தை நீக்கு</string>
+    <string name="core_dj_search_hint">தலைப்பு அல்லது கலைஞரை உள்ளிட்டு தேடல் என்பதைத் தட்டவும்.</string>
 </resources>

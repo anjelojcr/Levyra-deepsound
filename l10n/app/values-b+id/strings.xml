@@ -1566,4 +1566,12 @@
     <string name="core_dj_short">Jawaban singkat</string>
     <string name="core_dj_normal">Jawaban biasa</string>
     <string name="core_dj_detailed">Jawaban terperinci</string>
+    <string name="core_dj_floating">Asisten mengambang</string>
+    <string name="core_dj_new_chat">Obrolan baru</string>
+    <string name="core_dj_temporary">Obrolan sementara</string>
+    <string name="core_dj_temporary_hint">Obrolan hilang saat ditutup. Tindakan tetap berlaku.</string>
+    <string name="core_dj_expiry">Hapus obrolan tidak aktif setelah</string>
+    <string name="core_dj_space_hint">Obrolan kedaluwarsa dihapus. Jika ruang habis, obrolan terlama yang tidak disematkan dihapus dahulu.</string>
+    <string name="core_dj_unpin">Lepas sematan</string>
+    <string name="core_dj_search_hint">Masukkan judul atau artis lalu ketuk Cari.</string>
 </resources>

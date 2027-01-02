@@ -87,7 +87,7 @@ class DjLocalPanelDeviceTest {
                         CompositionLocalProvider(LocalLevyraStrings provides strings) {
                             Column(Modifier.verticalScroll(rememberScrollState())) {
                                 DjLocalPanel(
-                                    settings, report, diary, offline = true, busy = false, progress = null,
+                                    settings, report, diary, hasHistory = true, offline = true, busy = false, progress = null,
                                     selectOffline = { error("Already offline") },
                                     refresh = { error("Unexpected refresh") },
                                     download = { error("Unexpected download") },
