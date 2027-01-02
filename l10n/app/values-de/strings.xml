@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Live-DJ · Nach frühem Überspringen neu sortieren</string>
     <string name="core_dj_auto_models">Modelle beim Speichern des Schlüssels laden</string>
     <string name="core_dj_send_backup">Fehlgeschlagene Anfrage weiterleiten an</string>
+    <string name="core_player_photo_transparency">Transparenz</string>
+    <string name="core_player_photo_help">Nur im Player. Entferne das Foto, um den vorherigen Hintergrund wiederherzustellen.</string>
+    <string name="core_player_photo_paused">Das Design oder Studio blendet das Foto vorübergehend aus.</string>
+    <string name="core_dj_local_chat">Lokaler KI-Chat</string>
+    <string name="core_dj_local_help">Lade das Modell per WLAN herunter und aktiviere es, um offline ohne Schlüssel zu chatten.</string>
+    <string name="core_dj_local_network">Verlasse den lokalen Modus zum Herunterladen.</string>
+    <string name="core_dj_local_limit">Prüfe freien Speicher, Akku und Temperatur.</string>
+    <string name="core_app_wallpaper_custom">Galerie</string>
+    <string name="core_app_wallpaper_pick_gallery">Aus Galerie wählen</string>
+    <string name="core_app_wallpaper_preview_label">Live-Vorschau</string>
+    <string name="core_app_wallpaper_failed">Der gewählte Hintergrund konnte nicht geladen werden</string>
 </resources>

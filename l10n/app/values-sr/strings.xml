@@ -1554,4 +1554,15 @@
     <string name="core_dj_live_learn">Ди-џеј уживо · Промени редослед после раног прескакања</string>
     <string name="core_dj_auto_models">Учитај моделе при чувању кључа</string>
     <string name="core_dj_send_backup">Ако захтев не успе, пошаљи га на</string>
+    <string name="core_player_photo_transparency">Провидност</string>
+    <string name="core_player_photo_help">Само за плејер. Уклоните слику да бисте вратили претходну позадину.</string>
+    <string name="core_player_photo_paused">Тема или Studio привремено скрива слику.</string>
+    <string name="core_dj_local_chat">Ћаскање са локалном ВИ</string>
+    <string name="core_dj_local_help">Преузмите модел преко Wi-Fi мреже и укључите га за ћаскање без интернета и кључа.</string>
+    <string name="core_dj_local_network">Изађите из локалног режима да преузмете модел.</string>
+    <string name="core_dj_local_limit">Проверите слободну меморију, батерију и температуру.</string>
+    <string name="core_app_wallpaper_custom">Галерија</string>
+    <string name="core_app_wallpaper_pick_gallery">Изаберите из галерије</string>
+    <string name="core_app_wallpaper_preview_label">Преглед уживо</string>
+    <string name="core_app_wallpaper_failed">Није могуће учитати изабрану позадину</string>
 </resources>

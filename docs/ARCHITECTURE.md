@@ -117,6 +117,12 @@ Because remote Home shelves do not always carry a unique shelf ID, section keys 
 
 ---
 
+### 3.4 Android player photos and offline chat
+
+`PlayerPhotoStore` keeps a private copy of the gallery selection outside backups. The existing preferences DataStore holds the photo ID, blur, brightness and transparency. The player reads these keys independently of the app wallpaper. Each deck draws its own background before the photo and keeps its controls above both layers.
+
+The DJ sheet sends offline chat requests to `DjLocalModel` only when the user selects Offline and enables the downloaded model. The installer checks the pinned model size and SHA-256 before moving the file into private storage. The runtime closes after each answer. `DjTools` counts and clears the model cache separately from the weights. Local chat keeps one previous exchange in the open sheet.
+
 ## 4. Home startup and editorial feeds
 
 ### 4.1 Snapshot-first rendering and shimmer rules

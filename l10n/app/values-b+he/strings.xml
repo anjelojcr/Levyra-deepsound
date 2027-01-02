@@ -1554,4 +1554,15 @@
     <string name="core_dj_live_learn">די־ג’יי חי · סידור מחדש אחרי דילוג מוקדם</string>
     <string name="core_dj_auto_models">טעינת מודלים בעת שמירת מפתח</string>
     <string name="core_dj_send_backup">אם הבקשה נכשלת, לשלוח אל</string>
+    <string name="core_player_photo_transparency">שקיפות</string>
+    <string name="core_player_photo_help">בנגן בלבד. הסרת התמונה תחזיר את הרקע הקודם.</string>
+    <string name="core_player_photo_paused">ערכת הנושא או Studio השהו את התמונה.</string>
+    <string name="core_dj_local_chat">צ׳אט עם בינה מקומית</string>
+    <string name="core_dj_local_help">אפשר להוריד את המודל דרך Wi-Fi ולהפעיל אותו לשיחה ללא אינטרנט או מפתח.</string>
+    <string name="core_dj_local_network">יש לצאת ממצב מקומי בלבד כדי להוריד את המודל.</string>
+    <string name="core_dj_local_limit">יש לבדוק את הזיכרון הפנוי, הסוללה והטמפרטורה.</string>
+    <string name="core_app_wallpaper_custom">גלריה</string>
+    <string name="core_app_wallpaper_pick_gallery">בחירה מהגלריה</string>
+    <string name="core_app_wallpaper_preview_label">תצוגה מקדימה</string>
+    <string name="core_app_wallpaper_failed">טעינת הרקע שנבחר נכשלה</string>
 </resources>

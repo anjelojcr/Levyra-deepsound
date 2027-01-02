@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">நேரலை DJ · தொடக்கத்தில் தவிர்த்தால் வரிசையை மாற்று</string>
     <string name="core_dj_auto_models">விசையைச் சேமிக்கும்போது மாதிரிகளை ஏற்று</string>
     <string name="core_dj_send_backup">கோரிக்கை தோல்வியுற்றால் இங்கே அனுப்பு</string>
+    <string name="core_player_photo_transparency">வெளிப்படைத்தன்மை</string>
+    <string name="core_player_photo_help">இயக்கியில் மட்டும். முந்தைய பின்னணியை மீட்டெடுக்கப் படத்தை அகற்றவும்.</string>
+    <string name="core_player_photo_paused">தீம் அல்லது Studio படத்தைத் தற்காலிகமாக மறைத்துள்ளது.</string>
+    <string name="core_dj_local_chat">சாதன AI அரட்டை</string>
+    <string name="core_dj_local_help">Wi-Fi வழியாக மாடலைப் பதிவிறக்கி இயக்கினால் இணையம் அல்லது விசை இல்லாமல் அரட்டை அடிக்கலாம்.</string>
+    <string name="core_dj_local_network">பதிவிறக்க உள்ளூர் பயன்முறையிலிருந்து வெளியேறவும்.</string>
+    <string name="core_dj_local_limit">கிடைக்கும் நினைவகம், பேட்டரி மற்றும் வெப்பநிலையைச் சரிபார்க்கவும்.</string>
+    <string name="core_app_wallpaper_custom">கேலரி</string>
+    <string name="core_app_wallpaper_pick_gallery">கேலரியிலிருந்து தேர்ந்தெடு</string>
+    <string name="core_app_wallpaper_preview_label">நேரடி முன்னோட்டம்</string>
+    <string name="core_app_wallpaper_failed">தேர்ந்தெடுத்த பின்னணியை ஏற்ற முடியவில்லை</string>
 </resources>

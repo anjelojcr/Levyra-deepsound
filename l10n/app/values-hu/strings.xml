@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Élő DJ · Új sorrend korai átugráskor</string>
     <string name="core_dj_auto_models">Modellek betöltése a kulcs mentésekor</string>
     <string name="core_dj_send_backup">Ha a kérés sikertelen, küldés ide</string>
+    <string name="core_player_photo_transparency">Átlátszóság</string>
+    <string name="core_player_photo_help">Csak a lejátszóban. A kép eltávolításával visszaáll a korábbi háttér.</string>
+    <string name="core_player_photo_paused">A téma vagy a Studio ideiglenesen elrejtette a képet.</string>
+    <string name="core_dj_local_chat">Helyi MI-csevegés</string>
+    <string name="core_dj_local_help">Töltsd le a modellt Wi-Fi-n, majd kapcsold be az offline, kulcs nélküli csevegéshez.</string>
+    <string name="core_dj_local_network">A letöltéshez lépj ki a helyi módból.</string>
+    <string name="core_dj_local_limit">Ellenőrizd a szabad memóriát, az akkumulátort és a hőmérsékletet.</string>
+    <string name="core_app_wallpaper_custom">Galéria</string>
+    <string name="core_app_wallpaper_pick_gallery">Választás a galériából</string>
+    <string name="core_app_wallpaper_preview_label">Élő előnézet</string>
+    <string name="core_app_wallpaper_failed">A kiválasztott háttér nem tölthető be</string>
 </resources>

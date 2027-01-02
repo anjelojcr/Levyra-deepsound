@@ -1,6 +1,17 @@
 -keep class org.mozilla.javascript.** { *; }
 -keep class org.mozilla.classfile.** { *; }
 
+-keep class com.google.ai.edge.litertlm.LiteRtLmJni { *; }
+-keep class com.google.ai.edge.litertlm.LiteRtLmJniException { *; }
+-keep class com.google.ai.edge.litertlm.InputData** { *; }
+-keep class com.google.ai.edge.litertlm.BenchmarkInfo { *; }
+-keep class com.google.ai.edge.litertlm.EmbeddingResponse { *; }
+-keep class com.google.ai.edge.litertlm.SyncPlan { *; }
+-keepclassmembers class com.google.ai.edge.litertlm.** {
+    *** get*();
+    *** on*(...);
+}
+
 # Keep only the NewPipe pieces that rely on stable generated/runtime classes.
 -keep class org.schabi.newpipe.extractor.services.youtube.protos.** { *; }
 -keep class org.schabi.newpipe.extractor.timeago.patterns.** { *; }

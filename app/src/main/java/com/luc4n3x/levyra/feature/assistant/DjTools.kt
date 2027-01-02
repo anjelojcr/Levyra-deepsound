@@ -33,6 +33,7 @@ internal data class DjRecallResult(val songs: List<Track>, val summary: String)
 
 internal class DjTools(context: Context) {
     private val app = context.applicationContext
+    val localModel = DjLocalModel(app)
     private val preferences by lazy { app.getSharedPreferences("dj_studio_v1", Context.MODE_PRIVATE) }
     private val audio = DjAudioIndex(app)
     val charging get() = preferences.getBoolean("charging", false)
@@ -77,12 +78,13 @@ internal class DjTools(context: Context) {
     }
 
     suspend fun cacheBytes(): Long = withContext(Dispatchers.IO) {
-        listOf(DJ_SEGMENTS, "dj_signal_v1", DJ_CATALOG).sumOf { name ->
+        localModel.cacheBytes() + listOf(DJ_SEGMENTS, "dj_signal_v1", DJ_CATALOG).sumOf { name ->
             File(app.applicationInfo.dataDir, "shared_prefs/$name.xml").length()
         }
     }
 
     suspend fun clearCache() = withContext(Dispatchers.IO) {
+        localModel.clearCache()
         audio.clear()
         app.getSharedPreferences("dj_signal_v1", Context.MODE_PRIVATE).edit().clear().apply()
         app.getSharedPreferences(DJ_CATALOG, Context.MODE_PRIVATE).edit().clear().apply()

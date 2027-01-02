@@ -611,6 +611,8 @@ private fun LevyraNowPlayingContent(
             modifier = Modifier.fillMaxSize()
         )
 
+        if (!atelierScene && !state.isVideoMode && deckLayout.usesPlayerBackground()) PlayerPhotoLayer()
+
         val headerButtonFill = surfaces.controlQuiet
         val headerTint = if (com.luc4n3x.levyra.ui.LevyraIsPrismOnly && com.luc4n3x.levyra.ui.theme.LevyraActivePalette.isLight) Color(0xFF17121A) else LevyraPlayerDesign.TextPrimary
         val headerButtonBorder = if (surfaces.amoled) surfaces.outline else Color.Transparent

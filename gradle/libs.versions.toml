@@ -15,6 +15,7 @@ mediaCompat = "1.8.0"
 cronet = "500.1.0"
 coroutines = "1.11.0"
 coil = "3.7.0"
+litertlm = "0.21.0"
 okhttp = "5.5.1"
 newpipe = "v1.0.0-levyra.10"
 desugar = "2.1.5"
@@ -78,6 +79,7 @@ androidx-media3-transformer = { group = "androidx.media3", name = "media3-transf
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+litertlm = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlm" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 okhttp-brotli = { group = "com.squareup.okhttp3", name = "okhttp-brotli", version.ref = "okhttp" }

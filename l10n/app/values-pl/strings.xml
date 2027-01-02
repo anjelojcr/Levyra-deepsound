@@ -1558,4 +1558,15 @@
     <string name="core_dj_live_learn">DJ na żywo · Zmień kolejność po szybkim pominięciu</string>
     <string name="core_dj_auto_models">Wczytaj modele przy zapisie klucza</string>
     <string name="core_dj_send_backup">Jeśli żądanie się nie powiedzie, wyślij je do</string>
+    <string name="core_player_photo_transparency">Przezroczystość</string>
+    <string name="core_player_photo_help">Tylko w odtwarzaczu. Usuń zdjęcie, aby przywrócić poprzednie tło.</string>
+    <string name="core_player_photo_paused">Motyw lub Studio tymczasowo ukrywa zdjęcie.</string>
+    <string name="core_dj_local_chat">Czat z lokalną AI</string>
+    <string name="core_dj_local_help">Pobierz model przez Wi-Fi i włącz go, aby rozmawiać offline bez klucza.</string>
+    <string name="core_dj_local_network">Wyjdź z trybu lokalnego, aby pobrać model.</string>
+    <string name="core_dj_local_limit">Sprawdź wolną pamięć, baterię i temperaturę.</string>
+    <string name="core_app_wallpaper_custom">Galeria</string>
+    <string name="core_app_wallpaper_pick_gallery">Wybierz z galerii</string>
+    <string name="core_app_wallpaper_preview_label">Podgląd na żywo</string>
+    <string name="core_app_wallpaper_failed">Nie udało się wczytać wybranego tła</string>
 </resources>

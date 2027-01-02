@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Live DJ · Ayusin muli kapag maagang nilaktawan</string>
     <string name="core_dj_auto_models">I-load ang mga modelo kapag nag-save ng key</string>
     <string name="core_dj_send_backup">Kung mabigo ang kahilingan, ipadala sa</string>
+    <string name="core_player_photo_transparency">Transparency</string>
+    <string name="core_player_photo_help">Sa player lang. Alisin ang larawan para ibalik ang dating background.</string>
+    <string name="core_player_photo_paused">Pansamantalang itinago ng tema o Studio ang larawan.</string>
+    <string name="core_dj_local_chat">Chat sa lokal na AI</string>
+    <string name="core_dj_local_help">I-download sa Wi-Fi at i-on ang modelo para makipag-chat offline nang walang key.</string>
+    <string name="core_dj_local_network">Umalis sa lokal na mode para ma-download ang modelo.</string>
+    <string name="core_dj_local_limit">Tingnan ang libreng memory, baterya at temperatura.</string>
+    <string name="core_app_wallpaper_custom">Galerya</string>
+    <string name="core_app_wallpaper_pick_gallery">Pumili sa galerya</string>
+    <string name="core_app_wallpaper_preview_label">Preview</string>
+    <string name="core_app_wallpaper_failed">Hindi ma-load ang napiling background</string>
 </resources>

@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">DJ en directe · Reordena si saltes al principi</string>
     <string name="core_dj_auto_models">Carrega els models en desar una clau</string>
     <string name="core_dj_send_backup">Si falla la petició, envia-la a</string>
+    <string name="core_player_photo_transparency">Transparència</string>
+    <string name="core_player_photo_help">Només al reproductor. Treu la foto per recuperar el fons anterior.</string>
+    <string name="core_player_photo_paused">El tema o Studio ha ocultat la foto temporalment.</string>
+    <string name="core_dj_local_chat">Xat amb IA local</string>
+    <string name="core_dj_local_help">Descarrega el model per Wi-Fi i activa’l per xatejar sense connexió ni clau.</string>
+    <string name="core_dj_local_network">Surt del mode només local per descarregar el model.</string>
+    <string name="core_dj_local_limit">Revisa la memòria disponible, la bateria i la temperatura.</string>
+    <string name="core_app_wallpaper_custom">Galeria</string>
+    <string name="core_app_wallpaper_pick_gallery">Tria de la galeria</string>
+    <string name="core_app_wallpaper_preview_label">Vista prèvia</string>
+    <string name="core_app_wallpaper_failed">No s’ha pogut carregar el fons triat</string>
 </resources>

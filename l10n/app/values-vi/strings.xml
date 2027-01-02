@@ -1546,4 +1546,15 @@
     <string name="core_dj_live_learn">DJ trực tiếp · Đổi thứ tự khi bỏ qua sớm</string>
     <string name="core_dj_auto_models">Tải mô hình khi lưu khóa</string>
     <string name="core_dj_send_backup">Nếu yêu cầu thất bại, hãy gửi đến</string>
+    <string name="core_player_photo_transparency">Độ trong suốt</string>
+    <string name="core_player_photo_help">Chỉ trong trình phát. Gỡ ảnh để khôi phục nền trước đó.</string>
+    <string name="core_player_photo_paused">Chủ đề hoặc Studio đang tạm ẩn ảnh.</string>
+    <string name="core_dj_local_chat">Trò chuyện với AI trên máy</string>
+    <string name="core_dj_local_help">Tải mô hình qua Wi-Fi rồi bật để trò chuyện ngoại tuyến không cần khóa.</string>
+    <string name="core_dj_local_network">Thoát chế độ chỉ dùng nội bộ để tải mô hình.</string>
+    <string name="core_dj_local_limit">Kiểm tra bộ nhớ trống, pin và nhiệt độ.</string>
+    <string name="core_app_wallpaper_custom">Thư viện ảnh</string>
+    <string name="core_app_wallpaper_pick_gallery">Chọn từ thư viện ảnh</string>
+    <string name="core_app_wallpaper_preview_label">Xem trước</string>
+    <string name="core_app_wallpaper_failed">Không thể tải nền đã chọn</string>
 </resources>

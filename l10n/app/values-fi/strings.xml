@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Live-DJ · Järjestä uudelleen aikaisen ohituksen jälkeen</string>
     <string name="core_dj_auto_models">Lataa mallit avainta tallennettaessa</string>
     <string name="core_dj_send_backup">Jos pyyntö epäonnistuu, lähetä se palveluun</string>
+    <string name="core_player_photo_transparency">Läpinäkyvyys</string>
+    <string name="core_player_photo_help">Vain soittimessa. Palauta entinen tausta poistamalla kuva.</string>
+    <string name="core_player_photo_paused">Teema tai Studio piilotti kuvan tilapäisesti.</string>
+    <string name="core_dj_local_chat">Paikallinen tekoälychat</string>
+    <string name="core_dj_local_help">Lataa malli Wi-Fi-yhteydellä ja ota se käyttöön keskustellaksesi ilman verkkoa tai avainta.</string>
+    <string name="core_dj_local_network">Poistu paikallistilasta ladataksesi mallin.</string>
+    <string name="core_dj_local_limit">Tarkista vapaa muisti, akku ja lämpötila.</string>
+    <string name="core_app_wallpaper_custom">Galleria</string>
+    <string name="core_app_wallpaper_pick_gallery">Valitse galleriasta</string>
+    <string name="core_app_wallpaper_preview_label">Esikatselu</string>
+    <string name="core_app_wallpaper_failed">Valitun taustan lataaminen epäonnistui</string>
 </resources>

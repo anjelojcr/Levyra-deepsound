@@ -164,6 +164,7 @@ internal fun PlayerAuraDeck(
         ) {
             AuraStaticArtwork(artworkUrl = artworkUrl)
         }
+        PlayerPhotoLayer()
         Box(modifier = Modifier.fillMaxSize().background(AuraScrim))
         Column(
             modifier = Modifier

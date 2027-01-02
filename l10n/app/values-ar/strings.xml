@@ -1566,4 +1566,15 @@
     <string name="core_dj_live_learn">منسق مباشر · أعد الترتيب بعد التخطي المبكر</string>
     <string name="core_dj_auto_models">تحميل النماذج عند حفظ المفتاح</string>
     <string name="core_dj_send_backup">عند فشل الطلب أرسله إلى</string>
+    <string name="core_player_photo_transparency">الشفافية</string>
+    <string name="core_player_photo_help">للمشغّل فقط. أزل الصورة لاستعادة الخلفية السابقة.</string>
+    <string name="core_player_photo_paused">أوقف المظهر أو Studio عرض الصورة مؤقتًا.</string>
+    <string name="core_dj_local_chat">محادثة بالذكاء الاصطناعي المحلي</string>
+    <string name="core_dj_local_help">نزّل النموذج عبر Wi-Fi وفعّله للدردشة بلا إنترنت أو مفتاح.</string>
+    <string name="core_dj_local_network">اخرج من الوضع المحلي لتنزيل النموذج.</string>
+    <string name="core_dj_local_limit">تحقق من الذاكرة المتاحة والبطارية ودرجة الحرارة.</string>
+    <string name="core_app_wallpaper_custom">المعرض</string>
+    <string name="core_app_wallpaper_pick_gallery">اختر من المعرض</string>
+    <string name="core_app_wallpaper_preview_label">معاينة مباشرة</string>
+    <string name="core_app_wallpaper_failed">تعذر تحميل الخلفية المحددة</string>
 </resources>

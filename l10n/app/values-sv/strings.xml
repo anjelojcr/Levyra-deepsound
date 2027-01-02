@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Live-DJ · Ändra ordning vid tidig överhoppning</string>
     <string name="core_dj_auto_models">Läs in modeller när nyckeln sparas</string>
     <string name="core_dj_send_backup">Om begäran misslyckas, skicka den till</string>
+    <string name="core_player_photo_transparency">Genomskinlighet</string>
+    <string name="core_player_photo_help">Endast i spelaren. Ta bort fotot för att få tillbaka förra bakgrunden.</string>
+    <string name="core_player_photo_paused">Temat eller Studio har tillfälligt dolt fotot.</string>
+    <string name="core_dj_local_chat">Lokal AI-chatt</string>
+    <string name="core_dj_local_help">Hämta modellen via Wi-Fi och aktivera den för att chatta offline utan nyckel.</string>
+    <string name="core_dj_local_network">Lämna lokalt läge för att hämta modellen.</string>
+    <string name="core_dj_local_limit">Kontrollera ledigt minne, batteri och temperatur.</string>
+    <string name="core_app_wallpaper_custom">Galleri</string>
+    <string name="core_app_wallpaper_pick_gallery">Välj från galleriet</string>
+    <string name="core_app_wallpaper_preview_label">Förhandsvisning</string>
+    <string name="core_app_wallpaper_failed">Kunde inte läsa in den valda bakgrunden</string>
 </resources>

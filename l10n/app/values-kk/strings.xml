@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Тікелей DJ · Әнді басында өткізіп жібергенде ретті өзгерту</string>
     <string name="core_dj_auto_models">Кілтті сақтағанда үлгілерді жүктеу</string>
     <string name="core_dj_send_backup">Сұрау сәтсіз болса, мынаған жіберу</string>
+    <string name="core_player_photo_transparency">Мөлдірлік</string>
+    <string name="core_player_photo_help">Тек ойнатқышта. Бұрынғы фонды қайтару үшін суретті алып тастаңыз.</string>
+    <string name="core_player_photo_paused">Тақырып немесе Studio суретті уақытша жасырды.</string>
+    <string name="core_dj_local_chat">Жергілікті ЖИ чаты</string>
+    <string name="core_dj_local_help">Интернетсіз және кілтсіз сөйлесу үшін модельді Wi-Fi арқылы жүктеп, қосыңыз.</string>
+    <string name="core_dj_local_network">Модельді жүктеу үшін жергілікті режимнен шығыңыз.</string>
+    <string name="core_dj_local_limit">Бос жадты, батареяны және температураны тексеріңіз.</string>
+    <string name="core_app_wallpaper_custom">Галерея</string>
+    <string name="core_app_wallpaper_pick_gallery">Галереядан таңдау</string>
+    <string name="core_app_wallpaper_preview_label">Алдын ала көру</string>
+    <string name="core_app_wallpaper_failed">Таңдалған фон жүктелмеді</string>
 </resources>

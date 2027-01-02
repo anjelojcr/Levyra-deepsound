@@ -102,7 +102,7 @@ internal fun FeatureGuideEntry(
             GuideTarget.Studio, GuideTarget.Dj, GuideTarget.DjSettings, GuideTarget.DjWorkbench, GuideTarget.Doctor,
             GuideTarget.Flow, GuideTarget.Storage, GuideTarget.Device, GuideTarget.Player,
             GuideTarget.Offline, GuideTarget.Lyrics, GuideTarget.Ambient -> selected = link
-            GuideTarget.Power, GuideTarget.Adaptive, GuideTarget.Boom, GuideTarget.Schedule -> selected = link
+            GuideTarget.PlayerPhoto, GuideTarget.Power, GuideTarget.Adaptive, GuideTarget.Boom, GuideTarget.Schedule -> selected = link
             GuideTarget.Widget -> context.startActivity(WidgetStudioActivity.intent(context))
             GuideTarget.Repair, GuideTarget.Recognize -> {
                 single = link.target == GuideTarget.Recognize
@@ -159,6 +159,7 @@ internal fun FeatureGuideEntry(
         val catalog = state.localLibrary.catalog
         val close = { selected = null }
         when {
+            link.target == GuideTarget.PlayerPhoto -> com.luc4n3x.levyra.ui.player.PlayerPhotoEditor(close)
             link.target == GuideTarget.Boom -> com.luc4n3x.levyra.ui.player.BoomDialog(close)
             link.target == GuideTarget.Schedule -> AlertDialog(
                 onDismissRequest = close,

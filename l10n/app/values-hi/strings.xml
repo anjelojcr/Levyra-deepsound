@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">लाइव डीजे · शुरुआत में गाना छोड़ने पर क्रम बदलें</string>
     <string name="core_dj_auto_models">कुंजी सहेजते समय मॉडल लोड करें</string>
     <string name="core_dj_send_backup">अनुरोध विफल होने पर इसे यहाँ भेजें</string>
+    <string name="core_player_photo_transparency">पारदर्शिता</string>
+    <string name="core_player_photo_help">सिर्फ़ प्लेयर में। पुरानी पृष्ठभूमि के लिए फ़ोटो हटाएँ।</string>
+    <string name="core_player_photo_paused">थीम या Studio ने फ़ोटो कुछ समय के लिए छिपा दी है।</string>
+    <string name="core_dj_local_chat">स्थानीय AI चैट</string>
+    <string name="core_dj_local_help">बिना इंटरनेट या कुंजी के चैट करने के लिए Wi-Fi से मॉडल डाउनलोड करके चालू करें।</string>
+    <string name="core_dj_local_network">मॉडल डाउनलोड करने के लिए स्थानीय मोड से बाहर आएँ।</string>
+    <string name="core_dj_local_limit">खाली मेमोरी, बैटरी और तापमान जाँचें।</string>
+    <string name="core_app_wallpaper_custom">गैलरी</string>
+    <string name="core_app_wallpaper_pick_gallery">गैलरी से चुनें</string>
+    <string name="core_app_wallpaper_preview_label">लाइव प्रीव्यू</string>
+    <string name="core_app_wallpaper_failed">चुनी गई पृष्ठभूमि लोड नहीं हुई</string>
 </resources>

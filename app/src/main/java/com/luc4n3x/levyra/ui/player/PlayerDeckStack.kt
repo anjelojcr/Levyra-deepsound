@@ -299,6 +299,7 @@ internal fun PlayerStackDeck(
     val stack = rememberStackMotion(base, animated)
     Box(modifier = modifier) {
         StackBackdrop(stack, base, tone, backdropColors, Modifier.matchParentSize())
+        PlayerPhotoLayer()
         Column(
             modifier = Modifier
                 .fillMaxSize()

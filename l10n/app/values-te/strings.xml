@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">లైవ్ డీజే · ప్రారంభంలో దాటవేస్తే క్రమం మార్చండి</string>
     <string name="core_dj_auto_models">కీ సేవ్ చేస్తున్నప్పుడు మోడళ్లను లోడ్ చేయండి</string>
     <string name="core_dj_send_backup">అభ్యర్థన విఫలమైతే ఇక్కడికి పంపండి</string>
+    <string name="core_player_photo_transparency">పారదర్శకత</string>
+    <string name="core_player_photo_help">ప్లేయర్‌లో మాత్రమే. పాత నేపథ్యం కోసం ఫోటో తీసివేయండి.</string>
+    <string name="core_player_photo_paused">థీమ్ లేదా Studio ఫోటోను తాత్కాలికంగా దాచింది.</string>
+    <string name="core_dj_local_chat">స్థానిక AI చాట్</string>
+    <string name="core_dj_local_help">ఇంటర్నెట్ లేదా కీ లేకుండా చాట్ చేయడానికి Wi-Fi ద్వారా మోడల్‌ను డౌన్‌లోడ్ చేసి ఆన్ చేయండి.</string>
+    <string name="core_dj_local_network">డౌన్‌లోడ్ కోసం స్థానిక మోడ్ నుండి బయటకు రండి.</string>
+    <string name="core_dj_local_limit">అందుబాటులో ఉన్న మెమరీ, బ్యాటరీ, ఉష్ణోగ్రత తనిఖీ చేయండి.</string>
+    <string name="core_app_wallpaper_custom">గ్యాలరీ</string>
+    <string name="core_app_wallpaper_pick_gallery">గ్యాలరీ నుండి ఎంచుకోండి</string>
+    <string name="core_app_wallpaper_preview_label">ప్రత్యక్ష ప్రివ్యూ</string>
+    <string name="core_app_wallpaper_failed">ఎంచుకున్న నేపథ్యాన్ని లోడ్ చేయలేకపోయాము</string>
 </resources>

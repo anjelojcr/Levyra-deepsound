@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Canlı DJ · Erken atlayınca yeniden sırala</string>
     <string name="core_dj_auto_models">Anahtar kaydedilince modelleri yükle</string>
     <string name="core_dj_send_backup">İstek başarısız olursa şuraya gönder</string>
+    <string name="core_player_photo_transparency">Saydamlık</string>
+    <string name="core_player_photo_help">Yalnızca oynatıcıda. Önceki arka plan için fotoğrafı kaldırın.</string>
+    <string name="core_player_photo_paused">Tema veya Studio fotoğrafı geçici olarak gizledi.</string>
+    <string name="core_dj_local_chat">Yerel yapay zekâ sohbeti</string>
+    <string name="core_dj_local_help">Anahtarsız çevrimdışı sohbet için modeli Wi-Fi üzerinden indirip etkinleştirin.</string>
+    <string name="core_dj_local_network">Modeli indirmek için yerel moddan çıkın.</string>
+    <string name="core_dj_local_limit">Boş belleği, pili ve sıcaklığı kontrol edin.</string>
+    <string name="core_app_wallpaper_custom">Galeri</string>
+    <string name="core_app_wallpaper_pick_gallery">Galeriden seç</string>
+    <string name="core_app_wallpaper_preview_label">Canlı önizleme</string>
+    <string name="core_app_wallpaper_failed">Seçilen arka plan yüklenemedi</string>
 </resources>

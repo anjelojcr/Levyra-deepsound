@@ -9,6 +9,7 @@ import com.luc4n3x.levyra.ui.i18n.widgetStudioCopy
 import com.luc4n3x.levyra.ui.player.studioFeatureLabel
 
 internal enum class GuideTarget {
+    PlayerPhoto,
     Studio, Boom, Schedule, Dj, DjSettings, DjWorkbench, Flow, Doctor, Storage, Device, Player, Offline, Repair, Recognize, Theme, Widget, Mix, Sound, Ambient, Power, Adaptive, Lyrics, Audio
 }
 
@@ -56,6 +57,10 @@ internal fun featureGuide(strings: LevyraStrings): List<GuideLink> = buildList {
     }
     val dj = strings.value("assistantTitle")
     entry("AI DJ · Mix Studio", "$more › $dj", GuideTarget.Dj, "4.2")
+    entry(strings.playerBackground + " · " + strings.value("appWallpaperCustom"),
+        "$settings › $player", GuideTarget.PlayerPhoto, "4.5", strings.value("playerPhotoHelp"))
+    entry(strings.value("djLocalChat"), "$dj › $settings › $offline", GuideTarget.DjSettings, "4.5",
+        strings.value("djLocalHelp") + " Qwen3")
     for (tool in DjTool.entries) {
         val label = strings.value(tool.label)
         val title = if (tool == DjTool.Daily) strings.value("playlists") + " · " + label else label

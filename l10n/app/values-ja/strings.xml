@@ -1546,4 +1546,15 @@
     <string name="core_dj_live_learn">ライブ DJ · 曲の冒頭でスキップしたら並べ替え</string>
     <string name="core_dj_auto_models">キーの保存時にモデルを読み込む</string>
     <string name="core_dj_send_backup">リクエストが失敗した場合の転送先</string>
+    <string name="core_player_photo_transparency">透明度</string>
+    <string name="core_player_photo_help">プレーヤー専用です。写真を外すと元の背景に戻ります。</string>
+    <string name="core_player_photo_paused">テーマまたは Studio により写真が一時的に非表示になっています。</string>
+    <string name="core_dj_local_chat">ローカル AI チャット</string>
+    <string name="core_dj_local_help">Wi-Fi でモデルをダウンロードして有効にすると、キーなしでオフラインで会話できます。</string>
+    <string name="core_dj_local_network">モデルをダウンロードするにはローカル専用モードを解除してください。</string>
+    <string name="core_dj_local_limit">空きメモリ、バッテリー、温度を確認してください。</string>
+    <string name="core_app_wallpaper_custom">ギャラリー</string>
+    <string name="core_app_wallpaper_pick_gallery">ギャラリーから選択</string>
+    <string name="core_app_wallpaper_preview_label">プレビュー</string>
+    <string name="core_app_wallpaper_failed">選択した背景を読み込めませんでした</string>
 </resources>

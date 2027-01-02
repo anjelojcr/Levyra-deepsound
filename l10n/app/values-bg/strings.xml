@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">DJ на живо · Пренареждане при ранно пропускане</string>
     <string name="core_dj_auto_models">Зареждане на модели при запис на ключ</string>
     <string name="core_dj_send_backup">При неуспех изпрати заявката до</string>
+    <string name="core_player_photo_transparency">Прозрачност</string>
+    <string name="core_player_photo_help">Само за плейъра. Премахнете снимката, за да върнете предишния фон.</string>
+    <string name="core_player_photo_paused">Темата или Studio временно скри снимката.</string>
+    <string name="core_dj_local_chat">Чат с локален ИИ</string>
+    <string name="core_dj_local_help">Изтеглете модела през Wi-Fi и го включете за чат без интернет и ключ.</string>
+    <string name="core_dj_local_network">Излезте от локалния режим, за да изтеглите модела.</string>
+    <string name="core_dj_local_limit">Проверете свободната памет, батерията и температурата.</string>
+    <string name="core_app_wallpaper_custom">Галерия</string>
+    <string name="core_app_wallpaper_pick_gallery">Избор от галерията</string>
+    <string name="core_app_wallpaper_preview_label">Преглед на живо</string>
+    <string name="core_app_wallpaper_failed">Избраният фон не може да се зареди</string>
 </resources>

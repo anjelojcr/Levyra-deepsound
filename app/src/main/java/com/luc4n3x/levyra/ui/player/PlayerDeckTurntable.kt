@@ -292,76 +292,78 @@ internal fun PlayerTurntableDeck(
     SideEffect {
         if (engagementAvailability != TurntableEngagementAvailability.Pending) settledEngagementShown = engagementShown
     }
-    Column(
-        modifier = modifier
-            .turntableBackdrop(tone, surfaces.amoled)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-            .padding(start = gutter, end = gutter, top = LevyraPlayerDesign.SpaceXs, bottom = gap),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        slots.header()
-        val stageModifier = turntableStageModifier(scrollable)
-        WithPlaybackTick(playbackTick) { tick ->
-            TurntableStage(
+    Box(modifier.turntableBackdrop(tone, surfaces.amoled)) {
+        PlayerPhotoLayer()
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(start = gutter, end = gutter, top = LevyraPlayerDesign.SpaceXs, bottom = gap),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            slots.header()
+            val stageModifier = turntableStageModifier(scrollable)
+            WithPlaybackTick(playbackTick) { tick ->
+                TurntableStage(
+                    track = track,
+                    slots = slots,
+                    tone = tone,
+                    surfaces = surfaces,
+                    isPlaying = isPlaying,
+                    playedFraction = if (durationMs > 0L) (tick.positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
+                    seekable = durationMs > 0L,
+                    scrub = scrub,
+                    animated = animated,
+                    stepDirection = stepDirection,
+                    onSeek = onSeek,
+                    modifier = stageModifier
+                )
+                TurntableReadout(
+                    positionMs = tick.positionMs,
+                    durationMs = durationMs,
+                    scrubFraction = scrub.floatValue,
+                    tone = tone,
+                    surfaces = surfaces,
+                    compact = compact
+                )
+            }
+            Spacer(Modifier.height(gap))
+            TurntableHeadline(
                 track = track,
-                slots = slots,
-                tone = tone,
                 surfaces = surfaces,
-                isPlaying = isPlaying,
-                playedFraction = if (durationMs > 0L) (tick.positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
-                seekable = durationMs > 0L,
-                scrub = scrub,
+                isFavorite = isFavorite,
                 animated = animated,
+                compact = compact,
                 stepDirection = stepDirection,
-                onSeek = onSeek,
-                modifier = stageModifier
+                onArtistClick = onArtistClick,
+                onToggleFavorite = onToggleFavorite,
+                modifier = headlineModifier.fillMaxWidth()
             )
-            TurntableReadout(
-                positionMs = tick.positionMs,
-                durationMs = durationMs,
-                scrubFraction = scrub.floatValue,
+            Box(modifier = Modifier.fillMaxWidth().heightIn(min = LevyraPlayerDesign.MinimumTouchTarget)) {
+                if (engagementShown) slots.engagement(track)
+            }
+            Spacer(Modifier.height(gap))
+            TurntableTransport(
+                isPlaying = isPlaying,
+                isResolving = isResolving,
+                shuffleOn = shuffleOn,
+                repeatMode = repeatMode,
+                labels = labels,
                 tone = tone,
                 surfaces = surfaces,
-                compact = compact
+                compact = compact,
+                animated = animated,
+                onShuffle = onShuffle,
+                onPrevious = onPrevious,
+                onTogglePlay = onTogglePlay,
+                onNext = onNext,
+                onRepeat = onRepeat
             )
+            Spacer(Modifier.height(gap))
+            TurntableActions(track = track, slots = slots, tone = tone, surfaces = surfaces)
+            slots.status()
         }
-        Spacer(Modifier.height(gap))
-        TurntableHeadline(
-            track = track,
-            surfaces = surfaces,
-            isFavorite = isFavorite,
-            animated = animated,
-            compact = compact,
-            stepDirection = stepDirection,
-            onArtistClick = onArtistClick,
-            onToggleFavorite = onToggleFavorite,
-            modifier = headlineModifier.fillMaxWidth()
-        )
-        Box(modifier = Modifier.fillMaxWidth().heightIn(min = LevyraPlayerDesign.MinimumTouchTarget)) {
-            if (engagementShown) slots.engagement(track)
-        }
-        Spacer(Modifier.height(gap))
-        TurntableTransport(
-            isPlaying = isPlaying,
-            isResolving = isResolving,
-            shuffleOn = shuffleOn,
-            repeatMode = repeatMode,
-            labels = labels,
-            tone = tone,
-            surfaces = surfaces,
-            compact = compact,
-            animated = animated,
-            onShuffle = onShuffle,
-            onPrevious = onPrevious,
-            onTogglePlay = onTogglePlay,
-            onNext = onNext,
-            onRepeat = onRepeat
-        )
-        Spacer(Modifier.height(gap))
-        TurntableActions(track = track, slots = slots, tone = tone, surfaces = surfaces)
-        slots.status()
     }
 }
 

@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">دی‌جی زنده · تغییر ترتیب پس از رد کردن زودهنگام</string>
     <string name="core_dj_auto_models">بارگیری مدل‌ها هنگام ذخیره کلید</string>
     <string name="core_dj_send_backup">در صورت شکست درخواست، ارسال به</string>
+    <string name="core_player_photo_transparency">شفافیت</string>
+    <string name="core_player_photo_help">فقط در پخش‌کننده. با حذف عکس، پس‌زمینه قبلی برمی‌گردد.</string>
+    <string name="core_player_photo_paused">پوسته یا Studio نمایش عکس را موقتاً متوقف کرده است.</string>
+    <string name="core_dj_local_chat">گفتگو با هوش مصنوعی محلی</string>
+    <string name="core_dj_local_help">مدل را با وای‌فای دریافت و فعال کنید تا بدون اینترنت و کلید گفتگو کنید.</string>
+    <string name="core_dj_local_network">برای دریافت مدل از حالت فقط محلی خارج شوید.</string>
+    <string name="core_dj_local_limit">حافظه آزاد، باتری و دما را بررسی کنید.</string>
+    <string name="core_app_wallpaper_custom">گالری</string>
+    <string name="core_app_wallpaper_pick_gallery">انتخاب از گالری</string>
+    <string name="core_app_wallpaper_preview_label">پیش‌نمایش زنده</string>
+    <string name="core_app_wallpaper_failed">پس‌زمینه انتخاب‌شده بارگیری نشد</string>
 </resources>

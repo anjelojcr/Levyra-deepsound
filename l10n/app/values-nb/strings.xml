@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Live DJ · Endre rekkefølge ved tidlig hopp</string>
     <string name="core_dj_auto_models">Last inn modeller når nøkkelen lagres</string>
     <string name="core_dj_send_backup">Hvis forespørselen mislykkes, send den til</string>
+    <string name="core_player_photo_transparency">Gjennomsiktighet</string>
+    <string name="core_player_photo_help">Bare i spilleren. Fjern bildet for å få tilbake forrige bakgrunn.</string>
+    <string name="core_player_photo_paused">Temaet eller Studio har skjult bildet midlertidig.</string>
+    <string name="core_dj_local_chat">Lokal KI-chat</string>
+    <string name="core_dj_local_help">Last ned modellen via Wi-Fi og slå den på for å chatte uten nett eller nøkkel.</string>
+    <string name="core_dj_local_network">Gå ut av lokal modus for å laste ned modellen.</string>
+    <string name="core_dj_local_limit">Sjekk ledig minne, batteri og temperatur.</string>
+    <string name="core_app_wallpaper_custom">Galleri</string>
+    <string name="core_app_wallpaper_pick_gallery">Velg fra galleriet</string>
+    <string name="core_app_wallpaper_preview_label">Forhåndsvisning</string>
+    <string name="core_app_wallpaper_failed">Kunne ikke laste inn valgt bakgrunn</string>
 </resources>

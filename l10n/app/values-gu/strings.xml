@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">લાઇવ ડીજે · શરૂઆતમાં ગીત છોડતાં ક્રમ બદલો</string>
     <string name="core_dj_auto_models">કી સાચવતી વખતે મૉડલ લોડ કરો</string>
     <string name="core_dj_send_backup">વિનંતી નિષ્ફળ જાય તો અહીં મોકલો</string>
+    <string name="core_player_photo_transparency">પારદર્શિતા</string>
+    <string name="core_player_photo_help">માત્ર પ્લેયરમાં. જૂની પૃષ્ઠભૂમિ માટે ફોટો દૂર કરો.</string>
+    <string name="core_player_photo_paused">થીમ અથવા Studio એ ફોટો હમણાં છુપાવ્યો છે.</string>
+    <string name="core_dj_local_chat">સ્થાનિક AI ચેટ</string>
+    <string name="core_dj_local_help">ઇન્ટરનેટ કે કી વગર ચેટ કરવા Wi-Fi પર મોડેલ ડાઉનલોડ કરીને ચાલુ કરો.</string>
+    <string name="core_dj_local_network">મોડેલ ડાઉનલોડ કરવા સ્થાનિક મોડમાંથી બહાર નીકળો.</string>
+    <string name="core_dj_local_limit">ખાલી મેમરી, બૅટરી અને તાપમાન તપાસો.</string>
+    <string name="core_app_wallpaper_custom">ગૅલેરી</string>
+    <string name="core_app_wallpaper_pick_gallery">ગૅલેરીમાંથી પસંદ કરો</string>
+    <string name="core_app_wallpaper_preview_label">લાઇવ પૂર્વાવલોકન</string>
+    <string name="core_app_wallpaper_failed">પસંદ કરેલી પૃષ્ઠભૂમિ લોડ થઈ શકી નથી</string>
 </resources>

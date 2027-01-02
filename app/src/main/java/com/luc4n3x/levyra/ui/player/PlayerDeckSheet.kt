@@ -273,6 +273,7 @@ internal fun PlayerDeckSheet(
                 }
             }
             Spacer(Modifier.height(LevyraPlayerDesign.SpaceSm))
+            PlayerPhotoButton()
             AnimatedVisibility(
                 visible = showBackgroundFor(PlayerDeckOrder[pagerState.currentPage]),
                 enter = if (animated) fadeIn() + expandVertically() else EnterTransition.None,

@@ -1672,4 +1672,11 @@
     <string name="core_dj_live_learn">Live DJ · Reorder after early skips</string>
     <string name="core_dj_auto_models">Load models when saving a key</string>
     <string name="core_dj_send_backup">If a request fails, send it to</string>
+    <string name="core_player_photo_transparency">Transparency</string>
+    <string name="core_player_photo_help">Only in the player. Remove the photo to restore the previous background.</string>
+    <string name="core_player_photo_paused">The theme or Studio has paused the photo.</string>
+    <string name="core_dj_local_chat">Local AI chat</string>
+    <string name="core_dj_local_help">Download over Wi-Fi and enable the model to chat offline without a key.</string>
+    <string name="core_dj_local_network">Leave local-only mode to download the model.</string>
+    <string name="core_dj_local_limit">Check available memory, battery and temperature.</string>
 </resources>

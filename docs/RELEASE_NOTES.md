@@ -1,372 +1,321 @@
-# Levyra 4.4.0
+# Levyra 4.5.0
 
 ## Highlights
 
-On Android, open DJ Assistant in the player menu. Choose two local tracks and a target duration for a musical journey. The DJ uses tempo, energy and available key estimates to choose the tracks between them.
+On Android you can pick a gallery photo for the player and chat with the DJ offline after downloading an optional model.
 
-## Find a sound or a memory
+## Your photo behind the player
 
-Select up to 18 seconds of a song to find similar tracks in your analyzed library. Optional background analysis runs in batches while charging. The DJ pauses new scans on low battery or when Android reports thermal pressure.
+Open Settings › Player or Player Deck and choose Gallery. Adjust blur, brightness and transparency in the preview. The photo also works in Aura, Cinema, Stack and Turntable.
 
-Pick a date and time of day to find recent listens. You can also ask what you heard last Sunday evening.
+Remove the photo to see your previous background again. Your original stays in the gallery. Travel and black-screen modes pause the photo, as do the Nocturne and Atelier themes.
 
-## Shape the next mix
+## Chat on this phone
 
-Choose between pairs of songs to teach the DJ which artists you prefer. Save a daily mix to get the selection for the day when you open it. Live DJ can reorder upcoming songs after an early skip in an unshuffled mix. Pinned songs keep their places.
+In DJ Assistant › Settings, choose Offline, download Qwen3 0.6B over Wi-Fi and turn on local AI chat. The model takes 347 MB and its cache can use about 340 MB more. Chat runs on the phone without an API key. Your existing mix and playback commands still work.
 
-## AI settings
-
-Chat and Mix Studio can use different models. You can mark favorites, load models when you save a key, and test a model. The DJ shows reported token counts and estimates costs when pricing is available.
-
-If you enable chat history, the selected provider can receive up to three recent exchanges for context. If you choose a fallback provider, it can receive a failed request and charge for it.
+You can cancel a reply, clear the DJ cache or remove the model. The DJ checks available memory, battery and temperature before starting a reply.
 
 ## Validation
 
-The local library query was checked against 12,000 rows, including unavailable and short tracks.
+An Android 12 phone downloaded the model, generated a Spanish answer and answered again after cancellation.
 
 ## Versioning
 
-- Version name: `4.4.0`
-- Version code: `4040000`
+- Version name: `4.5.0`
+- Version code: `4050000`
 
 ## Upgrade notes
 
-Install the ARM64 APK over version 4.3.0 from this fork. Keep the app installed and retain its data to preserve downloads and settings.
+Install the ARM64 APK over version 4.4.0 from this repository. Keep the app installed and retain its data to preserve downloads and settings.
 
 ## Final note
 
-Search for 4.4 in Settings › New features to open the DJ tools.
+Search for 4.5 in Settings › New features to open either feature.
 
 <!-- levyra-highlights
 {
   "en": [
-    "Musical journey A to B",
-    "Find songs like this excerpt",
-    "Choose the song you prefer",
-    "Live DJ · Reorder after early skips",
-    "Load models when saving a key"
+    "Player background · Gallery",
+    "Blur · Brightness · Transparency",
+    "Local AI chat · Qwen3 0.6B",
+    "Download over Wi-Fi and enable the model to chat offline without a key."
   ],
   "ar": [
-    "رحلة موسيقية من A إلى B",
-    "البحث عن أغانٍ تشبه هذا المقطع",
-    "اختر الأغنية المفضلة",
-    "منسق مباشر · أعد الترتيب بعد التخطي المبكر",
-    "تحميل النماذج عند حفظ المفتاح"
+    "خلفية المشغل · المعرض",
+    "ضبابي · السطوع · الشفافية",
+    "محادثة بالذكاء الاصطناعي المحلي · Qwen3 0.6B",
+    "نزّل النموذج عبر Wi-Fi وفعّله للدردشة بلا إنترنت أو مفتاح."
   ],
   "fil": [
-    "Paglalakbay mula A hanggang B",
-    "Maghanap ng katunog ng bahaging ito",
-    "Piliin ang mas gusto mong kanta",
-    "Live DJ · Ayusin muli kapag maagang nilaktawan",
-    "I-load ang mga modelo kapag nag-save ng key"
+    "Background ng player · Galerya",
+    "Blur · Liwanag · Transparency",
+    "Chat sa lokal na AI · Qwen3 0.6B",
+    "I-download sa Wi-Fi at i-on ang modelo para makipag-chat offline nang walang key."
   ],
   "he": [
-    "מסע מוזיקלי מ־A ל־B",
-    "חיפוש שירים דומים לקטע הזה",
-    "בחרו את השיר המועדף",
-    "די־ג’יי חי · סידור מחדש אחרי דילוג מוקדם",
-    "טעינת מודלים בעת שמירת מפתח"
+    "רקע הנגן · גלריה",
+    "טשטוש · בהירות · שקיפות",
+    "צ׳אט עם בינה מקומית · Qwen3 0.6B",
+    "אפשר להוריד את המודל דרך Wi-Fi ולהפעיל אותו לשיחה ללא אינטרנט או מפתח."
   ],
   "id": [
-    "Perjalanan musik dari A ke B",
-    "Cari lagu seperti cuplikan ini",
-    "Pilih lagu yang lebih disukai",
-    "DJ langsung · Urutkan ulang saat lagu dilewati lebih awal",
-    "Muat model saat menyimpan kunci"
+    "Latar belakang pemutar · Galeri",
+    "Buram · Kecerahan · Transparansi",
+    "Chat AI lokal · Qwen3 0.6B",
+    "Unduh lewat Wi-Fi lalu aktifkan model untuk mengobrol tanpa internet atau kunci."
   ],
   "zh": [
-    "从 A 到 B 的音乐之旅",
-    "查找与此片段相似的歌曲",
-    "选出更喜欢的歌曲",
-    "实时 DJ · 提前切歌后重新排序",
-    "保存密钥时加载模型"
+    "播放器背景 · 相册",
+    "模糊 · 亮度 · 透明度",
+    "本地 AI 聊天 · Qwen3 0.6B",
+    "通过 Wi-Fi 下载并启用模型，即可离线聊天，无需密钥。"
   ],
   "zh-Hant": [
-    "從 A 到 B 的音樂之旅",
-    "尋找與此片段相似的歌曲",
-    "選出較喜歡的歌曲",
-    "即時 DJ · 提早跳歌後重新排序",
-    "儲存金鑰時載入模型"
+    "播放器背景 · 相簿",
+    "模糊 · 亮度 · 透明度",
+    "本機 AI 聊天 · Qwen3 0.6B",
+    "透過 Wi-Fi 下載並啟用模型，即可離線聊天，無需金鑰。"
   ],
   "bg": [
-    "Музикално пътешествие от A до B",
-    "Търси песни като този откъс",
-    "Избери предпочитаната песен",
-    "DJ на живо · Пренареждане при ранно пропускане",
-    "Зареждане на модели при запис на ключ"
+    "Фон на плейъра · Галерия",
+    "Размазване · Яркост · Прозрачност",
+    "Чат с локален ИИ · Qwen3 0.6B",
+    "Изтеглете модела през Wi-Fi и го включете за чат без интернет и ключ."
   ],
   "bn": [
-    "A থেকে B পর্যন্ত সংগীতযাত্রা",
-    "এই অংশের মতো গান খুঁজুন",
-    "পছন্দের গানটি বেছে নিন",
-    "লাইভ ডিজে · শুরুতেই এড়ালে ক্রম বদলান",
-    "কী সংরক্ষণ করলে মডেল লোড করুন"
+    "প্লেয়ার ব্যাকগ্রাউন্ড · গ্যালারি",
+    "ব্লার · উজ্জ্বলতা · স্বচ্ছতা",
+    "স্থানীয় এআই চ্যাট · Qwen3 0.6B",
+    "Wi-Fi দিয়ে মডেলটি নামিয়ে চালু করুন। ইন্টারনেট বা কী ছাড়াই চ্যাট করুন।"
   ],
   "ca": [
-    "Viatge musical d’A a B",
-    "Busca cançons com aquest fragment",
-    "Tria la cançó que prefereixis",
-    "DJ en directe · Reordena si saltes al principi",
-    "Carrega els models en desar una clau"
+    "Fons del reproductor · Galeria",
+    "Desenfocament · Brillantor · Transparència",
+    "Xat amb IA local · Qwen3 0.6B",
+    "Descarrega el model per Wi-Fi i activa’l per xatejar sense connexió ni clau."
   ],
   "cs": [
-    "Hudební cesta z A do B",
-    "Najít skladby podobné této ukázce",
-    "Vyber si oblíbenější skladbu",
-    "Živý DJ · Změnit pořadí po časném přeskočení",
-    "Načíst modely při uložení klíče"
+    "Pozadí přehrávače · Galerie",
+    "Rozostření · Jas · Průhlednost",
+    "Chat s místní AI · Qwen3 0.6B",
+    "Stáhněte model přes Wi-Fi a zapněte ho pro chat bez internetu a klíče."
   ],
   "da": [
-    "Musikrejse fra A til B",
-    "Find sange der ligner dette klip",
-    "Vælg den sang du foretrækker",
-    "Live DJ · Skift rækkefølge ved tidligt spring",
-    "Hent modeller når nøglen gemmes"
+    "Afspillerbaggrund · Galleri",
+    "Sløring · Lysstyrke · Gennemsigtighed",
+    "Chat med lokal AI · Qwen3 0.6B",
+    "Hent modellen via Wi-Fi, og slå den til for at chatte offline uden nøgle."
   ],
   "de": [
-    "Musikreise von A nach B",
-    "Ähnliche Songs zu diesem Ausschnitt finden",
-    "Wähle deinen Favoriten",
-    "Live-DJ · Nach frühem Überspringen neu sortieren",
-    "Modelle beim Speichern des Schlüssels laden"
+    "Player-Hintergrund · Galerie",
+    "Weichzeichner · Helligkeit · Transparenz",
+    "Lokaler KI-Chat · Qwen3 0.6B",
+    "Lade das Modell per WLAN herunter und aktiviere es, um offline ohne Schlüssel zu chatten."
   ],
   "el": [
-    "Μουσικό ταξίδι από A σε B",
-    "Βρες τραγούδια σαν αυτό το απόσπασμα",
-    "Διάλεξε το τραγούδι που προτιμάς",
-    "Ζωντανός DJ · Αλλαγή σειράς μετά από πρόωρη παράλειψη",
-    "Φόρτωση μοντέλων με την αποθήκευση κλειδιού"
+    "Φόντο αναπαραγωγής · Συλλογή",
+    "Θόλωμα · Φωτεινότητα · Διαφάνεια",
+    "Συνομιλία με τοπική ΤΝ · Qwen3 0.6B",
+    "Κατέβασε το μοντέλο μέσω Wi-Fi και ενεργοποίησέ το για συνομιλία χωρίς σύνδεση ή κλειδί."
   ],
   "es": [
-    "Viaje musical de A a B",
-    "Buscar canciones parecidas a este fragmento",
-    "Elige la canción que prefieras",
-    "DJ en vivo · Reordenar si saltas antes de 30 s",
-    "Cargar modelos al guardar una clave"
+    "Fondo del reproductor · Galería",
+    "Desenfoque · Brillo · Transparencia",
+    "Chat con IA local · Qwen3 0.6B",
+    "Descarga el modelo por Wi-Fi y actívalo para conversar sin conexión ni clave."
   ],
   "et": [
-    "Muusikareis A-st B-sse",
-    "Leia selle lõiguga sarnaseid lugusid",
-    "Vali meeldivam lugu",
-    "Reaalajas DJ · Järjesta varase vahelejätmise järel uuesti",
-    "Laadi mudelid võtme salvestamisel"
+    "Mängija taust · Galerii",
+    "Hägu · Heledus · Läbipaistvus",
+    "Vestlus kohaliku tehisaruga · Qwen3 0.6B",
+    "Laadi mudel Wi-Fi kaudu alla ja lülita sisse, et vestelda võrgu ja võtmeta."
   ],
   "fa": [
-    "سفر موسیقایی از A تا B",
-    "یافتن آهنگ‌های شبیه این بخش",
-    "آهنگ دلخواهتان را انتخاب کنید",
-    "دی‌جی زنده · تغییر ترتیب پس از رد کردن زودهنگام",
-    "بارگیری مدل‌ها هنگام ذخیره کلید"
+    "پس‌زمینه پخش‌کننده · گالری",
+    "محو · روشنایی · شفافیت",
+    "گفتگو با هوش مصنوعی محلی · Qwen3 0.6B",
+    "مدل را با وای‌فای دریافت و فعال کنید تا بدون اینترنت و کلید گفتگو کنید."
   ],
   "fi": [
-    "Musiikkimatka A:sta B:hen",
-    "Etsi tätä katkelmaa muistuttavia kappaleita",
-    "Valitse mieluisampi kappale",
-    "Live-DJ · Järjestä uudelleen aikaisen ohituksen jälkeen",
-    "Lataa mallit avainta tallennettaessa"
+    "Soittimen tausta · Galleria",
+    "Sumeus · Kirkkaus · Läpinäkyvyys",
+    "Paikallinen tekoälychat · Qwen3 0.6B",
+    "Lataa malli Wi-Fi-yhteydellä ja ota se käyttöön keskustellaksesi ilman verkkoa tai avainta."
   ],
   "fr": [
-    "Voyage musical de A à B",
-    "Trouver des titres proches de cet extrait",
-    "Choisis le morceau que tu préfères",
-    "DJ en direct · Réorganiser après un saut en début de titre",
-    "Charger les modèles à l’enregistrement de la clé"
+    "Arrière-plan du lecteur · Galerie",
+    "Flou · Luminosité · Transparence",
+    "Chat avec l’IA locale · Qwen3 0.6B",
+    "Téléchargez le modèle en Wi-Fi et activez-le pour discuter hors ligne sans clé."
   ],
   "gu": [
-    "A થી B સુધીની સંગીતયાત્રા",
-    "આ અંશ જેવાં ગીતો શોધો",
-    "તમને ગમતું ગીત પસંદ કરો",
-    "લાઇવ ડીજે · શરૂઆતમાં ગીત છોડતાં ક્રમ બદલો",
-    "કી સાચવતી વખતે મૉડલ લોડ કરો"
+    "પ્લેયર પૃષ્ઠભૂમિ · ગૅલેરી",
+    "અસ્પષ્ટતા · તેજ · પારદર્શિતા",
+    "સ્થાનિક AI ચેટ · Qwen3 0.6B",
+    "ઇન્ટરનેટ કે કી વગર ચેટ કરવા Wi-Fi પર મોડેલ ડાઉનલોડ કરીને ચાલુ કરો."
   ],
   "hi": [
-    "A से B तक संगीत यात्रा",
-    "इस अंश जैसे गाने खोजें",
-    "ज़्यादा पसंद आया गाना चुनें",
-    "लाइव डीजे · शुरुआत में गाना छोड़ने पर क्रम बदलें",
-    "कुंजी सहेजते समय मॉडल लोड करें"
+    "प्लेयर पृष्ठभूमि · गैलरी",
+    "ब्लर · चमक · पारदर्शिता",
+    "स्थानीय AI चैट · Qwen3 0.6B",
+    "बिना इंटरनेट या कुंजी के चैट करने के लिए Wi-Fi से मॉडल डाउनलोड करके चालू करें।"
   ],
   "hr": [
-    "Glazbeno putovanje od A do B",
-    "Nađi pjesme slične ovom isječku",
-    "Izaberi dražu pjesmu",
-    "DJ uživo · Promijeni redoslijed nakon ranog preskakanja",
-    "Učitaj modele pri spremanju ključa"
+    "Pozadina playera · Galerija",
+    "Zamućenje · Svjetlina · Prozirnost",
+    "Razgovor s lokalnim AI-jem · Qwen3 0.6B",
+    "Preuzmite model putem Wi-Fi mreže i uključite ga za razgovor bez interneta ili ključa."
   ],
   "hu": [
-    "Zenei utazás A-ból B-be",
-    "A részlethez hasonló dalok keresése",
-    "Válaszd ki a kedveltebb dalt",
-    "Élő DJ · Új sorrend korai átugráskor",
-    "Modellek betöltése a kulcs mentésekor"
+    "Lejátszó háttere · Galéria",
+    "Elmosás · Fényerő · Átlátszóság",
+    "Helyi MI-csevegés · Qwen3 0.6B",
+    "Töltsd le a modellt Wi-Fi-n, majd kapcsold be az offline, kulcs nélküli csevegéshez."
   ],
   "it": [
-    "Viaggio musicale da A a B",
-    "Cerca brani simili a questo estratto",
-    "Scegli il brano che preferisci",
-    "DJ dal vivo · Riordina dopo un salto a inizio brano",
-    "Carica i modelli quando salvi la chiave"
+    "Sfondo del player · Galleria",
+    "Sfocato · Luminosità · Trasparenza",
+    "Chat con IA locale · Qwen3 0.6B",
+    "Scarica il modello tramite Wi-Fi e attivalo per chattare offline senza chiave."
   ],
   "ja": [
-    "A から B への音楽の旅",
-    "この部分に似た曲を探す",
-    "好きな方の曲を選択",
-    "ライブ DJ · 曲の冒頭でスキップしたら並べ替え",
-    "キーの保存時にモデルを読み込む"
+    "プレーヤーの背景 · ギャラリー",
+    "ブラー · 明るさ · 透明度",
+    "ローカル AI チャット · Qwen3 0.6B",
+    "Wi-Fi でモデルをダウンロードして有効にすると、キーなしでオフラインで会話できます。"
   ],
   "kk": [
-    "A-дан B-ге музыкалық саяхат",
-    "Осы үзіндіге ұқсас әндерді табу",
-    "Ұнаған әнді таңдаңыз",
-    "Тікелей DJ · Әнді басында өткізіп жібергенде ретті өзгерту",
-    "Кілтті сақтағанда үлгілерді жүктеу"
+    "Ойнатқыш фоны · Галерея",
+    "Бұлыңғырлық · Жарықтық · Мөлдірлік",
+    "Жергілікті ЖИ чаты · Qwen3 0.6B",
+    "Интернетсіз және кілтсіз сөйлесу үшін модельді Wi-Fi арқылы жүктеп, қосыңыз."
   ],
   "ko": [
-    "A에서 B로 가는 음악 여행",
-    "이 구간과 비슷한 곡 찾기",
-    "더 좋아하는 곡 선택",
-    "라이브 DJ · 초반에 건너뛰면 순서 변경",
-    "키를 저장할 때 모델 불러오기"
+    "플레이어 배경 · 갤러리",
+    "블러 · 밝기 · 투명도",
+    "로컬 AI 채팅 · Qwen3 0.6B",
+    "Wi-Fi로 모델을 다운로드하고 활성화하면 키 없이 오프라인으로 대화할 수 있습니다."
   ],
   "mr": [
-    "A ते B संगीत प्रवास",
-    "या भागासारखी गाणी शोधा",
-    "जास्त आवडलेले गाणे निवडा",
-    "लाइव्ह डीजे · सुरुवातीलाच गाणे वगळल्यास क्रम बदला",
-    "की जतन करताना मॉडेल लोड करा"
+    "प्लेअर पार्श्वभूमी · गॅलरी",
+    "अस्पष्ट · चमक · पारदर्शकता",
+    "स्थानिक AI चॅट · Qwen3 0.6B",
+    "इंटरनेट किंवा की शिवाय चॅट करण्यासाठी Wi-Fi वरून मॉडेल डाउनलोड करून सुरू करा."
   ],
   "ms": [
-    "Perjalanan muzik dari A ke B",
-    "Cari lagu seperti petikan ini",
-    "Pilih lagu yang lebih disukai",
-    "DJ langsung · Susun semula apabila lagu dilangkau awal",
-    "Muatkan model semasa menyimpan kunci"
+    "Latar belakang pemain · Galeri",
+    "Kabur · Kecerahan · Ketelusan",
+    "Sembang AI setempat · Qwen3 0.6B",
+    "Muat turun model melalui Wi-Fi dan aktifkannya untuk bersembang di luar talian tanpa kunci."
   ],
   "nb": [
-    "Musikkreise fra A til B",
-    "Finn sanger som ligner på dette klippet",
-    "Velg sangen du liker best",
-    "Live DJ · Endre rekkefølge ved tidlig hopp",
-    "Last inn modeller når nøkkelen lagres"
+    "Spillerbakgrunn · Galleri",
+    "Uklarhet · Lysstyrke · Gjennomsiktighet",
+    "Lokal KI-chat · Qwen3 0.6B",
+    "Last ned modellen via Wi-Fi og slå den på for å chatte uten nett eller nøkkel."
   ],
   "nl": [
-    "Muziekreis van A naar B",
-    "Zoek nummers die op dit fragment lijken",
-    "Kies je favoriete nummer",
-    "Live-dj · Opnieuw ordenen na vroeg overslaan",
-    "Modellen laden bij het opslaan van de sleutel"
+    "Speler-achtergrond · Galerij",
+    "Vervaagd · Helderheid · Transparantie",
+    "Lokale AI-chat · Qwen3 0.6B",
+    "Download het model via wifi en schakel het in om offline zonder sleutel te chatten."
   ],
   "pl": [
-    "Muzyczna podróż od A do B",
-    "Znajdź utwory podobne do tego fragmentu",
-    "Wybierz utwór, który bardziej lubisz",
-    "DJ na żywo · Zmień kolejność po szybkim pominięciu",
-    "Wczytaj modele przy zapisie klucza"
+    "Tło odtwarzacza · Galeria",
+    "Rozmycie · Jasność · Przezroczystość",
+    "Czat z lokalną AI · Qwen3 0.6B",
+    "Pobierz model przez Wi-Fi i włącz go, aby rozmawiać offline bez klucza."
   ],
   "pt": [
-    "Viagem musical de A a B",
-    "Procurar músicas parecidas com este excerto",
-    "Escolhe a música que preferes",
-    "DJ ao vivo · Reordenar ao saltar no início",
-    "Carregar modelos ao guardar uma chave"
+    "Fundo do leitor · Galeria",
+    "Desfocado · Brilho · Transparência",
+    "Conversa com IA local · Qwen3 0.6B",
+    "Transfere o modelo por Wi-Fi e ativa-o para conversar sem ligação nem chave."
   ],
   "pt-BR": [
-    "Viagem musical de A a B",
-    "Buscar músicas parecidas com este trecho",
-    "Escolha a música que preferir",
-    "DJ ao vivo · Reordenar ao pular no início",
-    "Carregar modelos ao salvar a chave"
+    "Fundo do player · Galeria",
+    "Desfocado · Brilho · Transparência",
+    "Chat com IA local · Qwen3 0.6B",
+    "Baixe o modelo pelo Wi-Fi e ative-o para conversar offline sem chave."
   ],
   "ro": [
-    "Călătorie muzicală de la A la B",
-    "Caută piese similare cu acest fragment",
-    "Alege piesa preferată",
-    "DJ live · Schimbă ordinea când sari peste început",
-    "Încarcă modelele când salvezi cheia"
+    "Fundal player · Galerie",
+    "Estompat · Luminozitate · Transparență",
+    "Chat cu IA locală · Qwen3 0.6B",
+    "Descarcă modelul prin Wi-Fi și activează-l pentru a conversa fără internet sau cheie."
   ],
   "ru": [
-    "Музыкальное путешествие от A до B",
-    "Найти треки, похожие на этот фрагмент",
-    "Выбери трек, который нравится больше",
-    "Живой диджей · Менять порядок при пропуске в начале",
-    "Загружать модели при сохранении ключа"
+    "Фон плеера · Галерея",
+    "Размытие · Яркость · Прозрачность",
+    "Чат с локальным ИИ · Qwen3 0.6B",
+    "Скачайте модель по Wi-Fi и включите её для чата без интернета и ключа."
   ],
   "sk": [
-    "Hudobná cesta z A do B",
-    "Nájsť skladby podobné tejto ukážke",
-    "Vyber si obľúbenejšiu skladbu",
-    "Živý DJ · Zmeniť poradie po skorom preskočení",
-    "Načítať modely pri uložení kľúča"
+    "Pozadie prehrávača · Galéria",
+    "Rozostrenie · Jas · Priehľadnosť",
+    "Čet s miestnou AI · Qwen3 0.6B",
+    "Stiahnite model cez Wi-Fi a zapnite ho na čet bez internetu a kľúča."
   ],
   "sq": [
-    "Udhëtim muzikor nga A në B",
-    "Gjej këngë të ngjashme me këtë pjesë",
-    "Zgjidh këngën që parapëlqen",
-    "DJ drejtpërdrejt · Rirendit pas kapërcimit në fillim",
-    "Ngarko modelet kur ruhet çelësi"
+    "Sfondi i luajtësit · Galeria",
+    "Turbullim · Ndriçimi · Tejdukshmëria",
+    "Bisedë me IA lokale · Qwen3 0.6B",
+    "Shkarko modelin me Wi-Fi dhe aktivizoje për të biseduar pa internet ose çelës."
   ],
   "sr": [
-    "Музичко путовање од A до B",
-    "Нађи песме сличне овом исечку",
-    "Изабери омиљену песму",
-    "Ди-џеј уживо · Промени редослед после раног прескакања",
-    "Учитај моделе при чувању кључа"
+    "Позадина плејера · Галерија",
+    "Замућење · Осветљеност · Провидност",
+    "Ћаскање са локалном ВИ · Qwen3 0.6B",
+    "Преузмите модел преко Wi-Fi мреже и укључите га за ћаскање без интернета и кључа."
   ],
   "sv": [
-    "Musikresa från A till B",
-    "Hitta låtar som liknar det här klippet",
-    "Välj låten du gillar bäst",
-    "Live-DJ · Ändra ordning vid tidig överhoppning",
-    "Läs in modeller när nyckeln sparas"
+    "Spelarbakgrund · Galleri",
+    "Oskärpa · Ljusstyrka · Genomskinlighet",
+    "Lokal AI-chatt · Qwen3 0.6B",
+    "Hämta modellen via Wi-Fi och aktivera den för att chatta offline utan nyckel."
   ],
   "ta": [
-    "A முதல் B வரை இசைப் பயணம்",
-    "இந்தப் பகுதி போன்ற பாடல்களைக் கண்டறி",
-    "விரும்பும் பாடலைத் தேர்ந்தெடுங்கள்",
-    "நேரலை DJ · தொடக்கத்தில் தவிர்த்தால் வரிசையை மாற்று",
-    "விசையைச் சேமிக்கும்போது மாதிரிகளை ஏற்று"
+    "பிளேயர் பின்னணி · கேலரி",
+    "தெளிவின்மை · பிரகாசம் · வெளிப்படைத்தன்மை",
+    "சாதன AI அரட்டை · Qwen3 0.6B",
+    "Wi-Fi வழியாக மாடலைப் பதிவிறக்கி இயக்கினால் இணையம் அல்லது விசை இல்லாமல் அரட்டை அடிக்கலாம்."
   ],
   "te": [
-    "A నుంచి B వరకు సంగీత ప్రయాణం",
-    "ఈ భాగం లాంటి పాటలను కనుగొనండి",
-    "ఎక్కువ నచ్చిన పాటను ఎంచుకోండి",
-    "లైవ్ డీజే · ప్రారంభంలో దాటవేస్తే క్రమం మార్చండి",
-    "కీ సేవ్ చేస్తున్నప్పుడు మోడళ్లను లోడ్ చేయండి"
+    "ప్లేయర్ నేపథ్యం · గ్యాలరీ",
+    "బ్లర్ · ప్రకాశం · పారదర్శకత",
+    "స్థానిక AI చాట్ · Qwen3 0.6B",
+    "ఇంటర్నెట్ లేదా కీ లేకుండా చాట్ చేయడానికి Wi-Fi ద్వారా మోడల్‌ను డౌన్‌లోడ్ చేసి ఆన్ చేయండి."
   ],
   "th": [
-    "การเดินทางทางดนตรีจาก A ไป B",
-    "ค้นหาเพลงที่คล้ายกับช่วงนี้",
-    "เลือกเพลงที่ชอบมากกว่า",
-    "ดีเจสด · จัดลำดับใหม่เมื่อข้ามช่วงต้นเพลง",
-    "โหลดโมเดลเมื่อบันทึกคีย์"
+    "พื้นหลังโปรแกรมเล่น · แกลเลอรี",
+    "เบลอ · ความสว่าง · ความโปร่งใส",
+    "แชตกับ AI ในเครื่อง · Qwen3 0.6B",
+    "ดาวน์โหลดโมเดลผ่าน Wi-Fi แล้วเปิดใช้เพื่อแชตออฟไลน์โดยไม่ต้องใช้คีย์"
   ],
   "tr": [
-    "A’dan B’ye müzik yolculuğu",
-    "Bu bölüme benzeyen şarkıları bul",
-    "Daha çok sevdiğin şarkıyı seç",
-    "Canlı DJ · Erken atlayınca yeniden sırala",
-    "Anahtar kaydedilince modelleri yükle"
+    "Oynatıcı arka planı · Galeri",
+    "Bulanık · Parlaklık · Saydamlık",
+    "Yerel yapay zekâ sohbeti · Qwen3 0.6B",
+    "Anahtarsız çevrimdışı sohbet için modeli Wi-Fi üzerinden indirip etkinleştirin."
   ],
   "uk": [
-    "Музична подорож від A до B",
-    "Знайти пісні, схожі на цей уривок",
-    "Вибери пісню, яка подобається більше",
-    "Живий діджей · Змінювати порядок після пропуску на початку",
-    "Завантажувати моделі під час збереження ключа"
+    "Фон плеєра · Галерея",
+    "Розмиття · Яскравість · Прозорість",
+    "Чат із локальним ШІ · Qwen3 0.6B",
+    "Завантажте модель через Wi-Fi і ввімкніть її для чату без інтернету й ключа."
   ],
   "ur": [
-    "A سے B تک موسیقی کا سفر",
-    "اس حصے سے ملتے جلتے گانے تلاش کریں",
-    "زیادہ پسندیدہ گانا منتخب کریں",
-    "لائیو ڈی جے · شروع میں گانا چھوڑنے پر ترتیب بدلیں",
-    "کلید محفوظ کرتے وقت ماڈلز لوڈ کریں"
+    "پلیئر کا پس منظر · گیلری",
+    "دھندلا · چمک · شفافیت",
+    "مقامی اے آئی چیٹ · Qwen3 0.6B",
+    "انٹرنیٹ اور کلید کے بغیر چیٹ کے لیے ماڈل Wi-Fi سے ڈاؤن لوڈ کر کے فعال کریں۔"
   ],
   "vi": [
-    "Hành trình âm nhạc từ A đến B",
-    "Tìm bài hát giống đoạn này",
-    "Chọn bài bạn thích hơn",
-    "DJ trực tiếp · Đổi thứ tự khi bỏ qua sớm",
-    "Tải mô hình khi lưu khóa"
+    "Hình nền trình phát · Thư viện ảnh",
+    "Mờ nhòe · Độ sáng · Độ trong suốt",
+    "Trò chuyện với AI trên máy · Qwen3 0.6B",
+    "Tải mô hình qua Wi-Fi rồi bật để trò chuyện ngoại tuyến không cần khóa."
   ]
 }
 -->

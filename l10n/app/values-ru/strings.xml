@@ -1558,4 +1558,15 @@
     <string name="core_dj_live_learn">Живой диджей · Менять порядок при пропуске в начале</string>
     <string name="core_dj_auto_models">Загружать модели при сохранении ключа</string>
     <string name="core_dj_send_backup">Если запрос не удался, отправить его в</string>
+    <string name="core_player_photo_transparency">Прозрачность</string>
+    <string name="core_player_photo_help">Только для плеера. Уберите фото, чтобы вернуть прежний фон.</string>
+    <string name="core_player_photo_paused">Тема или Studio временно скрывает фото.</string>
+    <string name="core_dj_local_chat">Чат с локальным ИИ</string>
+    <string name="core_dj_local_help">Скачайте модель по Wi-Fi и включите её для чата без интернета и ключа.</string>
+    <string name="core_dj_local_network">Чтобы скачать модель, выйдите из локального режима.</string>
+    <string name="core_dj_local_limit">Проверьте свободную память, заряд и температуру.</string>
+    <string name="core_app_wallpaper_custom">Галерея</string>
+    <string name="core_app_wallpaper_pick_gallery">Выбрать из галереи</string>
+    <string name="core_app_wallpaper_preview_label">Предпросмотр</string>
+    <string name="core_app_wallpaper_failed">Не удалось загрузить выбранный фон</string>
 </resources>

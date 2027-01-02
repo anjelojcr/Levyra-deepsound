@@ -1558,4 +1558,15 @@
     <string name="core_dj_live_learn">Живий діджей · Змінювати порядок після пропуску на початку</string>
     <string name="core_dj_auto_models">Завантажувати моделі під час збереження ключа</string>
     <string name="core_dj_send_backup">Якщо запит не вдався, надіслати його до</string>
+    <string name="core_player_photo_transparency">Прозорість</string>
+    <string name="core_player_photo_help">Лише для плеєра. Приберіть фото, щоб повернути попереднє тло.</string>
+    <string name="core_player_photo_paused">Тема або Studio тимчасово приховує фото.</string>
+    <string name="core_dj_local_chat">Чат із локальним ШІ</string>
+    <string name="core_dj_local_help">Завантажте модель через Wi-Fi і ввімкніть її для чату без інтернету й ключа.</string>
+    <string name="core_dj_local_network">Вийдіть із локального режиму, щоб завантажити модель.</string>
+    <string name="core_dj_local_limit">Перевірте вільну пам’ять, заряд і температуру.</string>
+    <string name="core_app_wallpaper_custom">Галерея</string>
+    <string name="core_app_wallpaper_pick_gallery">Вибрати з галереї</string>
+    <string name="core_app_wallpaper_preview_label">Попередній перегляд</string>
+    <string name="core_app_wallpaper_failed">Не вдалося завантажити вибране тло</string>
 </resources>

@@ -1554,4 +1554,15 @@
     <string name="core_dj_live_learn">DJ uživo · Promijeni redoslijed nakon ranog preskakanja</string>
     <string name="core_dj_auto_models">Učitaj modele pri spremanju ključa</string>
     <string name="core_dj_send_backup">Ako zahtjev ne uspije, pošalji ga na</string>
+    <string name="core_player_photo_transparency">Prozirnost</string>
+    <string name="core_player_photo_help">Samo u sviraču. Uklonite sliku za povratak na staru pozadinu.</string>
+    <string name="core_player_photo_paused">Tema ili Studio privremeno skriva sliku.</string>
+    <string name="core_dj_local_chat">Razgovor s lokalnim AI-jem</string>
+    <string name="core_dj_local_help">Preuzmite model putem Wi-Fi mreže i uključite ga za razgovor bez interneta ili ključa.</string>
+    <string name="core_dj_local_network">Za preuzimanje modela izađite iz lokalnog načina rada.</string>
+    <string name="core_dj_local_limit">Provjerite slobodnu memoriju, bateriju i temperaturu.</string>
+    <string name="core_app_wallpaper_custom">Galerija</string>
+    <string name="core_app_wallpaper_pick_gallery">Odaberi iz galerije</string>
+    <string name="core_app_wallpaper_preview_label">Pregled uživo</string>
+    <string name="core_app_wallpaper_failed">Odabrana pozadina ne može se učitati</string>
 </resources>

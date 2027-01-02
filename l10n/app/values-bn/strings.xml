@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">লাইভ ডিজে · শুরুতেই এড়ালে ক্রম বদলান</string>
     <string name="core_dj_auto_models">কী সংরক্ষণ করলে মডেল লোড করুন</string>
     <string name="core_dj_send_backup">অনুরোধ ব্যর্থ হলে এখানে পাঠান</string>
+    <string name="core_player_photo_transparency">স্বচ্ছতা</string>
+    <string name="core_player_photo_help">শুধু প্লেয়ারে। আগের পটভূমি ফেরাতে ছবিটি সরান।</string>
+    <string name="core_player_photo_paused">থিম বা Studio সাময়িকভাবে ছবিটি লুকিয়েছে।</string>
+    <string name="core_dj_local_chat">স্থানীয় এআই চ্যাট</string>
+    <string name="core_dj_local_help">Wi-Fi দিয়ে মডেলটি নামিয়ে চালু করুন। ইন্টারনেট বা কী ছাড়াই চ্যাট করুন।</string>
+    <string name="core_dj_local_network">মডেল নামাতে স্থানীয় মোড থেকে বেরিয়ে আসুন।</string>
+    <string name="core_dj_local_limit">খালি মেমরি, ব্যাটারি ও তাপমাত্রা দেখুন।</string>
+    <string name="core_app_wallpaper_custom">গ্যালারি</string>
+    <string name="core_app_wallpaper_pick_gallery">গ্যালারি থেকে বাছুন</string>
+    <string name="core_app_wallpaper_preview_label">সরাসরি প্রিভিউ</string>
+    <string name="core_app_wallpaper_failed">নির্বাচিত পটভূমি লোড করা যায়নি</string>
 </resources>

@@ -1554,4 +1554,15 @@
     <string name="core_dj_live_learn">DJ live · Schimbă ordinea când sari peste început</string>
     <string name="core_dj_auto_models">Încarcă modelele când salvezi cheia</string>
     <string name="core_dj_send_backup">Dacă solicitarea eșuează, trimite-o la</string>
+    <string name="core_player_photo_transparency">Transparență</string>
+    <string name="core_player_photo_help">Doar în player. Elimină fotografia pentru a reveni la fundalul anterior.</string>
+    <string name="core_player_photo_paused">Tema sau Studio a ascuns temporar fotografia.</string>
+    <string name="core_dj_local_chat">Chat cu IA locală</string>
+    <string name="core_dj_local_help">Descarcă modelul prin Wi-Fi și activează-l pentru a conversa fără internet sau cheie.</string>
+    <string name="core_dj_local_network">Ieși din modul local pentru a descărca modelul.</string>
+    <string name="core_dj_local_limit">Verifică memoria disponibilă, bateria și temperatura.</string>
+    <string name="core_app_wallpaper_custom">Galerie</string>
+    <string name="core_app_wallpaper_pick_gallery">Alege din galerie</string>
+    <string name="core_app_wallpaper_preview_label">Previzualizare</string>
+    <string name="core_app_wallpaper_failed">Nu s-a putut încărca fundalul ales</string>
 </resources>

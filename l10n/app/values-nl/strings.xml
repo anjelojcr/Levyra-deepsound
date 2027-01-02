@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Live-dj · Opnieuw ordenen na vroeg overslaan</string>
     <string name="core_dj_auto_models">Modellen laden bij het opslaan van de sleutel</string>
     <string name="core_dj_send_backup">Mislukte verzoeken doorsturen naar</string>
+    <string name="core_player_photo_transparency">Transparantie</string>
+    <string name="core_player_photo_help">Alleen in de speler. Verwijder de foto om de vorige achtergrond te herstellen.</string>
+    <string name="core_player_photo_paused">Het thema of Studio verbergt de foto tijdelijk.</string>
+    <string name="core_dj_local_chat">Lokale AI-chat</string>
+    <string name="core_dj_local_help">Download het model via wifi en schakel het in om offline zonder sleutel te chatten.</string>
+    <string name="core_dj_local_network">Verlaat de lokale modus om het model te downloaden.</string>
+    <string name="core_dj_local_limit">Controleer het vrije geheugen, de batterij en de temperatuur.</string>
+    <string name="core_app_wallpaper_custom">Galerij</string>
+    <string name="core_app_wallpaper_pick_gallery">Kies uit galerij</string>
+    <string name="core_app_wallpaper_preview_label">Livevoorbeeld</string>
+    <string name="core_app_wallpaper_failed">De gekozen achtergrond kon niet worden geladen</string>
 </resources>

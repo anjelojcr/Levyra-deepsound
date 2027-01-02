@@ -99,7 +99,7 @@ internal const val JAM_DISPLAY_NAME_MAX_LENGTH = 32
 internal fun normalizeJamDisplayName(value: String): String =
     value.trim().take(JAM_DISPLAY_NAME_MAX_LENGTH)
 
-private val Context.levyraDataStore by preferencesDataStore(
+internal val Context.levyraDataStore by preferencesDataStore(
     name = PREFERENCES_NAME,
     produceMigrations = { context -> listOf(SharedPreferencesMigration(context, PREFERENCES_NAME)) }
 )

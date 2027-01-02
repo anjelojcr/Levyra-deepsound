@@ -44,6 +44,7 @@ FDROID_RUNTIME_DEPENDENCIES = {
     "kotlinx.coroutines.android": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
     "coil.compose": "io.coil-kt.coil3:coil-compose",
     "coil.network.okhttp": "io.coil-kt.coil3:coil-network-okhttp",
+    "litertlm": "com.google.ai.edge.litertlm:litertlm-android",
     "okhttp": "com.squareup.okhttp3:okhttp",
     "okhttp.brotli": "com.squareup.okhttp3:okhttp-brotli",
     "okhttp.dnsoverhttps": "com.squareup.okhttp3:okhttp-dnsoverhttps",

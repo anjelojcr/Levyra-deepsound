@@ -1546,4 +1546,15 @@
     <string name="core_dj_live_learn">DJ langsung · Urutkan ulang saat lagu dilewati lebih awal</string>
     <string name="core_dj_auto_models">Muat model saat menyimpan kunci</string>
     <string name="core_dj_send_backup">Jika permintaan gagal, kirim ke</string>
+    <string name="core_player_photo_transparency">Transparansi</string>
+    <string name="core_player_photo_help">Hanya untuk pemutar. Hapus foto untuk mengembalikan latar sebelumnya.</string>
+    <string name="core_player_photo_paused">Tema atau Studio menonaktifkan foto sementara.</string>
+    <string name="core_dj_local_chat">Chat AI lokal</string>
+    <string name="core_dj_local_help">Unduh lewat Wi-Fi lalu aktifkan model untuk mengobrol tanpa internet atau kunci.</string>
+    <string name="core_dj_local_network">Keluar dari mode khusus lokal untuk mengunduh model.</string>
+    <string name="core_dj_local_limit">Periksa memori yang tersedia, baterai, dan suhu.</string>
+    <string name="core_app_wallpaper_custom">Galeri</string>
+    <string name="core_app_wallpaper_pick_gallery">Pilih dari galeri</string>
+    <string name="core_app_wallpaper_preview_label">Pratinjau langsung</string>
+    <string name="core_app_wallpaper_failed">Latar yang dipilih tidak dapat dimuat</string>
 </resources>

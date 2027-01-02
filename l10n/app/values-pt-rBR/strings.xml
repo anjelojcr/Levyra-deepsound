@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">DJ ao vivo · Reordenar ao pular no início</string>
     <string name="core_dj_auto_models">Carregar modelos ao salvar a chave</string>
     <string name="core_dj_send_backup">Se a solicitação falhar, enviar para</string>
+    <string name="core_player_photo_transparency">Transparência</string>
+    <string name="core_player_photo_help">Somente no player. Remova a foto para voltar ao fundo anterior.</string>
+    <string name="core_player_photo_paused">O tema ou o Studio ocultou a foto temporariamente.</string>
+    <string name="core_dj_local_chat">Chat com IA local</string>
+    <string name="core_dj_local_help">Baixe o modelo pelo Wi-Fi e ative-o para conversar offline sem chave.</string>
+    <string name="core_dj_local_network">Saia do modo local para baixar o modelo.</string>
+    <string name="core_dj_local_limit">Confira a memória disponível, a bateria e a temperatura.</string>
+    <string name="core_app_wallpaper_custom">Galeria</string>
+    <string name="core_app_wallpaper_pick_gallery">Escolher da galeria</string>
+    <string name="core_app_wallpaper_preview_label">Prévia ao vivo</string>
+    <string name="core_app_wallpaper_failed">Não foi possível carregar o fundo escolhido</string>
 </resources>

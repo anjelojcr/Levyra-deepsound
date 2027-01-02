@@ -1667,4 +1667,11 @@
     <string name="core_dj_live_learn">DJ en vivo · Reordenar si saltas antes de 30 s</string>
     <string name="core_dj_auto_models">Cargar modelos al guardar una clave</string>
     <string name="core_dj_send_backup">Si falla una solicitud, enviarla a</string>
+    <string name="core_player_photo_transparency">Transparencia</string>
+    <string name="core_player_photo_help">Solo para el reproductor. Quita la foto para recuperar el fondo anterior.</string>
+    <string name="core_player_photo_paused">El tema o Studio ha pausado la foto.</string>
+    <string name="core_dj_local_chat">Chat con IA local</string>
+    <string name="core_dj_local_help">Descarga el modelo por Wi-Fi y actívalo para conversar sin conexión ni clave.</string>
+    <string name="core_dj_local_network">Sal del modo solo local para descargar el modelo.</string>
+    <string name="core_dj_local_limit">Revisa la memoria disponible, la batería y la temperatura.</string>
 </resources>

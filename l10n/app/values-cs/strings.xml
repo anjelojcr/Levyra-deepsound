@@ -1558,4 +1558,15 @@
     <string name="core_dj_live_learn">Živý DJ · Změnit pořadí po časném přeskočení</string>
     <string name="core_dj_auto_models">Načíst modely při uložení klíče</string>
     <string name="core_dj_send_backup">Při selhání odeslat požadavek na</string>
+    <string name="core_player_photo_transparency">Průhlednost</string>
+    <string name="core_player_photo_help">Jen pro přehrávač. Odebráním fotky obnovíte předchozí pozadí.</string>
+    <string name="core_player_photo_paused">Motiv nebo Studio dočasně skryly fotku.</string>
+    <string name="core_dj_local_chat">Chat s místní AI</string>
+    <string name="core_dj_local_help">Stáhněte model přes Wi-Fi a zapněte ho pro chat bez internetu a klíče.</string>
+    <string name="core_dj_local_network">Pro stažení modelu ukončete místní režim.</string>
+    <string name="core_dj_local_limit">Zkontrolujte volnou paměť, baterii a teplotu.</string>
+    <string name="core_app_wallpaper_custom">Galerie</string>
+    <string name="core_app_wallpaper_pick_gallery">Vybrat z galerie</string>
+    <string name="core_app_wallpaper_preview_label">Živý náhled</string>
+    <string name="core_app_wallpaper_failed">Vybrané pozadí se nepodařilo načíst</string>
 </resources>

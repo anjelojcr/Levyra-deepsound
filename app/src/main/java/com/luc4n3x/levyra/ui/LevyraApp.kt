@@ -18183,6 +18183,7 @@ private fun SettingsOverlay(
                                     }
                                 }
                             })
+                            item { com.luc4n3x.levyra.ui.player.PlayerPhotoButton() }
                             item {
                                 SettingsToggle(
                                     icon = Icons.Rounded.StayCurrentPortrait,

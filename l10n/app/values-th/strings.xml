@@ -1546,4 +1546,15 @@
     <string name="core_dj_live_learn">ดีเจสด · จัดลำดับใหม่เมื่อข้ามช่วงต้นเพลง</string>
     <string name="core_dj_auto_models">โหลดโมเดลเมื่อบันทึกคีย์</string>
     <string name="core_dj_send_backup">หากคำขอล้มเหลว ให้ส่งไปยัง</string>
+    <string name="core_player_photo_transparency">ความโปร่งใส</string>
+    <string name="core_player_photo_help">เฉพาะเครื่องเล่น นำรูปออกเพื่อคืนพื้นหลังเดิม</string>
+    <string name="core_player_photo_paused">ธีมหรือ Studio ซ่อนรูปไว้ชั่วคราว</string>
+    <string name="core_dj_local_chat">แชตกับ AI ในเครื่อง</string>
+    <string name="core_dj_local_help">ดาวน์โหลดโมเดลผ่าน Wi-Fi แล้วเปิดใช้เพื่อแชตออฟไลน์โดยไม่ต้องใช้คีย์</string>
+    <string name="core_dj_local_network">ออกจากโหมดในเครื่องเท่านั้นเพื่อดาวน์โหลดโมเดล</string>
+    <string name="core_dj_local_limit">ตรวจสอบหน่วยความจำที่ว่าง แบตเตอรี่ และอุณหภูมิ</string>
+    <string name="core_app_wallpaper_custom">แกลเลอรี</string>
+    <string name="core_app_wallpaper_pick_gallery">เลือกจากแกลเลอรี</string>
+    <string name="core_app_wallpaper_preview_label">ดูตัวอย่าง</string>
+    <string name="core_app_wallpaper_failed">โหลดพื้นหลังที่เลือกไม่ได้</string>
 </resources>

@@ -215,6 +215,7 @@ internal fun PlayerCinemaDeck(
     val url = artworkUrl.ifBlank { track.thumbnailUrl }
     Box(modifier = modifier) {
         CinemaBackdrop(url = url, tone = tone, motion = motion, animated = animated)
+        PlayerPhotoLayer()
         Column(
             modifier = Modifier
                 .fillMaxSize()

@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Ζωντανός DJ · Αλλαγή σειράς μετά από πρόωρη παράλειψη</string>
     <string name="core_dj_auto_models">Φόρτωση μοντέλων με την αποθήκευση κλειδιού</string>
     <string name="core_dj_send_backup">Αν αποτύχει το αίτημα, αποστολή σε</string>
+    <string name="core_player_photo_transparency">Διαφάνεια</string>
+    <string name="core_player_photo_help">Μόνο στην αναπαραγωγή. Αφαίρεσε τη φωτογραφία για το προηγούμενο φόντο.</string>
+    <string name="core_player_photo_paused">Το θέμα ή το Studio έκρυψε προσωρινά τη φωτογραφία.</string>
+    <string name="core_dj_local_chat">Συνομιλία με τοπική ΤΝ</string>
+    <string name="core_dj_local_help">Κατέβασε το μοντέλο μέσω Wi-Fi και ενεργοποίησέ το για συνομιλία χωρίς σύνδεση ή κλειδί.</string>
+    <string name="core_dj_local_network">Βγες από την τοπική λειτουργία για λήψη του μοντέλου.</string>
+    <string name="core_dj_local_limit">Έλεγξε τη διαθέσιμη μνήμη, την μπαταρία και τη θερμοκρασία.</string>
+    <string name="core_app_wallpaper_custom">Συλλογή</string>
+    <string name="core_app_wallpaper_pick_gallery">Επιλογή από τη συλλογή</string>
+    <string name="core_app_wallpaper_preview_label">Ζωντανή προεπισκόπηση</string>
+    <string name="core_app_wallpaper_failed">Αδυναμία φόρτωσης του επιλεγμένου φόντου</string>
 </resources>

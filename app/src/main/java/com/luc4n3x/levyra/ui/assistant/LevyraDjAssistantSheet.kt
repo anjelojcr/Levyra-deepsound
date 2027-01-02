@@ -61,6 +61,8 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.TextButton
 import com.luc4n3x.levyra.feature.assistant.DjPlan
 import com.luc4n3x.levyra.feature.assistant.DjSession
+import com.luc4n3x.levyra.feature.assistant.DJ_MODEL_NAME
+import com.luc4n3x.levyra.feature.assistant.DjLocalModel
 import com.luc4n3x.levyra.feature.assistant.DjOptions
 import com.luc4n3x.levyra.feature.assistant.DjModel
 import com.luc4n3x.levyra.feature.assistant.DjStyle
@@ -98,6 +100,10 @@ internal fun LevyraDjAssistantSheet(
     val credentials = remember(context) { AssistantCredentials(context) }
     val client = remember { LevyraDjAssistantClient() }
     val session = remember(context) { DjSession(context) }
+    val localModel = session.tools.localModel
+    var localState by remember { mutableStateOf(DjLocalModel.State.Missing) }
+    var downloading by remember { mutableStateOf<Int?>(null) }
+    var localHistory by remember { mutableStateOf<Pair<String, String>?>(null) }
     var provider by remember { mutableStateOf(AssistantAiProvider.Offline) }
     var hasKey by remember { mutableStateOf(false) }
     var tool by remember { mutableStateOf(startTool) }
@@ -129,6 +135,7 @@ internal fun LevyraDjAssistantSheet(
     val offline = strings.value("offline")
     val unavailable = strings.value("djUnavailable")
     val enabled = provider != AssistantAiProvider.Offline && hasKey && budget > 0 && !LocalModePolicy.isEnabled()
+    val localChat = provider == AssistantAiProvider.Offline && localState == DjLocalModel.State.Active
 
     LaunchedEffect(credentials) {
         val saved = withContext(Dispatchers.IO) {
@@ -137,6 +144,7 @@ internal fun LevyraDjAssistantSheet(
             Triple(previous, ready && credentials.apiKey(previous).isNotEmpty(), session.recall())
         }
         provider = saved.first
+        localState = localModel.state()
         hasKey = saved.second
         plan = saved.third
         memory = session.memory
@@ -166,6 +174,9 @@ internal fun LevyraDjAssistantSheet(
                 block()
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (failure: LinkageError) {
+                Timber.w("DJ native library unavailable (%s)", failure.javaClass.simpleName)
+                status = unavailable
             } catch (failure: Exception) {
                 Timber.w("DJ operation unavailable (%s)", failure.javaClass.simpleName)
                 status = unavailable
@@ -182,6 +193,7 @@ internal fun LevyraDjAssistantSheet(
         }
         if (present == null) status = unavailable else {
             if (key.isNotBlank() || provider != option) {
+                localHistory = null
                 client.resetHistory()
                 session.cloud.reset()
             }
@@ -229,6 +241,16 @@ internal fun LevyraDjAssistantSheet(
                 val local = withContext(Dispatchers.Default) { parseOfflineAssistantCommand(clean, ctx) }
                 if (local != null) {
                     record(clean, local.reply + " " + onExecuteAction(local.action))
+                    return@launchWork
+                }
+                if (localChat) {
+                    val reply = localModel.answer(clean, strings.code, localHistory) { partial ->
+                        record(clean, partial)
+                    }
+                    if (reply == null) {
+                        promptDraft = clean
+                        status = strings.value("djLocalLimit")
+                    } else localHistory = clean to reply
                     return@launchWork
                 }
             }
@@ -296,7 +318,11 @@ internal fun LevyraDjAssistantSheet(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("AI DJ · " + copy.assistantTitle, color = LevyraText, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Text(if (enabled) provider.name + " · " + model else offline, color = LevyraMuted)
+                    Text(when {
+                        localChat -> "$offline · $DJ_MODEL_NAME"
+                        enabled -> provider.name + " · " + model
+                        else -> offline
+                    }, color = LevyraMuted)
                 }
                 TextButton({ showConfig = !showConfig }, enabled = !busy) {
                     Icon(Icons.Rounded.Key, null)
@@ -304,6 +330,38 @@ internal fun LevyraDjAssistantSheet(
                 }
             }
             if (showConfig) {
+                DjLocalPanel(
+                    state = localState,
+                    offline = provider == AssistantAiProvider.Offline,
+                    busy = busy,
+                    progress = downloading,
+                    selectOffline = { select(AssistantAiProvider.Offline) },
+                    download = {
+                        launchWork {
+                            downloading = 0
+                            try {
+                                localModel.install { downloading = it }
+                                localState = localModel.state()
+                            } finally {
+                                downloading = null
+                            }
+                        }
+                    },
+                    toggle = { active ->
+                        launchWork {
+                            localModel.enable(active)
+                            localState = localModel.state()
+                            localHistory = null
+                        }
+                    },
+                    remove = {
+                        launchWork {
+                            localModel.remove()
+                            localState = localModel.state()
+                            localHistory = null
+                        }
+                    }
+                )
                 DjToggle(strings.value("djLiveLearn"), liveMode, busy) {
                     session.tools.setLive(it)
                     liveMode = it
@@ -316,6 +374,7 @@ internal fun LevyraDjAssistantSheet(
                 TextButton({
                     launchWork {
                         session.tools.clearCache()
+                        localHistory = null
                         client.resetHistory()
                         models = emptyList()
                         cacheBytes = 0L

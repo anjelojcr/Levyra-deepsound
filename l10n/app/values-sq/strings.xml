@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">DJ drejtpërdrejt · Rirendit pas kapërcimit në fillim</string>
     <string name="core_dj_auto_models">Ngarko modelet kur ruhet çelësi</string>
     <string name="core_dj_send_backup">Nëse kërkesa dështon, dërgoje te</string>
+    <string name="core_player_photo_transparency">Tejdukshmëria</string>
+    <string name="core_player_photo_help">Vetëm në luajtës. Hiq foton për të rikthyer sfondin e mëparshëm.</string>
+    <string name="core_player_photo_paused">Tema ose Studio e ka fshehur përkohësisht foton.</string>
+    <string name="core_dj_local_chat">Bisedë me IA lokale</string>
+    <string name="core_dj_local_help">Shkarko modelin me Wi-Fi dhe aktivizoje për të biseduar pa internet ose çelës.</string>
+    <string name="core_dj_local_network">Dil nga modaliteti lokal për të shkarkuar modelin.</string>
+    <string name="core_dj_local_limit">Kontrollo kujtesën e lirë, baterinë dhe temperaturën.</string>
+    <string name="core_app_wallpaper_custom">Galeria</string>
+    <string name="core_app_wallpaper_pick_gallery">Zgjidh nga galeria</string>
+    <string name="core_app_wallpaper_preview_label">Pamje paraprake</string>
+    <string name="core_app_wallpaper_failed">Sfondi i zgjedhur nuk u ngarkua</string>
 </resources>

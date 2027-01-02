@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">DJ dal vivo · Riordina dopo un salto a inizio brano</string>
     <string name="core_dj_auto_models">Carica i modelli quando salvi la chiave</string>
     <string name="core_dj_send_backup">Se la richiesta non riesce, inviala a</string>
+    <string name="core_player_photo_transparency">Trasparenza</string>
+    <string name="core_player_photo_help">Solo nel lettore. Rimuovi la foto per ripristinare lo sfondo precedente.</string>
+    <string name="core_player_photo_paused">Il tema o Studio nasconde temporaneamente la foto.</string>
+    <string name="core_dj_local_chat">Chat con IA locale</string>
+    <string name="core_dj_local_help">Scarica il modello tramite Wi-Fi e attivalo per chattare offline senza chiave.</string>
+    <string name="core_dj_local_network">Esci dalla modalità solo locale per scaricare il modello.</string>
+    <string name="core_dj_local_limit">Controlla memoria libera, batteria e temperatura.</string>
+    <string name="core_app_wallpaper_custom">Galleria</string>
+    <string name="core_app_wallpaper_pick_gallery">Scegli dalla galleria</string>
+    <string name="core_app_wallpaper_preview_label">Anteprima</string>
+    <string name="core_app_wallpaper_failed">Impossibile caricare lo sfondo selezionato</string>
 </resources>

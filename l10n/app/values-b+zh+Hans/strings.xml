@@ -1546,4 +1546,15 @@
     <string name="core_dj_live_learn">实时 DJ · 提前切歌后重新排序</string>
     <string name="core_dj_auto_models">保存密钥时加载模型</string>
     <string name="core_dj_send_backup">请求失败时转发至</string>
+    <string name="core_player_photo_transparency">透明度</string>
+    <string name="core_player_photo_help">仅用于播放器。移除照片即可恢复原来的背景。</string>
+    <string name="core_player_photo_paused">主题或 Studio 已暂停显示照片。</string>
+    <string name="core_dj_local_chat">本地 AI 聊天</string>
+    <string name="core_dj_local_help">通过 Wi-Fi 下载并启用模型，即可离线聊天，无需密钥。</string>
+    <string name="core_dj_local_network">退出仅本地模式以下载模型。</string>
+    <string name="core_dj_local_limit">请检查可用内存、电量和温度。</string>
+    <string name="core_app_wallpaper_custom">相册</string>
+    <string name="core_app_wallpaper_pick_gallery">从相册选择</string>
+    <string name="core_app_wallpaper_preview_label">实时预览</string>
+    <string name="core_app_wallpaper_failed">无法加载所选背景</string>
 </resources>

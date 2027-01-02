@@ -1550,4 +1550,15 @@
     <string name="core_dj_live_learn">Reaalajas DJ · Järjesta varase vahelejätmise järel uuesti</string>
     <string name="core_dj_auto_models">Laadi mudelid võtme salvestamisel</string>
     <string name="core_dj_send_backup">Kui päring nurjub, saada see teenusele</string>
+    <string name="core_player_photo_transparency">Läbipaistvus</string>
+    <string name="core_player_photo_help">Ainult pleieris. Eelmise tausta taastamiseks eemalda foto.</string>
+    <string name="core_player_photo_paused">Teema või Studio peitis foto ajutiselt.</string>
+    <string name="core_dj_local_chat">Vestlus kohaliku tehisaruga</string>
+    <string name="core_dj_local_help">Laadi mudel Wi-Fi kaudu alla ja lülita sisse, et vestelda võrgu ja võtmeta.</string>
+    <string name="core_dj_local_network">Mudeli allalaadimiseks välju kohalikust režiimist.</string>
+    <string name="core_dj_local_limit">Kontrolli vaba mälu, akut ja temperatuuri.</string>
+    <string name="core_app_wallpaper_custom">Galerii</string>
+    <string name="core_app_wallpaper_pick_gallery">Vali galeriist</string>
+    <string name="core_app_wallpaper_preview_label">Eelvaade</string>
+    <string name="core_app_wallpaper_failed">Valitud tausta ei saanud laadida</string>
 </resources>
